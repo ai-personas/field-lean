@@ -42,7 +42,7 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\footnotesize\textit{Spatial AI-VPD SC-TLVR \& Clamped-Tellegen Bounds (M171) (\texttt{Wave 13}, \texttt{FieldLean v2.0.2})}}
+\fancyhead[L]{\footnotesize\textit{Spatial AI-VPD SC-TLVR \& Clamped-Tellegen Bounds (M171) (\texttt{Wave 13}, \texttt{FieldLean v2.0.3})}}
 \fancyhead[R]{\footnotesize\textit{Standalone Technical Report}}
 \fancyfoot[C]{\footnotesize\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
@@ -67,7 +67,7 @@
 
 \title{\vspace{-10pt}\textbf{\Large Spatial AI-VPD TLVR Sympathetic Idle Runaway, Switched-Capacitor SC-TLVR Quadrant Restoration, and Lossy-Invariant Clamped-Tellegen Hybrid Power-Converter Reactive Bounds}\vspace{-4pt}}
 \author{\textbf{Ramesh Ganesan}\\
-\small FieldLean (\texttt{v2.0.2}) --- Axiomatic Multiphysics Circuit Theory: Module~\texttt{M171} (\texttt{Pack 61})\\
+\small FieldLean (\texttt{v2.0.3}) --- Axiomatic Multiphysics Circuit Theory: Module~\texttt{M171} (\texttt{Pack 61})\\
 \small 2{{,}}675 Lines Stock \texttt{Init}-Only Lean~4.15.0 $\cdot$ 35 Zero-Axiom Theorems (13 Public + 22 Private)\\
 \small 4/4 \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39}\vspace{-6pt}}
 \date{December 14, 2026}
@@ -76,14 +76,14 @@
 \maketitle
 
 \begin{abstract}\noindent
-Trans-Inductor Voltage Regulators (TLVRs) accelerate uniform all-core GPU/AI load steps by $\rho = L_{\mathrm{DM}}/L_{\mathrm{CM}} > 1$, yet modern spatial Vertical Power Delivery (VPD) frequently pulses a single GPU tile ON while $N-1$ neighboring tiles remain hard-OFF. Module~\texttt{M171} of \emph{FieldLean} (\texttt{v2.0.2}, 2{{,}}675 lines, 35 zero-axiom theorems: 13 public \texttt{\#print axioms} audits and 22 private lemmas over constructive \texttt{OrderedField F}) proves from $(N+1)$-branch microscopic flux elimination that secondary-loop coupling drives uncontrollable positive upward current runaway on hard-OFF idle tiles whenever $\rho > \rho_{\max} = \frac{V_{\mathrm{eff}}}{V_{\mathrm{eff}} - N V_{\mathrm{out}}}$. Pre-dividing $V_{\mathrm{in}}$ via a $K$-level switched-capacitor frontend ($V_{\mathrm{in}} \le K N V_{\mathrm{out}}$, \textbf{SC-TLVR}) restores unconditional downward idle slewing across all $\rho > 1$ while preserving full $7.44\times$ common-mode speedup. Furthermore, applying Tellegen's theorem to a 1-Lipschitz virtual potential clamp proves a lossy-invariant universal $K$-state hybrid reactive-energy lower bound $\sum \mathcal{E}_c + \sum \mathcal{E}_\ell \ge V_{\mathrm{out}}(Q_{\mathrm{out}}-Q_{\mathrm{in}})$, saturated by the $K$-Cap Series-Charge/Parallel-Return Hybrid Buck with $4.91\times$ magnetic energy compression. All 4/4 \texttt{100\% PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} benchmarks (\texttt{Pack 61}) pass (max error $2.67\times 10^{-2}$).
+Trans-Inductor Voltage Regulators (TLVRs) accelerate uniform all-core GPU/AI load steps by $\rho = L_{\mathrm{DM}}/L_{\mathrm{CM}} > 1$, yet modern spatial Vertical Power Delivery (VPD) frequently pulses a single GPU tile ON while $N-1$ neighboring tiles remain hard-OFF. Module~\texttt{M171} of \emph{FieldLean} (\texttt{v2.0.3}, 2{{,}}675 lines, 35 zero-axiom theorems: 13 public \texttt{\#print axioms} audits and 22 private lemmas over constructive \texttt{OrderedField F}) proves from $(N+1)$-branch microscopic flux elimination that secondary-loop coupling drives uncontrollable positive upward current runaway on hard-OFF idle tiles whenever $\rho > \rho_{\max} = \frac{V_{\mathrm{eff}}}{V_{\mathrm{eff}} - N V_{\mathrm{out}}}$. Pre-dividing $V_{\mathrm{in}}$ via a $K$-level switched-capacitor frontend ($V_{\mathrm{in}} \le K N V_{\mathrm{out}}$, \textbf{SC-TLVR}) restores unconditional downward idle slewing across all $\rho > 1$ while preserving full $7.44\times$ common-mode speedup. Furthermore, applying Tellegen's theorem to a 1-Lipschitz virtual potential clamp proves a lossy-invariant universal $K$-state hybrid reactive-energy lower bound $\sum \mathcal{E}_c + \sum \mathcal{E}_\ell \ge V_{\mathrm{out}}(Q_{\mathrm{out}}-Q_{\mathrm{in}})$, saturated by the $K$-Cap Series-Charge/Parallel-Return Hybrid Buck with $4.91\times$ magnetic energy compression. All 4/4 \texttt{100\% PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} benchmarks (\texttt{Pack 61}) pass (max error $2.67\times 10^{-2}$).
 \end{abstract}
 
 \section{Introduction and Constructive Discipline}
 \label{sec:intro}
 High-current AI accelerators rely on TLVR magnetics for sub-microsecond transient response and hybrid switched-capacitor/magnetic topologies for compact step-down conversion~\cite{YeSandersPilawa2020}. Module~\texttt{M171} exposes a critical spatial-load failure mode in conventional $12\,\text{V}\to 0.75\,\text{V}$ TLVRs, proves its exact switched-capacitor cure (SC-TLVR), and derives a universal lossy-invariant reactive-energy throughput floor via a clamped Tellegen argument.
 
-Module~\texttt{M171} adheres to two strict engineering and foundational invariants across the unified \texttt{FieldLean v2.0.2} repository (113 canonical \texttt{.lean} files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems verified at \texttt{trustLevel := 0}, 465/465 passing \texttt{ngspice-39} netlists across 85 packs):
+Module~\texttt{M171} adheres to two strict engineering and foundational invariants across the unified \texttt{FieldLean v2.0.3} repository (113 canonical \texttt{.lean} files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems verified at \texttt{trustLevel := 0}, 465/465 passing \texttt{ngspice-39} netlists across 85 packs):
 \begin{enumerate}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
   \item \textbf{Zero-Axiom Constructivism over \texttt{OrderedField F}:} Every public theorem compiles in stock Lean~4.15.0~\cite{deMoura2021} importing exclusively \texttt{Init} (zero \texttt{Mathlib}, zero \texttt{propext}, zero \texttt{Quot.sound}, zero \texttt{Classical.choice}, zero \texttt{sorryAx}, and zero warnings under \texttt{-DwarningAsError=true}). All physical laws emerge bottom-up from branch constitutive equations and Kirchhoff/Faraday coboundaries without postulating conservation laws or No-Go decrees.
   \item \textbf{100\% \texttt{PHYSICAL\_\allowbreak{}COTS} Benchtop Realizability:} All four verification netlists in \texttt{Pack 61} pass automated primitive-card scrutiny in \texttt{ngspice-39}~\cite{Ngspice2023} with zero \texttt{B/E/G/H/F/S/W} behavioral controlled sources outside \texttt{.control} blocks.
@@ -180,7 +180,7 @@ Table~\ref{tab:thm_ledger} enumerates all 13 public theorems exported by section
 
 \section{100\% \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} Verification (\texttt{Pack 61})}
 \label{sec:spice}
-Every algebraic identity, threshold, and witness theorem in Module~\texttt{M171} is cross-checked against four standalone Tier-1 Direct COTS Benchtop netlists in \texttt{ngspice-39} (\texttt{Pack 61}). Table~\ref{tab:spice_bench} summarizes the exact theoretical predictions, simulated COTS measurements, relative errors/drifts, and pass statuses recorded in the \texttt{FieldLean v2.0.2} SPICE verification ledger (\texttt{verification/\allowbreak{}spice/\allowbreak{}reports/\allowbreak{}circuits\_\allowbreak{}chiral\_\allowbreak{}fluctuation\_\allowbreak{}cots\_\allowbreak{}spice\_\allowbreak{}report.md}).
+Every algebraic identity, threshold, and witness theorem in Module~\texttt{M171} is cross-checked against four standalone Tier-1 Direct COTS Benchtop netlists in \texttt{ngspice-39} (\texttt{Pack 61}). Table~\ref{tab:spice_bench} summarizes the exact theoretical predictions, simulated COTS measurements, relative errors/drifts, and pass statuses recorded in the \texttt{FieldLean v2.0.3} SPICE verification ledger (\texttt{verification/\allowbreak{}spice/\allowbreak{}reports/\allowbreak{}circuits\_\allowbreak{}chiral\_\allowbreak{}fluctuation\_\allowbreak{}cots\_\allowbreak{}spice\_\allowbreak{}report.md}).
 
 \begin{table*}[!htbp]
 \centering
@@ -203,9 +203,9 @@ Every algebraic identity, threshold, and witness theorem in Module~\texttt{M171}
 \end{tabularx}
 \end{table*}
 
-\section{Discussion and Unified \texttt{FieldLean v2.0.2} Integration}
+\section{Discussion and Unified \texttt{FieldLean v2.0.3} Integration}
 \label{sec:discussion}
-Module~\texttt{M171} demonstrates that frontier non-textbook circuit phenomena can be established simultaneously at the highest level of mathematical rigor---zero-axiom constructive proofs over an arbitrary \texttt{OrderedField F}---and at the benchtop hardware level using exclusively discrete, off-the-shelf components. Within the unified \texttt{FieldLean v2.0.2} repository (\texttt{FieldLean/All.lean}: 113 canonical files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems, 465/465 passing \texttt{ngspice-39} netlists across 85 packs), \texttt{M171} integrates seamlessly with the shared field-algebra, graph-cochain, and thermodynamic helper layers without introducing any external library dependencies or classical axioms.
+Module~\texttt{M171} demonstrates that frontier non-textbook circuit phenomena can be established simultaneously at the highest level of mathematical rigor---zero-axiom constructive proofs over an arbitrary \texttt{OrderedField F}---and at the benchtop hardware level using exclusively discrete, off-the-shelf components. Within the unified \texttt{FieldLean v2.0.3} repository (\texttt{FieldLean/All.lean}: 113 canonical files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems, 465/465 passing \texttt{ngspice-39} netlists across 85 packs), \texttt{M171} integrates seamlessly with the shared field-algebra, graph-cochain, and thermodynamic helper layers without introducing any external library dependencies or classical axioms.
 
 \begin{thebibliography}{99}\footnotesize\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
 \bibitem{YeSandersPilawa2020} Z.~Ye, S.~R. Sanders, and R.~C.~N. Pilawa-Podgurski, ``Modeling and comparison of passive component volume of hybrid resonant switched-capacitor converters,'' \emph{IEEE Trans.\ Power Electron.}, vol.~37, no.~9, pp.~10903--10919, 2022.
@@ -214,5 +214,5 @@ Module~\texttt{M171} demonstrates that frontier non-textbook circuit phenomena c
 \end{thebibliography}
 
 
-\vspace{4pt}\noindent{\footnotesize\textit{Canonical FieldLean (\texttt{v2.0.2}) Repository \& Permanent Archive:} \texttt{https://github.com/ai-personas/field-lean} $\cdot$ Zenodo Concept DOI: \texttt{10.5281/zenodo.25278540} (archived DOI: \texttt{10.5281/zenodo.25687008}).}\par
+\vspace{4pt}\noindent{\footnotesize\textit{Canonical FieldLean (\texttt{v2.0.3}) Repository \& Permanent Archive:} \texttt{https://github.com/ai-personas/field-lean} $\cdot$ Zenodo Concept DOI: \texttt{10.5281/zenodo.25278540} (archived DOI: \texttt{10.5281/zenodo.25687008}).}\par
 \end{document}

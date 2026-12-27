@@ -1,7 +1,7 @@
-# FieldLean v2.0.2 — Wave 13 (M161–M172, Packs 51–62) Standout Non-Textbook 100% PHYSICAL_COTS ngspice-39 Verification Report (48/48 PASS; Full v2.0.2 Suite: 465/465 PASS)
+# FieldLean v2.0.3 — Wave 13 (M161–M172, Packs 51–62) Standout Non-Textbook 100% PHYSICAL_COTS ngspice-39 Verification Report (48/48 PASS; Full v2.0.3 Suite: 465/465 PASS)
 
 - **Simulator:** `ngspice-39` : Circuit level simulation program
-- **Packs 01–62 Cohort Result:** **304 / 304 PASS (100.0%)** across **62 parallel packs** covering **172 / 172 M-modules** (M01–M172 + S27); **Full FieldLean v2.0.2 Suite:** **465 / 465 PASS (100.0%)** across **85 packs**
+- **Packs 01–62 Cohort Result:** **304 / 304 PASS (100.0%)** across **62 parallel packs** covering **172 / 172 M-modules** (M01–M172 + S27); **Full FieldLean v2.0.3 Suite:** **465 / 465 PASS (100.0%)** across **85 packs**
 - **Wave 13 (Packs 51–62) Result:** **48 / 48 PASS (100.0%)** across **48 new `.cir` netlists** (M161–M172), **48/48 (100.0%) PHYSICAL_COTS**
 - **Parallel Wall-Clock Runtime (10 worker threads, all 62 packs / 304 netlists):** 59.59 s
 

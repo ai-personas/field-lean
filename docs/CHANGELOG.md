@@ -4,6 +4,20 @@ All notable changes to **Axiomatic Multiphysics Circuit Theory** are documented 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.3] - 2026-12-27
+
+### Added
+- **Genuine `MetaM` Automatic Goal-Reifying Ring Tactic (`FieldLean/Tactics/URingAuto.lean`, `URingAutoTests.lean`, `FieldLeanTactics` Lake Library)**:
+  - Added `u_ring_auto` outside `FieldLeanCore` and `FieldLean/All.lean` (keeping the 113-file canonical DAG strictly `Init`-only) to inspect `S.equiv lhs rhs` goals directly, zeta-expand local `let` bindings, reify arbitrary parenthesization and `unatCast` numerals, and emit the identical zero-axiom kernel proof term `@uCommRingNorm_decide ... rfl` (`23×` faster tactic execution than the `Init`-only HOAS macro `u_ring`: `65.1 ms` left-assoc / `57.0 ms` right-assoc with `0 ms` typeclass inference vs. `1.48 s` / `727 ms` TC, verified at `0` axioms via `#print axioms`).
+- **Committed Single-Command Reproducible Audit & Benchmark Harness (`verification/benchmarks/`)**:
+  - Committed [`verification/benchmarks/run_audit_benchmarks.py`](../verification/benchmarks/run_audit_benchmarks.py), [`verification/benchmarks/README.md`](../verification/benchmarks/README.md), and the 17-module [`verification/benchmarks/ext_corpus/ExtCorpus/`](../verification/benchmarks/ext_corpus/ExtCorpus/) suite reproducing `17/17` adversarial kernel mutants (including `M16_DishonestNatCastBypass` and `M17_ForgedFalseReplay`), `ExtCorpus` Cohort A (`0/15` FP) & Cohort B (`5/5` caught), unmodified upstream Lean 4.15.0 `Std` audits (`Std.Sat.CNF`, `Std.Sat.AIG`, `Std.Data.HashMap`, uncovering `2` real upstream Lean 4.15.0 defects with `0/12` false positives on remaining hygiene gates), and head-to-head `u_ring` vs. `u_ring_auto` profiling.
+
+### Fixed
+- **Gate 12 Soundness Hardening (`FieldLean/Audit/DiscoveryCli.lean`)**:
+  - Deleted the name-based `isNatCastHelperName` shortcut completely and replaced it with sound $O(1)$-stack iterative concrete reduction for `Nat.brecOn`, `Nat.rec`, `Nat.casesOn`, `PProd` projections, `Bool.casesOn`, and `ite`/`dite`, plus `--audit-prefix` for third-party `Std.*` auditing (`388/388` unified + `263/263` spec `OfNat` verified with `0` violations, catching `Bad.natCast` bypasses).
+- **Exact Manuscript & Index Synchronization (`papers/latex/core_universal_zero_axiom_setoid_mathematics_and_kernel_audit.tex`, `docs/THEOREM_INDEX.md`)**:
+  - Synchronized all theorem counts (`8,445` canonical DAG + `4` tactic benchmarks = `8,449` public), all live timings, verbatim Listing 4, and all `45/45` Lean line citations in Paper #1 (`0` LaTeX warnings, `0.00 pt` overfull).
+
 ## [2.0.2] - 2026-12-27
 
 ### Added

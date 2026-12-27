@@ -42,7 +42,7 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\footnotesize\textit{Inductorless Marx--Farey RC Dissipative Zeno Holonomy (M161) (\texttt{Wave 13}, \texttt{FieldLean v2.0.2})}}
+\fancyhead[L]{\footnotesize\textit{Inductorless Marx--Farey RC Dissipative Zeno Holonomy (M161) (\texttt{Wave 13}, \texttt{FieldLean v2.0.3})}}
 \fancyhead[R]{\footnotesize\textit{Standalone Technical Report}}
 \fancyfoot[C]{\footnotesize\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
@@ -67,7 +67,7 @@
 
 \title{\vspace{-10pt}\textbf{\Large Inductorless Marx--Farey $RC$ Dissipative Zeno Holonomy: Exact Conformal $SO(2,F)$ Givens Gates, $O(1/M)$ Joule Budgets, and 4-Capacitor Non-Abelian $SO(3,F)$ Commutators over Constructive Ordered Fields}\vspace{-4pt}}
 \author{\textbf{Ramesh Ganesan}\\
-\small FieldLean (\texttt{v2.0.2}) --- Axiomatic Multiphysics Circuit Theory: Module~\texttt{M161} (\texttt{Pack 51})\\
+\small FieldLean (\texttt{v2.0.3}) --- Axiomatic Multiphysics Circuit Theory: Module~\texttt{M161} (\texttt{Pack 51})\\
 \footnotesize 3{{,}}010 Lines Stock \texttt{Init}-Only Lean~4.15.0 $\cdot$ 47 Zero-Axiom Theorems (12 Public + 35 Private) $\cdot$ 4/4 \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39}\vspace{-6pt}}
 \date{December 14, 2026}
 
@@ -75,14 +75,14 @@
 \maketitle
 
 \begin{abstract}\noindent
-At any fixed switch graph, an unpowered passive $RC$ capacitor bank relaxes via a symmetric positive-semidefinite contraction incapable of oscillation or coherent rotation. We present Module~\texttt{M161} of \emph{FieldLean} (\texttt{v2.0.2}), comprising 3{{,}}010 lines of stock \texttt{Init}-only Lean~4.15.0 code (47 zero-axiom theorems: 12 public \texttt{\#print axioms} audits and 35 private constructive lemmas) over an arbitrary constructive \texttt{OrderedField F}. Derived strictly bottom-up from capacitor charge continuity and supernode Kirchhoff's Current Law without postulating energy conservation or invoking trigonometry, we prove that stepping $M=6J$ rank-2 zero-dissipation coboundary dark subspaces along rational Weierstrass arcs transports a 2D logical capacitor vector by an exact conformal $SO(2,F)$ Givens rotation with zero angle error and $O(1/M)$ fractional Joule loss, shattering both the $25\%$ two-step transfer cap and the $50\%$ single-step charge-sharing barrier. Grouping $3K$ unit capacitors into Marx series-parallel banks realizes arbitrary rational Farey hyperplanes, while 4 equal capacitors exhibit a non-Abelian $SO(3,F)$ dissipative holonomy commutator with $\|(U_{23}U_{12}-U_{12}U_{23})\mathbf{e}_2\|_2^2 = \tfrac{5}{16}V_0^2 > 0$. All results are cross-verified across 4/4 \texttt{100\% PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} benchmarks (\texttt{Pack 51}, max error $1.92\times 10^{-4}$), including a 12-capacitor \texttt{CD4066B} gate retaining 72.47\% electrostatic energy under a $90^\circ$ rotation.
+At any fixed switch graph, an unpowered passive $RC$ capacitor bank relaxes via a symmetric positive-semidefinite contraction incapable of oscillation or coherent rotation. We present Module~\texttt{M161} of \emph{FieldLean} (\texttt{v2.0.3}), comprising 3{{,}}010 lines of stock \texttt{Init}-only Lean~4.15.0 code (47 zero-axiom theorems: 12 public \texttt{\#print axioms} audits and 35 private constructive lemmas) over an arbitrary constructive \texttt{OrderedField F}. Derived strictly bottom-up from capacitor charge continuity and supernode Kirchhoff's Current Law without postulating energy conservation or invoking trigonometry, we prove that stepping $M=6J$ rank-2 zero-dissipation coboundary dark subspaces along rational Weierstrass arcs transports a 2D logical capacitor vector by an exact conformal $SO(2,F)$ Givens rotation with zero angle error and $O(1/M)$ fractional Joule loss, shattering both the $25\%$ two-step transfer cap and the $50\%$ single-step charge-sharing barrier. Grouping $3K$ unit capacitors into Marx series-parallel banks realizes arbitrary rational Farey hyperplanes, while 4 equal capacitors exhibit a non-Abelian $SO(3,F)$ dissipative holonomy commutator with $\|(U_{23}U_{12}-U_{12}U_{23})\mathbf{e}_2\|_2^2 = \tfrac{5}{16}V_0^2 > 0$. All results are cross-verified across 4/4 \texttt{100\% PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} benchmarks (\texttt{Pack 51}, max error $1.92\times 10^{-4}$), including a 12-capacitor \texttt{CD4066B} gate retaining 72.47\% electrostatic energy under a $90^\circ$ rotation.
 \end{abstract}
 
 \section{Introduction and Constructive Discipline}
 \label{sec:intro}
 Textbook circuit theory classifies passive $RC$ networks as purely overdamped, monotonic relaxators: every fixed resistor-capacitor topology has strictly real, non-positive eigenvalues and dissipates at least $50\%$ of initial energy in a single equal-capacitance charge-sharing step. In open quantum systems, stepping degenerate dark subspaces induces dissipative geometric phases (Zeno holonomy)~\cite{Albert2016}. Module~\texttt{M161} demonstrates that the exact algebraic counterpart exists in classical, room-temperature, inductorless $RC$ switched-capacitor banks built purely from commodity capacitors and CMOS transmission gates.
 
-Module~\texttt{M161} adheres to two strict engineering and foundational invariants across the unified \texttt{FieldLean v2.0.2} repository (113 canonical \texttt{.lean} files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems verified at \texttt{trustLevel := 0}, 465/465 passing \texttt{ngspice-39} netlists across 85 packs):
+Module~\texttt{M161} adheres to two strict engineering and foundational invariants across the unified \texttt{FieldLean v2.0.3} repository (113 canonical \texttt{.lean} files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems verified at \texttt{trustLevel := 0}, 465/465 passing \texttt{ngspice-39} netlists across 85 packs):
 \begin{enumerate}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
   \item \textbf{Zero-Axiom Constructivism over \texttt{OrderedField F}:} Every public theorem compiles in stock Lean~4.15.0~\cite{deMoura2021} importing exclusively \texttt{Init} (zero \texttt{Mathlib}, zero \texttt{propext}, zero \texttt{Quot.sound}, zero \texttt{Classical.choice}, zero \texttt{sorryAx}, and zero warnings under \texttt{-DwarningAsError=true}). All physical laws emerge bottom-up from branch constitutive equations and Kirchhoff/Faraday coboundaries without postulating conservation laws or No-Go decrees.
   \item \textbf{100\% \texttt{PHYSICAL\_\allowbreak{}COTS} Benchtop Realizability:} All four verification netlists in \texttt{Pack 51} pass automated primitive-card scrutiny in \texttt{ngspice-39}~\cite{Ngspice2023} with zero \texttt{B/E/G/H/F/S/W} behavioral controlled sources outside \texttt{.control} blocks.
@@ -189,7 +189,7 @@ Table~\ref{tab:thm_ledger} enumerates all 12 public theorems exported by section
 
 \section{100\% \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} Verification (\texttt{Pack 51})}
 \label{sec:spice}
-Every algebraic identity, threshold, and witness theorem in Module~\texttt{M161} is cross-checked against four standalone Tier-1 Direct COTS Benchtop netlists in \texttt{ngspice-39} (\texttt{Pack 51}). Table~\ref{tab:spice_bench} summarizes the exact theoretical predictions, simulated COTS measurements, relative errors/drifts, and pass statuses recorded in the \texttt{FieldLean v2.0.2} SPICE verification ledger (\texttt{verification/\allowbreak{}spice/\allowbreak{}reports/\allowbreak{}circuits\_\allowbreak{}chiral\_\allowbreak{}fluctuation\_\allowbreak{}cots\_\allowbreak{}spice\_\allowbreak{}report.md}).
+Every algebraic identity, threshold, and witness theorem in Module~\texttt{M161} is cross-checked against four standalone Tier-1 Direct COTS Benchtop netlists in \texttt{ngspice-39} (\texttt{Pack 51}). Table~\ref{tab:spice_bench} summarizes the exact theoretical predictions, simulated COTS measurements, relative errors/drifts, and pass statuses recorded in the \texttt{FieldLean v2.0.3} SPICE verification ledger (\texttt{verification/\allowbreak{}spice/\allowbreak{}reports/\allowbreak{}circuits\_\allowbreak{}chiral\_\allowbreak{}fluctuation\_\allowbreak{}cots\_\allowbreak{}spice\_\allowbreak{}report.md}).
 
 \begin{table*}[!htbp]
 \centering
@@ -212,9 +212,9 @@ Every algebraic identity, threshold, and witness theorem in Module~\texttt{M161}
 \end{tabularx}
 \end{table*}
 
-\section{Discussion and Unified \texttt{FieldLean v2.0.2} Integration}
+\section{Discussion and Unified \texttt{FieldLean v2.0.3} Integration}
 \label{sec:discussion}
-Module~\texttt{M161} demonstrates that frontier non-textbook circuit phenomena can be established simultaneously at the highest level of mathematical rigor---zero-axiom constructive proofs over an arbitrary \texttt{OrderedField F}---and at the benchtop hardware level using exclusively discrete, off-the-shelf components. Within the unified \texttt{FieldLean v2.0.2} repository (\texttt{FieldLean/All.lean}: 113 canonical files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems, 465/465 passing \texttt{ngspice-39} netlists across 85 packs), \texttt{M161} integrates seamlessly with the shared field-algebra, graph-cochain, and thermodynamic helper layers without introducing any external library dependencies or classical axioms.
+Module~\texttt{M161} demonstrates that frontier non-textbook circuit phenomena can be established simultaneously at the highest level of mathematical rigor---zero-axiom constructive proofs over an arbitrary \texttt{OrderedField F}---and at the benchtop hardware level using exclusively discrete, off-the-shelf components. Within the unified \texttt{FieldLean v2.0.3} repository (\texttt{FieldLean/All.lean}: 113 canonical files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems, 465/465 passing \texttt{ngspice-39} netlists across 85 packs), \texttt{M161} integrates seamlessly with the shared field-algebra, graph-cochain, and thermodynamic helper layers without introducing any external library dependencies or classical axioms.
 
 \begin{thebibliography}{99}\footnotesize\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
 \bibitem{Albert2016} V.~V. Albert, B.~Bradlyn, M.~Fraas, and L.~Jiang, ``Geometry and response of Lindbladians,'' \emph{Phys.\ Rev.\ X}, vol.~6, p.~041031, 2016.
@@ -224,5 +224,5 @@ Module~\texttt{M161} demonstrates that frontier non-textbook circuit phenomena c
 \end{thebibliography}
 
 
-\vspace{4pt}\noindent{\footnotesize\textit{Canonical FieldLean (\texttt{v2.0.2}) Repository \& Permanent Archive:} \texttt{https://github.com/ai-personas/field-lean} $\cdot$ Zenodo Concept DOI: \texttt{10.5281/zenodo.25278540} (archived DOI: \texttt{10.5281/zenodo.25687008}).}\par
+\vspace{4pt}\noindent{\footnotesize\textit{Canonical FieldLean (\texttt{v2.0.3}) Repository \& Permanent Archive:} \texttt{https://github.com/ai-personas/field-lean} $\cdot$ Zenodo Concept DOI: \texttt{10.5281/zenodo.25278540} (archived DOI: \texttt{10.5281/zenodo.25687008}).}\par
 \end{document}

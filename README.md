@@ -7,22 +7,23 @@
 [![Sync Zenodo & SWH](https://github.com/ai-personas/field-lean/actions/workflows/sync-zenodo-swh-citation.yml/badge.svg)](https://github.com/ai-personas/field-lean/actions/workflows/sync-zenodo-swh-citation.yml)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-A zero-axiom, `Init`-only **Lean 4.15.0** formalization of universal Setoid categorical logic, constructive real analysis, algebraic topology, circuit and multiphysics synthesis, and verified silicon/RISC-V hardware compilers. Built without Mathlib or postulated laws across `113` canonical `.lean` files (`31,513` audited library constants + `18,218` hardware specification constants, `0` axioms).
+A zero-axiom, `Init`-only **Lean 4.15.0** formalization of universal Setoid categorical logic, constructive real analysis, algebraic topology, circuit and multiphysics synthesis, and verified silicon/RISC-V hardware compilers. Built without Mathlib or postulated laws across `113` canonical `.lean` files (`31,513` audited library constants + `18,218` hardware specification constants, `0` axioms) plus `2` optional `MetaM` tactic modules (`FieldLeanTactics`, emitting `0`-axiom kernel proofs).
 
 ## Quick Start
 
 `elan` selects `leanprover/lean4:v4.15.0` automatically from [`lean-toolchain`](lean-toolchain).
 
 ```bash
-# 1. Build all 113 Lean modules (-DwarningAsError=true) & audit zero axioms
+# 1. Build all 115 Lean modules (-DwarningAsError=true) & audit zero axioms
 ulimit -s unlimited
 lake build
 bash verification/scripts/verify_zero_axioms.sh
 bash verification/scripts/verify_zero_axioms.sh --specs
 
-# 2. Run static hygiene & 12-gate zero-postulation guards
+# 2. Run static hygiene, 12-gate zero-postulation & reproducible audit benchmarks
 python3 verification/scripts/sync_and_verify_extracts.py
 python3 verification/scripts/verify_bottom_up_zero_postulation.py --strict --strict-semantic
+python3 verification/benchmarks/run_audit_benchmarks.py
 
 # 3. Run companion Python & ngspice-39 empirical checks
 pytest
@@ -30,7 +31,7 @@ pytest
 
 ## Architecture (`FieldLean/`)
 
-All `113` formal modules live under [`FieldLean/`](FieldLean/) across `10` Lake libraries and are unified by [`FieldLean/All.lean`](FieldLean/All.lean) and audited by [`FieldLean/Audit/`](FieldLean/Audit/) (see [`FieldLean/README.md`](FieldLean/README.md) for Lake library targets and per-module auditing):
+All `113` canonical `Init`-only formal modules live under [`FieldLean/`](FieldLean/) across `10` Lake libraries unified by [`FieldLean/All.lean`](FieldLean/All.lean) and audited by [`FieldLean/Audit/`](FieldLean/Audit/), accompanied by `2` optional `MetaM` goal-reifying tactic modules under [`FieldLean/Tactics/`](FieldLean/Tactics/) (`FieldLeanTactics`, outside `FieldLeanCore` and `All.lean`; see [`FieldLean/README.md`](FieldLean/README.md)):
 
 | Domain | Path | Scope & Highlights |
 | :--- | :--- | :--- |

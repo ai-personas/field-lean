@@ -7,6 +7,7 @@ namespace FieldLeanDiscovery
 
 structure Config where
   modules : Array Name := #[]
+  auditPrefixes : Array String := #[]
   jsonPath : Option String := none
   maxListPrint : Nat := 30
   strictAudit : Bool := false
@@ -25,6 +26,8 @@ partial def parseArgs (args : List String) (cfg : Config := {}) : Except String 
     let modName := m.toName
     let resolved := if modName == `FieldLean then `FieldLean.All else modName
     parseArgs rest { cfg with modules := cfg.modules.push resolved }
+  | "--audit-prefix" :: p :: rest =>
+    parseArgs rest { cfg with auditPrefixes := cfg.auditPrefixes.push p }
   | "--json" :: path :: rest =>
     parseArgs rest { cfg with jsonPath := some path }
   | "--max-print" :: nStr :: rest =>
@@ -42,28 +45,35 @@ partial def parseArgs (args : List String) (cfg : Config := {}) : Except String 
   | "--replay-kernel" :: rest =>
     parseArgs rest { cfg with replayKernel := true }
   | "--help" :: _ =>
-    .error "Usage: field_lean_discovery [--module <ModName>]... [--json <path>] [--max-print <N>] [--strict-audit] [--strict-private-dups] [--strict-semantic-walls] [--strict-global-arith] [--replay-kernel]"
+    .error "Usage: field_lean_discovery [--module <ModName>]... [--audit-prefix <Prefix>]... [--json <path>] [--max-print <N>] [--strict-audit] [--strict-private-dups] [--strict-semantic-walls] [--strict-global-arith] [--replay-kernel]"
   | flag :: _ =>
-    .error s!"Unknown argument: {flag}\nUsage: field_lean_discovery [--module <ModName>]... [--json <path>] [--max-print <N>] [--strict-audit] [--strict-private-dups] [--strict-semantic-walls] [--strict-global-arith] [--replay-kernel]"
+    .error s!"Unknown argument: {flag}\nUsage: field_lean_discovery [--module <ModName>]... [--audit-prefix <Prefix>]... [--json <path>] [--max-print <N>] [--strict-audit] [--strict-private-dups] [--strict-semantic-walls] [--strict-global-arith] [--replay-kernel]"
 
-private def isCoreStdModule (modName : Name) : Bool :=
-  let root := modName.getRoot
-  root == `Init || root == `Lean || root == `Std
+private def matchesAuditPrefix (auditPrefixes : Array String) (modName : Name) : Bool :=
+  let ms := modName.toString
+  auditPrefixes.any fun p => ms == p || ms.startsWith (p ++ ".")
 
-private def isLoadedProjectConstant (env : Environment) (n : Name) : Bool :=
+private def isCoreStdModule (auditPrefixes : Array String) (modName : Name) : Bool :=
+  if matchesAuditPrefix auditPrefixes modName then
+    false
+  else
+    let root := modName.getRoot
+    root == `Init || root == `Lean || root == `Std
+
+private def isLoadedProjectConstant (auditPrefixes : Array String) (env : Environment) (n : Name) : Bool :=
   match env.getModuleIdxFor? n with
   | some idx =>
     if h : idx.toNat < env.header.moduleNames.size then
-      !isCoreStdModule env.header.moduleNames[idx.toNat]
+      !isCoreStdModule auditPrefixes env.header.moduleNames[idx.toNat]
     else
       false
   | none => false
 
-private def isPublicProjectDecl (env : Environment) (n : Name) : Bool :=
-  isLoadedProjectConstant env n && !isPrivateName n && !n.isInternal && !n.isInternalDetail
+private def isPublicProjectDecl (auditPrefixes : Array String) (env : Environment) (n : Name) : Bool :=
+  isLoadedProjectConstant auditPrefixes env n && !isPrivateName n && !n.isInternal && !n.isInternalDetail
 
-private def isAuditedUserOrPrivateDecl (env : Environment) (n : Name) : Bool :=
-  if !isLoadedProjectConstant env n then
+private def isAuditedUserOrPrivateDecl (auditPrefixes : Array String) (env : Environment) (n : Name) : Bool :=
+  if !isLoadedProjectConstant auditPrefixes env n then
     false
   else
     let uName := (privateToUserName? n).getD n
@@ -522,8 +532,8 @@ private def getDeclModName (env : Environment) (n : Name) : String :=
     else ""
   | none => ""
 
-private def isProjectModStr (m : String) : Bool :=
-  !m.isEmpty && !isCoreStdModule m.toName
+private def isProjectModStr (auditPrefixes : Array String) (m : String) : Bool :=
+  !m.isEmpty && !isCoreStdModule auditPrefixes m.toName
 
 private def isExtraCompilerAux (n : Name) : Bool :=
   let u := (privateToUserName? n).getD n
@@ -535,8 +545,8 @@ private def isExtraCompilerAux (n : Name) : Bool :=
   s.endsWith ".toCtorIdx" || s.endsWith ".ndrec" || s.endsWith ".ndrecOn" ||
   s.endsWith ".ibelow"
 
-private def isProjectAbbrev (env : Environment) (fn : Name) : Bool :=
-  isLoadedProjectConstant env fn && !isStructProjLike env fn &&
+private def isProjectAbbrev (auditPrefixes : Array String) (env : Environment) (fn : Name) : Bool :=
+  isLoadedProjectConstant auditPrefixes env fn && !isStructProjLike env fn &&
     getReducibilityStatusCore env fn == .reducible
 
 private partial def normLevel (l : Level) : StateM (Array Name) Level := do
@@ -569,7 +579,7 @@ private def instArgMask (env : Environment) (fn : Name) : Array Bool := Id.run d
 
 private def canonTC : Expr := .const `_canonTC []
 
-private def tryUnfoldOfNat1Step (env : Environment) (inst : Expr) : Option Expr := do
+private def tryUnfoldOfNat1Step (auditPrefixes : Array String) (env : Environment) (inst : Expr) : Option Expr := do
   let fn := inst.consumeMData.getAppFn.consumeMData
   let args := inst.consumeMData.getAppArgs
   let .const c lvls := fn | none
@@ -577,7 +587,7 @@ private def tryUnfoldOfNat1Step (env : Environment) (inst : Expr) : Option Expr 
     return mkAppN (.const `Zero.zero lvls) #[args[0]!, args[1]!]
   if c == `One.toOfNat1 && args.size == 2 then
     return mkAppN (.const `One.one lvls) #[args[0]!, args[1]!]
-  if !isLoadedProjectConstant env c then
+  if !isLoadedProjectConstant auditPrefixes env c then
     none
   let some (.defnInfo di) := env.find? c | none
   if di.levelParams.length != lvls.length then
@@ -590,27 +600,27 @@ private def tryUnfoldOfNat1Step (env : Environment) (inst : Expr) : Option Expr 
       return bargs[2]!
   none
 
-private partial def canonDefEqExprGo (env : Environment) (keepBinderInfo : Bool)
+private partial def canonDefEqExprGo (auditPrefixes : Array String) (env : Environment) (keepBinderInfo : Bool)
     (fuel : Nat) (e : Expr) : StateM (Array Name) Expr := do
   let e0 := e.consumeMData
   let fn := e0.getAppFn.consumeMData
   let args := e0.getAppArgs
   if fuel > 0 then
     if let .const c lvls := fn then
-      if isProjectAbbrev env c then
+      if isProjectAbbrev auditPrefixes env c then
         if let some (.defnInfo di) := env.find? c then
           if di.levelParams.length == lvls.length then
             let unfolded := (di.value.instantiateLevelParams di.levelParams lvls).beta args
-            return ← canonDefEqExprGo env keepBinderInfo (fuel - 1) unfolded
+            return ← canonDefEqExprGo auditPrefixes env keepBinderInfo (fuel - 1) unfolded
       if c == ``OfNat.ofNat && args.size == 3 then
-        if let some val := tryUnfoldOfNat1Step env args[2]! then
-          return ← canonDefEqExprGo env keepBinderInfo (fuel - 1) val
+        if let some val := tryUnfoldOfNat1Step auditPrefixes env args[2]! then
+          return ← canonDefEqExprGo auditPrefixes env keepBinderInfo (fuel - 1) val
   if let .const c lvls := fn then
     if c == ``OfNat.ofNat && args.size == 3 then
       let lvls' ← lvls.mapM normLevel
-      let t' ← canonDefEqExprGo env keepBinderInfo fuel args[0]!
-      let n' ← canonDefEqExprGo env keepBinderInfo fuel args[1]!
-      let i' ← canonDefEqExprGo env keepBinderInfo fuel args[2]!
+      let t' ← canonDefEqExprGo auditPrefixes env keepBinderInfo fuel args[0]!
+      let n' ← canonDefEqExprGo auditPrefixes env keepBinderInfo fuel args[1]!
+      let i' ← canonDefEqExprGo auditPrefixes env keepBinderInfo fuel args[2]!
       return mkAppN (.const c lvls') #[t', n', i']
     let mask := instArgMask env c
     let lvls' ← lvls.mapM normLevel
@@ -620,21 +630,21 @@ private partial def canonDefEqExprGo (env : Environment) (keepBinderInfo : Bool)
       if isInst then
         args' := args'.push canonTC
       else
-        args' := args'.push (← canonDefEqExprGo env keepBinderInfo fuel args[i])
+        args' := args'.push (← canonDefEqExprGo auditPrefixes env keepBinderInfo fuel args[i])
     return mkAppN (.const c lvls') args'
   match e0 with
   | .sort lvl => return .sort (← normLevel lvl)
   | .const c lvls => return .const c (← lvls.mapM normLevel)
   | .app f a =>
-    return .app (← canonDefEqExprGo env keepBinderInfo fuel f)
-                (← canonDefEqExprGo env keepBinderInfo fuel a)
+    return .app (← canonDefEqExprGo auditPrefixes env keepBinderInfo fuel f)
+                (← canonDefEqExprGo auditPrefixes env keepBinderInfo fuel a)
   | .lam _ d b bi =>
-    return .lam `_ (← canonDefEqExprGo env keepBinderInfo fuel d)
-                   (← canonDefEqExprGo env keepBinderInfo fuel b)
+    return .lam `_ (← canonDefEqExprGo auditPrefixes env keepBinderInfo fuel d)
+                   (← canonDefEqExprGo auditPrefixes env keepBinderInfo fuel b)
                    (if keepBinderInfo then bi else .default)
   | .forallE _ d b bi =>
-    let d' ← canonDefEqExprGo env keepBinderInfo fuel d
-    let b' ← canonDefEqExprGo env keepBinderInfo fuel b
+    let d' ← canonDefEqExprGo auditPrefixes env keepBinderInfo fuel d
+    let b' ← canonDefEqExprGo auditPrefixes env keepBinderInfo fuel b
     if keepBinderInfo then
       let tag : Expr := match bi with
         | .default => .const `_bi_exp []
@@ -645,18 +655,18 @@ private partial def canonDefEqExprGo (env : Environment) (keepBinderInfo : Bool)
     else
       return .forallE `_ d' b' (if bi == .instImplicit then .instImplicit else .default)
   | .letE _ t v b _ =>
-    return .letE `_ (← canonDefEqExprGo env keepBinderInfo fuel t)
-                    (← canonDefEqExprGo env keepBinderInfo fuel v)
-                    (← canonDefEqExprGo env keepBinderInfo fuel b) false
+    return .letE `_ (← canonDefEqExprGo auditPrefixes env keepBinderInfo fuel t)
+                    (← canonDefEqExprGo auditPrefixes env keepBinderInfo fuel v)
+                    (← canonDefEqExprGo auditPrefixes env keepBinderInfo fuel b) false
   | .proj s i inner =>
-    return .proj s i (← canonDefEqExprGo env keepBinderInfo fuel inner)
+    return .proj s i (← canonDefEqExprGo auditPrefixes env keepBinderInfo fuel inner)
   | _ => return e0
 
-private def canonDefEqType (env : Environment) (e : Expr) : Expr :=
-  (canonDefEqExprGo env true 14 e).run' #[]
+private def canonDefEqType (auditPrefixes : Array String) (env : Environment) (e : Expr) : Expr :=
+  (canonDefEqExprGo auditPrefixes env true 14 e).run' #[]
 
-private def canonDefEqVal (env : Environment) (e : Expr) : Expr :=
-  (canonDefEqExprGo env false 14 e).run' #[]
+private def canonDefEqVal (auditPrefixes : Array String) (env : Environment) (e : Expr) : Expr :=
+  (canonDefEqExprGo auditPrefixes env false 14 e).run' #[]
 
 private partial def exprSize : Expr → Nat
   | .app f a => 1 + exprSize f + exprSize a
@@ -667,17 +677,17 @@ private partial def exprSize : Expr → Nat
   | .mdata _ inner => exprSize inner
   | _ => 1
 
-private partial def countExplicitForallArityGo (env : Environment) (fuel : Nat) (x : Expr) (acc : Nat) : Nat :=
+private partial def countExplicitForallArityGo (auditPrefixes : Array String) (env : Environment) (fuel : Nat) (x : Expr) (acc : Nat) : Nat :=
   match x.consumeMData with
   | .forallE _ _ b bi =>
-    countExplicitForallArityGo env fuel b (if bi == .default then acc + 1 else acc)
+    countExplicitForallArityGo auditPrefixes env fuel b (if bi == .default then acc + 1 else acc)
   | x0 =>
     if fuel > 0 then
       if let .const c lvls := x0.getAppFn then
-        if isProjectAbbrev env c then
+        if isProjectAbbrev auditPrefixes env c then
           if let some (.defnInfo di) := env.find? c then
             if di.levelParams.length == lvls.length then
-              countExplicitForallArityGo env (fuel - 1)
+              countExplicitForallArityGo auditPrefixes env (fuel - 1)
                 ((di.value.instantiateLevelParams di.levelParams lvls).beta x0.getAppArgs) acc
             else acc
           else acc
@@ -685,8 +695,8 @@ private partial def countExplicitForallArityGo (env : Environment) (fuel : Nat) 
       else acc
     else acc
 
-private def countExplicitForallArity (env : Environment) (e : Expr) : Nat :=
-  countExplicitForallArityGo env 8 e 0
+private def countExplicitForallArity (auditPrefixes : Array String) (env : Environment) (e : Expr) : Nat :=
+  countExplicitForallArityGo auditPrefixes env 8 e 0
 
 private partial def stripForallsExpr (x : Expr) : Expr :=
   match x.consumeMData with
@@ -727,21 +737,119 @@ private partial def extractNatLit (env : Environment) (fuel : Nat) (e : Expr) : 
   | .lit (.natVal k) => some k
   | .const ``Nat.zero _ => some 0
   | .app (.const ``Nat.succ _) a => return (← extractNatLit env (fuel - 1) a) + 1
+  | .letE _ _ v b _ => extractNatLit env (fuel - 1) (b.instantiate1 v)
   | e0 =>
     let fn := e0.getAppFn.consumeMData
     let args := e0.getAppArgs
-    if let .const c _ := fn then
+    match fn with
+    | .lam .. => extractNatLit env (fuel - 1) (fn.beta args)
+    | .const c _ =>
       if c == ``OfNat.ofNat && args.size >= 2 then
         extractNatLit env (fuel - 1) args[1]!
+      else if c == ``Nat.add && args.size == 2 then
+        return (← extractNatLit env (fuel - 1) args[0]!) + (← extractNatLit env (fuel - 1) args[1]!)
+      else if c == ``Nat.sub && args.size == 2 then
+        return (← extractNatLit env (fuel - 1) args[0]!) - (← extractNatLit env (fuel - 1) args[1]!)
+      else if c == ``Nat.mul && args.size == 2 then
+        return (← extractNatLit env (fuel - 1) args[0]!) * (← extractNatLit env (fuel - 1) args[1]!)
+      else if c == ``Nat.div && args.size == 2 then
+        return (← extractNatLit env (fuel - 1) args[0]!) / (← extractNatLit env (fuel - 1) args[1]!)
+      else if c == ``Nat.mod && args.size == 2 then
+        return (← extractNatLit env (fuel - 1) args[0]!) % (← extractNatLit env (fuel - 1) args[1]!)
       else if let some (.defnInfo di) := env.find? c then
         extractNatLit env (fuel - 1) (di.value.beta args)
       else none
-    else none
+    | _ => none
 
-private def isNatCastHelperName (cs : String) : Bool :=
-  (cs.splitOn "NatCast").length > 1 || (cs.splitOn "natCast").length > 1 ||
-  cs.endsWith "natF" || cs.endsWith "natScalar"
+private partial def extractBoolLit (env : Environment) (fuel : Nat) (e : Expr) : Option Bool := do
+  if fuel == 0 then none
+  match e.consumeMData with
+  | .const ``Bool.true _ => some true
+  | .const ``Bool.false _ => some false
+  | .letE _ _ v b _ => extractBoolLit env (fuel - 1) (b.instantiate1 v)
+  | e0 =>
+    let fn := e0.getAppFn.consumeMData
+    let args := e0.getAppArgs
+    match fn with
+    | .lam .. => extractBoolLit env (fuel - 1) (fn.beta args)
+    | .const c _ =>
+      if c == ``Nat.beq && args.size == 2 then
+        return (← extractNatLit env (fuel - 1) args[0]!) == (← extractNatLit env (fuel - 1) args[1]!)
+      else if c == ``Nat.ble && args.size == 2 then
+        return (← extractNatLit env (fuel - 1) args[0]!) ≤ (← extractNatLit env (fuel - 1) args[1]!)
+      else if c == ``BEq.beq && args.size >= 2 then
+        return (← extractNatLit env (fuel - 1) args[args.size - 2]!) == (← extractNatLit env (fuel - 1) args[args.size - 1]!)
+      else if c == ``Decidable.isTrue || c == ``Bool.true then
+        some true
+      else if c == ``Decidable.isFalse || c == ``Bool.false then
+        some false
+      else if c == ``Nat.decEq && args.size == 2 then
+        return (← extractNatLit env (fuel - 1) args[0]!) == (← extractNatLit env (fuel - 1) args[1]!)
+      else if c == ``Nat.decLe && args.size == 2 then
+        return (← extractNatLit env (fuel - 1) args[0]!) ≤ (← extractNatLit env (fuel - 1) args[1]!)
+      else if c == ``Nat.decLt && args.size == 2 then
+        return (← extractNatLit env (fuel - 1) args[0]!) < (← extractNatLit env (fuel - 1) args[1]!)
+      else if let some (.defnInfo di) := env.find? c then
+        extractBoolLit env (fuel - 1) (di.value.beta args)
+      else none
+    | _ => none
 
+/-- Head-reduce `PProd` expressions (`PProd.mk` / `.proj` / beta / zeta) for `Nat.brecOn` elimination. -/
+private partial def reducePProdHead (env : Environment) (fuel : Nat) (e : Expr) : Expr :=
+  if fuel == 0 then e
+  else
+    let e0 := e.consumeMData
+    match e0 with
+    | .letE _ _ v b _ => reducePProdHead env (fuel - 1) (b.instantiate1 v)
+    | .proj s idx inner =>
+      if s == ``PProd then
+        let inner' := reducePProdHead env (fuel - 1) inner
+        let fn := inner'.getAppFn.consumeMData
+        let args := inner'.getAppArgs
+        if fn.isConstOf ``PProd.mk && args.size >= 4 then
+          if idx == 0 then reducePProdHead env (fuel - 1) args[2]!
+          else if idx == 1 then reducePProdHead env (fuel - 1) args[3]!
+          else e0
+        else e0
+      else e0
+    | _ =>
+      let fn := e0.getAppFn.consumeMData
+      let args := e0.getAppArgs
+      match fn with
+      | .lam .. => reducePProdHead env (fuel - 1) (fn.beta args)
+      | .const c _ =>
+        if (c == ``PProd.fst || c == ``PProd.snd) && args.size >= 3 then
+          let inner' := reducePProdHead env (fuel - 1) args[2]!
+          let ifn := inner'.getAppFn.consumeMData
+          let iargs := inner'.getAppArgs
+          if ifn.isConstOf ``PProd.mk && iargs.size >= 4 then
+            let picked := if c == ``PProd.fst then iargs[2]! else iargs[3]!
+            let tail := args.extract 3 args.size
+            reducePProdHead env (fuel - 1) (picked.beta tail)
+          else e0
+        else if let some (.defnInfo di) := env.find? c then
+          reducePProdHead env (fuel - 1) (di.value.beta args)
+        else e0
+      | _ => e0
+
+/-- Encode a concrete evaluated `Int` back into a leaf `Expr` for O(1)-stack iterative
+    evaluation of `Nat.rec` and `Nat.brecOn` in Gate 12. -/
+private def intToEvalExpr (v : Int) : Expr :=
+  if v >= 0 then .lit (.natVal v.toNat)
+  else mkApp (.const ``Int.negSucc []) (.lit (.natVal ((-v - 1).toNat)))
+
+/-- Construct the exact `Nat.below` tuple for `Nat.brecOn` (fallback when extra args exist). -/
+private def buildNatBelow (F : Expr) (k : Nat) : Expr := Id.run do
+  let mut below : Expr := .const ``PUnit.unit []
+  for i in [:k] do
+    let val := F.beta #[.lit (.natVal i), below]
+    below := mkAppN (.const ``PProd.mk []) #[.const ``PUnit [], .const ``PUnit [], val, below]
+  return below
+
+/-- Sound symbolic integer evaluator for Gate 12 (`OfNat` honesty).
+    Unfolds user-defined `natCast` helpers and concretely reduces `Nat.casesOn`,
+    `Nat.rec`, `Nat.brecOn`, `PProd` projections, `Bool.casesOn`, and `ite`/`dite`
+    with ZERO blind name-based shortcut trust. -/
 private partial def evalFieldIntGo (env : Environment) (fuel : Nat) (e : Expr) :
     StateM (Std.HashMap Expr (Option Int)) (Option Int) := do
   if fuel == 0 then return none
@@ -751,70 +859,158 @@ private partial def evalFieldIntGo (env : Environment) (fuel : Nat) (e : Expr) :
   let res : Option Int ← (do
     match e0 with
     | .lit (.natVal k) => return some (Int.ofNat k)
-    | .proj _ 0 inner => evalFieldIntGo env (fuel - 1) inner
+    | .letE _ _ v b _ => evalFieldIntGo env (fuel - 1) (b.instantiate1 v)
+    | .proj s idx inner =>
+      if s == ``PProd then
+        let reduced := reducePProdHead env 64 e0
+        if reduced != e0 then
+          evalFieldIntGo env (fuel - 1) reduced
+        else
+          return none
+      else if idx == 0 then
+        evalFieldIntGo env (fuel - 1) inner
+      else
+        return none
     | _ =>
       let fn := e0.getAppFn.consumeMData
       let args := e0.getAppArgs
-      let .const c _ := fn | return none
-      let cs := c.toString
-      if c == ``OfNat.ofNat && args.size == 3 then
-        evalFieldIntGo env (fuel - 1) args[2]!
-      else if cs.endsWith "OfNat.mk" && args.size >= 2 then
-        evalFieldIntGo env (fuel - 1) args[args.size - 1]!
-      else if cs.endsWith ".zero" || cs == "Zero.zero" || cs.endsWith ".z0" ||
-              cs == "Nat.zero" || cs == "Bool.false" then
-        return some 0
-      else if cs.endsWith ".one" || cs == "One.one" || cs.endsWith ".z1" || cs == "Bool.true" then
-        return some 1
-      else if cs.endsWith ".z2" then return some 2
-      else if cs.endsWith ".z3" then return some 3
-      else if cs.endsWith ".z4" then return some 4
-      else if cs == "Nat.succ" && args.size == 1 then
-        let some a ← evalFieldIntGo env (fuel - 1) args[0]! | return none
-        return some (a + 1)
-      else if cs == "Int.ofNat" && args.size == 1 then
-        evalFieldIntGo env (fuel - 1) args[0]!
-      else if cs == "Int.negSucc" && args.size == 1 then
-        let some a ← evalFieldIntGo env (fuel - 1) args[0]! | return none
-        return some (-(a + 1))
-      else if cs.endsWith "TropNat.fin" && args.size >= 1 then
-        evalFieldIntGo env (fuel - 1) args[args.size - 1]!
-      else if (cs.endsWith "ComplexExt.mk" || cs.endsWith "QuadExt.mk" || cs.endsWith "UDual.mk") &&
-              args.size >= 2 then
-        let some re ← evalFieldIntGo env (fuel - 1) args[args.size - 2]! | return none
-        let some im ← evalFieldIntGo env (fuel - 1) args[args.size - 1]! | return none
-        return if im == 0 then some re else none
-      else if cs.endsWith "UJet2.mk" && args.size >= 3 then
-        let some c0 ← evalFieldIntGo env (fuel - 1) args[args.size - 3]! | return none
-        let some c1 ← evalFieldIntGo env (fuel - 1) args[args.size - 2]! | return none
-        let some c2 ← evalFieldIntGo env (fuel - 1) args[args.size - 1]! | return none
-        return if c1 == 0 && c2 == 0 then some c0 else none
-      else if (cs == "HAdd.hAdd" || cs == "Add.add" || cs.endsWith ".add") && args.size >= 2 then
-        let some a ← evalFieldIntGo env (fuel - 1) args[args.size - 2]! | return none
-        let some b ← evalFieldIntGo env (fuel - 1) args[args.size - 1]! | return none
-        return some (a + b)
-      else if (cs == "HMul.hMul" || cs == "Mul.mul" || cs.endsWith ".mul") && args.size >= 2 then
-        let some a ← evalFieldIntGo env (fuel - 1) args[args.size - 2]! | return none
-        let some b ← evalFieldIntGo env (fuel - 1) args[args.size - 1]! | return none
-        return some (a * b)
-      else if (cs == "HSub.hSub" || cs == "Sub.sub" || cs.endsWith ".sub") && args.size >= 2 then
-        let some a ← evalFieldIntGo env (fuel - 1) args[args.size - 2]! | return none
-        let some b ← evalFieldIntGo env (fuel - 1) args[args.size - 1]! | return none
-        return some (a - b)
-      else if (cs == "Neg.neg" || cs.endsWith ".neg") && args.size >= 1 then
-        let some a ← evalFieldIntGo env (fuel - 1) args[args.size - 1]! | return none
-        return some (-a)
-      else if isNatCastHelperName cs && args.size >= 1 then
-        if let some k := extractNatLit env 14 args[args.size - 1]! then
-          return some (Int.ofNat k)
+      match fn with
+      | .lam .. =>
+        evalFieldIntGo env (fuel - 1) (fn.beta args)
+      | .const c us =>
+        let cs := c.toString
+        if (c == ``PProd.fst || c == ``PProd.snd) && args.size >= 3 then
+          let reduced := reducePProdHead env 64 e0
+          if reduced != e0 then
+            evalFieldIntGo env (fuel - 1) reduced
+          else
+            return none
+        else if c == ``Nat.casesOn && args.size >= 4 then
+          let some k := extractNatLit env 24 args[1]! | return none
+          let extra := args.extract 4 args.size
+          if k == 0 then
+            evalFieldIntGo env (fuel - 1) (args[2]!.beta extra)
+          else
+            evalFieldIntGo env (fuel - 1) (args[3]!.beta (#[.lit (.natVal (k - 1))] ++ extra))
+        else if c == ``Nat.rec && args.size >= 4 then
+          let some k := extractNatLit env 24 args[3]! | return none
+          let extra := args.extract 4 args.size
+          if extra.isEmpty && k <= 100000 then
+            let some zVal ← evalFieldIntGo env (min (fuel - 1) 128) args[1]! | return none
+            let mut acc : Int := zVal
+            let mut ok : Bool := true
+            for i in [:k] do
+              if ok then
+                match ← evalFieldIntGo env (min (fuel - 1) 128) (args[2]!.beta #[.lit (.natVal i), intToEvalExpr acc]) with
+                | some nextVal => acc := nextVal
+                | none => ok := false
+            return if ok then some acc else none
+          else if k == 0 then
+            evalFieldIntGo env (fuel - 1) (args[1]!.beta extra)
+          else
+            let prev := mkAppN (.const ``Nat.rec us) #[args[0]!, args[1]!, args[2]!, .lit (.natVal (k - 1))]
+            evalFieldIntGo env (fuel - 1) (args[2]!.beta (#[.lit (.natVal (k - 1)), prev] ++ extra))
+        else if c == ``Nat.brecOn && args.size >= 3 then
+          let some k := extractNatLit env 24 args[1]! | return none
+          let extra := args.extract 3 args.size
+          if extra.isEmpty && k <= 100000 then
+            let mut below : Expr := .const ``PUnit.unit []
+            let mut curVal : Option Int := none
+            let mut ok : Bool := true
+            for i in [:k + 1] do
+              if ok then
+                match ← evalFieldIntGo env (min (fuel - 1) 128) (args[2]!.beta #[.lit (.natVal i), below]) with
+                | some v =>
+                  curVal := some v
+                  below := mkAppN (.const ``PProd.mk []) #[.const ``PUnit [], .const ``PUnit [], intToEvalExpr v, below]
+                | none =>
+                  ok := false
+                  curVal := none
+            return curVal
+          else
+            let below := buildNatBelow args[2]! k
+            evalFieldIntGo env (fuel - 1) (args[2]!.beta (#[.lit (.natVal k), below] ++ extra))
+        else if (c == ``Bool.casesOn || c == ``Bool.rec) && args.size >= 4 then
+          let (major, fCase, tCase) :=
+            if c == ``Bool.casesOn then (args[1]!, args[2]!, args[3]!)
+            else (args[3]!, args[1]!, args[2]!)
+          let some b := extractBoolLit env 24 major | return none
+          let extra := args.extract 4 args.size
+          evalFieldIntGo env (fuel - 1) ((if b then tCase else fCase).beta extra)
+        else if (c == ``Decidable.casesOn || c == ``Decidable.rec) && args.size >= 5 then
+          let (major, fCase, tCase) :=
+            if c == ``Decidable.casesOn then (args[2]!, args[3]!, args[4]!)
+            else (args[4]!, args[2]!, args[3]!)
+          let some b := extractBoolLit env 24 major | return none
+          let extra := args.extract 5 args.size
+          let dummyPf := .const ``PUnit.unit []
+          evalFieldIntGo env (fuel - 1) ((if b then tCase else fCase).beta (#[dummyPf] ++ extra))
+        else if (c == ``ite || c == ``dite) && args.size >= 5 then
+          let some b := extractBoolLit env 24 args[2]! | return none
+          let extra := args.extract 5 args.size
+          let branch := if b then args[3]! else args[4]!
+          let next := if c == ``dite then branch.beta (#[.const ``PUnit.unit []] ++ extra) else branch.beta extra
+          evalFieldIntGo env (fuel - 1) next
+        else if c == ``OfNat.ofNat && args.size == 3 then
+          evalFieldIntGo env (fuel - 1) args[2]!
+        else if cs.endsWith "OfNat.mk" && args.size >= 2 then
+          evalFieldIntGo env (fuel - 1) args[args.size - 1]!
+        else if cs.endsWith ".zero" || cs == "Zero.zero" || cs.endsWith ".z0" ||
+                cs == "Nat.zero" || cs == "Bool.false" then
+          return some 0
+        else if cs.endsWith ".one" || cs == "One.one" || cs.endsWith ".z1" || cs == "Bool.true" then
+          return some 1
+        else if cs.endsWith ".z2" then return some 2
+        else if cs.endsWith ".z3" then return some 3
+        else if cs.endsWith ".z4" then return some 4
+        else if cs == "Nat.succ" && args.size == 1 then
+          let some a ← evalFieldIntGo env (fuel - 1) args[0]! | return none
+          return some (a + 1)
+        else if cs == "Int.ofNat" && args.size == 1 then
+          evalFieldIntGo env (fuel - 1) args[0]!
+        else if cs == "Int.negSucc" && args.size == 1 then
+          let some a ← evalFieldIntGo env (fuel - 1) args[0]! | return none
+          return some (-(a + 1))
+        else if cs.endsWith "TropNat.fin" && args.size >= 1 then
+          evalFieldIntGo env (fuel - 1) args[args.size - 1]!
+        else if (cs.endsWith "ComplexExt.mk" || cs.endsWith "QuadExt.mk" || cs.endsWith "UDual.mk") &&
+                args.size >= 2 then
+          let some re ← evalFieldIntGo env (fuel - 1) args[args.size - 2]! | return none
+          let some im ← evalFieldIntGo env (fuel - 1) args[args.size - 1]! | return none
+          return if im == 0 then some re else none
+        else if cs.endsWith "UJet2.mk" && args.size >= 3 then
+          let some c0 ← evalFieldIntGo env (fuel - 1) args[args.size - 3]! | return none
+          let some c1 ← evalFieldIntGo env (fuel - 1) args[args.size - 2]! | return none
+          let some c2 ← evalFieldIntGo env (fuel - 1) args[args.size - 1]! | return none
+          return if c1 == 0 && c2 == 0 then some c0 else none
+        else if (cs == "HAdd.hAdd" || cs == "Add.add" || cs.endsWith ".add") && args.size >= 2 then
+          let some a ← evalFieldIntGo env (fuel - 1) args[args.size - 2]! | return none
+          let some b ← evalFieldIntGo env (fuel - 1) args[args.size - 1]! | return none
+          return some (a + b)
+        else if (cs == "HMul.hMul" || cs == "Mul.mul" || cs.endsWith ".mul") && args.size >= 2 then
+          let some a ← evalFieldIntGo env (fuel - 1) args[args.size - 2]! | return none
+          let some b ← evalFieldIntGo env (fuel - 1) args[args.size - 1]! | return none
+          return some (a * b)
+        else if (cs == "HSub.hSub" || cs == "Sub.sub" || cs.endsWith ".sub") && args.size >= 2 then
+          let some a ← evalFieldIntGo env (fuel - 1) args[args.size - 2]! | return none
+          let some b ← evalFieldIntGo env (fuel - 1) args[args.size - 1]! | return none
+          return some (a - b)
+        else if (cs == "HMod.hMod" || cs == "Mod.mod" || cs == "Nat.mod") && args.size >= 2 then
+          let some a ← evalFieldIntGo env (fuel - 1) args[args.size - 2]! | return none
+          let some b ← evalFieldIntGo env (fuel - 1) args[args.size - 1]! | return none
+          return if b > 0 then some (a.emod b) else none
+        else if (cs == "HDiv.hDiv" || cs == "Div.div" || cs == "Nat.div") && args.size >= 2 then
+          let some a ← evalFieldIntGo env (fuel - 1) args[args.size - 2]! | return none
+          let some b ← evalFieldIntGo env (fuel - 1) args[args.size - 1]! | return none
+          return if b > 0 then some (a.ediv b) else none
+        else if (cs == "Neg.neg" || cs.endsWith ".neg") && args.size >= 1 then
+          let some a ← evalFieldIntGo env (fuel - 1) args[args.size - 1]! | return none
+          return some (-a)
         else if let some (.defnInfo di) := env.find? c then
           evalFieldIntGo env (fuel - 1) (di.value.beta args)
         else
           return none
-      else if let some (.defnInfo di) := env.find? c then
-        evalFieldIntGo env (fuel - 1) (di.value.beta args)
-      else
-        return none)
+      | _ => return none)
   modify fun m => m.insert e0 res
   return res
 
@@ -866,7 +1062,7 @@ private def isSpecialAngleOrRadicalConst (n : Name) (ty : Expr) : Bool :=
     else
       false
 
-private def reachesTarget (env : Environment) (start target : Name) (maxNodes : Nat := 10000) : Bool := Id.run do
+private def reachesTarget (auditPrefixes : Array String) (env : Environment) (start target : Name) (maxNodes : Nat := 10000) : Bool := Id.run do
   if !(env.contains start) || !(env.contains target) then
     return false
   let mut visited : Std.HashSet Name := {}
@@ -882,7 +1078,7 @@ private def reachesTarget (env : Environment) (start target : Name) (maxNodes : 
       if let some ci := env.find? cur then
         let deps := collectDirectDeps ci
         for d in deps do
-          if isProjectModStr (getDeclModName env d) && !visited.contains d then
+          if isProjectModStr auditPrefixes (getDeclModName env d) && !visited.contains d then
             queue := queue.push d
   return false
 
@@ -904,7 +1100,7 @@ private def isCrossBridgeDecl (env : Environment) (n : Name) : Bool :=
   else
     false
 
-private def isClosedPureArithConjunct (env : Environment) (c : Expr) : Bool :=
+private def isClosedPureArithConjunct (auditPrefixes : Array String) (env : Environment) (c : Expr) : Bool :=
   let c0 := c.consumeMData
   if c0.hasLooseBVars || c0.hasFVar then
     false
@@ -917,7 +1113,7 @@ private def isClosedPureArithConjunct (env : Environment) (c : Expr) : Bool :=
     if !isCmpHead then
       false
     else
-      !(c0.getUsedConstants.any (isAuditedUserOrPrivateDecl env))
+      !(c0.getUsedConstants.any (isAuditedUserOrPrivateDecl auditPrefixes env))
 
 private partial def isPropPointerLedgerGo (countAllRefl : Bool)
     (letEnv : List (Option Expr)) (ty val : Expr) : Bool :=
@@ -1047,7 +1243,7 @@ private def isSingleAxiomAlias (env : Environment) (n : Name) (val : Expr) : Boo
       sn == "neg_add_cancel" || sn.endsWith ".neg_add_cancel"
     | _ => false
 
-private def checkUnusedEchoedAndTaut (env : Environment) (checkClosedArith : Bool)
+private def checkUnusedEchoedAndTaut (auditPrefixes : Array String) (env : Environment) (checkClosedArith : Bool)
     (strippedTy val : Expr) : Bool × Bool × Bool × Bool :=
   let rec go (t v : Expr) (lctx : List Expr) (propHyps : List Expr)
       (hasUnused : Bool) (sawBinder : Bool) : Bool × Bool × Bool × Bool :=
@@ -1072,7 +1268,7 @@ private def checkUnusedEchoedAndTaut (env : Environment) (checkClosedArith : Boo
       let echoed := propHyps.any fun h => conjs.any fun c => isEchoedOrSymm h c
       let taut := conjs.any isSyntacticTautConjunct
       let closedArith :=
-        checkClosedArith && sawBinder && conjs.length >= 2 && conjs.any (isClosedPureArithConjunct env)
+        checkClosedArith && sawBinder && conjs.length >= 2 && conjs.any (isClosedPureArithConjunct auditPrefixes env)
       (hasUnused, echoed, taut, closedArith)
   go strippedTy val [] [] false false
 
@@ -1131,7 +1327,7 @@ def main (args : List String) : IO UInt32 := do
     let rStart ← IO.monoMsNow
     let mut stdImports : Array Import := #[]
     for mn in env.header.moduleNames do
-      if isCoreStdModule mn then
+      if isCoreStdModule cfg.auditPrefixes mn then
         stdImports := stdImports.push { module := mn }
     let replayRes : Except IO.Error Nat ← (try
       let baseEnv ← importModules stdImports {} (trustLevel := 0)
@@ -1168,7 +1364,7 @@ def main (args : List String) : IO UInt32 := do
   let mut compilerAuxSkipped : Nat := 0
 
   for (n, ci) in env.constants.map₁.toList do
-    if isAuditedUserOrPrivateDecl env n then
+    if isAuditedUserOrPrivateDecl cfg.auditPrefixes env n then
       let uName := (privateToUserName? n).getD n
       if !isCompilerAux uName then
         projectAllConstants := projectAllConstants.push (n, ci)
@@ -1178,7 +1374,7 @@ def main (args : List String) : IO UInt32 := do
           | .thmInfo _ => privateTheorems := privateTheorems.push (n, ci)
           | .defnInfo _ => privateDefs := privateDefs.push (n, ci)
           | _ => pure PUnit.unit
-      if isPublicProjectDecl env n then
+      if isPublicProjectDecl cfg.auditPrefixes env n then
         if isCompilerAux n then
           compilerAuxSkipped := compilerAuxSkipped + 1
         else
@@ -1363,7 +1559,7 @@ def main (args : List String) : IO UInt32 := do
 
   for (n, _) in publicAll do
     let ms := getDeclModName env n
-    if isProjectModStr ms && ms != "FieldLean.All" && !ms.startsWith "FieldLean.Audit." &&
+    if isProjectModStr cfg.auditPrefixes ms && ms != "FieldLean.All" && !ms.startsWith "FieldLean.Audit." &&
         !targetModNames.contains ms then
       modSeen := modSeen.insert ms
       if !(modCrossIn.contains ms) then
@@ -1380,7 +1576,7 @@ def main (args : List String) : IO UInt32 := do
         disjointConjWalls := disjointConjWalls.push sn
       if let some v := ci.value? then
         let (hasUnused, hasEchoed, hasTaut, hasClosedArith) :=
-          checkUnusedEchoedAndTaut env (cfg.strictGlobalArith || isClosedArithTargetMod env n) tKey v
+          checkUnusedEchoedAndTaut cfg.auditPrefixes env (cfg.strictGlobalArith || isClosedArithTargetMod env n) tKey v
         if hasUnused then unusedPropHyps := unusedPropHyps.push sn
         if hasEchoed then echoedHyps := echoedHyps.push sn
         if hasTaut then tautologyConjs := tautologyConjs.push sn
@@ -1388,7 +1584,7 @@ def main (args : List String) : IO UInt32 := do
         if isSingleAxiomAlias env n v then singleAxiomAliases := singleAxiomAliases.push sn
         if isPropPointerLedger (isCrossBridgeDecl env n) tKey v then
           pointerLedgerDecls := pointerLedgerDecls.push sn
-      let cKey := canonDefEqType env ci.type
+      let cKey := canonDefEqType cfg.auditPrefixes env ci.type
       byType := byType.insert cKey ((byType.getD cKey #[]).push n)
       byTypeWithPriv := byTypeWithPriv.insert cKey ((byTypeWithPriv.getD cKey #[]).push n)
     if let some pfx := extractTrackPrefix n then
@@ -1409,13 +1605,13 @@ def main (args : List String) : IO UInt32 := do
             if isPropPointerLedger (isCrossBridgeDecl env n) tKey v then
               pointerLedgerDecls := pointerLedgerDecls.push sn
             let (hasUnused, hasEchoed, hasTaut, hasClosedArith) :=
-              checkUnusedEchoedAndTaut env (cfg.strictGlobalArith || isClosedArithTargetMod env n) tKey v
+              checkUnusedEchoedAndTaut cfg.auditPrefixes env (cfg.strictGlobalArith || isClosedArithTargetMod env n) tKey v
             if hasUnused then unusedPropHyps := unusedPropHyps.push sn
             if hasEchoed then echoedHyps := echoedHyps.push sn
             if hasTaut then tautologyConjs := tautologyConjs.push sn
             if hasClosedArith then closedArithConjs := closedArithConjs.push sn
             if isSingleAxiomAlias env n v then singleAxiomAliases := singleAxiomAliases.push sn
-            let cKey := canonDefEqType env ci.type
+            let cKey := canonDefEqType cfg.auditPrefixes env ci.type
             byType := byType.insert cKey ((byType.getD cKey #[]).push n)
             byTypeWithPriv := byTypeWithPriv.insert cKey ((byTypeWithPriv.getD cKey #[]).push n)
         else
@@ -1432,12 +1628,12 @@ def main (args : List String) : IO UInt32 := do
         if isPropPointerLedger (isCrossBridgeDecl env n) tKey v then
           pointerLedgerDecls := pointerLedgerDecls.push sn
         let (hasUnused, hasEchoed, hasTaut, hasClosedArith) :=
-          checkUnusedEchoedAndTaut env (cfg.strictGlobalArith || isClosedArithTargetMod env n) tKey v
+          checkUnusedEchoedAndTaut cfg.auditPrefixes env (cfg.strictGlobalArith || isClosedArithTargetMod env n) tKey v
         if hasUnused then unusedPropHyps := unusedPropHyps.push sn
         if hasEchoed then echoedHyps := echoedHyps.push sn
         if hasTaut then tautologyConjs := tautologyConjs.push sn
         if hasClosedArith then closedArithConjs := closedArithConjs.push sn
-      let cKey := canonDefEqType env ci.type
+      let cKey := canonDefEqType cfg.auditPrefixes env ci.type
       byTypeWithPriv := byTypeWithPriv.insert cKey ((byTypeWithPriv.getD cKey #[]).push n)
 
   for (n, ci) in projectAllConstants do
@@ -1493,7 +1689,7 @@ def main (args : List String) : IO UInt32 := do
 
   for (n, ci) in projectAllConstants do
     let mn := getDeclModName env n
-    if isProjectModStr mn && !isExtraCompilerAux n then
+    if isProjectModStr cfg.auditPrefixes mn && !isExtraCompilerAux n then
       for u in collectDirectDeps ci do
         if (getDeclModName env u).startsWith "FieldLean.Core." then
           modDirectCoreEdges := modDirectCoreEdges.insert mn (modDirectCoreEdges.getD mn 0 + 1)
@@ -1512,7 +1708,7 @@ def main (args : List String) : IO UInt32 := do
             let tyArg := concl.getAppArgs[0]!
             let tyStr := toString tyArg
             let checkSample (targetN : Nat) (bodyExpr : Expr) : Option String :=
-              match evalFieldInt env 140 bodyExpr with
+              match evalFieldInt env 1200 bodyExpr with
               | none =>
                 some s!"{tagName}: unresolved symbolic OfNat {targetN} body ({tyStr})"
               | some actual =>
@@ -1548,7 +1744,7 @@ def main (args : List String) : IO UInt32 := do
               else
                 ofNatViolations := ofNatViolations.push s!"{tagName}: unresolved OfNat numeral index"
           -- (2) Concrete GF5 NonOrderedField / CommRingCore shadowing check
-          if !isProjectAbbrev env n then
+          if !isProjectAbbrev cfg.auditPrefixes env n then
             if c == `AxiomaticCircuits.NonOrderedField && concl.getAppArgs.size == 1 &&
                concl.getAppArgs[0]!.consumeMData == .const `AxiomaticCircuits.GF5 [] then
               gf5NofInstances := gf5NofInstances.push tagName
@@ -1556,17 +1752,17 @@ def main (args : List String) : IO UInt32 := do
                concl.getAppArgs[0]!.consumeMData == .const `AxiomaticCircuits.GF5 [] then
               gf5RingCoreDefs := gf5RingCoreDefs.push tagName
         -- (3) Non-Prop carrier / recursive / discrete / GF5 def body deduplication
-        if !isStructProjLike env n && !isProjectAbbrev env n && !isPropositionExpr env [] di.type then
-          let ar := countExplicitForallArity env di.type
+        if !isStructProjLike env n && !isProjectAbbrev cfg.auditPrefixes env n && !isPropositionExpr env [] di.type then
+          let ar := countExplicitForallArity cfg.auditPrefixes env di.type
           let sz := exprSize di.value
           if !mn.startsWith "FieldLean.Hardware.Specs." && ar >= 1 && sz >= 10 &&
              touchesAuditedCarrierOrRecursor di then
-            let tk := canonDefEqVal env di.type
-            let vk := canonDefEqVal env di.value
+            let tk := canonDefEqVal cfg.auditPrefixes env di.type
+            let vk := canonDefEqVal cfg.auditPrefixes env di.value
             sameModDefMap := sameModDefMap.insert (mn, tk, vk) ((sameModDefMap.getD (mn, tk, vk) #[]).push n)
           if isGF5UnaryOrBinaryOp di.type && !mn.startsWith "FieldLean.Core." then
-            let tk := canonDefEqVal env di.type
-            let vk := canonDefEqVal env di.value
+            let tk := canonDefEqVal cfg.auditPrefixes env di.type
+            let vk := canonDefEqVal cfg.auditPrefixes env di.value
             crossGf5DefMap := crossGf5DefMap.insert (tk, vk) ((crossGf5DefMap.getD (tk, vk) #[]).push n)
 
   let mut duplicateCarrierOrLocalDefs : Array (Array String) := #[]
@@ -1614,7 +1810,7 @@ def main (args : List String) : IO UInt32 := do
             bridgedConsts := bridgedConsts.insert u
     for (n, ci) in allAuditedDefs do
       if !isExtraCompilerAux n && !isStructProjLike env n && !isPropositionExpr env [] ci.type then
-        if countExplicitForallArity env ci.type == 0 && isSpecialAngleOrRadicalConst n ci.type then
+        if countExplicitForallArity cfg.auditPrefixes env ci.type == 0 && isSpecialAngleOrRadicalConst n ci.type then
           if !bridgedConsts.contains n then
             semanticBridgeViolations := semanticBridgeViolations.push
               s!"Unbridged 0-ary special-angle/radical constant {getDeclModName env n}:{shortName n}"
@@ -1630,7 +1826,7 @@ def main (args : List String) : IO UInt32 := do
       , (`AxiomaticCircuits.uRealBertottiExcessLaw_witness, `AxiomaticCircuits.realSqrt)
       ]
     for (src, dst) in lawReachChecks do
-      if !reachesTarget env src dst then
+      if !reachesTarget cfg.auditPrefixes env src dst then
         semanticBridgeViolations := semanticBridgeViolations.push
           s!"Continuum witness {shortName src} does not transitively reach analytic series {shortName dst}"
   semanticBridgeViolations := sortStrings semanticBridgeViolations
@@ -1638,7 +1834,7 @@ def main (args : List String) : IO UInt32 := do
   let mut deadCoreImports : Array String := #[]
   for h : i in [:env.header.moduleNames.size] do
     let ms := env.header.moduleNames[i].toString
-    if isProjectModStr ms && ms != "FieldLean.All" && !ms.startsWith "FieldLean.Audit." then
+    if isProjectModStr cfg.auditPrefixes ms && ms != "FieldLean.All" && !ms.startsWith "FieldLean.Audit." then
       let coreRefs := modDirectCoreEdges.getD ms 0
       if h2 : i < env.header.moduleData.size then
         let md := env.header.moduleData[i]

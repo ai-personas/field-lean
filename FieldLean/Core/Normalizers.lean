@@ -980,7 +980,7 @@ theorem uCommRingNorm_decide {S : SetoidCarrier.{u}} (R : USetoidCommRing S)
     S.equiv (evalURingExpr R ρ e1) (evalURingExpr R ρ e2) :=
   universal_open_equation_transfer uCommRingFreeAlgebra e1 e2 h_norm R ρ
 
-/-! ## 5. Automatic `Init`-Only Named-Variable Reification Frontend (`u_ring_eq%`, `u_ring`) -/
+/-! ## 5. Shallow-Embedded `Init`-Only Named-Variable Ring DSL Macro (`u_ring_eq%`, `u_ring`) -/
 
 /-- List-backed variable lookup reducing definitionally (`rfl`) on concrete variable indices. -/
 def uEnvLookup {α : Type u} (dflt : α) : List α → Nat → α
@@ -1016,17 +1016,17 @@ macro_rules
   | `(uReifyRingStep% ($idx) [$x:ident, $xs:ident,*] $body) =>
     `((fun ($x : URingExpr) => uReifyRingStep% ($idx + 1) [$xs,*] $body) (URingExpr.var $idx))
 
-/-- Zero-axiom `Init`-only named-variable ring reification & normalization macro (`0` `import Lean`). -/
+/-- Shallow-embedded `Init`-only HOAS ring DSL macro (`0` `import Lean`; pairs with `u_ring_auto`). -/
 macro "u_ring_eq% " R:term:max " [" xs:ident,* "] " lhs:term:51 " = " rhs:term:51 : term =>
   `(uCommRingNorm_decide $R (uEnvLookup ($R).zero [$xs,*])
       (uReifyRingStep% (0) [$xs,*] $lhs) (uReifyRingStep% (0) [$xs,*] $rhs) rfl)
 
-/-- Zero-axiom `Init`-only named-variable ring normalization tactic (`u_ring R [a, b, ...] lhs = rhs`). -/
+/-- Shallow-embedded `Init`-only HOAS ring DSL tactic (`u_ring R [a, b, ...] lhs = rhs`). -/
 macro "u_ring " R:term:max " [" xs:ident,* "] " lhs:term:51 " = " rhs:term:51 : tactic =>
   `(tactic| exact u_ring_eq% $R [$xs,*] $lhs = $rhs)
 
 /-- **Gauss's 3-Variable Cubic Factorization Identity (`uRing_gauss_cubic_identity`)**:
-    Proved in **1 line** via automatic `Init`-only named-variable reification `u_ring`
+    Proved in **1 line** via the `Init`-only HOAS infix DSL macro `u_ring`
     with zero hand-written `URingExpr` ASTs and strictly **zero axioms**! -/
 theorem uRing_gauss_cubic_identity {S : SetoidCarrier.{u}}
     (R : USetoidCommRing S) (a b c : S.Carrier) :

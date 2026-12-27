@@ -47,4 +47,4 @@ FieldLean.Core.Normalizers — Rule-1 Universal `CommSemiring` & `CommRing` Poly
 | [`L893`](../../../FieldLean/Core/Normalizers.lean#L893) | `evalUSignedPoly_mul` | — |
 | [`L928`](../../../FieldLean/Core/Normalizers.lean#L928) | `evalUSignedPoly_uNormRing` | — |
 | [`L977`](../../../FieldLean/Core/Normalizers.lean#L977) | `uCommRingNorm_decide` | **One-line Rule-1 Universal Polynomial Theorem Prover (`uCommRingNorm_decide`)**! |
-| [`L1031`](../../../FieldLean/Core/Normalizers.lean#L1031) | `uRing_gauss_cubic_identity` | **Gauss's 3-Variable Cubic Factorization Identity (`uRing_gauss_cubic_identity`)**: Proved in **1 line** via automatic `Init`-only named-variable reification… |
+| [`L1031`](../../../FieldLean/Core/Normalizers.lean#L1031) | `uRing_gauss_cubic_identity` | **Gauss's 3-Variable Cubic Factorization Identity (`uRing_gauss_cubic_identity`)**: Proved in **1 line** via the `Init`-only HOAS infix DSL macro `u_ring`… |

@@ -42,7 +42,7 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\footnotesize\textit{Chiral Foster's First Theorem \& Gyrator Compression (M165) (\texttt{Wave 13}, \texttt{FieldLean v2.0.2})}}
+\fancyhead[L]{\footnotesize\textit{Chiral Foster's First Theorem \& Gyrator Compression (M165) (\texttt{Wave 13}, \texttt{FieldLean v2.0.3})}}
 \fancyhead[R]{\footnotesize\textit{Standalone Technical Report}}
 \fancyfoot[C]{\footnotesize\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
@@ -67,7 +67,7 @@
 
 \title{\vspace{-10pt}\textbf{\Large Chiral Foster's First Theorem and Universal Lossless-Gyrator Effective-Resistance Compression Across Disjoint Network Edges over Constructive Ordered Fields}\vspace{-4pt}}
 \author{\textbf{Ramesh Ganesan}\\
-\small FieldLean (\texttt{v2.0.2}) --- Axiomatic Multiphysics Circuit Theory: Module~\texttt{M165} (\texttt{Pack 55})\\
+\small FieldLean (\texttt{v2.0.3}) --- Axiomatic Multiphysics Circuit Theory: Module~\texttt{M165} (\texttt{Pack 55})\\
 \small 889 Lines Stock \texttt{Init}-Only Lean~4.15.0 $\cdot$ 18 Zero-Axiom Theorems (12 Public + 6 Private) $\cdot$ 4/4 \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39}\vspace{-6pt}}
 \date{December 14, 2026}
 
@@ -75,14 +75,14 @@
 \maketitle
 
 \begin{abstract}\noindent
-Foster's 1949 resistance sum rule ($\sum_{i<j} g_{ij} R_{ij}^{\mathrm{eff}} = V - 1$) is a celebrated topological invariant of reciprocal resistor networks. Module~\texttt{M165} of \emph{FieldLean} (\texttt{v2.0.2}, 889 lines, 18 zero-axiom theorems: 12 public \texttt{\#print axioms} audits and 6 private lemmas over constructive \texttt{OrderedField F}) proves that attaching a lossless passive Tellegen gyrator ($\Gamma^\top = -\Gamma$, injecting zero active power: $v^\top \Gamma v = 0$) universally compresses every driving-point effective resistance and strictly breaks Foster's sum rule below $V-1$. On $K_3$, we derive the exact chiral determinant law $\sum g_{ij} R_{ij}^{\mathrm{eff}}(\gamma) = \frac{2\tau}{\tau + \gamma^2} < 2$, invariant under chirality reversal $\gamma \mapsto -\gamma$; on $K_4$, a gyrator on edge $(1,2)$ strictly compresses the completely disjoint edge $(3,4)$ ($40{{,}}000/57 \to 56{{,}}000/89\,\Omega$). All 4/4 \texttt{100\% PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} benchmarks (\texttt{Pack 55}) pass with max error $4.94\times 10^{-4}$ while confirming $P_{\mathrm{in}}/P_{\mathrm{Joule}} = 1.00025$.
+Foster's 1949 resistance sum rule ($\sum_{i<j} g_{ij} R_{ij}^{\mathrm{eff}} = V - 1$) is a celebrated topological invariant of reciprocal resistor networks. Module~\texttt{M165} of \emph{FieldLean} (\texttt{v2.0.3}, 889 lines, 18 zero-axiom theorems: 12 public \texttt{\#print axioms} audits and 6 private lemmas over constructive \texttt{OrderedField F}) proves that attaching a lossless passive Tellegen gyrator ($\Gamma^\top = -\Gamma$, injecting zero active power: $v^\top \Gamma v = 0$) universally compresses every driving-point effective resistance and strictly breaks Foster's sum rule below $V-1$. On $K_3$, we derive the exact chiral determinant law $\sum g_{ij} R_{ij}^{\mathrm{eff}}(\gamma) = \frac{2\tau}{\tau + \gamma^2} < 2$, invariant under chirality reversal $\gamma \mapsto -\gamma$; on $K_4$, a gyrator on edge $(1,2)$ strictly compresses the completely disjoint edge $(3,4)$ ($40{{,}}000/57 \to 56{{,}}000/89\,\Omega$). All 4/4 \texttt{100\% PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} benchmarks (\texttt{Pack 55}) pass with max error $4.94\times 10^{-4}$ while confirming $P_{\mathrm{in}}/P_{\mathrm{Joule}} = 1.00025$.
 \end{abstract}
 
 \section{Introduction and Constructive Discipline}
 \label{sec:intro}
 In reciprocal networks, Thomson's minimum-power principle and Foster's First Theorem~\cite{Foster1949} rigidly lock the weighted sum of pairwise effective resistances to $V-1$, independent of resistor values. Because a passive Tellegen gyrator is skew-symmetric ($\Gamma^\top = -\Gamma$), Tellegen virtual-power orthogonality~\cite{Tellegen1952} ensures it neither consumes nor generates net energy ($v^\top \Gamma v \equiv 0$). Module~\texttt{M165} proves bottom-up that even without supplying energy, chiral deflection strictly lowers effective resistance everywhere in the graph—including across edges sharing zero vertices with the gyrator.
 
-Module~\texttt{M165} adheres to two strict engineering and foundational invariants across the unified \texttt{FieldLean v2.0.2} repository (113 canonical \texttt{.lean} files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems verified at \texttt{trustLevel := 0}, 465/465 passing \texttt{ngspice-39} netlists across 85 packs):
+Module~\texttt{M165} adheres to two strict engineering and foundational invariants across the unified \texttt{FieldLean v2.0.3} repository (113 canonical \texttt{.lean} files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems verified at \texttt{trustLevel := 0}, 465/465 passing \texttt{ngspice-39} netlists across 85 packs):
 \begin{enumerate}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
   \item \textbf{Zero-Axiom Constructivism over \texttt{OrderedField F}:} Every public theorem compiles in stock Lean~4.15.0~\cite{deMoura2021} importing exclusively \texttt{Init} (zero \texttt{Mathlib}, zero \texttt{propext}, zero \texttt{Quot.sound}, zero \texttt{Classical.choice}, zero \texttt{sorryAx}, and zero warnings under \texttt{-DwarningAsError=true}). All physical laws emerge bottom-up from branch constitutive equations and Kirchhoff/Faraday coboundaries without postulating conservation laws or No-Go decrees.
   \item \textbf{100\% \texttt{PHYSICAL\_\allowbreak{}COTS} Benchtop Realizability:} All four verification netlists in \texttt{Pack 55} pass automated primitive-card scrutiny in \texttt{ngspice-39}~\cite{Ngspice2023} with zero \texttt{B/E/G/H/F/S/W} behavioral controlled sources outside \texttt{.control} blocks.
@@ -174,7 +174,7 @@ Table~\ref{tab:thm_ledger} enumerates all 12 public theorems exported by section
 
 \section{100\% \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} Verification (\texttt{Pack 55})}
 \label{sec:spice}
-Every algebraic identity, threshold, and witness theorem in Module~\texttt{M165} is cross-checked against four standalone Tier-1 Direct COTS Benchtop netlists in \texttt{ngspice-39} (\texttt{Pack 55}). Table~\ref{tab:spice_bench} summarizes the exact theoretical predictions, simulated COTS measurements, relative errors/drifts, and pass statuses recorded in the \texttt{FieldLean v2.0.2} SPICE verification ledger (\texttt{verification/\allowbreak{}spice/\allowbreak{}reports/\allowbreak{}circuits\_\allowbreak{}chiral\_\allowbreak{}fluctuation\_\allowbreak{}cots\_\allowbreak{}spice\_\allowbreak{}report.md}).
+Every algebraic identity, threshold, and witness theorem in Module~\texttt{M165} is cross-checked against four standalone Tier-1 Direct COTS Benchtop netlists in \texttt{ngspice-39} (\texttt{Pack 55}). Table~\ref{tab:spice_bench} summarizes the exact theoretical predictions, simulated COTS measurements, relative errors/drifts, and pass statuses recorded in the \texttt{FieldLean v2.0.3} SPICE verification ledger (\texttt{verification/\allowbreak{}spice/\allowbreak{}reports/\allowbreak{}circuits\_\allowbreak{}chiral\_\allowbreak{}fluctuation\_\allowbreak{}cots\_\allowbreak{}spice\_\allowbreak{}report.md}).
 
 \begin{table*}[!htbp]
 \centering
@@ -197,9 +197,9 @@ Every algebraic identity, threshold, and witness theorem in Module~\texttt{M165}
 \end{tabularx}
 \end{table*}
 
-\section{Discussion and Unified \texttt{FieldLean v2.0.2} Integration}
+\section{Discussion and Unified \texttt{FieldLean v2.0.3} Integration}
 \label{sec:discussion}
-Module~\texttt{M165} demonstrates that frontier non-textbook circuit phenomena can be established simultaneously at the highest level of mathematical rigor---zero-axiom constructive proofs over an arbitrary \texttt{OrderedField F}---and at the benchtop hardware level using exclusively discrete, off-the-shelf components. Within the unified \texttt{FieldLean v2.0.2} repository (\texttt{FieldLean/All.lean}: 113 canonical files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems, 465/465 passing \texttt{ngspice-39} netlists across 85 packs), \texttt{M165} integrates seamlessly with the shared field-algebra, graph-cochain, and thermodynamic helper layers without introducing any external library dependencies or classical axioms.
+Module~\texttt{M165} demonstrates that frontier non-textbook circuit phenomena can be established simultaneously at the highest level of mathematical rigor---zero-axiom constructive proofs over an arbitrary \texttt{OrderedField F}---and at the benchtop hardware level using exclusively discrete, off-the-shelf components. Within the unified \texttt{FieldLean v2.0.3} repository (\texttt{FieldLean/All.lean}: 113 canonical files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems, 465/465 passing \texttt{ngspice-39} netlists across 85 packs), \texttt{M165} integrates seamlessly with the shared field-algebra, graph-cochain, and thermodynamic helper layers without introducing any external library dependencies or classical axioms.
 
 \begin{thebibliography}{99}\footnotesize\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
 \bibitem{Foster1949} R.~M. Foster, ``An extension of a network theorem,'' \emph{IRE Trans.\ Circuit Theory}, 1949.
@@ -209,5 +209,5 @@ Module~\texttt{M165} demonstrates that frontier non-textbook circuit phenomena c
 \end{thebibliography}
 
 
-\vspace{4pt}\noindent{\footnotesize\textit{Canonical FieldLean (\texttt{v2.0.2}) Repository \& Permanent Archive:} \texttt{https://github.com/ai-personas/field-lean} $\cdot$ Zenodo Concept DOI: \texttt{10.5281/zenodo.25278540} (archived DOI: \texttt{10.5281/zenodo.25687008}).}\par
+\vspace{4pt}\noindent{\footnotesize\textit{Canonical FieldLean (\texttt{v2.0.3}) Repository \& Permanent Archive:} \texttt{https://github.com/ai-personas/field-lean} $\cdot$ Zenodo Concept DOI: \texttt{10.5281/zenodo.25278540} (archived DOI: \texttt{10.5281/zenodo.25687008}).}\par
 \end{document}
