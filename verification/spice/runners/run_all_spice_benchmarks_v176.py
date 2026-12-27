@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Master parallel runner for the complete 176/176-module (v176 100%-Zero-Axiom) Axiomatic Circuit Theory ngspice-39 suite.
+"""Master parallel runner for the FieldLean v2.0.0 ngspice-39 benchmark suite (Packs 01–66 core cohort + standalone Packs 67–85).
 
 Executes all 66 benchmark packs (324 netlists) concurrently, performs direct
 netlist element-card scrutiny classification (PHYSICAL_COTS / HYBRID_ANALOG / BEHAVIORAL_EMULATION),
@@ -259,7 +259,7 @@ def run_pack(pack_dir: str, no_write: bool = False) -> dict:
 
 
 def run_standalone_cots_pack(runner_py: str, cots_netlists_root: str) -> dict:
-    """Execute a post-v176 standalone COTS SPICE pack runner (`pack_67_*_spice.py` .. `pack_82_*_spice.py`)
+    """Execute a standalone COTS SPICE pack runner (`pack_67_*_spice.py` .. `pack_85_*_spice.py`)
     and audit all `.cir` netlists in its companion `netlists/pack_<NN>_*` directory."""
     runner_base = os.path.basename(runner_py)
     runner_stem = os.path.splitext(runner_base)[0]
@@ -315,7 +315,7 @@ def run_standalone_cots_pack(runner_py: str, cots_netlists_root: str) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Run all 66 Axiomatic Circuit Theory SPICE benchmark packs (v176, 324 netlists)."
+        description="Run FieldLean v2.0.0 SPICE benchmark packs (Packs 01–66 core cohort + standalone COTS packs)."
     )
     parser.add_argument(
         "--root",
@@ -415,7 +415,7 @@ def main() -> None:
     ng_ver_str = next((l.strip() for l in ng_ver if "ngspice" in l.lower()), "ngspice-39")
 
     summary = {
-        "release": "v176",
+        "release": "v2.0.0",
         "simulator": ng_ver_str,
         "total_packs": len(pack_outputs),
         "total_netlists": total_cir,
@@ -476,16 +476,16 @@ def main() -> None:
 
         # 1. Dedicated Wave 12 SPICE Report (circuits_nonconservative_open_systems_spice_report.md)
         w12_lines = [
-            f"# Wave 12 (`M153–M160`, `Packs 43–50`) Conservation-Breaking `ngspice-39` Verification Report (`v176`: `{n_pass}/{n_total} PASS`)",
+            f"# FieldLean v2.0.0 — Wave 12 (`M153–M160`, `Packs 43–50`) Conservation-Breaking `ngspice-39` Verification Report (`{n_pass}/{n_total} PASS`)",
             "",
             f"- **Simulator:** `{ng_ver_str}`",
-            f"- **Full `v176` Suite Result:** **`{n_pass} / {n_total} PASS ({100.0*n_pass/max(n_total,1):.1f}%)`** across **`{len(pack_outputs)}` parallel packs** covering **`{len(covered_m)} / 176` `M`-modules** (`M01–M176` + `S27`)",
+            f"- **Packs 01–66 Cohort Result:** **`{n_pass} / {n_total} PASS ({100.0*n_pass/max(n_total,1):.1f}%)`** across **`{len(pack_outputs)}` parallel packs** covering **`{len(covered_m)} / 176` `M`-modules** (`M01–M176` + `S27`)",
             f"- **Wave 12 (`Packs 43–50`) Result:** **`{w12_pass} / {w12_total} PASS`** across **`32` new `.cir` netlists** (`M153–M160`)",
             f"- **Parallel Wall-Clock Runtime ({max_workers} worker threads, all {len(pack_outputs)} packs / {total_cir} netlists):** `{wall_s:.2f} s`",
             "",
-            "## Direct `.cir` Element-Card Scrutiny Audit (`v152` -> Wave 12 -> `v176`)",
+            "## Direct `.cir` Element-Card Scrutiny Audit (`Packs 01–42` -> Wave 12 -> `Packs 01–66`)",
             "",
-            "| Element-Card Tier | `v152` Baseline (`224`) | Wave 12 New (`32`) | `v176` Total | Share of `v176` |",
+            "| Element-Card Tier | `Packs 01–42` Baseline (`224`) | Wave 12 New (`32`) | `Packs 01–66` Total | Share of `Packs 01–66` |",
             "| :--- | :---: | :---: | :---: | :---: |",
             f"| `PHYSICAL_COTS` (Pure passive `R/L/C/K`, `1N4148`, `2N2222`, `SW`, native nonlinear `C(v)`) | 139 | **{wave12_scrutiny['PHYSICAL_COTS']}** | **{suite_scrutiny['PHYSICAL_COTS']}** | {100.0*suite_scrutiny['PHYSICAL_COTS']/denom:.1f}% |",
             f"| `HYBRID_ANALOG` (COTS + linear `E/G/H/F` op-amp/gyrator/ratio blocks, **0 `B`-sources**) | 22 | **{wave12_scrutiny['HYBRID_ANALOG']}** | **{suite_scrutiny['HYBRID_ANALOG']}** | {100.0*suite_scrutiny['HYBRID_ANALOG']/denom:.1f}% |",
@@ -522,10 +522,10 @@ def main() -> None:
             f.write("\n".join(w12_lines) + "\n")
 
         w13_lines = [
-            f"# Wave 13 (`M161–M172`, `Packs 51–62`) Standout Non-Textbook `100% PHYSICAL_COTS` `ngspice-39` Verification Report (`v176`: `{n_pass}/{n_total} PASS`)",
+            f"# FieldLean v2.0.0 — Wave 13 (`M161–M172`, `Packs 51–62`) Standout Non-Textbook `100% PHYSICAL_COTS` `ngspice-39` Verification Report (`{n_pass}/{n_total} PASS`)",
             "",
             f"- **Simulator:** `{ng_ver_str}`",
-            f"- **Full `v176` Suite Result:** **`{n_pass} / {n_total} PASS ({100.0*n_pass/max(n_total,1):.1f}%)`** across **`{len(pack_outputs)}` parallel packs** covering **`{len(covered_m)} / 176` `M`-modules** (`M01–M176` + `S27`)",
+            f"- **Packs 01–66 Cohort Result:** **`{n_pass} / {n_total} PASS ({100.0*n_pass/max(n_total,1):.1f}%)`** across **`{len(pack_outputs)}` parallel packs** covering **`{len(covered_m)} / 176` `M`-modules** (`M01–M176` + `S27`)",
             f"- **Wave 13 (`Packs 51–62`) Result:** **`{w13_pass} / {w13_total} PASS`** across **`48` new `.cir` netlists** (`M161–M172`), **`{wave13_scrutiny['PHYSICAL_COTS']}/48 (100.0%) PHYSICAL_COTS`**",
             f"- **Parallel Wall-Clock Runtime ({max_workers} worker threads, all {len(pack_outputs)} packs / {total_cir} netlists):** `{wall_s:.2f} s`",
             "",
@@ -558,7 +558,7 @@ def main() -> None:
 
         # 2. Master Full-Suite Report (SPICE_BENCHMARK_REPORT.md)
         lines = [
-            "# Axiomatic Circuit Theory — Complete 176/176-Module (`v176` 100%-Zero-Axiom) `ngspice-39` & Scrutiny Report",
+            "# FieldLean `v2.0.0` — `ngspice-39` Benchmark & Element-Card Scrutiny Report",
             "",
             f"- **Simulator:** `{ng_ver_str}` (industrial Berkeley SPICE3f5 / XSPICE engine)",
             f"- **Coverage:** **{n_pass}/{n_total} PASS ({100.0*n_pass/max(n_total,1):.1f}%)** across **{len(covered_m)}/176 `M`-modules** (+ `S27`) in **{len(pack_outputs)} parallel packs**",
@@ -596,7 +596,7 @@ def main() -> None:
             ext_pass_md = sum(so["passed"] for so in standalone_outputs)
             lines.extend([
                 "",
-                f"## Post-`v176` Categorical, Solid-State Water & Cooling COTS Packs (`{len(standalone_outputs)}` Packs, `{ext_pass_md}/{ext_cir_md} PASS`)",
+                f"## Standalone Domain COTS Packs (`Packs 67–85`, `{len(standalone_outputs)}` Packs, `{ext_pass_md}/{ext_cir_md} PASS`)",
                 "",
                 "| Pack | Module | Domain | Netlists | Scrutiny (`COTS/HYB/BEH`) | Result | Runtime (s) |",
                 "| :--- | :--- | :--- | :---: | :---: | :---: | :---: |",
@@ -626,13 +626,13 @@ def main() -> None:
     comb_packs = len(pack_outputs) + len(standalone_outputs)
     comb_pass = n_pass + ext_pass
     comb_total = n_total + ext_cir
-    print(f"COMPLETED v176: {n_pass}/{n_total} PASS (Wave 12: {w12_pass}/{w12_total} PASS, Wave 13: {w13_pass}/{w13_total} PASS) | {len(covered_m)}/176 M-modules | {wall_s:.2f}s")
+    print(f"COMPLETED FieldLean v2.0.0 (Packs 01-66): {n_pass}/{n_total} PASS (Wave 12: {w12_pass}/{w12_total} PASS, Wave 13: {w13_pass}/{w13_total} PASS) | {len(covered_m)}/176 M-modules | {wall_s:.2f}s")
     if standalone_outputs:
-        print(f"COMPLETED POST-v176 COTS PACKS ({len(standalone_outputs)} packs): {ext_pass}/{ext_cir} PASS ({ext_cots}/{ext_cir} PHYSICAL_COTS)")
+        print(f"COMPLETED STANDALONE COTS PACKS ({len(standalone_outputs)} packs): {ext_pass}/{ext_cir} PASS ({ext_cots}/{ext_cir} PHYSICAL_COTS)")
         print(f"COMBINED SUITE TOTAL ({comb_packs} packs): {comb_pass}/{comb_total} PASS")
     print(f"Scrutiny Wave 12 (32): {wave12_scrutiny}")
     print(f"Scrutiny Wave 13 (48): {wave13_scrutiny}")
-    print(f"Scrutiny v176 ({total_cir}): {suite_scrutiny}")
+    print(f"Scrutiny Packs 01-66 ({total_cir}): {suite_scrutiny}")
     print(f"Bench Tiers: T1={t1}, T2={t2}, T3={t3}")
 
     if n_pass < n_total or ext_pass < ext_cir:

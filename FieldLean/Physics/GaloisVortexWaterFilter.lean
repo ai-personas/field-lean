@@ -8,9 +8,14 @@ universe u v w u1 v1 w1 u2 v2 w2
 
 /-!
 ================================================================================
-MODULE 179: MEMBRANELESS GF5 VORTEX `GF5` (`𝔽₅`) GALOIS-IMAGINARY MEMBRANELESS,
-VALVELESS, CONSTANT-ENERGY BILATERAL VORTEX WATER-DESALINATION PIPE
+MODULE 179: `GF5` (`𝔽₅`) 5-PHASE POLYPHASE QUADRATURE COMMUTATION &
+DISCRETE WRONSKIAN ELECTRODE MODEL
 ================================================================================
+Scope Note: Models 5-phase symmetric AC polyphase electrode commutation via
+`GF5` (`3² ≡ -1 mod 5`) balanced tap vectors `{0, +1, +2, -2, -1}`, proving
+zero net DC phase sum, constant quadrature sum-of-squares envelope, and uniform
+discrete Wronskian differences. Finite-field commutation schedules do not alter
+or bypass the positive Gibbs thermodynamic minimum work of solute separation.
 -/
 
 section M179OutOfTheBlueGF5VortexWaterFilterModule

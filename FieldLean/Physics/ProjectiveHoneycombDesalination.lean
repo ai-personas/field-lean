@@ -9,12 +9,13 @@ universe u v w u1 v1 w1 u2 v2 w2
 
 /-!
 ================================================================================
-MODULE 181: PURE-MATHEMATICS-TO-WATER-CHANNEL THEOREM TOURNAMENT & OPTIMAL
-`ℙ¹(𝔽₅) × ℤ[ω] × Q₈` SHARED-WALL SOLID-STATE WATER PURIFICATION SYSTEM
+MODULE 181: PROJECTIVE LINE `ℙ¹(𝔽₅)`, EISENSTEIN HEXAGONAL TILING `ℤ[ω]` &
+QUATERNIONIC `Q₈` ELECTRODE-LATTICE COMBINATORICS
 ================================================================================
-Systematic constructive classification of algebraic, projective, number-theoretic,
-crystallographic, and non-abelian quaternionic electrode-wiring theorems for
-membraneless, valveless solid-state water purification:
+Scope Note: Constructive classification of finite-field projective `ℙ¹(𝔽₅)`,
+2D hexagonal shared-edge lattice coloring, and finite `Q₈` group algebra models
+for multi-phase electrode arrays (discrete algebraic combinatorics, not
+continuum fluid-dynamics or fabricated membrane devices):
 
 1. Theorem 181.1 (`m181_punctured_cyclone_zero_divergence_radial_separation_nogo`):
    Punctured-disk multiplicative cyclone `𝔽₅ˣ = [1, 2, 4, 3]` has constant edge
@@ -878,7 +879,7 @@ theorem m181_quaternion_q8_anisotropic_rifled_self_pumping_crossover
   exact ⟨h_chir, h_assoc, h_ratio_lt, h_p_lt, h_surplus⟩
 
 /-- **Theorem 181.8 (`m181_optimal_solid_state_water_system_pareto_dominance`)**:
-    **Complete `Module 181` 3-Stage Solid-State Water Purification System Pareto Dominance**:
+    **`Module 181` Hexagonal Shared-Wall & Rational Scaling Comparison**:
     1. **Absolute Sterility**: Stage-2 steric exclusion (`alpha_steric = 0`) yields `0` bacterial
        penetration (`alpha_steric * c_bact_in = 0`).
     2. **Quadratic CDI Anti-Scaling Lifetime Gain**: Lower residual hardness fraction

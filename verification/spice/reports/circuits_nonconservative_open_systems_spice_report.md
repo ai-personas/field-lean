@@ -1,13 +1,13 @@
-# Wave 12 (M153–M160, Packs 43–50) Nonconservative Open-System ngspice-39 Verification Report (v160: 256/256 PASS)
+# FieldLean v2.0.0 — Wave 12 (M153–M160, Packs 43–50) Nonconservative Open-System ngspice-39 Verification Report (32/32 PASS; Full v2.0.0 Suite: 465/465 PASS)
 
 - **Simulator:** `ngspice-39` : Circuit level simulation program
-- **Full v160 Suite Result:** **256 / 256 PASS (100.0%)** across **50 parallel packs** covering **160 / 160 M-modules** (M01–M160 + S27)
+- **Packs 01–50 Cohort Result:** **256 / 256 PASS (100.0%)** across **50 parallel packs** covering **160 / 160 M-modules** (M01–M160 + S27); **Full FieldLean v2.0.0 Suite:** **465 / 465 PASS (100.0%)** across **85 packs**
 - **Wave 12 (Packs 43–50) Result:** **32 / 32 PASS (100.0%)** across **32 new `.cir` netlists** (M153–M160)
 - **Parallel Wall-Clock Runtime (10 worker threads, all 50 packs / 256 netlists):** 24.61 s
 
-## Direct `.cir` Element-Card Scrutiny Audit (v152 -> Wave 12 -> v160)
+## Direct `.cir` Element-Card Scrutiny Audit (Packs 01–42 -> Wave 12 -> Packs 01–50)
 
-| Element-Card Tier | v152 Baseline (224) | Wave 12 New (32) | v160 Total (256) | Share of v160 |
+| Element-Card Tier | Packs 01–42 Baseline (224) | Wave 12 New (32) | Packs 01–50 Total (256) | Share of Packs 01–50 |
 | :--- | :--- | :--- | :--- | :--- |
 | PHYSICAL_COTS (Pure passive R/L/C/K, 1N4148, 2N2222, SW, native nonlinear C(v)) | 139 | **9** | **148** | 57.8% |
 | HYBRID_ANALOG (COTS + linear E/G/H/F op-amp/gyrator/ratio blocks, **0 B-sources**) | 22 | **21** | **43** | 16.8% |

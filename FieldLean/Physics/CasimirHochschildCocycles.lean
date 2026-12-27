@@ -11,14 +11,13 @@ universe u v w u1 v1 w1 u2 v2 w2
 
 /-!
 ================================================================================
-MODULE 185 (`Module_185.lean`):
-CATEGORICAL CASIMIR COHOMOLOGY, HOCHSCHILD 2- & 3-COCYCLES, CLAUSEN–VON STAUDT
-`GF5` BASE CHANGE (`-1/12 ↦ 2` vs. `B_4` POLE), PASSIVE SMITH-CHART QUANTUM
-LEVITATION (`u_★ = 7/25`), KENNETH–KLICH CHIRAL ESCAPE, `1,000,000`-DEFECT
-KRAMERS CLOAKS, `4D` TESSERACT SECOND-CHERN & ISOCLINIC `SU(2)` ANTI-STICTION,
-EXCEPTIONAL-POINT (`EP_n`) HYPER-FORCES, WILCZEK–ZEE DARK-VAULT BERRY TORQUES,
-SUPERLUMINAL FRESNEL-DRAG HAWKING RATCHETS, NON-ABELIAN `SL(2)` GAUGE RINGS,
-CASIMIR BRAESS PARADOX & `1,000,000`-TILE BOUCHEROT STICTION FIREWALLS
+MODULE 185:
+REDHEFFER STAR-PRODUCT 2- & 3-COCYCLES, CLAUSEN–VON STAUDT `GF5` BASE CHANGE
+(`-1/12 ↦ 2` vs. `B_4` POLE), COMPLETED-SQUARE SMITH-CHART QUADRATIC MINIMA
+(`u_★ = 7/25`), SYMPLECTIC KRAMERS & `SL(2)` TRANSFER CASCADES, QUATERNIONIC 4D
+SKEW-SYMMETRIC MATRICES, NILPOTENT JORDAN RESOLVENT PERTURBATION SCALING,
+HOUSEHOLDER ORTHOGONAL-SUBSPACE HOLONOMY, DOPPLER-SHIFTED RATIONAL DISPERSION
+MODELS & `N`-PORT BOUCHEROT GYRATOR SHORT-CIRCUIT ISOLATION
 ================================================================================
 
 Project: FieldLean (`ai-personas/field-lean`)
@@ -28,10 +27,17 @@ Target:  Stock `leanprover/lean4:v4.15.0` (`Init`-only, `-DwarningAsError=true`)
 Axioms:  ZERO (`0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`,
                `0` custom `axiom`, `0 simp`, `0 funext`)
 
+Scope Note: Formalizes finite-dimensional algebraic, matrix, and rational
+scattering/admittance network models inspired by cavity coupling and port
+reciprocity. All theorems establish exact algebraic identities and inequalities
+over `NonOrderedField K`, `OrderedField F`, `ComplexExt F`, and `GF5` (not
+continuum quantum-electrodynamic PDEs).
+
 Constructively proves 60 zero-axiom public theorems (`Theorems 185.1–185.60`),
-unifying all 16 categorical Casimir blueprint lemmas with 44 newly discovered
-higher-cohomological, Galois-arithmetic, projective, topological, quaternionic,
-non-Hermitian, relativistic-horizon, and fault-tolerant hardware theorems:
+covering Redheffer and Schur 2- and 3-cocycles, finite-field base change,
+projective cross-ratios, quaternionic skew-symmetric matrices, nilpotent Jordan
+resolvents, Householder orthogonal transport, Doppler-shifted rational
+dispersion, and `N`-port gyrator impedance inversion:
   - `T185.1`  `m185_redheffer_and_schur_casimir_hochschild_2cocycle`
   - `T185.2`  `m185_open_port_setoid_bulk_invariance_casimir_shielding`
   - `T185.3`  `m185_mayer_vietoris_betti_cut_vertex_casimir_firewall`
@@ -102,10 +108,10 @@ section M185PartACategoricalHochschildAndTopology
 /-!
 ================================================================================
 MODULE 185 — PART A (`T185.1`–`T185.5`):
-TIER I CATEGORICAL GLUING FOUNDATIONS: REDHEFFER & NODAL SCHUR CASIMIR
+TIER I CATEGORICAL GLUING FOUNDATIONS: REDHEFFER & NODAL SCHUR
 HOCHSCHILD 2-COCYCLE, DUAL-NUMBER FORCE RECIPROCITY, `OpenPort` SETOID BULK
 SHIELDING & ZOBEL CONSTANT-RESISTANCE DIPLEXER, MAYER–VIETORIS BETTI CUT-VERTEX
-FIREWALL, 4-CAVITY MAC LANE / STASHEFF PENTAGON 3-COCYCLE COHERENCE, AND
+ISOLATION, 4-CAVITY MAC LANE / STASHEFF PENTAGON 3-COCYCLE COHERENCE, AND
 CALDERÓN–KRON ITERATED SCHUR BULK SUBTRACTION
 ================================================================================
 -/
@@ -1028,7 +1034,7 @@ theorem m185_open_port_setoid_bulk_invariance_casimir_shielding :
         exact ⟨fun h => by rw [← h_y_sum]; exact h,
                fun h => by rw [h_y_sum]; exact h⟩
 
-/-! ### Part 3 (`T185.3`): Mayer–Vietoris Betti Shift & Cut-Vertex Casimir Firewall -/
+/-! ### Part 3 (`T185.3`): Mayer–Vietoris Betti Shift & Cut-Vertex Block Decoupling -/
 
 /-- Canonical natural-number scalar embedding `Nat → K` into any `[NonOrderedField K]`. -/
 def m185_emNatCast {K : Type u} [NonOrderedField K] : Nat → K
@@ -1050,13 +1056,13 @@ def m185_det2x2 {K : Type u} [NonOrderedField K] (a11 a12 a21 a22 : K) : K :=
 
 /-- **Theorem 185.3 (`m185_mayer_vietoris_betti_cut_vertex_casimir_firewall`)**:
     **Mayer–Vietoris Graph Betti-Number Shift & Constructive `2 × 2` Cut-Vertex vs 2-Terminal
-    Casimir Firewall Dichotomy over `[NonOrderedField K]`**:
+    Nodal Determinant Dichotomy over `[NonOrderedField K]`**:
     1. **Exact Mayer–Vietoris First-Betti-Number Gluing Identity**:
        `((E_L + E_R) - ((V_L + V_R) - N)) + 1 = ((E_L - V_L) + 1) + ((E_R - V_R) + 1) + (N - 1)`
        for arbitrary field-embedded chain counts `(E_L, V_L, E_R, V_R, N : K)` as well as
        `Nat`-embedded graph counts `m185_emNatCast`, yielding zero new cycles (`Δb₁ = 0`) at a
        single cut-vertex (`N = 1`) and exactly one new return loop (`Δb₁ = 1`) at a 2-terminal port (`N = 2`).
-    2. **(a) Cut-Vertex Casimir Firewall (`N = 1`, `y_gap = 0`)**:
+    2. **(a) Cut-Vertex Block Decoupling (`N = 1`, `y_gap = 0`)**:
        Block-diagonal nodal determinant `det [[Y_L, 0], [0, Y_R]] = Y_L * Y_R`, so for `Y_L ≠ 0, Y_R ≠ 0`
        the normalized Casimir gluing cocycle is `Ω_cut = (det [[Y_L, 0], [0, Y_R]]) / (Y_L * Y_R) = 1`
        (identically zero Casimir interaction despite sharing a common ground/datum vertex).
@@ -1151,7 +1157,7 @@ theorem m185_mayer_vietoris_betti_cut_vertex_casimir_firewall
         NonOrderedField.add_comm YR YL,
         _root_.AxiomaticCircuits.shared_403_p02_mul_div_assoc y_gap (YL + YR) (YL * YR)]
 
-/-! ### Part 4 (`T185.4` — NEW DISCOVERY): 4-Cavity Mac Lane / Stasheff Pentagon & Hochschild 3-Cocycle -/
+/-! ### Part 4 (`T185.4`): 4-Cavity Mac Lane / Stasheff Pentagon & Hochschild 3-Cocycle -/
 
 /-- Closed-form master 4-cavity secular polynomial `Ω_1234` uniting all five Catalan
     parenthesizations of 4 sequential open cavities `(M1, M2, M3, M4)`:
@@ -1237,7 +1243,7 @@ private theorem p185a_pentagon_balanced_eq_master4 {K : Type u} [NonOrderedField
           ← NonOrderedField.sub_eq_add_neg (((a * (1 - b * d)) * c) - Z) Y]
 
 /-- **Theorem 185.4 (`m185_hochschild_3cocycle_pentagon_four_cavity_coherence`)**:
-    **NEW DISCOVERY — 4-Cavity Mac Lane / Stasheff Pentagon Coherence & Multiplicative Hochschild
+    **4-Cavity Mac Lane / Stasheff Pentagon Coherence & Multiplicative Hochschild
     3-Coboundary Law (`δ Ω = 1`) over `[NonOrderedField K]`**:
     For ANY four sequential open 2-port cavities `M1, M2, M3, M4` with non-singular 2-cavity and
     3-cavity sub-denominators:
@@ -1431,7 +1437,7 @@ theorem m185_hochschild_3cocycle_pentagon_four_cavity_coherence
   have hG14 := hG15.trans hG54
   exact ⟨⟨h_ratio21, h_ratio31⟩, hG12, hG13, hG14, hG15⟩
 
-/-! ### Part 5 (`T185.5` — NEW DISCOVERY): Calderón–Kron Schur Bulk Subtraction & Iterated RG Elimination -/
+/-! ### Part 5 (`T185.5`): Calderón–Kron Schur Bulk Subtraction & Iterated RG Elimination -/
 
 /-- Calderón / Dirichlet-to-Neumann Schur complement `D - C * (B / A)` eliminating bulk block `A`. -/
 def m185_calderonSchur2x2 {K : Type u} [NonOrderedField K] (A B C D : K) : K :=
@@ -1576,7 +1582,7 @@ private theorem p185a_sylvester_3x3_poly {K : Type u} [NonOrderedField K]
           _root_.AxiomaticCircuits.NonOrderedField.neg_add B1 (-B2), _root_.AxiomaticCircuits.NonOrderedField.neg_neg B2]
 
 /-- **Theorem 185.5 (`m185_calderon_kron_schur_complement_casimir_bulk_subtraction`)**:
-    **NEW DISCOVERY — Calderón–Kron Schur-Complement Determinant Factorization, Exact Bulk-Subtraction
+    **Calderón–Kron Schur-Complement Determinant Factorization, Exact Bulk-Subtraction
     Renormalization, and Iterated 3-Tier RG Shell Elimination over `[NonOrderedField K]`**:
     1. **Exact `2 × 2` LDU & Schur-Complement Factorization (`A ≠ 0`)**:
        - `det [[A, B], [C, D]] = A * (D - C * (B / A))`,
@@ -3952,9 +3958,9 @@ section M185PartCGyratorShieldingAndSmithLevitation
 
 /-!
 ## Module 185 — Part C (`T185.10`–`T185.14`):
-Chiral Gyrator Shielding, Passive Smith-Chart Quantum-Levitation Traps,
-Active Non-Foster Lasing Poles, Kenneth-Klich Mirror Attraction & Chiral Escape,
-and 3-Port Circulator Unidirectional Casimir Whispering-Gallery Cocycles
+Chiral Gyrator Shielding, Completed-Square Smith-Chart Reflection Minima,
+Active Non-Foster Poles, Reciprocal Mirror Sign Pairing & Chiral Asymmetry,
+and 3-Port Circulator Cubic Secular Cocycles
 -/
 
 /-! ### Private Binary Arithmetic & Local `OfNat` Instances (`p185c_*`) -/
@@ -4862,20 +4868,20 @@ theorem shared_213_p185c_smithOmega_completed_square {F : Type u} [OrderedField 
       _ = (nsq * sq u - 2 * (u * P.re) + 1) * nsq := (add_mul _ 1 nsq).symm
   exact h_rhs.symm
 
-/-! ### Theorem `T185.11`: Passive Smith-Chart Quantum-Levitation Completed-Square Trap -/
+/-! ### Theorem `T185.11`: Completed-Square Smith-Chart Reflection Quadratic Minimum -/
 
 /-- **`T185.11` (`m185_passive_smith_chart_quantum_levitation_completed_square_trap`)**:
     Over ANY `[OrderedField F]`:
-    1. **Exact Completed-Square Casimir Potential**: For any `P ≠ ComplexExt.zero` (`nsq = normSq P > 0`)
+    1. **Exact Completed-Square Reflection Potential**: For any `P ≠ ComplexExt.zero` (`nsq = normSq P > 0`)
        and `u : F`, `normSq (1 - ofReal u * P) = nsq * sq (u - P.re / nsq) + sq P.im / nsq`,
        attaining global minimum `sq P.im / nsq` uniquely at `u_star = P.re / nsq`, with exact
        first-order polynomial derivative `m185_smithCasimirSlope P u = 2 * (nsq * u - P.re)`.
-    2. **Three Physical Passive Smith-Chart Regimes**:
-       (a) 100% passive lossless Pythagorean twins `z1 = z2 = ⟨4/5, 3/5⟩` (`normSq z1 = 1`):
-           `P = ⟨7/25, 24/25⟩`, `u_star = 7/25 ∈ (0, 1)`, `Ω(u_star) = 576/625`, attractive
-           slope `-4/25 < 0` at `u = 1/5`, and repulsive anti-stiction slope `+11/25 > 0` at `u = 1/2`;
+    2. **Three Passive Smith-Chart Parameter Regimes**:
+       (a) Lossless Pythagorean twins `z1 = z2 = ⟨4/5, 3/5⟩` (`normSq z1 = 1`):
+           `P = ⟨7/25, 24/25⟩`, `u_star = 7/25 ∈ (0, 1)`, `Ω(u_star) = 576/625`, negative
+           slope `-4/25 < 0` at `u = 1/5`, and positive restoring slope `+11/25 > 0` at `u = 1/2`;
        (b) Strictly lossy passive twins `z1 = z2 = ⟨3/5, 2/5⟩` (`normSq z1 = 13/25 < 1`):
-           interior levitation trap `u_star = 125/169 ∈ (0, 1)`;
+           interior quadratic minimum `u_star = 125/169 ∈ (0, 1)`;
        (c) Gyrator-dominant passive twins `z1 = z2 = ⟨3/5, 4/5⟩` (`normSq z1 = 1`):
            `u_star = -7/25 < 0`, yielding strictly increasing unconditional repulsion `1 < Ω(u)`
            across all `u > 0`. -/
@@ -6602,17 +6608,17 @@ private theorem p185c_chiralJunction_det_split {L : Type v} [NonOrderedField L]
       rw [← NonOrderedField.mul_assoc 2 (q * g) (1 - q * r3),
           ← NonOrderedField.mul_assoc 2 q g]
 
-/-! ### Theorem `T185.14`: 3-Port Circulator Unidirectional Casimir Whispering-Gallery Cocycle -/
+/-! ### Theorem `T185.14`: 3-Port Circulator Cubic Ring Secular Cocycle -/
 
 /-- **`T185.14` (`m185_three_port_circulator_unidirectional_casimir_whispering_gallery`)**:
     Over ANY `[NonOrderedField K]`, a 3-cavity ring coupled through the lossless 3-port chiral
     circulator permutation `C_+ = [[0, 0, 1], [1, 0, 0], [0, 1, 0]]` (`C_+^3 = I_3`, `C_- = C_+^T`)
     with boundary reflections `D = diag(r1, r2, r3)` and propagator `q` satisfies:
-    1. **Exact Cubic Whispering-Gallery Secular Determinant & Vanishing Standing Waves**:
+    1. **Exact Cubic Ring Secular Determinant & Vanishing Lower-Order Traces**:
        `Tr(D * C_+) = 0` (every 1-step `O(q)` reflection vanishes) and `Tr((D * C_+)^2) = 0`
        (every 2-body `O(q^2)` standing-wave reflection vanishes), while `(D * C_+)^3 = (r1*r2*r3) * I_3`
        and `det(I_3 - q * diag(r1, r2, r3) * C_+) = 1 - (q * q * q) * (r1 * r2 * r3)`;
-    2. **Unidirectional Whispering-Gallery Cocycle Resolvent & Chiral `+B` vs. `-B` Splitting**:
+    2. **Unidirectional 3-Cycle Cocycle Resolvent & Chiral `+B` vs. `-B` Splitting**:
        `(I_3 - q * D * C_+) * (I_3 + q * D * C_+ + (q * D * C_+)^2) = (1 - q^3 * r1 * r2 * r3) * I_3`,
        routing `0 → 1` with 1-hop amplitude `q * r2` under `+B` (`C_+`) vs. 2-hop `q^2 * r2 * r3`
        under `-B` (`C_-`), and splitting the Casimir secular determinant itself by
@@ -6638,7 +6644,7 @@ theorem m185_three_port_circulator_unidirectional_casimir_whispering_gallery
      m185_mat3Trace Wp = 0 ∧
      m185_mat3Trace (m185_mat3Mul Wp Wp) = 0 ∧
      m185_mat3Mul (m185_mat3Mul Wp Wp) Wp = m185_mat3Smul (r1 * r2 * r3) m185_mat3Id) ∧
-    -- (b) Pure cubic 3-body whispering-gallery determinant & exact Neumann cocycle inverse
+    -- (b) Pure cubic 3-cycle secular determinant & exact Neumann cocycle inverse
     (m185_mat3Det (m185_mat3Sub m185_mat3Id (m185_mat3Smul q (m185_mat3Mul D Cp))) =
        1 - (q * q * q) * (r1 * r2 * r3) ∧
      m185_mat3Mul (m185_mat3Sub m185_mat3Id Sp) Np =
@@ -6843,8 +6849,8 @@ end M185PartCGyratorShieldingAndSmithLevitation
 -- BEGIN M185 PART D
 section M185PartDKramersSusyAndPendrySuperlens
 
-/-! ## Part D: Kramers 1,000,000-Defect Disorder-Immune Casimir Cloaking, Pfaffian SUSY,
-    Magnetic Gyrator Valve, Pendry `SL(2, F)` Superlens Teleportation & Bott-Duffin/Ramsauer Cloaks
+/-! ## Part D: Multi-Stage Kramers Redheffer Transmission Invariance, Pfaffian Factorization,
+    Magnetic Gyrator Valve, Conjugate `SL(2, F)` Transfer-Matrix Cancellation & Bott-Duffin Networks
     (`Theorems 185.15–185.18`) -/
 
 /-! ### 1. Constructive `NonOrderedField` & `OrderedField` Algebraic Helpers (`p185d_*`) -/
@@ -7894,7 +7900,7 @@ private theorem p185d_bosonic_shunt_star_add {F : Type u} [OrderedField F]
         add_comm YA YB]
     exact hBA.1
 
-/-! ### 6. Public Theorem `T185.15`: Kramers 1,000,000-Defect Disorder-Immune Casimir Cloaking & Pfaffian SUSY -/
+/-! ### 6. Public Theorem `T185.15`: `K_def`-Stage Kramers Redheffer Reflectionless Cascade & Pfaffian Identity -/
 
 /-- **Theorem 185.15 (`m185_kramers_helical_disorder_immune_casimir_cloaking_and_pfaffian_susy`)**:
     1. **4-Wire `(I+, I-, Q+, Q-)` Kramers Time-Reversal (`J_2^2 = -I_2`) & Skew-Reciprocal Annihilation**:
@@ -7903,7 +7909,7 @@ private theorem p185d_bosonic_shunt_star_add {F : Type u} [OrderedField F]
        - Over any `[NonOrderedField K]` with `(1 : K) + 1 ≠ 0`, simultaneous reciprocal symmetry `R^T = R`
          and Kramers time-reversal skew-symmetry `R^T = -R` forces `R = 0`, and every parametric Cayley
          rotation `m185_cayleyKramersDefect theta` is a valid non-uniform Kramers helical block;
-    2. **Arbitrary `K_def` & `1,000,000`-Defect Disorder-Immune Casimir Cloaking (`Ω_Kramers(1000000) = 1`)**:
+    2. **Arbitrary `K_def`-Stage Reflectionless Redheffer Cascade (with `K_def = 10^6` Instantiation)**:
        - By induction on `K_def : Nat`, cascading `K_def` arbitrary non-uniform Kramers helical defects
          via `2×2`-block Redheffer star composition preserves identically zero back-reflection (`rL = 0, rR = 0`),
          orthogonal transmission `tR ∈ O(2, K)`, and unit Lifshitz-Casimir Fredholm determinant
@@ -8147,7 +8153,7 @@ theorem m185_kramers_helical_disorder_immune_casimir_cloaking_and_pfaffian_susy
     rw [h_pf, _root_.AxiomaticCircuits.NonOrderedField.neg_neg]
     exact _root_.AxiomaticCircuits.NonOrderedField.div_self hdet_ne
 
-/-! ### 7. Pendry `SL(2, K)` / `SL(2, F)` Superlens Definitions & Public Theorem `T185.16` -/
+/-! ### 7. Conjugate `SL(2, K)` / `SL(2, F)` ABCD Transfer Matrices & Public Theorem `T185.16` -/
 
 /-- `2×2` ABCD transfer matrix `[[a, b], [c, d]]` over any `[NonOrderedField K]`. -/
 structure m185_PendrySL2 (K : Type u) where
@@ -8407,7 +8413,7 @@ private theorem p185d_pendry_quarter_eval {F : Type u} [OrderedField F] (T : m18
     2. **Arbitrary `K_gap`-Cell Macroscopic Casimir Gap Annihilation (`Ω_ABCD = 1`)**:
        - By induction on `K_gap : Nat`, `powSL2 (T_RH X B) K_gap * powSL2 (T_LH X B) K_gap = I_2`
          (and `powSL2 (T_LH X B) K_gap * powSL2 (T_RH X B) K_gap = I_2`),
-       - Whenever `Z1 + Z2 ≠ 0`, inserting a balanced `K_lens = K_gap` Pendry superlens slab inside
+       - Whenever `Z1 + Z2 ≠ 0`, inserting a balanced `K_lens = K_gap` conjugate `SL(2)` transfer cascade inside
          a `K_gap` vacuum cavity collapses `m185_pendryCasimirCocycle Z1 Z2 (T_RH^K_gap * T_LH^K_gap)`
          identically to `m185_pendryCasimirCocycle Z1 Z2 I_2 = 1` across macroscopic separation `2 * K_gap`
          (and for over-focused thickness `K_lens = K_gap + m`, collapses to `powSL2 (T_LH X B) m`);
@@ -9364,9 +9370,9 @@ section M185PartE4DTesseractBicAndFibonacci
 
 /-!
 ================================================================================
-PART E: 4D TESSERACT SECOND-CHERN OMNIDIRECTIONAL ANTI-STICTION VS. 3D DEAD-AXIS
-NO-GO, `(-1)^D` HYPERCUBE CORNER PARITY, FRIEDRICH-WINTGEN BIC CLOAKING,
-FIBONACCI ANYONS & QUATERNIONIC `Q₈` SPINOR DOUBLETS (`T185.19`–`T185.22`)
+PART E: 4D QUATERNIONIC SKEW-SYMMETRIC NON-DEGENERACY VS. 3D ODD-DIMENSION KERNEL
+OBSTRUCTION, `(-1)^D` HYPERCUBE CORNER PARITY, FRIEDRICH-WINTGEN BIC DECOUPLING,
+FIBONACCI INVOLUTION & QUATERNIONIC `Q₈` SPINOR DOUBLETS (`T185.19`–`T185.22`)
 ================================================================================
 -/
 
@@ -11763,8 +11769,8 @@ def m185_oddSymplecticCavityApply {F : Type u} [OrderedField F]
    uz.2 - sq q * w.2)
 
 /-- **Theorem `T185.21` (`m185_arbitrary_2m_symplectic_chern_pfaffian_vs_odd_dim_stiction_parity`)**:
-    **NEW DISCOVERY — Arbitrary-`2m` Symplectic Higher-Chern Omnidirectional Repulsion vs.
-    `(2m + 1)` Odd-Dimension Longitudinal Dead-Axis Stiction Parity**:
+    **Arbitrary-`2m` Symplectic Pfaffian Block Positivity vs.
+    `(2m + 1)` Odd-Dimension Skew-Symmetric Kernel Parity**:
     For `m : Nat` orthogonal gyrated planes with couplings `g : Fin m → F` satisfying `|r| < |g j|`
     (`sq r < sq (g j)`) and `0 < q`:
     1. Every individual symplectic 2-plane factor `j : Fin m` equals the exact `2×2` block Casimir
@@ -12039,8 +12045,8 @@ theorem m185_q8_generator_table :
   ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 /-- **Theorem `T185.22` (`m185_quaternionic_isoclinic_su2_double_cover_tesseract_casimir_splitting`)**:
-    **NEW DISCOVERY — Quaternionic `Q₈` & Isoclinic `su(2)_L ⊕ su(2)_R ≅ so(4)` Spinor Doublet
-    Casimir Splitting and Self-Dual Topological Casimir Valve in 4D**:
+    **Quaternionic `Q₈` & Isoclinic `su(2)_L ⊕ su(2)_R ≅ so(4)` Block-Matrix
+    Factorization in 4D**:
     1. **(Non-Abelian `Q₈` Chiral Origin)**: In `Q₈`, `i^2 = j^2 = k^2 = -1`, multiplication is
        associative, and `i * j = +k ≠ -k = j * i`, endowing left-isoclinic `Q_L(a)` with Second-Chern
        Pfaffian `+a^2` and right-isoclinic `Q_R(b)` with opposite Second-Chern Pfaffian `-b^2`.
@@ -12348,9 +12354,9 @@ section M185PartFExceptionalPointsAndWilczekZeeVaults
 /-!
 ================================================================================
 MODULE 185 — PART F:
-EXCEPTIONAL-POINT (`EP_n`) TERMINATING-POLYNOMIAL CASIMIR HYPER-FORCES,
-GAIN-LOSS DETUNING & PETERMANN EXCESS-NOISE SNR INVARIANCE,
-NON-ABELIAN WILCZEK-ZEE DARK-VAULT BERRY TORQUES & `GF5` HOLONOMY GATES
+NILPOTENT JORDAN-BLOCK (`EP_n`) TERMINATING-POLYNOMIAL RESOLVENTS,
+GAIN-LOSS DETUNING & PETERMANN EXCESS-NOISE FACTOR IDENTITIES,
+ORTHOGONAL-SUBSPACE HOUSEHOLDER PARALLEL TRANSPORT & `GF5` HOLONOMY MATRICES
 ================================================================================
 Public Theorems (`T185.23`–`T185.26`):
   1. `m185_exceptional_point_jordan_nilpotent_casimir_hyper_divergence`
@@ -12696,7 +12702,7 @@ def m185_f_ep3Resolvent {K : Type u} [NonOrderedField K]
       (m185_f_mat3Smul ((1 : K) / (delta * delta)) N3))
     (m185_f_mat3Smul ((1 : K) / m185_f_cube delta) (m185_f_mat3Mul N3 N3))
 
-/-- `3D` tripod dark-vault vector `(x1, x2, x3)`. -/
+/-- `3D` coordinate vector `(x1, x2, x3)`. -/
 structure m185_f_Vec3 (K : Type u) where
   x1 : K
   x2 : K
@@ -12740,7 +12746,7 @@ def m185_f_householder3 {K : Type u} [NonOrderedField K]
     (u v : m185_f_Vec3 K) : m185_f_Vec3 K :=
   m185_f_sub3 v (m185_f_smul3 (((2 : K) * m185_f_dot3 u v) / m185_f_dot3 u u) u)
 
-/-- Geodesic Wilczek-Zee dark-vault parallel-transport step `T(g, g') v = H(g + g') v` on `M = 3`. -/
+/-- Householder orthogonal-subspace parallel-transport step `T(g, g') v = H(g + g') v` on `M = 3`. -/
 def m185_f_transportStep3 {K : Type u} [NonOrderedField K]
     (g g' v : m185_f_Vec3 K) : m185_f_Vec3 K :=
   m185_f_householder3 (m185_f_add3 g g') v
@@ -12751,7 +12757,7 @@ def m185_f_transportPath3 {K : Type u} [NonOrderedField K] :
   | _, [], v => v
   | g, g' :: rest, v => m185_f_transportPath3 g' rest (m185_f_transportStep3 g g' v)
 
-/-- `4D` tetrapod dark-vault vector `(x1, x2, x3, x4)`. -/
+/-- `4D` coordinate vector `(x1, x2, x3, x4)`. -/
 structure m185_f_Vec4 (K : Type u) where
   x1 : K
   x2 : K
@@ -12794,7 +12800,7 @@ def m185_f_householder4 {K : Type u} [NonOrderedField K]
     (u v : m185_f_Vec4 K) : m185_f_Vec4 K :=
   m185_f_sub4 v (m185_f_smul4 (((2 : K) * m185_f_dot4 u v) / m185_f_dot4 u u) u)
 
-/-- Geodesic Wilczek-Zee dark-vault parallel-transport step `T(g, g') v = H(g + g') v` on `M = 4`. -/
+/-- Householder orthogonal-subspace parallel-transport step `T(g, g') v = H(g + g') v` on `M = 4`. -/
 def m185_f_transportStep4 {K : Type u} [NonOrderedField K]
     (g g' v : m185_f_Vec4 K) : m185_f_Vec4 K :=
   m185_f_householder4 (m185_f_add4 g g') v
@@ -13178,7 +13184,7 @@ private theorem p185f_operator_geom_identity {K : Type u} [NonOrderedField K]
     exact _root_.AxiomaticCircuits.NonOrderedField.sub_add_sub_cancel _ _ _
 
 
-/-! ### Part F.3: Private `3D` & `4D` Householder Dark-Vault Helpers (`p185f_*`) -/
+/-! ### Part F.3: Private `3D` & `4D` Householder Orthogonal-Subspace Helpers (`p185f_*`) -/
 
 private theorem p185f_dot3_comm {K : Type u} [NonOrderedField K] (u v : m185_f_Vec3 K) :
     m185_f_dot3 u v = m185_f_dot3 v u := by
@@ -14030,9 +14036,9 @@ private theorem p185f_holonomy_matrix_invariants {K : Type u} [NonOrderedField K
 /-! ### Part F.4: The Four Public Zero-Axiom Theorems (`T185.23`–`T185.26`) -/
 
 /-- **Theorem 185.23 (`m185_exceptional_point_jordan_nilpotent_casimir_hyper_divergence`)**:
-    Exceptional-Point `EP2` & `EP3` Terminating-Polynomial Resolvents, Casimir Susceptibility
-    Hyper-Divergence, `M176` `PT`-Symmetric Dimer Instantiation, Concrete `20×` / `100×`
-    Metrology Boost Witness & Arbitrary-Order `EP_n` Inductive Scalar/Operator Identity:
+    Index-2 & Index-3 Jordan Nilpotent Terminating-Polynomial Resolvents, Perturbation Trace
+    Scaling (`δ⁻²` / `δ⁻³`), `M176` `PT`-Symmetric Dimer Instantiation, Rational `20×` / `100×`
+    Scaling Witness & Arbitrary-Order `EP_n` Inductive Identity:
     - **(a)** Over any `[NonOrderedField K]` (`δ ≠ 0`), every `2×2` index-2 Jordan nilpotent
       `N = [[n11, n12], [n21, -n11]]` (`n11^2 + n12*n21 = 0`, including `M176`'s `PT`-symmetric
       `EP2` `[[-i*G, G], [G, i*G]]` in `ComplexExt F`) satisfies `N^2 = 0`, exact 2-term
@@ -14548,13 +14554,13 @@ theorem m185_exceptional_point_jordan_nilpotent_casimir_hyper_divergence
 
 
 /-- **Theorem 185.24 (`m185_wilczek_zee_nonabelian_dark_vault_casimir_berry_torque`)**:
-    Non-Abelian Wilczek-Zee Dark-Vault Geodesic Casimir Transport & Berry Holonomy Torques
+    Orthogonal-Subspace Householder Parallel Transport & Non-Abelian `O(2)` / `SO(3)` Holonomy
     over `[OrderedField F]`:
-    - **(a)** Along every division-guarded Householder geodesic step `T(g, g') v = H(g + g') v`
-      (`‖g‖^2 = ‖g'‖^2 = 1`, `(g + g') · (g + g') ≠ 0`) starting inside the dark vault (`g · v = 0`)
-      on both `M = 3` and `M = 4` (and inductively across arbitrary `K`-step dark trajectories):
+    - **(a)** Along every division-guarded Householder reflection step `T(g, g') v = H(g + g') v`
+      (`‖g‖^2 = ‖g'‖^2 = 1`, `(g + g') · (g + g') ≠ 0`) starting in the orthogonal complement (`g · v = 0`)
+      on both `M = 3` and `M = 4` (and inductively across arbitrary `K`-step trajectories):
       `T(g, g') g = -g'`, hub voltage `v_hub = 0`, hub Joule dissipation `P_hub = G_hub * v_hub^2 = 0`,
-      image state remains dark (`g' · T(g, g') v = 0`), parametric Casimir work `W_param = 0`, and
+      image state remains orthogonal (`g' · T(g, g') v = 0`), parametric work `W_param = 0`, and
       squared Euclidean state norm `‖T(g, g') v‖^2 = ‖v‖^2` is strictly preserved;
     - **(b)** On the `M = 3` tripod (`D(e_3) = span{e_1, e_2}`), octant loop `e_3 → e_1 → e_2 → e_3`
       realizes `U_A = [[0, -1], [1, 0]] ∈ SO(2, F)` (`det = 1`) and antipodal dark-equivalent path
@@ -14580,7 +14586,7 @@ theorem m185_wilczek_zee_nonabelian_dark_vault_casimir_berry_torque
     let UB : m185_f_Mat2 F := m185_f_holonomyUB
     let W1 : m185_f_Mat3 F := m185_f_holonomyW1
     let W2 : m185_f_Mat3 F := m185_f_holonomyW2
-    -- (a) Division-guarded geodesic dark-vault invariants (single-step & K-step trajectories)
+    -- (a) Division-guarded orthogonal-subspace invariants (single-step & K-step trajectories)
     ((∀ (g g' v : m185_f_Vec3 F),
         m185_f_dot3 g g = 1 → m185_f_dot3 g' g' = 1 →
         m185_f_dot3 (m185_f_add3 g g') (m185_f_add3 g g') ≠ 0 →
@@ -15048,8 +15054,8 @@ theorem m185_gf5_householder_two_unit_facts :
   ⟨rfl, (fun h => by cases h), rfl, rfl, rfl⟩
 
 /-- **Theorem 185.26 (`m185_gf5_discrete_wilczek_zee_nonabelian_holonomy_quantum_gate`)**:
-    Characteristic-5 `GF5` Division-Free Householder Dark-Vault Casimir Geodesic Transport &
-    Drift-Free Non-Abelian `O(2, GF5)` / `SO(3, GF5)` Galois Holonomy Quantum Gates:
+    Characteristic-5 `GF5` Division-Free Householder Orthogonal Transport &
+    Non-Abelian `O(2, GF5)` / `SO(3, GF5)` Holonomy Matrices:
     - **(a)** Along every coordinate-octant / antipodal reflection vector `u = e_i ± e_j` (`i ≠ j`)
       in `GF5`, `u · u = GF5.z1 + GF5.z1 = GF5.z2 ≠ GF5.z0` and
       `(2 : GF5) / (u · u) = GF5.z2 * GF5.inv GF5.z2 = GF5.z1`, reducing EVERY Householder geodesic
@@ -15081,7 +15087,7 @@ theorem m185_gf5_discrete_wilczek_zee_nonabelian_holonomy_quantum_gate
        m185_f_householder3 u v = m185_f_sub3 v (m185_f_smul3 (m185_f_dot3 u v) u)) ∧
      (∀ (u v : m185_f_Vec4 GF5), m185_f_dot4 u u = GF5.z2 →
        m185_f_householder4 u v = m185_f_sub4 v (m185_f_smul4 (m185_f_dot4 u v) u))) ∧
-    -- (b) Drift-free O(2, GF5) tripod dark-vault holonomy gate (U_A * U_B != U_B * U_A)
+    -- (b) Non-commuting O(2, GF5) orthogonal-subspace holonomy matrices (U_A * U_B != U_B * U_A)
     (m185_f_dot3 (m185_f_add3 e3_3 e1_3) (m185_f_add3 e3_3 e1_3) = GF5.z2 ∧
      m185_f_dot3 (m185_f_add3 e1_3 e2_3) (m185_f_add3 e1_3 e2_3) = GF5.z2 ∧
      m185_f_dot3 (m185_f_add3 e2_3 e3_3) (m185_f_add3 e2_3 e3_3) = GF5.z2 ∧
@@ -15103,7 +15109,7 @@ theorem m185_gf5_discrete_wilczek_zee_nonabelian_holonomy_quantum_gate
      m185_f_mat2Det UB = GF5.z4 ∧
      m185_f_mat2FrobSq (m185_f_mat2Comm UA UB) = GF5.z3 ∧
      m185_f_mat2Mul UA UB ≠ m185_f_mat2Mul UB UA) ∧
-    -- (c) Drift-free SO(3, GF5) tetrapod dark-vault holonomy gate (W_1 * W_2 != W_2 * W_1, det3 = z1)
+    -- (c) Non-commuting SO(3, GF5) orthogonal-subspace holonomy matrices (W_1 * W_2 != W_2 * W_1, det3 = z1)
     (m185_f_dot4 (m185_f_add4 e4_4 e1_4) (m185_f_add4 e4_4 e1_4) = GF5.z2 ∧
      m185_f_dot4 (m185_f_add4 e1_4 e2_4) (m185_f_add4 e1_4 e2_4) = GF5.z2 ∧
      m185_f_dot4 (m185_f_add4 e2_4 e4_4) (m185_f_add4 e2_4 e4_4) = GF5.z2 ∧
@@ -15246,9 +15252,9 @@ section M185PartGFresnelRatchetAndGaugeHolonomy
 
 /-!
 ================================================================================
-MODULE 185 — PART G: STATIONARY-PCB FRESNEL-DRAG LATERAL CASIMIR SHEAR RATCHETS,
-SUPERLUMINAL CHERENKOV-HAWKING HORIZON INVERSION, FRUSTRATED `GL(1)` /
-NON-ABELIAN `GL(2)` GAUGE-HOLONOMY RINGS & BOTTOM-UP 4-CHANNEL FIRST-LAW
+MODULE 185 — PART G: DOPPLER-SHIFTED RATIONAL REFLECTIVITY ASYMMETRY,
+CONVECTIVE DISPERSION SIGN-REVERSAL (`α_drag ≥ c0`), FRUSTRATED `GL(1)` /
+NON-ABELIAN `GL(2)` HOLONOMY RINGS & BOTTOM-UP 4-CHANNEL FIRST-LAW
 DICHOTOMY (`T185.27`–`T185.30`)
 ================================================================================
 -/
@@ -15270,7 +15276,7 @@ def m185_fresnel_omega_minus {F : Type u} [OrderedField F] (c0 alpha_drag k : F)
 def m185_fresnel_drude_refl {F : Type u} [OrderedField F] (gamma_d omega : F) : F :=
   sq gamma_d / (sq gamma_d + sq omega)
 
-/-- Propellantless lateral Casimir shear spectral density `F_lat(α_drag) = k * (R(ω_-(k)) - R(ω_+(k)))`. -/
+/-- Doppler-shifted rational reflectivity difference `F_lat(α_drag) = k * (R(ω_-(k)) - R(ω_+(k)))`. -/
 def m185_fresnel_lateral_shear {F : Type u} [OrderedField F]
     (c0 alpha_drag gamma_d k : F) : F :=
   k * (m185_fresnel_drude_refl gamma_d (m185_fresnel_omega_minus c0 alpha_drag k) -
@@ -15925,12 +15931,12 @@ private theorem p185g_casimir_telescoping_ledger {F : Type u} [OrderedField F]
 /-! ### Flagship Public Theorems (`T185.27`–`T185.30`) -/
 
 /-- **Theorem 185.27 (`m185_fresnel_drag_propellantless_lateral_casimir_shear_ratchet` / Blueprint L15)**:
-    Stationary-PCB Synthetic-Fresnel-Drag Propellantless Lateral Casimir Shear Ratchet over `[OrderedField F]`:
-    (a) Exact closed-form algebraic identity for Doppler/Fresnel-tilted branches `ω_±(k) = (c0 ± α_drag) * k`
-        facing dispersive Drude/RC Lorentzian reflectivity `R(ω) = γ_d^2 / (γ_d^2 + ω^2)`:
+    Doppler-Shifted Rational Lorentzian Reflectivity Asymmetry & Two-Body Momentum Balance over `[OrderedField F]`:
+    (a) Exact closed-form algebraic identity for Doppler-tilted branches `ω_±(k) = (c0 ± α_drag) * k`
+        facing Lorentzian reflectivity `R(ω) = γ_d^2 / (γ_d^2 + ω^2)`:
         `F_lat(α_drag) = (4 * α_drag * c0 * sq γ_d * (k * sq k)) / ((sq γ_d + sq ((c0 - α_drag) * k)) * (sq γ_d + sq ((c0 + α_drag) * k)))`;
-    (b) Strict propellantless lateral shear positivity `0 < F_lat(α_drag)` for ALL `0 < α_drag`
-        (including subluminal `0 < α_drag < c0`), zero force at `α_drag = 0`, and odd sign reversal
+    (b) Strict asymmetry positivity `0 < F_lat(α_drag)` for ALL `0 < α_drag`
+        (including `0 < α_drag < c0`), zero value at `α_drag = 0`, and odd sign reversal
         `F_lat(-α_drag) = -F_lat(α_drag)`;
     (c) Exact rational half-lightspeed witness (`c0 = 2, α_drag = 1, k = 1, γ_d = 1`): `F_lat = 2 / 5`;
     (d) Bottom-up 2-body mechanical-plus-varactor-pump wave-momentum balance from discrete action-reaction
@@ -16333,39 +16339,39 @@ theorem m185_frustrated_gauge_holonomy_aharonov_bohm_casimir_and_first_law_no_pe
          hpartC,
          ⟨hpartD_gen, hpartD_wit⟩⟩
 
-/-- **Theorem 185.29 (`m185_superluminal_fresnel_drag_cherenkov_hawking_ergoregion_inversion` — NEW DISCOVERY!)**:
-    Superluminal Synthetic-Fresnel-Drag Acoustic/Electromagnetic Cherenkov–Hawking Horizon Inversion
+/-- **Theorem 185.29 (`m185_superluminal_fresnel_drag_cherenkov_hawking_ergoregion_inversion`)**:
+    Doppler-Tilted Linear Dispersion Sign-Reversal Trichotomy (`α_drag < c0`, `α_drag = c0`, `α_drag > c0`)
     over `[OrderedField F]` (`c0 > 0, γ_d > 0, k > 0`):
-    (a) Subluminal regime (`0 ≤ α_drag < c0`): both `ω_+(k) > 0` and `ω_-(k) > 0` maintain positive
-        lab-frame frequencies, positive symplectic wave-action product `ω_+(k) * ω_-(k) > 0`, and
-        positive convective lab damping `γ_d * (-ω_-(k)) * ((-ω_-(k)) - α_drag * k) = γ_d * ω_-(k) * (c0 * k) > 0`;
-    (b) Exact Cherenkov–Hawking Horizon (`α_drag = c0`): backward mode freezes at zero lab frequency
-        `ω_-(k) = 0`, pinning dispersive Drude reflectivity to total reflection `R(ω_-(k)) = 1`
-        across ALL wavenumbers `k > 0`!
-    (c) Superluminal Ergoregion (`α_drag > c0`): backward mode inverts frequency sign `ω_-(k) < 0`
-        (`ω_+(k) * ω_-(k) < 0`), flipping convective damping into negative-frequency
-        Zel'dovich–Unruh–Casimir convective gain (`P_diss_lab = γ_d * (-ω_-(k)) * ((-ω_-(k)) - α_drag * k) < 0`
-        and `ω_-(k) * (-(c0 * k)) > 0` opposite to `ω_-(k) < 0`), while lateral Casimir shear attains
-        its exact global maximum with respect to `ω_-` right at the Hawking horizon `α_drag = c0`
-        and obeys exact Kramers–Hawking subluminal/superluminal turnover duality
-        `F_lat(c0, α_drag) = F_lat(α_drag, c0)` (`F_lat(c0=1, α=2) = 2/5 < 4/5 = F_lat(c0=1, α=1)`)! -/
+    (a) Sub-critical regime (`0 ≤ α_drag < c0`): both `ω_+(k) > 0` and `ω_-(k) > 0` remain positive,
+        with positive frequency product `ω_+(k) * ω_-(k) > 0` and
+        positive quadratic damping factor `γ_d * (-ω_-(k)) * ((-ω_-(k)) - α_drag * k) = γ_d * ω_-(k) * (c0 * k) > 0`;
+    (b) Critical zero-frequency point (`α_drag = c0`): counter-propagating branch vanishes identically
+        `ω_-(k) = 0`, setting Lorentzian reflectivity to `R(ω_-(k)) = 1`
+        across ALL wavenumbers `k > 0`;
+    (c) Super-critical convective regime (`α_drag > c0`): counter-propagating branch reverses sign `ω_-(k) < 0`
+        (`ω_+(k) * ω_-(k) < 0`), reversing the sign of the quadratic damping term
+        (`P_diss_lab = γ_d * (-ω_-(k)) * ((-ω_-(k)) - α_drag * k) < 0`
+        and `ω_-(k) * (-(c0 * k)) > 0` opposite to `ω_-(k) < 0`), while `F_lat` attains
+        its maximum with respect to `ω_-` at `α_drag = c0`
+        and satisfies parameter-swap symmetry
+        `F_lat(c0, α_drag) = F_lat(α_drag, c0)` (`F_lat(c0=1, α=2) = 2/5 < 4/5 = F_lat(c0=1, α=1)`). -/
 theorem m185_superluminal_fresnel_drag_cherenkov_hawking_ergoregion_inversion
     {F : Type u} [OrderedField F]
     {c0 gamma_d k : F}
     (hc0 : (0 : F) < c0) (hgd : (0 : F) < gamma_d) (hk : (0 : F) < k) :
-    -- (a) Subluminal (0 ≤ α_drag < c0): positive frequencies, symplectic action product > 0, positive lab dissipation
+    -- (a) Sub-critical (0 ≤ α_drag < c0): positive frequencies, product > 0, positive damping term
     (∀ alpha_sub : F, (0 : F) ≤ alpha_sub → alpha_sub < c0 →
       (0 : F) < m185_fresnel_omega_plus c0 alpha_sub k ∧
       (0 : F) < m185_fresnel_omega_minus c0 alpha_sub k ∧
       (0 : F) < m185_fresnel_omega_plus c0 alpha_sub k * m185_fresnel_omega_minus c0 alpha_sub k ∧
       (0 : F) < gamma_d * (-m185_fresnel_omega_minus c0 alpha_sub k) *
                   ((-m185_fresnel_omega_minus c0 alpha_sub k) - alpha_sub * k)) ∧
-    -- (b) Exact Cherenkov-Hawking Horizon (α_drag = c0): zero-frequency mode freezing ω_-(k) = 0 & total reflection R = 1
+    -- (b) Critical point (α_drag = c0): zero-frequency branch ω_-(k) = 0 & unit Lorentzian ratio R = 1
     (m185_fresnel_omega_minus c0 c0 k = 0 ∧
      m185_fresnel_drude_refl gamma_d (m185_fresnel_omega_minus c0 c0 k) = 1 ∧
      m185_fresnel_lateral_shear c0 c0 gamma_d k =
        (4 * sq c0 * (k * sq k)) / (sq gamma_d + 4 * sq c0 * sq k)) ∧
-    -- (c) Superluminal Ergoregion (α_drag > c0): negative frequency, convective gain inversion & Hawking-horizon turnover
+    -- (c) Super-critical (α_drag > c0): negative frequency ω_-(k) < 0 & parameter-swap turnover duality
     ((∀ alpha_sup : F, c0 < alpha_sup →
         m185_fresnel_omega_minus c0 alpha_sup k < 0 ∧
         m185_fresnel_omega_plus c0 alpha_sup k * m185_fresnel_omega_minus c0 alpha_sup k < 0 ∧
@@ -16615,7 +16621,7 @@ theorem m185_superluminal_fresnel_drag_cherenkov_hawking_ergoregion_inversion
     exact _root_.AxiomaticCircuits.div_pos _root_.AxiomaticCircuits.two_pos orderedField_five_pos
   exact ⟨hsub, ⟨hhor_w0, hhor_R1, hhor_shear⟩, ⟨hsup, hpeak, ⟨hdual, hF11, hF12, hF_turn⟩⟩⟩
 
-/-- **Theorem 185.30 (`m185_nonabelian_su2_wilson_loop_ring_casimir_double_harmonic_extinction` — NEW DISCOVERY!)**:
+/-- **Theorem 185.30 (`m185_nonabelian_su2_wilson_loop_ring_casimir_double_harmonic_extinction`)**:
     Non-Abelian `GL(2, K)` / `SL(2, K)` Spinor & Polarization Gauge-Holonomy Ring Casimir Double
     Harmonic Extinction over ANY `[NonOrderedField K]`:
     (a) For ANY invertible `2×2` Wilson-loop holonomy matrix `H = [[a, b], [c, d]]` with
@@ -16747,11 +16753,11 @@ section M185PartHEmergentHardwareFirewallsAndMasterSynthesis
 
 /-!
 ================================================================================
-MODULE 185 — PART H (TIER V CROSS-MODULE EMERGENT SYNTHESIS):
-CASIMIR BRAESS PARADOX, MEMS PULL-IN ELIMINATION VIA SMITH LEVITATION,
-BOUCHEROT-LAZARUS `k`-SURVIVOR MILLION-TILE CASIMIR STICTION FIREWALL,
-THERMAL-VS-QUANTUM MATSUBARA CROSSOVER, HARDWARE PARASITIC QUADRATIC NULL FLOOR
-& 8-PART GRAND FRONTIER MASTER SYNTHESIS (`T185.31`–`T185.36`)
+MODULE 185 — PART H (TIER V CROSS-MODULE SYNTHESIS):
+SHUNT-LINK COUPLING MONOTONICITY, CUBIC PULL-IN BOUND VS. COMPLETED-SQUARE
+REFLECTION MINIMUM, `N`-PORT BOUCHEROT GYRATOR SHORT-CIRCUIT ISOLATION,
+ZERO-MODE MATSUBARA CROSSOVER, QUADRATIC PARASITIC TOLERANCE FLOOR
+& 8-PART SYNTHESIS (`T185.31`–`T185.36`)
 ================================================================================
 -/
 
@@ -17406,7 +17412,7 @@ theorem m185_casimir_braess_paradox_adding_passive_link_weakens_vacuum_attractio
       exact _root_.AxiomaticCircuits.m80_lt_of_add_pos h1_pos rfl
     exact ⟨h_pyth, h_neg1_le_neg35, h_35_le_1, h_open_b, h_bridged_b, h_56_lt_1415, h_1415_le_1⟩
 
-/-! ### 3. Theorem 185.32: MEMS Chiral Smith Levitation Eliminates Pull-In Stiction Catastrophe -/
+/-! ### 3. Theorem 185.32: Cubic Electrostatic Pull-In Bound vs. Completed-Square Smith Reflection Minimum -/
 
 private theorem p185h_complex_smith_omega_expand {F : Type _} [OrderedField F]
     (u : F) (P : ComplexExt F) :
@@ -17848,17 +17854,17 @@ theorem m185_mems_chiral_smith_levitation_eliminates_pullin_stiction_catastrophe
     exact ⟨h_normG, h_mulG, h_normP, h_7_25_pos, h_7_25_lt1,
            h_omega_u, h_omega_min, h_stiff_eq, h_stiff_pos⟩
 
-/-! ### 4. Theorem 185.33: Boucherot Gyrator-Bank Million-Tile Casimir Stiction Puncture Firewall -/
+/-! ### 4. Theorem 185.33: `N`-Port Boucherot Gyrator-Bank Short-Circuit Current Isolation -/
 
 /-- **Theorem 185.33 (`m185_boucherot_gyrator_bank_million_tile_casimir_stiction_puncture_firewall`)**:
-    **`N`-Tile & `1,000,000`-Tile Boucherot Gyrator-Bank Casimir Stiction Puncture Firewall**:
+    **`N`-Port Boucherot Gyrator-Bank Short-Circuit Isolation (with `N = 10^6` `finSum` Instantiation)**:
     Using `m177_nPortGyratorBank` and `m177_nPortLoadTermination` from `M185Spine`:
-    1. **Universal `N`-Tile Lossless Gyrator Quarantine over `[NonOrderedField K]`**:
-       In an `N`-tile parallel MEMS/PCB Casimir levitation array coupled to common voltage bus
+    1. **Universal `N`-Port Lossless Gyrator Short-Circuit Isolation over `[NonOrderedField K]`**:
+       In an `N`-port parallel load array coupled to common voltage bus
        `vIn p = V_bus` through `m177_nPortGyratorBank N X` (`∀ p, X p ≠ 0`), `m177_nPortGyratorBank N X`
-       is strictly lossless; every stiction-shorted tile `i` (`Zload i = 0`) has `vTerm i = 0` AND
-       draws **zero input bus current** (`iIn i = 0`, inverted into an open circuit instead of
-       shorting the bus!), while every surviving levitated tile `j` (`Zload j ≠ 0`) maintains
+       is strictly lossless; every shorted port `i` (`Zload i = 0`) has `vTerm i = 0` AND
+       draws **zero input bus current** (`iIn i = 0`, inverted into an open circuit at the bus),
+       while every non-shorted port `j` (`Zload j ≠ 0`) maintains
        exact unperturbed terminal voltage `vTerm j = Zload j * (V_bus / X j)` and inverted
        bus impedance `V_bus = (NonOrderedField.sq (X j) / Zload j) * iIn j`;
     2. **`(m + k)`-Tile `k`-Survivor Partition Law over `[OrderedField F]`**:
@@ -18658,11 +18664,11 @@ theorem m185_hardware_parasitic_quadratic_null_floor_and_clausius_esr_budget
        and `3/4 < 4/5 ≤ 1`;
     5. **Tier III — 4D Tesseract Piston Repulsion (`231361/160000 > 1`) vs. 3D Dead-Axis (`91/100 < 1`)**:
        `sq (481/400) = 231361/160000` and `91/100 < 1 < 231361/160000`;
-    6. **Tier IV — Non-Hermitian `EP2` (`20×`) & `EP3` (`100×`) Exceptional-Point Susceptibility Boost**:
+    6. **Tier IV — Nilpotent `EP2` (`20×`) & `EP3` (`100×`) Jordan Resolvent Perturbation Ratios**:
        `2 / (1/10) = 20`, `1 / sq (1/10) = 100`, and `20 < 100`;
-    7. **Tier IV — Relativistic Moving-Medium Fresnel-Drag Lateral Casimir Shear (`+2/5`)**:
+    7. **Tier IV — Doppler-Tilted Rational Lorentzian Reflectivity Difference (`+2/5`)**:
        `(1/2) / (1 + sq (1/2)) = 2/5` and `0 < 2/5`;
-    8. **Tier V — `1,000,000`-Tile Boucherot Stiction Firewall & `0.1%` Tolerance `10^(-6)` Null Floor**:
+    8. **Tier V — Single-Nonzero `finSum 1000000` Sifting & `0.1%` Tolerance `10^(-6)` Quadratic Floor**:
        `sq (1/1000) = 1/1000000` and exact single-survivor `1,000,000`-port bus current isolation
        `finSum 1000000 (fun p => if lastFin 999999 = p then (Z_surv * V_bus) / sq X0 else 0) = (Z_surv * V_bus) / sq X0`. -/
 theorem m185_categorical_casimir_cohomology_grand_frontier_synthesis
@@ -18920,7 +18926,7 @@ theorem m185_categorical_casimir_cohomology_grand_frontier_synthesis
       | rw [p185h_b0_add_b0] | rw [p185h_b0_add_b1] | rw [p185h_b1_add_b0] | rw [p185h_b1_add_b1]
       | rw [p185h_b0_add_one] | rw [p185h_one_add_b0] | rw [p185h_b1_add_one] | rw [p185h_one_add_b1]
       | rw [p185h_one_add_one]
-  -- (8) Tier V: 1,000,000-Tile Firewall Sum & 10^(-6) Tolerance Floor
+  -- (8) Tier V: Single-Nonzero `finSum 1000000` Sifting & 10^(-6) Tolerance Floor
   have h_firewall_sum :
       ∀ (V_bus X0 Z_surv : F),
         finSum 1000000

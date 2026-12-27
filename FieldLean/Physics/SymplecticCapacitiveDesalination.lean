@@ -11,9 +11,14 @@ universe u v w u1 v1 w1 u2 v2 w2
 
 /-!
 ================================================================================
-MODULE 178: SELF-POWERED, SCALE-INVARIANT SYMPLECTIC BOUCHEROT–CAYLEY GYRATOR
-CAPACITIVE DEIONIZATION (SBCG-CDI) WATER FILTER
+MODULE 178: LUMPED CAPACITIVE-DEIONIZATION PORT NETWORKS, BOUCHEROT–CAYLEY
+RESONANT CHARGE RECOVERY & CONTINUUM GIBBS SEPARATION BOUNDS
 ================================================================================
+Scope Note: Formalizes idealized lumped-port algebraic models of capacitive
+deionization (Donnan Schur-complement identities, Onsager coupled linear ports,
+`(M + 1)`-bed resonant charge-recovery ratios, traced monoidal port closure)
+paired with constructive `CauchyReal` Shockley/Boltzmann laws and strictly
+positive logarithmic Gibbs separation-work lower bounds.
 -/
 
 section M178SelfPoweredScaleInvariantWaterFilterModule
@@ -35,7 +40,7 @@ section M178SelfPoweredScaleInvariantWaterFilterModule
 
 
 
-/-! ### Part 2: Microscopic Donnan Schur-Complement Spine & Non-Electrolysis Firewall -/
+/-! ### Part 2: Donnan Schur-Complement Polynomial Identity & Voltage-Window Inequality -/
 
 /-- **Theorem 178.1 (`m178_donnan_schur_polynomial_and_micro_dissipation`)**:
     Bottom-up Donnan interfacial Schur-complement polynomial identity and strictly
@@ -718,7 +723,7 @@ theorem m178_sensorless_purity_inversion_and_two_freq_cramer_hardness
   exact ⟨congrArg ComplexExt.re h_iIn, congrArg ComplexExt.im h_iIn, h_det_ne⟩
 
 
-/-! ### Part 6: Traced Monoidal Feedback & Pocket-Straw-to-Municipal Scale-Invariance -/
+/-! ### Part 6: Traced Monoidal Port Feedback & `(k + 1)`-Unit Homogeneous Ratio Scaling -/
 
 /-- Categorical Traced Monoidal Feedback Operator (`m178_traceOpenPort`) closing `k` cyclic ports
     with ZERO matrix inversion `(I - S₂₂)⁻¹`. -/
@@ -731,7 +736,7 @@ def m178_traceOpenPort {K : Type u} {m n : Nat} (k : Nat)
 
 /-- **Theorem 178.13 (`m178_traceOpenPort_preserves_lossless_and_passive`)**:
     Universal closure of lossless (`NonOrderedField K`) and passive (`OrderedField F`)
-    open-port water-purification architectures under cyclic traced feedback! -/
+    open-port network relations under cyclic traced feedback. -/
 theorem m178_traceOpenPort_preserves_lossless_and_passive :
     (∀ {K : Type u} [NonOrderedField K] {m n : Nat} (k : Nat)
        {R : m177_OpenPortRel K (m + k) (n + k)},
@@ -866,10 +871,10 @@ def m178_natCast {K : Type u} [NonOrderedField K] : Nat → K
   | n + 1 => m178_natCast n + 1
 
 /-- **Theorem 178.16 (`m178_scale_invariant_sbcg_cdi_master_synthesis`)**:
-    Master Pocket-Straw (`N = 1`) to Municipal-Plant (`N = k + 1`) Scale-Invariance Synthesis:
-    1. Constant Specific Energy Consumption `SEC(k + 1) = ((k + 1) · P₁) / ((k + 1) · q₁) = P₁ / q₁`,
+    Homogeneous `(k + 1)`-Unit Parallel Port Scaling & Gyrator Short-Circuit Isolation:
+    1. Homogeneous specific-energy ratio `((k + 1) · P₁) / ((k + 1) · q₁) = P₁ / q₁`,
     2. Uniform power summation `∑_{p < k + 1} P₁ = (k + 1) · P₁`,
-    3. Arbitrary-`N` multi-stage Boucherot dead-short scale-bridge firewalling (`Zcell p = 0 → iIn p = 0`). -/
+    3. Arbitrary-`N` `ComplexExt F` gyrator-bank short-circuit isolation (`Zcell p = 0 → iIn p = 0`). -/
 theorem m178_scale_invariant_sbcg_cdi_master_synthesis
     {F : Type u} [OrderedField F] (k : Nat) (P_unit q_unit : F)
     (hq : (0 : F) < q_unit)

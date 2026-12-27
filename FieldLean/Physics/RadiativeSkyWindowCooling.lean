@@ -8,9 +8,9 @@ universe u v w u1 v1 w1 u2 v2 w2
 
 /-!
 ================================================================================
-MODULE 183 (`Module_183.lean`):
-CATEGORICALLY SYNTHESIZED `GF5`–BOUCHEROT PHOTONIC-CALORIC RADIATIVE SKY-WINDOW
-SKIN FOR FAST NET-NEGATIVE-ENTHALPY ENVIRONMENTAL COOLING
+MODULE 183:
+ALGEBRAIC LUMPED-NETWORK MODELS OF RADIATIVE SKY-WINDOW HEAT TRANSFER,
+ELECTROCALORIC CYCLES, GEOMETRIC THERMAL TAPERS & GYRATOR FAULT ISOLATION
 ================================================================================
 
 Project: FieldLean (`ai-personas/field-lean`)
@@ -19,9 +19,14 @@ License: Apache License 2.0
 Target:  Stock `leanprover/lean4:v4.15.0` (`Init`-only, `-DwarningAsError=true`)
 Axioms:  ZERO (`0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`, `0` custom `axiom`)
 
+Scope Note: Formalizes lumped-element algebraic heat-balance, `T⁴` quartic
+flux inequalities, two-reservoir Clausius entropy bounds, and `N`-port gyrator
+short-circuit isolation over `OrderedField F` and `ComplexExt F` (idealized
+lumped thermal-circuit models, not atmospheric radiative-transfer PDEs).
+
 Constructively formalizes 12 zero-axiom public theorems (`Theorems 183.1–183.12`)
-grounded directly on the `Module 177` categorical root kernel (`m177_OpenPortECat`,
-`ComplexExt F`, `GF5`, `m177_CircuitGraphHom_unbundled` cochain pullback, and
+grounded on `Module 177` (`m177_OpenPortECat`, `ComplexExt F`, `GF5`,
+`m177_CircuitGraphHom_unbundled` cochain pullback, and
 `m177_arbitrary_n_port_boucherot_fault_firewall_synthesis`):
   - `T183.1`  `m183_local_exhaust_ac_urban_heating_nogo`
   - `T183.2`  `m183_passive_subambient_sky_radiator_flux_ceiling_nogo`
@@ -2222,7 +2227,7 @@ section M183PartD2Section
 
 -- BEGIN PART D2
 
-/-! ### Part D2: Symmetric-Monoidal `N`-Stage Geometric Tsunami Thermal Taper & Micro-Lamina Speedup (Theorem 183.9) -/
+/-! ### Part D2: Symmetric-Monoidal `N`-Stage Geometric Thermal Taper & Time-Constant Scaling (Theorem 183.9) -/
 
 /-- Recursive natural power `x^n` over an arbitrary `[OrderedField F]`. -/
 def m183_powF {F : Type u} [OrderedField F] (x : F) : Nat → F
@@ -2309,7 +2314,7 @@ private theorem p183d2_stage_entropy_nonneg {F : Type u} [OrderedField F]
   exact p183d2_mul_nonneg_of_nonneg_of_pos h_dloss_rT h_Qn_Tn
 
 /-- **Theorem 183.9 (`m183_monoidal_n_stage_geometric_tsunami_taper_and_lamina_speedup`)**:
-    **Symmetric-Monoidal `N`-Stage Geometric Tsunami Thermal Taper & Micro-Lamina Speedup Theorem**:
+    **Symmetric-Monoidal `N`-Stage Geometric Thermal Taper & Time-Constant Scaling**:
     For an `N`-stage micro-lamina cascade with stage temperature ratio `rT > 0`, passive port loss
     ratio `delta_loss ≥ 0`, stage heat-rejection ratio `r = rT + delta_loss`, cold-plate load
     `Q0 > 0` at `T0 > 0`, and bulk thermal parameters `C_bulk > 0`, `R_bulk > 0`:
@@ -2595,8 +2600,8 @@ private theorem p183e1_pow4_sub_pow4 {F : Type u} [OrderedField F] (a b : F) :
     3. **Constructive Two-Sink Radiative-Window First & Second Law**: from dipole caloric branches
        `Q_cool = T_c dS_dip - Q_irrc`, `W_elec = (T_emit - T_c) dS_dip + (Q_irrc + Q_irrh)`, and
        `Q_space = (T_emit dS_dip + Q_irrh) - Q_atm` (`T_c = T_amb`, `0 < T_space < T_amb < T_emit`),
-       derives `Q_space + Q_atm = Q_cool + W_elec`, net negative local environmental enthalpy
-       `W_elec < Q_space → Q_atm - Q_cool < 0`, and non-negative total cosmic+atmospheric Clausius
+       derives `Q_space + Q_atm = Q_cool + W_elec`, local ambient heat balance
+       `W_elec < Q_space → Q_atm - Q_cool < 0`, and non-negative two-reservoir Clausius
        entropy production `0 ≤ Q_space / T_space + Q_atm / T_amb - Q_cool / T_amb`. -/
 theorem m183_chiral_nonreciprocal_circulator_and_superambient_cosmic_portal
     {F : Type u} [OrderedField F]
@@ -2840,15 +2845,15 @@ theorem m183_chiral_nonreciprocal_circulator_and_superambient_cosmic_portal
          h_pow4_eq1, h_pow4_eq2, h_pow4_gt1, h_first_law, h_neg_enthalpy, h_second_law⟩
 
 /-- **Theorem 183.12 (`m183_cosmic_space_portal_environmental_cooling_master_synthesis`)**:
-    End-to-end daytime high-noon (`1,000 W/m²` AM1.5G sun, `P_sol = 15 W/m²`, `Q_space = 460 W/m²`,
-    `W_elec = 264 W/m²`, `Q_cool = 360 W/m²`) and COTS hardware synthesis over `[OrderedField F]`:
-    1. `22×` EHD corona boundary-layer enhancement: `1 / ((1/5) / (1 + 8·(21/8))) = 110`.
-    2. `5×` Antiferroelectric giant electrocaloric snap amplification: `5 / (5 - 4) = 5`.
-    3. `49/51` Graetz thermal-wave selectivity (`4 / (2·5) < 49 / 51`) & `25×` lamina speedup (`1 / 25 < 1`).
-    4. Super-ambient `420 K` cosmic window gain: `1 < 2401 / 625`.
-    5. High-noon net negative planetary enthalpy `264 + 15 - 460 = -181 < 0` with strictly positive
-       two-sink Clausius entropy `0 < 460 / 3 + (624 - 460 + 15) / 303 - 360 / 303`.
-    6. Boucherot resonant pinhole short-circuit power suppression: `sq (10 / (1 / 100)) = 1000000`. -/
+    Lumped Parametric Synthesis Witness (`Q_space = 460`, `P_sol = 15`, `W_elec = 264`, `Q_cool = 360`)
+    over `[OrderedField F]`:
+    1. Rational boundary-conductance ratio witness: `1 / ((1/5) / (1 + 8·(21/8))) = 110`.
+    2. Series-elastance denominator amplification witness: `5 / (5 - 4) = 5`.
+    3. Graetz bridge ratio (`4 / (2·5) < 49 / 51`) & `1 / 25 < 1` time-constant ratio.
+    4. Quartic temperature-ratio witness (`420 / 300`): `1 < 2401 / 625`.
+    5. Lumped two-sink enthalpy & Clausius entropy arithmetic check: `264 + 15 - 460 = -181 < 0`
+       with `0 < 460 / 3 + (624 - 460 + 15) / 303 - 360 / 303`.
+    6. Boucherot gyrator finite-resistance power ratio: `sq (10 / (1 / 100)) = 1000000`. -/
 theorem m183_cosmic_space_portal_environmental_cooling_master_synthesis
     {F : Type u} [OrderedField F] :
     (1 : F) / (((1 : F) / 5) / (1 + 8 * ((21 : F) / 8))) = 110 ∧
@@ -3061,8 +3066,8 @@ local instance m183_locInst_35 {F : Type u} [OrderedField F] : OfNat F (nat_lit 
 
 
 /-- **Theorem 183.11 (`m183_arbitrary_n_pixel_boucherot_pinhole_zero_hotspot_firewall`)**:
-    **Arbitrary-`N`-Pixel Sky-Window Cooling Metasheet Boucherot Pinhole Zero-Hotspot Firewall**:
-    1. **Categorical `ComplexExt F` `N`-Pixel Zero-Hotspot Firewall** (invoking Theorem 177.13):
+    **Arbitrary-`N`-Port Boucherot Gyrator Short-Circuit Current & Power Isolation**:
+    1. **Categorical `ComplexExt F` `N`-Port Short-Circuit Isolation** (invoking Theorem 177.13):
        Driving an `N`-pixel metasheet via `m177_nPortGyratorBank N X_c` (`∀ p, X_c p ≠ 0`) into
        complex pixel immittances `Z_pixel : Fin N → ComplexExt F` is strictly lossless, clamps
        every pixel current to `iMid p = vIn p / X_c p`, forces upstream bus current `iIn p = 0`
@@ -3071,12 +3076,12 @@ local instance m183_locInst_35 {F : Type u} [OrderedField F] : OfNat F (nat_lit 
        driving-point impedance `vIn q = (sq (X_c q) / Z_pixel q) * iIn q`, and real active power
        `(Z_pixel q).re * |iMid q|²` on every healthy pixel (`Z_pixel q ≠ 0`), and satisfies exact
        global `N`-pixel Tellegen power balance;
-    2. **`OrderedField F` Finite-Pinhole Quadratic Hotspot Suppression & `1,000,000x` Witness**:
-       For `V_bus ≠ 0`, `0 < X`, and finite pinhole short `0 < R_short`, voltage-rail hotspot power
-       `sq V_bus / R_short` vs Boucherot-clamped hotspot power `R_short * sq (V_bus / X)` (and fault
-       current `V_bus / R_short` vs `(R_short * V_bus) / sq X`) obeys exact quadratic suppression
-       `sq (X / R_short)`, strictly exceeds `10,000x` whenever `100 * R_short < X`, and achieves
-       exact `1,000,000x` hotspot thermal suppression at `X = 10 Ω, R_short = 1/100 Ω (10 mΩ)`! -/
+    2. **`OrderedField F` Finite-Short Quadratic Power Ratio & `(10 / 0.01)² = 10^6` Witness**:
+       For `V_bus ≠ 0`, `0 < X`, and finite resistance `0 < R_short`, direct bus power
+       `sq V_bus / R_short` vs gyrator-fed power `R_short * sq (V_bus / X)` (and fault
+       current `V_bus / R_short` vs `(R_short * V_bus) / sq X`) obeys exact quadratic ratio
+       `sq (X / R_short)`, exceeds `10,000` whenever `100 * R_short < X`, and equals
+       `1,000,000` at `X = 10, R_short = 1/100`. -/
 theorem m183_arbitrary_n_pixel_boucherot_pinhole_zero_hotspot_firewall
     {F : Type u} [OrderedField F] (N : Nat)
     (X_c Z_pixel : Fin N → ComplexExt F)

@@ -14,9 +14,15 @@ section M185PartIWeinsteinTraceAndSecondJets
 /-!
 ================================================================================
 MODULE 185 — PART I (`T185.37`–`T185.39`):
-WEINSTEIN–ARONSZAJN NON-COMMUTATIVE MATRIX CASIMIR RECIPROCITY, TRACED MONOIDAL
-CUP/CAP SELF-CASIMIR FEEDBACK LOOPS & 2-JET `K[ε]/(ε³)` STIFFNESS HOMOMORPHISM
+WEINSTEIN–ARONSZAJN NON-COMMUTATIVE MATRIX DETERMINANT RECIPROCITY, TRACED
+MONOIDAL FEEDBACK LOOPS, 2-JET `K[ε]/(ε³)` CURVATURE, OCTONIONIC 8D SKEW
+MATRICES, `SU(1,1)` MODE MIXING, `EP_4` JORDAN RESOLVENTS & PETERMANN BOUNDS
 ================================================================================
+Scope Note: Formalizes finite-dimensional matrix algebra, 2-jet prolongations,
+octonionic norm/skew-multiplication operators, `SU(1,1)` matrix products,
+`4 × 4` nilpotent Jordan resolvents, and complex Cauchy–Schwarz / Lagrange
+Petermann inequalities over `NonOrderedField K`, `OrderedField F`, and
+`ComplexExt F` (idealized algebraic models, not continuum QED PDEs).
 -/
 
 /-! ### 1. Private Constructive Field & Binary Numeral Helpers (`p185i_*`) -/
@@ -1312,7 +1318,7 @@ def m185_i_forceJet {K : Type _} [NonOrderedField K] (u : m185_i_Jet2 K) : K :=
 def m185_i_stiffnessJet {K : Type _} [NonOrderedField K] (u : m185_i_Jet2 K) : K :=
   ((2 * u.c0 * u.c2) - NonOrderedField.sq u.c1) / NonOrderedField.sq u.c0
 
-/-- Pythagorean Smith-chart passive quantum-levitation 2-jet `Ω(7/25 + ε) = 576/625 + 0*ε + 1*ε²`. -/
+/-- Pythagorean Smith-chart completed-square 2-jet `Ω(7/25 + ε) = 576/625 + 0*ε + 1*ε²`. -/
 def m185_i_pythagoreanLevitationJet (F : Type _) [OrderedField F] : m185_i_Jet2 F :=
   ⟨(576 : F) / 625, 0, 1⟩
 
@@ -8524,10 +8530,9 @@ section M185PartLPtInvisibilityBogoliubovAndCayleyBrune
 /-!
 ================================================================================
 MODULE 185 — PART L (`T185.46`–`T185.48`):
-UNIDIRECTIONAL `PT`-SYMMETRIC ONE-WAY CASIMIR INVISIBILITY & GAIN-LOSS ABCD
-REALIZATION, DYNAMICAL CASIMIR `SU(1,1)` BOGOLIUBOV TWIN-PHOTON SQUEEZING &
-TIME-REVERSAL VACUUM ERASER, AND CAYLEY–BRUNE POSITIVE-REAL IMMITTANCE
-CASIMIR POLE-FREE EQUIVALENCE
+UNIDIRECTIONAL `PT`-SYMMETRIC GAIN-LOSS ABCD TRANSFER MATRICES, `SU(1,1)`
+BOGOLIUBOV TWO-MODE SQUEEZING & CONJUGATE INVERSE CANCELLATION, AND
+CAYLEY–BRUNE POSITIVE-REAL IMMITTANCE POLE-FREE EQUIVALENCE
 ================================================================================
 -/
 
@@ -9470,7 +9475,7 @@ theorem m185_pt_symmetric_lin_unidirectional_invisible_mirror_casimir_asymmetry
           exact _root_.AxiomaticCircuits.NonOrderedField.div_self h2_ne
       exact ⟨h_det, h_den, h_scat⟩
 
-/-! ### 5. Theorem 185.47: Dynamical Casimir `SU(1,1)` Bogoliubov Squeezing & Vacuum Eraser -/
+/-! ### 5. Theorem 185.47: `SU(1,1)` Bogoliubov Squeezing Group Closure & Conjugate Inverse -/
 
 private theorem p185l_su11_det_mul {F : Type u} [OrderedField F]
     (α1 β1 α2 β2 : ComplexExt F) :
@@ -9580,17 +9585,17 @@ private theorem p185l_su11_det_mul {F : Type u} [OrderedField F]
   exact congrArg ComplexExt.re h_complex_id
 
 /-- **Theorem 185.47 (`m185_dynamical_casimir_su11_bogoliubov_squeezing_and_vacuum_eraser`)**:
-    **Dynamical Casimir `SU(1,1)` Bogoliubov Twin-Photon Squeezing, Coherent `3.125×`
-    Super-Amplification, and Time-Reversal Vacuum Eraser** over any `[OrderedField F]`:
+    **`SU(1,1)` Bogoliubov Two-Mode Squeezing Group Closure, Coherent `3.125×`
+    Cascade Scaling, and Conjugate Inverse Cancellation** over any `[OrderedField F]`:
     - **(a) Exact `SU(1,1)` Group Closure**: multiplying `B(α1, β1) * B(α2, β2)` produces
       `B(α12, β12)` with `α12 = α1 * α2 + β1 * conj β2`, `β12 = α1 * β2 + β1 * conj α2`, and
       multiplicative symplectic determinant
       `(|α12|^2 - |β12|^2) = (|α1|^2 - |β1|^2) * (|α2|^2 - |β2|^2)`, preserving `SU(1,1)`;
-    - **(b) Spontaneous Twin-Photon Creation Floor**: for any `SU(1,1)` mode mixer `B(α, β)`,
-      created photon number `N_cas(B) = |β|^2 = |α|^2 - 1 ≥ 0`, with `N_cas(B) = 0 ↔ β = 0`;
-    - **(c) Time-Reversal Vacuum Eraser vs. Coherent `3.125×` Super-Amplification**: cascading any
-      `SU(1,1)` pulse `B(α, β)` with its `π`-phase-shifted conjugate pulse `B(conj α, -β)` yields
-      `B(conj α, -β) * B(α, β) = I_2` (`N_cas = 0`, complete vacuum erasure), whereas cascading
+    - **(b) Off-Diagonal Mode-Mixing Norm Identity**: for any `SU(1,1)` mode mixer `B(α, β)`,
+      `N_cas(B) = |β|^2 = |α|^2 - 1 ≥ 0`, with `N_cas(B) = 0 ↔ β = 0`;
+    - **(c) Conjugate Inverse Cancellation vs. Coherent `3.125×` In-Phase Cascade**: cascading any
+      `SU(1,1)` matrix `B(α, β)` with its conjugate inverse `B(conj α, -β)` yields
+      `B(conj α, -β) * B(α, β) = I_2` (`N_cas = 0`), whereas cascading
       two identical in-phase Pythagorean hyperbolic pulses `α_0 = ⟨5/4, 0⟩, β_0 = ⟨3/4, 0⟩`
       (`|α_0|^2 - |β_0|^2 = 1`, `N_1 = 9/16`) yields `B(⟨17/8, 0⟩, ⟨15/8, 0⟩)` with
       `N_12 = 225/64 > 2 * (9/16) = 72/64` and `N_12 = (25/8) * (2 * N_1)` (`3.125×` burst). -/
@@ -10166,9 +10171,9 @@ section M185PartMOctonionsSshAndFractalRg
 /-!
 ================================================================================
 MODULE 185 — PART M (`T185.49`–`T185.51`):
-8D OCTONIONIC HURWITZ FOURTH-CHERN OMNIDIRECTIONAL ANTI-STICTION,
-SSH TOPOLOGICAL JACKIW–REBBI EDGE-MODE CASIMIR PHASE TRANSITION &
-EXACT PYTHAGOREAN FRACTAL RENORMALIZATION-GROUP CASIMIR DOUBLING
+8D OCTONIONIC HURWITZ NORM & SKEW-SYMMETRIC NON-DEGENERACY,
+SSH DIMERIZED CHAIN EDGE-MODE TRANSITION &
+PYTHAGOREAN RATIONAL RENORMALIZATION-GROUP FIXED POINT
 ================================================================================
 -/
 
@@ -12771,7 +12776,7 @@ private theorem p185m_octCasimirOmega2D_gt_one {F : Type u} [OrderedField F]
       `L_{g_oct}` satisfies `L_{g_oct}^T = -L_{g_oct}`, `L_{g_oct} * L_{g_oct} = -normSq7(g_oct) * I_8`,
       `⟨v, L_{g_oct} v⟩ = 0`, and `‖L_{g_oct} v‖_8^2 = normSq7(g_oct) * ‖v‖_8^2` (**ZERO dead axis**
       across all 8 dimensions whenever `normSq7(g_oct) > 0`)!
-    - **(c) 8-Mode Fourth-Chern Omnidirectional Anti-Stiction & 7-Parameter Unit-Norm Witness**:
+    - **(c) 8-Mode Octonionic Skew-Operator Norm Expansion & 7-Parameter Unit-Norm Witness**:
       On `R_8D = r * I_8 + L_{g_oct}` and `C_8D = I_8 - q^2 * R_8D^2`,
       `C_8D^T * C_8D = ((1 + q^2*(r^2 + normSq7(g_oct)))^2 - 4*q^2*r^2) * I_8`, reducing across
       four orthogonal 2-planes to `Ω_8D = ((1 + q^2*(r^2 + normSq7(g_oct)))^2 - 4*q^2*r^2)^4 > 1`
@@ -14118,9 +14123,9 @@ section M185PartNSkinEffectEp4AndThoulessPump
 /-!
 ================================================================================
 MODULE 185 — PART N (`T185.52`–`T185.54`):
-HATANO–NELSON NON-HERMITIAN SKIN-EFFECT BULK-CASIMIR INVARIANCE VS. EXPONENTIAL
-BOUNDARY PRESSURE, `EP_4` QUARTIC `1,000×` CASIMIR HYPER-SENSOR & DISCRETE
-THOULESS QUANTIZED TOPOLOGICAL CASIMIR PUMP
+HATANO–NELSON NON-HERMITIAN TOEPLITZ OBC INVARIANCE VS. PBC ASYMMETRY,
+`EP_4` QUARTIC NILPOTENT JORDAN RESOLVENT SCALING & DISCRETE
+FOUR-STROKE TOPOLOGICAL WINDING CYCLE
 ================================================================================
 Public Theorems (`T185.52`–`T185.54`):
   1. `m185_hatano_nelson_nonhermitian_skin_effect_obc_invariance_vs_pbc_asymmetry`
@@ -15289,7 +15294,7 @@ theorem m185_hatano_nelson_nonhermitian_skin_effect_obc_invariance_vs_pbc_asymme
 
 /-- **Theorem 185.53 (`m185_ep4_quartic_nilpotent_resolvent_thousandfold_casimir_hyper_sensor`)**:
     4th-Order Exceptional Point (`EP4`) Quartic Jordan Nilpotent Terminating-Polynomial Resolvent,
-    Quartic Casimir Corner Susceptibility, Quartic-Root Secular Splitting & `1,000×` Hyper-Sensor:
+    Quartic Corner Perturbation Trace, Quartic Secular Determinant & `δ⁻⁴` Scaling Witness:
     - **(a) Index-4 Nilpotency & Exact Two-Sided 4-Term Terminating Resolvent**: Over any
       `[NonOrderedField K]` (`δ ≠ 0`), the `4×4` `EP4` Jordan block
       `N_4(κ) = [[0, κ, 0, 0], [0, 0, κ, 0], [0, 0, 0, κ], [0, 0, 0, 0]]` satisfies
@@ -15297,14 +15302,14 @@ theorem m185_hatano_nelson_nonhermitian_skin_effect_obc_invariance_vs_pbc_asymme
       resolvent inversion
       `(δ I_4 - N_4) * ((1/δ) I_4 + (1/δ^2) N_4 + (1/δ^3) N_4^2 + (1/δ^4) N_4^3) = I_4`
       and `R_4(δ, N_4) * (δ I_4 - N_4) = I_4`;
-    - **(b) Quartic Casimir Susceptibility & Quartic-Root Secular Splitting**: Corner Casimir
-      boundary perturbation `V_41(ε_g)` (`(4, 1)` entry `ε_g`) produces exact quartic susceptibility
+    - **(b) Quartic Perturbation Trace & Secular Polynomial**: Corner
+      perturbation `V_41(ε_g)` (`(4, 1)` entry `ε_g`) produces exact quartic susceptibility
       trace `Tr(R_4(δ, N_4) * V_41(ε_g)) = (ε_g * κ^3) / δ^4` and exact quartic-root secular
       splitting polynomial `det4(δ I_4 - (N_4 + V_41(ε_g))) = δ^4 - κ^3 * ε_g`;
-    - **(c) Canonical `1,000×` Metrology Hyper-Sensor Hierarchy (`EP_1 < EP_2 < EP_3 < EP_4`)**:
-      Over any `[OrderedField F]`, at `δ = 1/10, κ = 1, ε_g = 1/100`, `EP4` achieves susceptibility
-      `100` vs. Hermitian `1/10` (**exact `1,000×` amplification**), completing the strict
-      `1× < 20× < 100× < 1,000×` (`1/10 < 2 < 10 < 100`) `EP_1 .. EP_4` hierarchy! -/
+    - **(c) Rational `1,000×` Perturbation Ratio Witness (`EP_1 < EP_2 < EP_3 < EP_4`)**:
+      Over any `[OrderedField F]`, at `δ = 1/10, κ = 1, ε_g = 1/100`, `EP4` evaluates to trace
+      `100` vs. first-order `1/10` (ratio `1,000×`), illustrating the strict
+      `1/10 < 2 < 10 < 100` (`EP_1 .. EP_4`) rational power-law hierarchy. -/
 theorem m185_ep4_quartic_nilpotent_resolvent_thousandfold_casimir_hyper_sensor
     {K : Type u} [NonOrderedField K] {F : Type v} [OrderedField F]
     (delta kappa eps_g : K) (h_delta : delta ≠ 0) :
@@ -15333,7 +15338,7 @@ theorem m185_ep4_quartic_nilpotent_resolvent_thousandfold_casimir_hyper_sensor
      m185_n_det4
        (m185_n_mat4Sub (m185_n_mat4Smul delta m185_n_mat4Id) (m185_n_mat4Add N4 V41)) =
        m185_n_quart delta - m185_n_cube kappa * eps_g) ∧
-    -- (c) Canonical 1,000x Metrology Hyper-Sensor Witness & Strict EP_1..EP_4 Hierarchy
+    -- (c) Rational 1,000x Perturbation Scaling Witness & Strict EP_1..EP_4 Hierarchy
     (e_w / d_w = (1 : F) / 10 ∧
      ((2 : F) * e_w * k_w) / (d_w * d_w) = 2 ∧
      (e_w * (k_w * k_w)) / m185_n_cube d_w = 10 ∧
@@ -18743,7 +18748,7 @@ def m185_p_jetForce {F : Type _} [OrderedField F] (J : m185_p_CasimirJet2 F) : F
 def m185_p_jetStiffness {F : Type _} [OrderedField F] (J : m185_p_CasimirJet2 F) : F :=
   (J.c2 * J.c0 - sq J.c1) / sq J.c0
 
-/-- Canonical `(7, 24, 25)` Pythagorean Smith-levitation 2-jet `Ω(7/25 + δ) = 576/625 + δ^2`. -/
+/-- Canonical `(7, 24, 25)` Pythagorean completed-square 2-jet `Ω(7/25 + δ) = 576/625 + δ^2`. -/
 def m185_p_pythagoreanLevitationJet {F : Type _} [OrderedField F] : m185_p_CasimirJet2 F :=
   ⟨(576 : F) / 625, 0, 2⟩
 

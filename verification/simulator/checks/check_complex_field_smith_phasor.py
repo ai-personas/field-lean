@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Module 175 Exact Gaussian-Rational Q(i) & Complex Phasor / Smith-Chart Oracle.
 
-Self-contained pytest-compatible verification suite for AxiomaticCircuits v175
+Self-contained pytest-compatible verification suite for FieldLean v2.0.0
 (`NonOrderedField K` & `ComplexExt F`), combining exact arbitrary-precision
 rational arithmetic over Q(i) (`fractions.Fraction`) with `numpy.complex128`
 numerical cross-checks across all algebraic, cohomological, immittance,

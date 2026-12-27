@@ -8,9 +8,9 @@ universe u v w u1 v1 w1 u2 v2 w2
 
 /-!
 ================================================================================
-MODULE 184 (`Module_184.lean`):
-EMERGENT NON-EQUILIBRIUM, SYMPLECTIC, NON-HERMITIAN, TOPOLOGICAL & `GF5`
-GEOMETRIC-PHASE SUB-AMBIENT COOLING THEOREMS
+MODULE 184:
+LUMPED MULTI-MODE ELECTROTHERMAL NETWORK INEQUALITIES, TRANSIENT CROSSOVERS,
+COCHAIN BRAESS CONDUCTANCE SHIFTS & THREE-WAVE MANLEY–ROWE BALANCES
 ================================================================================
 
 Project: FieldLean (`ai-personas/field-lean`)
@@ -19,10 +19,14 @@ License: Apache License 2.0
 Target:  Stock `leanprover/lean4:v4.15.0` (`Init`-only, `-DwarningAsError=true`)
 Axioms:  ZERO (`0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 sorryAx`, `0` custom `axiom`)
 
-Constructively proves 14 zero-axiom public theorems (`Theorems 184.1–184.14`), pairing
-six 1D/scalar/overdamped classical impossibility No-Go theorems with six emergent
-multi-mode, symplectic, non-Hermitian, cochain-topological, `GF5` geometric-phase,
-and three-wave Manley–Rowe cooling breakthroughs grounded on `Module 177`:
+Scope Note: Contrasts six 1D overdamped lumped-thermal monotonicity properties
+against multi-mode underdamped transient overshoot, two-mode Mpemba-type
+exponential/rational crossovers, 2-mode exceptional-point damping, resistive
+Braess link removal, AC modulation with Second-Law Carnot bounds, and
+three-reservoir absorption heat-pump balances over `OrderedField F`.
+
+Constructively proves 14 zero-axiom public theorems (`Theorems 184.1–184.14`)
+grounded on `Module 177`:
   - `T184.1`  `m184_overdamped_fourier_bath_floor_nogo`
   - `T184.2`  `m184_zero_work_symplectic_ballistic_sub_bath_cooling`
   - `T184.3`  `m184_single_mode_fourier_monotone_no_crossing_nogo`
@@ -3738,7 +3742,7 @@ private theorem p184g_boucherot_million_witness {F : Type u} [OrderedField F] :
     | rw [p184g_one_add_one]
 
 /-- **Theorem 184.13 (`m184_arbitrary_n_cell_emergent_cooler_boucherot_fault_firewall`)**:
-    Arbitrary-`N`-Cell Emergent Cooling Array Boucherot Fault Firewall over `ComplexExt F` &
+    Arbitrary-`N`-Port Boucherot Gyrator Short-Circuit Isolation over `ComplexExt F` &
     `OrderedField F` (invoking `m177_arbitrary_n_port_boucherot_fault_firewall_synthesis`):
     1. Strictly lossless `N`-port gyrator bank `m177_nPortGyratorBank N X_c`, clamping every cell
        current to `iMid p = vIn p / X_c p`;

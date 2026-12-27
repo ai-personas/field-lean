@@ -8,10 +8,15 @@ universe u v w u1 v1 w1 u2 v2 w2
 
 /-!
 ================================================================================
-MODULE 180: THE 100% SOLID-STATE TOTAL WATER PURIFICATION SYSTEM
-(`GF5` Membraneless Multivalent Pre-Shield + Ultrathin `Si₃N₄` Steric/TWEO Sieve
- + Valveless Axial `GF5` Check-Valve + Boucherot-Quarantined Polishing CDI)
+MODULE 180: ALGEBRAIC THREE-STAGE CASCADE MODEL FOR ELECTROKINETIC &
+CAPACITIVE SEPARATION NETWORKS (`GF5` Commutation, Multiplicative Stage
+Attenuation & Open-Port Passivity)
 ================================================================================
+Scope Note: Formalizes idealized algebraic scaling ratios (`z²` valence weight,
+5-phase `GF5` tap commutation, Poiseuille/Peclet rational inequalities, and
+3-stage multiplicative transmission products) over `OrderedField F`; represents
+lumped parametric identities rather than continuum Navier–Stokes–Nernst–Planck
+PDE solutions or experimental filtration hardware.
 -/
 
 section M180TotalSolidStateWaterPurificationSystem
@@ -856,7 +861,7 @@ theorem m180_categorical_hybrid_cascade_passivity_and_fault_quarantine :
              (NonOrderedField.eq_div_iff_mul_eq (hr p)).mpr (h_gyr2 p).symm⟩
 
 
-/-! ### Part 9: Master 100% Solid-State Total Water Purification Synthesis -/
+/-! ### Part 9: Three-Stage Algebraic Cascade Synthesis -/
 
 /-- Primary circumferential tap mode `C(x) = τ(x)`. -/
 def m180_modeC {F : Type u} [OrderedField F] (x : GF5) : F :=
@@ -891,16 +896,16 @@ def m180_natCast {F : Type u} [OrderedField F] : Nat → F
   | n + 1 => m180_natCast n + 1
 
 /-- **Theorem 180.10 (`m180_hundred_percent_solid_state_water_purifier_master_theorem`)**:
-    Master Zero-Axiom Constructive Synthesis of the 100% Solid-State Total Water Purifier:
-    1. **Zero-Dump Constant Pipe Energy & Bilateral `+20` Wall Conveyors**:
+    Three-Stage Algebraic Separation Cascade & `GF5` Tap Synthesis over `OrderedField F`:
+    1. **Constant Quadrature Tap Energy & Bilateral `+20` Discrete Wronskians**:
        For `u² + w² = V₀²`, `m180_gf5Energy (u C + w S) = 10 · V₀²` AND `W_θ(z1 → z2) = 20`, `W_θ(z4 → z3) = 20`,
-    2. **Valveless Electronic Check-Valve**:
-       Axial `GF5` Wronskian equals `+15` forward and `-15` reverse on ALL 5 adjacent ring pairs (`0` moving parts),
-    3. **`100%` Sterile Bacterial Elimination & `> 99.5%` Brackish-to-Ultrapure TDS Rejection**:
-       `T_bact = (α₁_bact · 0) · α₃_bact = 0` AND rational 3-stage witness `((9/10) · (3/5)) · (1/125) < 1 / 200`,
-    4. **Faradaic Non-Electrolysis Safety Margin**:
-       `6 / 5 < 123 / 100` (`1.20 V < 1.23 V` thermodynamic water-splitting ceiling),
-    5. **Pocket-Straw (`k = 0`) to Municipal-Plant (`k + 1`) Scale-Invariant Specific Energy**:
+    2. **Directional Axial `GF5` Discrete Wronskian Sign Reversal**:
+       Axial `GF5` Wronskian equals `+15` forward and `-15` reverse on all 5 adjacent ring pairs,
+    3. **Multiplicative 3-Stage Factor Annihilation & Rational Attenuation Bound**:
+       `T_bact = (α₁_bact · 0) · α₃_bact = 0` and rational 3-stage product `((9/10) · (3/5)) · (1/125) < 1 / 200`,
+    4. **Rational Voltage-Window Comparison**:
+       `6 / 5 < 123 / 100` (`1.20 < 1.23`),
+    5. **Homogeneous `(k + 1)`-Unit Ratio Invariance**:
        `((k + 1) · P_u) / ((k + 1) · Q_u) = P_u / Q_u` for all `k ∈ ℕ` and `0 < Q_u`. -/
 theorem m180_hundred_percent_solid_state_water_purifier_master_theorem
     {F : Type u} [OrderedField F] (u w V0 α1_bact α3_bact P_u Q_u : F) (k : Nat)

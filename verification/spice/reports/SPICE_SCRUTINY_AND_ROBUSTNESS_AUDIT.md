@@ -1,16 +1,16 @@
-# Axiomatic Circuit Theory v152 — SPICE Peer-Scrutiny & Non-Ideal Robustness Audit
+# FieldLean v2.0.0 (Packs 01–42 Baseline Cohort: 224 Netlists) — SPICE Peer-Scrutiny & Non-Ideal Robustness Audit
 
   - **Total Netlists Audited**: 224 .cir netlists across 42 packs (100% of [spice_benchmarks_v152_224netlists.zip](https://drive.google.com/file/d/1P72C8PkLTTr2NQxwSq93-1lEjCXSVNfr/view?usp=drivesdk))
   - **Nominal ngspice-39 Pass Rate**: 224/224 (100.0%)
   - **Architectural Scrutiny Classification (Direct .cir Element-Card Audit)**:
 
-      - **PHYSICAL_COTS** (strictly passive/semiconductor/switch R, L, C, K, D, Q, M, S, X, V, I primitives — zero B-sources and zero ideal controlled sources): **139/224** (62.1%) — up from 80/160 in v136 (+59 pure COTS hardware netlists in Wave 11!)
-      - **HYBRID_ANALOG** (uses linear ideal controlled sources E, G, H, F for op-amp macros, gyrators, coupled-mode analogs, or port sensing): **22/224** (9.8%) — up from 17/160 in v136 (+5 linear op-amp/buffer netlists in M147 and B150_03)
+      - **PHYSICAL_COTS** (strictly passive/semiconductor/switch R, L, C, K, D, Q, M, S, X, V, I primitives — zero B-sources and zero ideal controlled sources): **139/224** (62.1%) — up from 80/160 in Packs 01–26 (+59 pure COTS hardware netlists in Wave 11!)
+      - **HYBRID_ANALOG** (uses linear ideal controlled sources E, G, H, F for op-amp macros, gyrators, coupled-mode analogs, or port sensing): **22/224** (9.8%) — up from 17/160 in Packs 01–26 (+5 linear op-amp/buffer netlists in M147 and B150_03)
       - **BEHAVIORAL_EMULATION** (uses SPICE B-source arbitrary algebraic/ODE expressions to emulate multiphysics, quantum/cryogenic, or stochastic rate equations): **63/224** (28.1%) — **0 B-sources added across all 64 Wave-11 netlists!**
 
 ## 1. Epistemic Boundary (Surviving Peer Review)
 
-To prevent conflating mathematical consistency with physical hardware validation, every netlist in the v152 suite is explicitly classified:
+To prevent conflating mathematical consistency with physical hardware validation, every netlist in this 224-netlist baseline cohort (and across all 465/465 netlists of the FieldLean v2.0.0 85-pack suite) is explicitly classified:
 
 1.  **PHYSICAL_COTS** netlists test genuine SPICE semiconductor/passive circuit physics (e.g., 1N4148 diode BICs, TL072 NGD chains, switched-capacitor charge-sharing balancers, RLC/coupled-inductor converters) and can be built directly on a breadboard/PCB.
 2.  **HYBRID_ANALOG** netlists model linearized active networks (e.g., op-amp NICs, gyrators, non-Hermitian asymmetric ladders) where real-world bandwidth, slew rate, and supply rails bound the operating window.

@@ -6,9 +6,9 @@
 
 | Version | Status | Verification Scope |
 | :--- | :--- | :--- |
-| **`v1.76.x`** | Actively maintained | 176 Lean 4.15.0 modules (6,769 theorems), 66 SPICE packs (324/324), Python simulator, HTML5 lab |
-| `v1.74.x` – `v1.75.x` | Security / soundness backports only | Replaced by `v1.76.0` |
-| `< v1.74.0` | Unsupported | Archived historical releases |
+| **`v2.0.x`** | Actively maintained | 113 Lean 4.15.0 canonical files / 192 modules (12,884 theorems: 8,417 public + 4,467 private), 85 SPICE packs (465/465), 30 `pytest` suites (533/533), 12 HTML5 browser labs |
+| `v1.76.x` – `v1.94.x` | Security / soundness backports only | Replaced by `v2.0.0` |
+| `< v1.76.0` | Unsupported | Archived historical releases |
 
 ## In-Scope Integrity & Security Reports
 
@@ -41,7 +41,7 @@ For non-sensitive theorem discrepancies, SPICE netlist reproduction issues, or s
 ## What to Include in a Report
 
 To accelerate verification, please provide:
-- Exact repository version/tag (e.g., `v1.76.0`) and file path(s).
+- Exact repository version/tag (e.g., `v2.0.0`) and file path(s).
 - Exact theorem identifier, netlist ID (e.g., `B176_03`), or simulator function name.
 - Toolchain versions (`lean --version`, `ngspice --version`, `python3 --version`, `numpy`/`scipy` versions).
 - Minimal reproducible command and raw terminal output (including `#print axioms <theorem_name>` where applicable).

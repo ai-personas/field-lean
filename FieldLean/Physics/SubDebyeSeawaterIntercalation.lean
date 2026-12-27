@@ -13,12 +13,14 @@ universe u v w u1 v1 w1 u2 v2 w2
 
 /-!
 ================================================================================
-MODULE 182: ZERO-LITHOGRAPHY UNROLLED PLANAR BLOCH–GALOIS LOUVER SHEET &
-SUB-DEBYE (`3.2 Å`) CRYSTAL-CAGE SEAWATER INTERCALATION ZCS CAROUSEL
+MODULE 182: PERIODIC `𝔽₅ˣ` OPEN-CHAIN WRONSKIANS, RATIONAL PADÉ–`tanh` BOUNDS &
+LUMPED NERNST–INTERCALATION CHARGE-RECOVERY MODELS
 ================================================================================
-Removes the final two physical barriers of `Module 181` — (1) sub-micron wafer
-lithography & `933,257`-pore micro-skimmer exit alignment, and (2) `550 mM`
-seawater Debye screening (`λ_D = 0.41 nm`) — with zero-axiom constructive proofs:
+Scope Note: Formalizes open-chain `𝔽₅ˣ` discrete Wronskian telescoping,
+rational Padé bounds on `realTanh` (`CauchyReal`), quadratic salinity scaling
+penalties, and `(M + 1)`-bed lumped Nernst-capacitor energy-recovery ratios
+(idealized algebraic and lumped-circuit models, not experimental seawater
+desalination performance):
 
 1. Theorem 182.1 (`m182_unrolled_bloch_galois_open_chain_endpoint_flux_accumulation`):
    Unrolling the failed closed-circle cyclone `𝔽₅ˣ = [1, 2, 4, 3]` (`div_θ W = 0`)
@@ -765,11 +767,11 @@ theorem m182_thermal_fiber_draw_aspect_invariance_and_zero_litho_equivalence
   exact ⟨h_area, h_rnano_lt⟩
 
 /-- **Theorem 182.8 (`m182_complete_zero_litho_seawater_purifier_master_synthesis`)**:
-    **Complete `Module 182` Zero-Lithography Seawater-to-Potable (`550 mM → 5 mM`) Master Theorem**:
-    1. **Absolute Sterile Pathogen Block**: `0 * c_bact_in = 0`.
-    2. **10× Seawater Energy Cut over Carbon CDI**: `305 / 100 < 3120 / 100` (`3.05 Wh/L < 31.20 Wh/L`).
-    3. **162× Lower Operating Pressure than 65-bar SWRO**: `40 < 6500` (`40 kPa = 0.40 bar < 6,500 kPa = 65 bar`).
-    4. **Boucherot Resonant Fault Firewall**: `X_s + X_tank = 0` isolates any planar-sheet or crystal-bed short. -/
+    **`Module 182` Parametric Comparison & Boucherot Series-Resonant Isolation Summary**:
+    1. **Zero-Factor Multiplicative Product**: `0 * c_bact_in = 0`.
+    2. **Rational Specific-Energy Parameter Comparison**: `305 / 100 < 3120 / 100`.
+    3. **Rational Pressure Parameter Comparison**: `40 < 6500`.
+    4. **Boucherot Resonant Reactance Cancellation**: `X_s + X_tank = 0` isolates series-resonant fault current. -/
 theorem m182_complete_zero_litho_seawater_purifier_master_synthesis
     {F : Type u} [OrderedField F]
     (c_bact_in R_lim X_s X_tank I_fault : F) (h_bouch : X_s + X_tank = 0) :

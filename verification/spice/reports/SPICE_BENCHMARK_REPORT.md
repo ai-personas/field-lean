@@ -1,4 +1,4 @@
-# Axiomatic Circuit Theory — Complete 173/173-Module (v173 100%-Zero-Axiom) ngspice-39 & Scrutiny Report
+# FieldLean v2.0.0 — Packs 01–63 Cohort (173/173 M-Modules, 310/310 PASS) ngspice-39 & Scrutiny Report (Full v2.0.0 Suite: 85 Packs, 465/465 PASS)
 
   - **Simulator:** ngspice-39 : Circuit level simulation program (industrial Berkeley SPICE3f5 / XSPICE engine)
   - **Coverage: 310/310 PASS (100.0%)** across **173/173 M-modules** (+ S27) in **63 parallel packs**

@@ -2,15 +2,18 @@ import FieldLean.Core.Functors.CayleyDicksonAndJets
 import FieldLean.Algebra.HochschildAndMultiSystem
 
 /-!
-# Module 190 (`FieldLean.Frontier.M190`): Multi-System Photovoltaic Physics, Topological Metamaterials & Power-Conversion Theorems
+# Module 190: Algebraic Lumped-Network Models of Photovoltaic Conversion, Non-Reciprocal Multi-Ports & Power-Stage Topologies
 
-Constructive, strictly bottom-up, zero-axiom formalization of seventy photovoltaic physics,
-non-reciprocal photonics, topological metamaterial, thermodynamic co-harvesting, algebraic sensor
-metrology, and lossless power-electronics theorem suites unified directly on `FieldLean.UniversalMath`
-(`OrderedField`, `NonOrderedField`, `ComplexExt`, `GF5`, `m177_CommRingCore`, second-order Weil jets,
-and non-Abelian Hamilton quaternions) on stock `leanprover/lean4:v4.15.0`.
+Constructive, zero-axiom formalization of seventy lumped-circuit and algebraic network
+theorem suites motivated by photovoltaic conversion, non-reciprocal circulators,
+transfer-matrix cascades, thermodynamic energy balances, sensor bridge metrology,
+and switched power stages over `OrderedField`, `NonOrderedField`, `ComplexExt`, `GF5`,
+`m177_CommRingCore`, second-order Weil jets, and Hamilton quaternions on stock
+`leanprover/lean4:v4.15.0`.
 
-Every theorem is proved purely from algebraic and ordered-field axioms with zero `propext`,
+Scope Note: All results formalize finite-dimensional algebraic, graph-theoretic, and
+lumped-network identities (not continuum semiconductor drift-diffusion or Maxwell PDEs).
+Every theorem is proved from algebraic and ordered-field axioms with zero `propext`,
 zero `Quot.sound`, zero `Classical.choice`, zero `sorryAx`, zero custom `axiom` declarations,
 zero `simp`, and zero `funext`.
 -/
@@ -21,7 +24,7 @@ universe u
 
 
 /-! ### M190_ChiralCirculatorsShiftCurrentAndNonFosterRectennas
-    Non-Reciprocal Chiral Circulators, Polar Shift-Current Photovoltaics, Kramers Helical Waveguides, Spacetime Fresnel-Drag Diodes, Skewed Full-Duplex Li-Fi Duplexers, Non-Foster Rectennas & Chiral Radiative Heat Shields. -/
+    Non-Reciprocal Circulators, Asymmetric Shift-Current Lumped Models, Kramers 4-Wire Crossovers, Doppler-Asymmetric Diodes, Skewed Wheatstone Duplexers, Non-Foster Matching & Radiative Balances. -/
 section M190_ChiralCirculatorsShiftCurrentAndNonFosterRectennas
 
 set_option autoImplicit false
@@ -31,9 +34,9 @@ set_option autoImplicit false
 /-!
 ================================================================================
 TRACK S01 (`m190_s01_*`):
-CHIRAL-CIRCULATOR SOLAR ENGINE (`FieldLean.UniversalMath`) +
-ANOMALOUS BULK PHOTOVOLTAIC SHIFT-CURRENT (`V_oc > E_g / q` CENTROSYMMETRY
-NO-GO vs POLAR NON-CENTROSYMMETRIC RATCHET + CHIRAL CIRCULATOR CASCADE) +
+NON-RECIPROCAL CIRCULATOR LUMPED SOLAR NETWORK +
+ASYMMETRIC BULK SHIFT-CURRENT MODEL (`V_oc > E_g / q` CENTROSYMMETRY
+NO-GO vs NON-CENTROSYMMETRIC SERIES CASCADE) +
 FERMIONIC KRAMERS HELICAL ZERO-BACKSCATTER SOLAR WAVEGUIDE
 
 Target: Stock Lean 4.15.0 (`Init`-only, `-DwarningAsError=true`)
@@ -2960,10 +2963,9 @@ set_option autoImplicit false
 /-!
 ================================================================================
 TRACK S03 (`m190_s03_*`):
-UNIFIED `GF(5)` ZERO-RIPPLE DUST-REPELLING SOLAR COVERGLASS,
-`N`-PIXEL BOUCHEROT PINHOLE FAULT FIREWALL, AND
-`GF(5)` ZERO-DC KAPITZA–BERRY GEOMETRIC-PHASE SUB-AMBIENT
-ACTIVE SOLAR JUNCTION COOLING (`T_cell < T_amb` `V_oc` SUPER-RECOVERY)
+`GF(5)` FIVE-PHASE CONSTANT-ENVELOPE ELECTRODE COMMUTATION,
+`N`-PORT BOUCHEROT GYRATOR SHORT-CIRCUIT ISOLATION, AND
+`GF(5)` ZERO-DC MODULATED LUMPED ELECTROTHERMAL BALANCE
 ================================================================================
 Compiled directly against prebuilt `FieldLean.UniversalMath`.
 Kernel Purity: 0 `propext` · 0 `Quot.sound` · 0 `Classical.choice` · 0 `sorryAx`
@@ -4646,8 +4648,8 @@ theorem m190_s03_dual_frequency_lcc_autonomous_cc_to_cv_solar_charger
 end M190_GaloisDustShieldsThermalClampsAndResonantChargers
 
 
-/-! ### M190_ExceptionalPointSuperlensesAndDiscreteGradientIntegrators
-    Coherent Perfect Absorption & Shockley-Cloaked BICs, Two-Mode CPV Thermal Mpemba Crossover, Aharonov-Bohm Pi-Flux Flat-Band Exciton Cages, Gapless CRLH Flat Superlenses, Causal NGD Cloud Predictors, Tapered Guillemin Multipliers & Itoh-Abe Varactor Integrators. -/
+/-! ### Balanced CRLH Cascades, Diode-Shunted BICs & Discrete-Gradient Varactor Integrators
+    Coherent Absorption & Diode-Shunted BICs, Two-Mode Thermal Exponential Crossover, Pi-Flux Cage Laplacians, Balanced CRLH `SL(2)` Transfer Cascades, Band-Limited Phase-Lead Predictors, Guillemin Ladders & Itoh-Abe Varactor Integrators. -/
 section M190_ExceptionalPointSuperlensesAndDiscreteGradientIntegrators
 
 set_option autoImplicit false
@@ -5240,8 +5242,7 @@ theorem m190_s04_aharonov_bohm_pi_flux_diamond_flatband_exciton_cage
          ⟨h_cplx_re, h_cplx_im⟩, rfl⟩
 
 -- ============================================================================
--- 5. GAPLESS CRLH NEGATIVE-INDEX METAMATERIALS & `SL(2, R)` FLAT SUPERLENS
---    SOLAR CONCENTRATOR
+-- 5. BALANCED CRLH METAMATERIAL LADDERS & CONJUGATE `SL(2, R)` TRANSFER CASCADE
 -- ============================================================================
 
 /-- `2 x 2` transfer matrix over any commutative ring core `R`. -/
@@ -5380,7 +5381,7 @@ theorem m190_s04_unbalanced_metamaterial_transition_stopband_nogo
     exact h_neg
   exact ⟨hmis_ne, hsq_pos, h_mid_neg⟩
 
-/-- **Gapless CRLH Flat Superlens Solar Concentrator**:
+/-- **Balanced CRLH Conjugate `SL(2)` Transfer-Matrix Cancellation**:
     1. Over ANY `m177_CommRingCore R`, cascading a positive-phase right-handed slab
        `T_RH = [[A, B], [Cc, A]]` (`A^2 - B * Cc = 1`) with its conjugate negative-index
        `CRLH` metasurface slab `T_LH = [[A, -B], [-Cc, A]]` yields the exact identity
@@ -8011,7 +8012,7 @@ theorem m190_s05_gf5_pv_teg_crossover_witness :
 
 
 /-!
-## LEO SBSP Electrodynamic Tether: Drag No-Go, Propellantless Solar Reboost & Eclipse Recovery
+## Electrodynamic Tether Lumped Circuit Model: Motional EMF Drag, Driven Lorentz Power Balance & Eclipse Harvest
 -/
 
 /-- Motional Lorentz EMF across a conductive tether: `V_emf = B_geo * L_teth * v_orb`. -/
@@ -8093,7 +8094,7 @@ theorem m190_s05_unpowered_conductive_tether_eddy_orbital_drag_nogo
     exact hneg_lt ((_root_.AxiomaticCircuits.shared_886_p09_m176_div_pos_iff_of_pos_right hR).mpr (m190_s05_ord_sq_pos hV_pos))
   exact ⟨hV_pos, hI_eq, hI_lt, hP_eq, hP_lt⟩
 
-/-- Sunlit SBSP electrodynamic tether propellantless solar reboost & eclipse kinetic harvest:
+/-- Driven electrodynamic tether Lorentz power balance & eclipse motional-EMF harvest:
     (1) for `V_pv > V_emf > 0`, delivers strictly positive orbital mechanical reboost power
         `P_mech = (V_emf * (V_pv - V_emf)) / R_teth > 0`,
     (2) satisfies exact electro-mechanical Tellegen power balance
