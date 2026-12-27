@@ -42,7 +42,7 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\footnotesize\textit{Passive Monotone Trichotomy \& N-Folded Bridge (M164) (\texttt{Wave 13}, \texttt{FieldLean v2.0.7})}}
+\fancyhead[L]{\footnotesize\textit{Passive Monotone Trichotomy \& N-Folded Bridge (M164) (\texttt{Wave 13}, \texttt{FieldLean v2.0.8})}}
 \fancyhead[R]{\footnotesize\textit{Standalone Technical Report}}
 \fancyfoot[C]{\footnotesize\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
@@ -67,7 +67,7 @@
 
 \title{\vspace{-10pt}\textbf{\Large The Passive Monotone Transfer Trichotomy: Zero-Calculus Secant Harmonic Maximum Principle, $K_4$-Minor-Free Universal Monotonicity, and an 8-Part \texttt{1N4148} N-Shaped Double-Polarity-Reversal Bridge}\vspace{-4pt}}
 \author{\textbf{Ramesh Ganesan}\\
-\small FieldLean (\texttt{v2.0.7}) --- Axiomatic Multiphysics Circuit Theory: Module~\texttt{M164} (\texttt{Pack 54})\\
+\small FieldLean (\texttt{v2.0.8}) --- Axiomatic Multiphysics Circuit Theory: Module~\texttt{M164} (\texttt{Pack 54})\\
 \small 2{{,}}649 Lines Stock \texttt{Init}-Only Lean~4.15.0 $\cdot$ 34 Zero-Axiom Theorems (12 Public + 22 Private)\\
 \small 4/4 \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39}\vspace{-6pt}}
 \date{December 14, 2026}
@@ -76,14 +76,14 @@
 \maketitle
 
 \begin{abstract}\noindent
-When a passive network of strictly monotone two-terminal branches is driven by a rising single-rail voltage $V_{\mathrm{src}}$, which internal electrical observables can walk backwards or reverse polarity? Module~\texttt{M164} of \emph{FieldLean} (\texttt{v2.0.7}, 2{{,}}649 lines, 34 zero-axiom theorems: 12 public \texttt{\#print axioms} audits and 22 private lemmas over constructive \texttt{OrderedField F}) proves the complete \textbf{Passive Monotone Transfer Trichotomy}: (i) every grounded node potential rises monotonically ($0 \le \Delta V_k \le \Delta V_{\mathrm{src}}$) on arbitrary finite meshes via a zero-calculus secant harmonic maximum principle; (ii) every internal branch voltage and current in any $K_4$-minor-free Series-Parallel network rises strictly by structural induction on \lid{monTr\ub{}SPNet}; yet (iii) embedding a $K_4$ Wheatstone bridge unlocks both minimal 5-part single polarity reversal and an 8-part passive \texttt{1N4148} N-shaped double polarity reversal ($+\to 0\to -\to 0\to +$) with zero negative-resistance devices. All 4/4 \texttt{100\% PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} benchmarks (\texttt{Pack 54}) pass (max error $1.31\times 10^{-4}$), demonstrating passive $3\times$ triangle-wave zero-crossing multiplication.
+When a passive network of strictly monotone two-terminal branches is driven by a rising single-rail voltage $V_{\mathrm{src}}$, which internal electrical observables can walk backwards or reverse polarity? Module~\texttt{M164} of \emph{FieldLean} (\texttt{v2.0.8}, 2{{,}}649 lines, 34 zero-axiom theorems: 12 public \texttt{\#print axioms} audits and 22 private lemmas over constructive \texttt{OrderedField F}) proves the complete \textbf{Passive Monotone Transfer Trichotomy}: (i) every grounded node potential rises monotonically ($0 \le \Delta V_k \le \Delta V_{\mathrm{src}}$) on arbitrary finite meshes via a zero-calculus secant harmonic maximum principle; (ii) every internal branch voltage and current in any $K_4$-minor-free Series-Parallel network rises strictly by structural induction on \lid{monTr\ub{}SPNet}; yet (iii) embedding a $K_4$ Wheatstone bridge unlocks both minimal 5-part single polarity reversal and an 8-part passive \texttt{1N4148} N-shaped double polarity reversal ($+\to 0\to -\to 0\to +$) with zero negative-resistance devices. All 4/4 \texttt{100\% PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} benchmarks (\texttt{Pack 54}) pass (max error $1.31\times 10^{-4}$), demonstrating passive $3\times$ triangle-wave zero-crossing multiplication.
 \end{abstract}
 
 \section{Introduction and Constructive Discipline}
 \label{sec:intro}
 Non-monotonic N-shaped current-voltage curves and polarity reversals are classically engineered using tunnel diodes, thyristors, or active operational amplifiers. Module~\texttt{M164} establishes a sharp graph-theoretic boundary: strictly passive, strictly increasing branches cannot reverse any internal branch current on any Series-Parallel ($K_4$-minor-free) graph~\cite{CalvertKeady2004}, nor can they reverse any grounded node potential on \emph{any} graph, yet on $K_4$ the differential bridge current $I_{AB}(V_{\mathrm{src}})$ can cross zero twice in a passive N-fold.
 
-Module~\texttt{M164} adheres to two strict engineering and foundational invariants across the unified \texttt{FieldLean v2.0.7} repository (113 canonical \texttt{.lean} files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems verified at \texttt{trustLevel := 0}, 465/465 passing \texttt{ngspice-39} netlists across 85 packs):
+Module~\texttt{M164} adheres to two strict engineering and foundational invariants across the unified \texttt{FieldLean v2.0.8} repository (113 canonical \texttt{.lean} files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems verified at \texttt{trustLevel := 0}, 465/465 passing \texttt{ngspice-39} netlists across 85 packs):
 \begin{enumerate}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
   \item \textbf{Zero-Axiom Constructivism over \texttt{OrderedField F}:} Every public theorem compiles in stock Lean~4.15.0~\cite{deMoura2021} importing exclusively \texttt{Init} (zero \texttt{Mathlib}, zero \texttt{propext}, zero \texttt{Quot.sound}, zero \texttt{Classical.choice}, zero \texttt{sorryAx}, and zero warnings under \texttt{-DwarningAsError=true}). All physical laws emerge bottom-up from branch constitutive equations and Kirchhoff/Faraday coboundaries without postulating conservation laws or No-Go decrees.
   \item \textbf{100\% \texttt{PHYSICAL\_\allowbreak{}COTS} Benchtop Realizability:} All four verification netlists in \texttt{Pack 54} pass automated primitive-card scrutiny in \texttt{ngspice-39}~\cite{Ngspice2023} with zero \texttt{B/E/G/H/F/S/W} behavioral controlled sources outside \texttt{.control} blocks.
@@ -182,7 +182,7 @@ Table~\ref{tab:thm_ledger} enumerates all 12 public theorems exported by section
 
 \section{100\% \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} Verification (\texttt{Pack 54})}
 \label{sec:spice}
-Every algebraic identity, threshold, and witness theorem in Module~\texttt{M164} is cross-checked against four standalone Tier-1 Direct COTS Benchtop netlists in \texttt{ngspice-39} (\texttt{Pack 54}). Table~\ref{tab:spice_bench} summarizes the exact theoretical predictions, simulated COTS measurements, relative errors/drifts, and pass statuses recorded in the \texttt{FieldLean v2.0.7} SPICE verification ledger (\texttt{verification/\allowbreak{}spice/\allowbreak{}reports/\allowbreak{}circuits\_\allowbreak{}chiral\_\allowbreak{}fluctuation\_\allowbreak{}cots\_\allowbreak{}spice\_\allowbreak{}report.md}).
+Every algebraic identity, threshold, and witness theorem in Module~\texttt{M164} is cross-checked against four standalone Tier-1 Direct COTS Benchtop netlists in \texttt{ngspice-39} (\texttt{Pack 54}). Table~\ref{tab:spice_bench} summarizes the exact theoretical predictions, simulated COTS measurements, relative errors/drifts, and pass statuses recorded in the \texttt{FieldLean v2.0.8} SPICE verification ledger (\texttt{verification/\allowbreak{}spice/\allowbreak{}reports/\allowbreak{}circuits\_\allowbreak{}chiral\_\allowbreak{}fluctuation\_\allowbreak{}cots\_\allowbreak{}spice\_\allowbreak{}report.md}).
 
 \begin{table*}[!htbp]
 \centering
@@ -205,9 +205,9 @@ Every algebraic identity, threshold, and witness theorem in Module~\texttt{M164}
 \end{tabularx}
 \end{table*}
 
-\section{Discussion and Unified \texttt{FieldLean v2.0.7} Integration}
+\section{Discussion and Unified \texttt{FieldLean v2.0.8} Integration}
 \label{sec:discussion}
-Module~\texttt{M164} demonstrates that frontier non-textbook circuit phenomena can be established simultaneously at the highest level of mathematical rigor---zero-axiom constructive proofs over an arbitrary \texttt{OrderedField F}---and at the benchtop hardware level using exclusively discrete, off-the-shelf components. Within the unified \texttt{FieldLean v2.0.7} repository (\texttt{FieldLean/All.lean}: 113 canonical files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems, 465/465 passing \texttt{ngspice-39} netlists across 85 packs), \texttt{M164} integrates seamlessly with the shared field-algebra, graph-cochain, and thermodynamic helper layers without introducing any external library dependencies or classical axioms.
+Module~\texttt{M164} demonstrates that frontier non-textbook circuit phenomena can be established simultaneously at the highest level of mathematical rigor---zero-axiom constructive proofs over an arbitrary \texttt{OrderedField F}---and at the benchtop hardware level using exclusively discrete, off-the-shelf components. Within the unified \texttt{FieldLean v2.0.8} repository (\texttt{FieldLean/All.lean}: 113 canonical files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems, 465/465 passing \texttt{ngspice-39} netlists across 85 packs), \texttt{M164} integrates seamlessly with the shared field-algebra, graph-cochain, and thermodynamic helper layers without introducing any external library dependencies or classical axioms.
 
 \begin{thebibliography}{99}\footnotesize\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
 \bibitem{CalvertKeady2004} B.~Calvert and G.~Keady, ``Braess's paradox and power-law nonlinearities in networks,'' \emph{J.\ Aust.\ Math.\ Soc.}, vol.~77, pp.~229--249, 2004.
@@ -216,5 +216,5 @@ Module~\texttt{M164} demonstrates that frontier non-textbook circuit phenomena c
 \end{thebibliography}
 
 
-\vspace{4pt}\noindent{\footnotesize\textit{Canonical FieldLean (\texttt{v2.0.7}) Repository \& Permanent Archive:} \texttt{https://github.com/ai-personas/field-lean} $\cdot$ Zenodo Concept DOI: \texttt{10.5281/zenodo.25278540} (archived DOI: \texttt{10.5281/zenodo.25696792}).}\par
+\vspace{4pt}\noindent{\footnotesize\textit{Canonical FieldLean (\texttt{v2.0.8}) Repository \& Permanent Archive:} \texttt{https://github.com/ai-personas/field-lean} $\cdot$ Zenodo Concept DOI: \texttt{10.5281/zenodo.25278540} (archived DOI: \texttt{10.5281/zenodo.25696792}).}\par
 \end{document}

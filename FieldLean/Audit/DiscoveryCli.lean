@@ -1587,9 +1587,10 @@ def main (args : List String) : IO UInt32 := do
         if isSingleAxiomAlias env n v then singleAxiomAliases := singleAxiomAliases.push sn
         if isPropPointerLedger (isCrossBridgeDecl env n) tKey v then
           pointerLedgerDecls := pointerLedgerDecls.push sn
-      let cKey := canonDefEqType cfg.auditPrefixes env ci.type
-      byType := byType.insert cKey ((byType.getD cKey #[]).push n)
-      byTypeWithPriv := byTypeWithPriv.insert cKey ((byTypeWithPriv.getD cKey #[]).push n)
+      if !Linter.isDeprecated env n then
+        let cKey := canonDefEqType cfg.auditPrefixes env ci.type
+        byType := byType.insert cKey ((byType.getD cKey #[]).push n)
+        byTypeWithPriv := byTypeWithPriv.insert cKey ((byTypeWithPriv.getD cKey #[]).push n)
     if let some pfx := extractTrackPrefix n then
       prefixSeen := prefixSeen.insert pfx
       if !(prefixCrossIn.contains pfx) then
@@ -1614,9 +1615,10 @@ def main (args : List String) : IO UInt32 := do
             if hasTaut then tautologyConjs := tautologyConjs.push sn
             if hasClosedArith then closedArithConjs := closedArithConjs.push sn
             if isSingleAxiomAlias env n v then singleAxiomAliases := singleAxiomAliases.push sn
-            let cKey := canonDefEqType cfg.auditPrefixes env ci.type
-            byType := byType.insert cKey ((byType.getD cKey #[]).push n)
-            byTypeWithPriv := byTypeWithPriv.insert cKey ((byTypeWithPriv.getD cKey #[]).push n)
+            if !Linter.isDeprecated env n then
+              let cKey := canonDefEqType cfg.auditPrefixes env ci.type
+              byType := byType.insert cKey ((byType.getD cKey #[]).push n)
+              byTypeWithPriv := byTypeWithPriv.insert cKey ((byTypeWithPriv.getD cKey #[]).push n)
         else
           if isNonPropDefPointerLedger v then
             pointerLedgerDecls := pointerLedgerDecls.push sn

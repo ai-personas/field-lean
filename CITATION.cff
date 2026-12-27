@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software, Lean 4 formalization, or SPICE verification suite, please cite it using the metadata below."
 type: software
 title: "FieldLean: Constructive Zero-Axiom Lean 4 Multiphysics & Circuit Theory, ngspice-39 Hardware Suite, and Discrete-Gradient Simulator"
-version: "2.0.7"
+version: "2.0.8"
 date-released: "2026-12-27"
 doi: "10.5281/zenodo.25696792"
 identifiers:
@@ -183,8 +183,8 @@ abstract: >-
   388/388 + 263/263 symbolically verified OfNat instances, 0 semantic-bridge violations,
   0 zero-cross-edge prefixes, 0 pointer-ledger declarations, with --agnostic-only cleanly
   selecting the 11 project-agnostic kernel gates for external Lean 4 libraries; 17-rule
-  CI guard + 12-gate semantic/hardware/continuum/physics/clone verifier auditing 261/261
-  law structures with 0 findings; 409 + 10 #print axioms checks; FieldLeanHardwareSpecs:
+  CI guard + 12-gate semantic/hardware/continuum/physics/clone verifier auditing 260/260
+  law structures with 0 findings; 409 + 16 #print axioms checks; FieldLeanHardwareSpecs:
   18,249 constants, 115,577 edges, 0 axioms), unifying all 192 modules (M01-M192), the
   10-module FieldLean/Core/ universal Setoid Structure Identity Principle, Five-Pattern
   Theorem Transfer Interface, 12-level stratified algebraic Setoid hierarchy, system-generating

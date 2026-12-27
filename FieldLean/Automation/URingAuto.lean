@@ -14,15 +14,21 @@ Provides two LCF-style, strictly zero-axiom tactics:
      instance in the local context (including via projections from `USetoidLocalRing`,
      `UHeytingField`, `USetoidOrderedField`, and `UCauchyCompleteField`).
    - Reifies `lhs` and `rhs` across **arbitrary parenthesization**, zeta-expanding local `let`
-     bindings and concrete `unatCast` numerals while interning opaque subexpressions as atoms.
+     bindings, concrete `unatCast` numerals, and transparent non-recursive carrier/projection
+     definitions (`UQuat`, `UOct`, `UMat2`, `UMat3`, etc.) while interning opaque subexpressions
+     as atoms; splits product/compound Setoids (`UQuatSetoid`, `UOctSetoid`, `SetoidProd`)
+     automatically.
    - Emits the pure `Init`-only kernel proof term `@uCommRingNorm_decide S R ρ e1 e2 rfl`.
-2. **`u_ring_rw [lhs => rhs]` (`u_ring_rw R [lhs => rhs]`)**:
+2. **`u_ring_rw [lhs => rhs]` (`u_ring_rw [lhs => rhs] using R`, `u_ring_rw [lhs => rhs] with hCongr`)**:
    - Automatically certifies `h : S.equiv lhs rhs` via `@uCommRingNorm_decide ... rfl` (0 axioms)
      and performs **deep zero-axiom Setoid subterm rewriting** inside compound goals:
      - `Prop`-valued predicates: `ExtPred.holds`, `USetoidOrderedField.le`, `S.equiv`,
        and compound logical formulas (`And`, `Or`, `Not`, non-dependent `→`, `Iff`);
      - `Type v`-valued constructive witnesses: `USetoidOrderedField.lt`,
        `UHeytingField.apartZero`, and `USetoidLocalRing.IsUnitW`;
+     - **User-extensible `Prop` and `Type v` congruences** via `with hCongr` for arbitrary
+       user-defined unary/binary predicates and relations (`∀ {x y}, S.equiv x y → P x → P y`
+       or `P x ↔ P y`);
      - Nested carrier contexts: `SetoidMap.toFun`, `add`, `mul`, `sub`, `neg`.
 
 Because `MetaM` executes strictly at elaboration time and emits pure `Init`-only proof terms,
@@ -80,15 +86,72 @@ private partial def extractNatLitMeta (e : Expr) : MetaM (Option Nat) := do
     if let some k ← extractNatLitMeta a then return some (k + 1) else return none
   | _ => return none
 
-private partial def reifyRingExpr (ctx : ReifyCtx) (atoms : IO.Ref (Array Expr)) (e : Expr) :
-    MetaM Expr := do
+private partial def isPureFVarProjChain : Expr → Bool
+  | .fvar _ => true
+  | .proj _ _ inner => isPureFVarProjChain inner
+  | _ => false
+
+private partial def reduceCarrierProj (fuel : Nat) (e : Expr) : MetaM (Option Expr) := do
+  if fuel == 0 then return none
+  let e0 := (← instantiateMVars e).consumeMData
+  if isPureFVarProjChain e0 then return none
+  if let .proj s i inner := e0 then
+    if let some reduced ← reduceProj? e0 then
+      return some reduced
+    if let some inner' ← reduceCarrierProj (fuel - 1) inner then
+      let stepped := Expr.proj s i inner'
+      if let some reduced ← reduceProj? stepped then
+        return some reduced
+      return some stepped
+    if let some innerUnf ← unfoldDefinition? inner then
+      let stepped := Expr.proj s i innerUnf
+      if let some reduced ← reduceProj? stepped then
+        return some reduced
+      return ← reduceCarrierProj (fuel - 1) stepped
+    return none
+  let fn := e0.getAppFn.consumeMData
+  if let .const c _ := fn then
+    if (← getEnv).isProjectionFn c then
+      if let some unfolded ← unfoldDefinition? e0 then
+        if let some reduced ← reduceCarrierProj (fuel - 1) unfolded then
+          return some reduced
+        return some unfolded
+    else
+      if let some unfolded ← unfoldDefinition? e0 then
+        return some unfolded
+  return none
+
+private def isRingOpHead (ctx : ReifyCtx) (e : Expr) : MetaM Bool := do
+  let e0 := e.consumeMData
+  if e0.isLet then return true
+  let fn := e0.getAppFn.consumeMData
+  let args := e0.getAppArgs
+  if let .const c _ := fn then
+    if c == ``USetoidCommMonoid.zero && args.size == 2 then
+      return ← isDefEq args[1]! ctx.rMon
+    if c == ``USetoidSemiring.one && args.size == 2 then
+      return ← isDefEq args[1]! ctx.rSemi
+    if c == ``USetoidCommMonoid.add && args.size == 4 then
+      return ← isDefEq args[1]! ctx.rMon
+    if c == ``USetoidSemiring.mul && args.size == 4 then
+      return ← isDefEq args[1]! ctx.rSemi
+    if c == ``USetoidRing.sub && args.size == 4 then
+      return ← isDefEq args[1]! ctx.rRing
+    if c == ``USetoidRing.neg && args.size == 3 then
+      return ← isDefEq args[1]! ctx.rRing
+    if c == ``unatCast && args.size == 3 then
+      return ← isDefEq args[1]! ctx.rSemi
+  return false
+
+private partial def reifyRingExpr (ctx : ReifyCtx) (atoms : IO.Ref (Array Expr)) (e : Expr)
+    (unfoldFuel : Nat := 16) : MetaM Expr := do
   let e0 := (← instantiateMVars e).consumeMData
   if let .fvar fvarId := e0 then
     if let some ldecl := (← getLCtx).find? fvarId then
       if let some val := ldecl.value? then
-        return ← reifyRingExpr ctx atoms val
+        return ← reifyRingExpr ctx atoms val unfoldFuel
   if let .letE _ _ v b _ := e0 then
-    return ← reifyRingExpr ctx atoms (b.instantiate1 v)
+    return ← reifyRingExpr ctx atoms (b.instantiate1 v) unfoldFuel
   let fn := e0.getAppFn.consumeMData
   let args := e0.getAppArgs
   if let .const c _ := fn then
@@ -100,27 +163,44 @@ private partial def reifyRingExpr (ctx : ReifyCtx) (atoms : IO.Ref (Array Expr))
         return mkURingOne
     else if c == ``USetoidCommMonoid.add && args.size == 4 then
       if ← isDefEq args[1]! ctx.rMon then
-        let a ← reifyRingExpr ctx atoms args[2]!
-        let b ← reifyRingExpr ctx atoms args[3]!
+        let a ← reifyRingExpr ctx atoms args[2]! unfoldFuel
+        let b ← reifyRingExpr ctx atoms args[3]! unfoldFuel
         return mkURingAdd a b
     else if c == ``USetoidSemiring.mul && args.size == 4 then
       if ← isDefEq args[1]! ctx.rSemi then
-        let a ← reifyRingExpr ctx atoms args[2]!
-        let b ← reifyRingExpr ctx atoms args[3]!
+        let a ← reifyRingExpr ctx atoms args[2]! unfoldFuel
+        let b ← reifyRingExpr ctx atoms args[3]! unfoldFuel
         return mkURingMul a b
     else if c == ``USetoidRing.sub && args.size == 4 then
       if ← isDefEq args[1]! ctx.rRing then
-        let a ← reifyRingExpr ctx atoms args[2]!
-        let b ← reifyRingExpr ctx atoms args[3]!
+        let a ← reifyRingExpr ctx atoms args[2]! unfoldFuel
+        let b ← reifyRingExpr ctx atoms args[3]! unfoldFuel
         return mkURingSub a b
     else if c == ``USetoidRing.neg && args.size == 3 then
       if ← isDefEq args[1]! ctx.rRing then
-        let a ← reifyRingExpr ctx atoms args[2]!
+        let a ← reifyRingExpr ctx atoms args[2]! unfoldFuel
         return mkURingNeg a
     else if c == ``unatCast && args.size == 3 then
       if ← isDefEq args[1]! ctx.rSemi then
         if let some k ← extractNatLitMeta args[2]! then
           return mkURingNatCast k
+  -- Transparently reduce carrier projections (e.g. `(uMat3Mul R A B).a00`, `(uOctMul R x y).lo.q0`)
+  -- and non-recursive ring definitions (`uMat3Det`, `uQuatNormSq`, `uOctNormSq`) when they expand
+  -- into ring operations, while keeping opaque atoms (`x.lo.q0`, `f.toFun ...`) unexpanded.
+  if unfoldFuel > 0 && !isPureFVarProjChain e0 then
+    let isOpaqueMap := match fn with | .const ``SetoidMap.toFun _ => true | _ => false
+    if !isOpaqueMap then
+      let isProjFn ← match fn with
+        | .const c _ => pure ((← getEnv).isProjectionFn c)
+        | _ => pure false
+      if e0.isProj || isProjFn then
+        if let some reduced ← reduceCarrierProj 12 e0 then
+          if reduced != e0 then
+            return ← reifyRingExpr ctx atoms reduced (unfoldFuel - 1)
+      else if let .const _ _ := fn then
+        if let some unfolded ← unfoldDefinition? e0 then
+          if ← isRingOpHead ctx unfolded then
+            return ← reifyRingExpr ctx atoms unfolded (unfoldFuel - 1)
   let idx ← internAtom atoms e0
   return mkURingVar idx
 
@@ -221,7 +301,13 @@ private partial def proveCompoundRingGoal (optR : Option Expr) (target : Expr) :
     | none =>
       match ← findRingInContext u S with
       | some r => pure r
-      | none => throwError "u_ring_auto: could not locate a `USetoidCommRing` instance for {S} in the local context"
+      | none =>
+        -- Compound/product Setoid (e.g. `UQuatSetoid`, `UOctSetoid`, `UComplexSetoid`, `SetoidProd`):
+        -- whnf-expand `S.equiv lhs rhs` into its component conjunction and recurse.
+        let tgtWhnf ← whnf tgt
+        if tgtWhnf != tgt then
+          return ← proveCompoundRingGoal optR tgtWhnf
+        throwError "u_ring_auto: could not locate a `USetoidCommRing` instance for {S} in the local context"
   proveRingEquiv u S R lhs rhs
 
 private def runURingAuto (optRStx : Option Term) : TacticM Unit := do
@@ -313,17 +399,87 @@ private structure GoalRewriteResult where
   bwd     : Expr → Expr  -- transforms a proof of `newGoal` into a proof of `oldGoal`
   fwd     : Expr → Expr  -- transforms a proof of `oldGoal` into a proof of `newGoal`
 
+/-- Try applying a user-supplied Setoid congruence lemma `hCongr` (supporting both `Prop` and `Type v`
+    predicates/relations via `S.equiv x y → P x → P y` or `S.equiv x y → (P x ↔ P y)`) to rewrite
+    carrier subterms inside an arbitrary goal atom `g`. -/
+private def tryUserCongrRewrite
+    (uS : Level) (S lhs rhs hEq hCongr g : Expr) :
+    MetaM (Option GoalRewriteResult) := do
+  let fn := g.getAppFn.consumeMData
+  let args := g.getAppArgs
+  if args.isEmpty then return none
+  let mut newArgs := args
+  let mut eqProofs : Array (Expr × Expr × Expr) := #[]
+  for h : i in [:args.size] do
+    let arg := args[i]
+    let argTy ← instantiateMVars (← inferType arg)
+    let carrierTy := mkApp (.const ``SetoidCarrier.Carrier [uS]) S
+    if ← isDefEq argTy carrierTy then
+      if let some (arg', hArg) ← rewriteCarrierSubterm uS S lhs rhs hEq uS S arg then
+        newArgs := newArgs.set! i arg'
+        eqProofs := eqProofs.push (arg, arg', hArg)
+  if eqProofs.isEmpty then return none
+  let newGoal := mkAppN fn newArgs
+  let buildDir (srcGoal dstGoal : Expr) (flip : Bool) : MetaM (Option (Expr → Expr)) := do
+    let congrTy ← inferType hCongr
+    let (mvars, _, concl) ← forallMetaTelescopeReducing congrTy
+    let mut eqIdx := 0
+    let mut pfArgMVar : Option Expr := none
+    for mv in mvars do
+      let mvTy ← instantiateMVars (← inferType mv)
+      let mvFn := mvTy.getAppFn.consumeMData
+      let mvArgs := mvTy.getAppArgs
+      if mvFn.isConstOf ``SetoidCarrier.equiv && mvArgs.size == 3 && eqIdx < eqProofs.size then
+        let (aOld, aNew, hA) := eqProofs[eqIdx]!
+        let pfUse := if flip then mkSetoidSymm uS S aOld aNew hA else hA
+        if ← isDefEq mv pfUse then
+          eqIdx := eqIdx + 1
+      else if pfArgMVar.isNone then
+        if ← isDefEq mvTy srcGoal then
+          pfArgMVar := some mv
+    let concl' ← instantiateMVars concl
+    if let some mvPf := pfArgMVar then
+      if ← isDefEq concl' dstGoal then
+        let appBase ← instantiateMVars (mkAppN hCongr mvars)
+        let mvId := mvPf.mvarId!
+        return some (fun pfIn =>
+          let rec substMV (e : Expr) : Expr :=
+            match e with
+            | .mvar id => if id == mvId then pfIn else e
+            | .app f a => .app (substMV f) (substMV a)
+            | .lam n d b bi => .lam n (substMV d) (substMV b) bi
+            | .forallE n d b bi => .forallE n (substMV d) (substMV b) bi
+            | .letE n t v b nd => .letE n (substMV t) (substMV v) (substMV b) nd
+            | .mdata md inner => .mdata md (substMV inner)
+            | .proj s i inner => .proj s i (substMV inner)
+            | _ => e
+          substMV appBase)
+    let cFn := concl'.getAppFn.consumeMData
+    let cArgs := concl'.getAppArgs
+    if cFn.isConstOf ``Iff && cArgs.size == 2 then
+      let appBase ← instantiateMVars (mkAppN hCongr mvars)
+      if (← isDefEq cArgs[0]! srcGoal) && (← isDefEq cArgs[1]! dstGoal) then
+        return some (fun pfIn => mkAppN (.const ``Iff.mp []) #[srcGoal, dstGoal, appBase, pfIn])
+      if (← isDefEq cArgs[0]! dstGoal) && (← isDefEq cArgs[1]! srcGoal) then
+        return some (fun pfIn => mkAppN (.const ``Iff.mpr []) #[dstGoal, srcGoal, appBase, pfIn])
+    return none
+  let some bwd ← buildDir newGoal g true | return none
+  let fwd := match ← buildDir g newGoal false with
+    | some f => f
+    | none => fun pfOld => pfOld
+  return some { newGoal, bwd, fwd }
+
 /-- Rewrite occurrences of `lhs` into `rhs` inside compound goals (both `Prop` and `Type v`),
     returning zero-axiom bidirectional proof transformers `(bwd, fwd)`. -/
 private partial def rewriteCompoundGoal
-    (uS : Level) (S lhs rhs hEq : Expr) (goal : Expr) :
+    (uS : Level) (S lhs rhs hEq : Expr) (optCongr : Option Expr) (goal : Expr) :
     MetaM (Option GoalRewriteResult) := do
   let g := (← instantiateMVars goal).consumeMData
   -- Handle non-dependent implication `A → B` (including `Not A := A → False`)
   if let .forallE n dom body bi := g then
     if !body.hasLooseBVars then
-      let rDom ← rewriteCompoundGoal uS S lhs rhs hEq dom
-      let rBody ← rewriteCompoundGoal uS S lhs rhs hEq body
+      let rDom ← rewriteCompoundGoal uS S lhs rhs hEq optCongr dom
+      let rBody ← rewriteCompoundGoal uS S lhs rhs hEq optCongr body
       if rDom.isSome || rBody.isSome then
         let newDom := match rDom with | some r => r.newGoal | none => dom
         let newBody := match rBody with | some r => r.newGoal | none => body
@@ -344,9 +500,12 @@ private partial def rewriteCompoundGoal
     return none
   let fn := g.getAppFn.consumeMData
   let args := g.getAppArgs
-  let .const c lvls := fn | return none
+  let .const c lvls := fn | do
+    if let some hCongr := optCongr then
+      return ← tryUserCongrRewrite uS S lhs rhs hEq hCongr g
+    return none
   if c == ``Not && args.size == 1 then
-    if let some r ← rewriteCompoundGoal uS S lhs rhs hEq args[0]! then
+    if let some r ← rewriteCompoundGoal uS S lhs rhs hEq optCongr args[0]! then
       let newGoal := mkApp (.const ``Not []) r.newGoal
       let bwd : Expr → Expr := fun pfNew =>
         Expr.lam `h args[0]! (Expr.app pfNew (r.fwd (.bvar 0))) .default
@@ -354,8 +513,8 @@ private partial def rewriteCompoundGoal
         Expr.lam `h r.newGoal (Expr.app pfOld (r.bwd (.bvar 0))) .default
       return some { newGoal, bwd, fwd }
   else if c == ``And && args.size == 2 then
-    let r1 ← rewriteCompoundGoal uS S lhs rhs hEq args[0]!
-    let r2 ← rewriteCompoundGoal uS S lhs rhs hEq args[1]!
+    let r1 ← rewriteCompoundGoal uS S lhs rhs hEq optCongr args[0]!
+    let r2 ← rewriteCompoundGoal uS S lhs rhs hEq optCongr args[1]!
     if r1.isSome || r2.isSome then
       let g1 := match r1 with | some r => r.newGoal | none => args[0]!
       let g2 := match r2 with | some r => r.newGoal | none => args[1]!
@@ -376,8 +535,8 @@ private partial def rewriteCompoundGoal
             match r2 with | some r => r.fwd p2 | none => p2]
       return some { newGoal, bwd, fwd }
   else if c == ``Or && args.size == 2 then
-    let r1 ← rewriteCompoundGoal uS S lhs rhs hEq args[0]!
-    let r2 ← rewriteCompoundGoal uS S lhs rhs hEq args[1]!
+    let r1 ← rewriteCompoundGoal uS S lhs rhs hEq optCongr args[0]!
+    let r2 ← rewriteCompoundGoal uS S lhs rhs hEq optCongr args[1]!
     if r1.isSome || r2.isSome then
       let g1 := match r1 with | some r => r.newGoal | none => args[0]!
       let g2 := match r2 with | some r => r.newGoal | none => args[1]!
@@ -400,8 +559,8 @@ private partial def rewriteCompoundGoal
         mkAppN (.const ``Or.elim []) #[args[0]!, args[1]!, newGoal, pfOld, f1, f2]
       return some { newGoal, bwd, fwd }
   else if c == ``Iff && args.size == 2 then
-    let r1 ← rewriteCompoundGoal uS S lhs rhs hEq args[0]!
-    let r2 ← rewriteCompoundGoal uS S lhs rhs hEq args[1]!
+    let r1 ← rewriteCompoundGoal uS S lhs rhs hEq optCongr args[0]!
+    let r2 ← rewriteCompoundGoal uS S lhs rhs hEq optCongr args[1]!
     if r1.isSome || r2.isSome then
       let g1 := match r1 with | some r => r.newGoal | none => args[0]!
       let g2 := match r2 with | some r => r.newGoal | none => args[1]!
@@ -510,6 +669,10 @@ private partial def rewriteCompoundGoal
           (mkSetoidSymm uA args[0]! args[1]! a' ha)
           (mkSetoidTrans uA args[0]! args[1]! args[2]! b' pfOld hb)
       return some { newGoal, bwd, fwd }
+  -- Fallback: user-supplied congruence lemma `with hCongr` (handles both `.const` and `.fvar` predicates/relations)
+  if let some hCongr := optCongr then
+    if let some res ← tryUserCongrRewrite uS S lhs rhs hEq hCongr g then
+      return some res
   return none
 
 private def extractSetoidCarrier? (ty : Expr) : MetaM (Option (Level × Expr)) := do
@@ -530,7 +693,8 @@ private def extractSetoidCarrier? (ty : Expr) : MetaM (Option (Level × Expr)) :
     return some (u, S)
   return none
 
-private def runURingRw (optRStx : Option Term) (lhsStx rhsStx : Term) : TacticM Unit := do
+private def runURingRw (optRStx : Option Term) (optCongrStx : Option Term)
+    (lhsStx rhsStx : Term) : TacticM Unit := do
   withMainContext do
     let lhs ← elabTerm lhsStx none
     let lhsTy ← instantiateMVars (← inferType lhs)
@@ -543,10 +707,13 @@ private def runURingRw (optRStx : Option Term) (lhsStx rhsStx : Term) : TacticM 
         match ← findRingInContext uS S with
         | some r => pure r
         | none => throwError "u_ring_rw: could not locate a `USetoidCommRing` instance for {S} in the local context"
+    let optCongr ← match optCongrStx with
+      | some stxC => pure (some (← elabTerm stxC none))
+      | none => pure none
     let hEq ← proveRingEquiv uS S R lhs rhs
     let mvarId ← getMainGoal
     let target ← instantiateMVars (← getMainTarget)
-    match ← rewriteCompoundGoal uS S lhs rhs hEq target with
+    match ← rewriteCompoundGoal uS S lhs rhs hEq optCongr target with
     | none =>
       throwError "u_ring_rw: did not find a congruence-rewritable occurrence of:\n  {lhs}\nin goal:\n  {target}"
     | some res =>
@@ -556,8 +723,9 @@ private def runURingRw (optRStx : Option Term) (lhsStx rhsStx : Term) : TacticM 
       replaceMainGoal [newMVar.mvarId!]
 
 /-- Automatic `MetaM` goal-reifying zero-axiom commutative-ring tactic (`u_ring_auto` / `u_ring_auto R`).
-    Closes `S.equiv lhs rhs`, outer `SetoidMap.toFun` congruences, and `And` conjunctions thereof
-    with strictly zero kernel axioms via `@uCommRingNorm_decide ... rfl`. -/
+    Closes `S.equiv lhs rhs`, compound product Setoids (`UQuatSetoid`, `UOctSetoid`, `UComplexSetoid`),
+    outer `SetoidMap.toFun` congruences, and `And` conjunctions thereof with strictly zero kernel axioms
+    via `@uCommRingNorm_decide ... rfl`. -/
 syntax (name := uRingAutoTac) "u_ring_auto" (ppSpace term:max)? : tactic
 
 @[tactic uRingAutoTac]
@@ -566,17 +734,19 @@ def evalURingAuto : Tactic := fun stx =>
   | `(tactic| u_ring_auto $[$r:term]?) => runURingAuto r
   | _ => throwUnsupportedSyntax
 
-/-- Deep zero-axiom Setoid subterm rewriter (`u_ring_rw [lhs => rhs]` / `u_ring_rw [lhs => rhs] using R`).
+/-- Deep zero-axiom Setoid subterm rewriter (`u_ring_rw [lhs => rhs]` / `using R` / `with hCongr`).
     Proves `S.equiv lhs rhs` automatically via `@uCommRingNorm_decide ... rfl` and rewrites every
     occurrence of `lhs` inside compound `Prop` (`ExtPred.holds`, `F.le`, `S.equiv`, `∧`, `∨`, `¬`,
-    `→`, `↔`) and `Type v` (`F.lt`, `K.apartZero`, `L.IsUnitW`) goals through nested `SetoidMap.toFun`
-    and ring operations — emitting strictly zero kernel axioms. -/
-syntax (name := uRingRwTac) "u_ring_rw" " [" term " => " term "]" (" using " term)? : tactic
+    `→`, `↔`), `Type v` (`F.lt`, `K.apartZero`, `L.IsUnitW`), and user-supplied `with hCongr`
+    predicates/relations through nested `SetoidMap.toFun` and ring operations — emitting strictly
+    zero kernel axioms. -/
+syntax (name := uRingRwTac) "u_ring_rw" " [" term " => " term "]" (" using " term)? (" with " term)? : tactic
 
 @[tactic uRingRwTac]
 def evalURingRw : Tactic := fun stx =>
   match stx with
-  | `(tactic| u_ring_rw [ $lhs:term => $rhs:term ] $[using $r:term]?) => runURingRw r lhs rhs
+  | `(tactic| u_ring_rw [ $lhs:term => $rhs:term ] $[using $r:term]? $[with $c:term]?) =>
+    runURingRw r c lhs rhs
   | _ => throwUnsupportedSyntax
 
 end FieldLean.Automation

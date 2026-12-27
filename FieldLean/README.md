@@ -20,7 +20,7 @@ Constructive Lean 4.15.0 formalization of universal Setoid categorical logic & f
 | `Synthesis/` | `13` | `FieldLeanSynthesis` | Cross-domain synthesis bridges (incl. `UniversalCoreBridge`, `MonoidalCoherenceCohomology`, `ThreeDicFoundryTopology`, `CategoricalStockSynthesis`) + `ContinuumEquivalence` |
 | `WeilJets/` | `23` | `FieldLeanWeilJets` | `MultiSystemBaseChange`, `11` second-order Weil jet (`k[ε]/(ε³)`) prolongations (`JetProlongationsAll`), and `11` topological jet crossings (`TopologicalJetCrossingsAll`) |
 | `Audit/` | `2` | `FieldLean` / `field_lean_discovery` | `AxiomAudit.lean` (`409` `#print axioms` checks) and `DiscoveryCli.lean` (Pass-0 `Lean.Environment.replay`, `CollectAxioms` `trustLevel := 0`, and hardened `15`-gate Pass 5 CLI: `11` project-agnostic gates via `--agnostic-only` + `4` library-policy gates) |
-| `Automation/` | `2` | `FieldLeanAutomation` | Companion elaboration-time `MetaM` reflective automation (`URingAuto.lean`: `u_ring_auto` + `u_ring_rw`; `URingAutoTests.lean`: `10/10` `#print axioms` zero-axiom proofs incl. 8-var Euler 4-square, 18-var `3×3` det & `Type v` witnesses) kept strictly outside `FieldLeanCore` and `All.lean` |
+| `Automation/` | `2` | `FieldLeanAutomation` | Companion elaboration-time `MetaM` reflective automation (`URingAuto.lean`: `u_ring_auto` + extensible `u_ring_rw ... with hCongr`; `URingAutoTests.lean`: `16/16` `#print axioms` zero-axiom proofs incl. `5` native `FieldLeanCore` theorem replays compressing `118` dedicated / `158` total manual AST+proof lines to `5` one-word proofs & user `Type v` `with hCongr`) kept strictly outside `FieldLeanCore` and `All.lean` |
 
 ## Verification Commands
 

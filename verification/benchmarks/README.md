@@ -29,19 +29,28 @@ up automatically (maintaining zero binary artifacts in Git).
      `0/15` Pass-5 gate findings, and `0` Pass-0 kernel replay errors.
    - **Cohort B (5 classical / stdlib-leak modules)**: `ClassicalChoice`, `ClassicalFunext`,
      `ClassicalQuot`, `ClassicalSimp`, and `StdLibPropextLeak` (`5/5` caught by Pass 4).
-3. **Suite C — Unmodified Upstream Lean 4.15.0 `Std` Libraries (`--suite lean_std`)**:
+3. **Suite C — Unmodified Upstream Lean 4.15.0 `Std` & `Lean4Lean` Libraries (`--suite lean_std`)**:
    Runs `field_lean_discovery --module <Mod> --audit-prefix <Mod> --agnostic-only` (executing the
-   `11` project-agnostic kernel gates) on `Std.Sat.CNF`, `Std.Sat.AIG`, and `Std.Data.HashMap` from
-   the stock Lean 4.15.0 toolchain, verifying axiom detection, two genuine upstream Lean 4.15.0
-   defects (`Std.Sat.AIG.denote_mkGate_cached` unused hypothesis and `Std.HashMap.getKey_insert`
-   copy-paste duplicate of `Std.HashMap.getElem_insert`), and `0/8` false positives across the
-   remaining project-agnostic theorem/definition hygiene gates.
+   `11` project-agnostic kernel gates with `Linter.isDeprecated` filtering in Gate 7) across all
+   `4` fast stock Lean 4.15.0 `Std` packages (`Std.Sat`, `Std.Data`, `Std.Internal`, `Std.Time`:
+   `4,346` constants) plus optional local `Lean4Lean` + `Batteries`/`Lake` (`2,611` constants when
+   cached at `$LEAN4LEAN_DIR`, `6,957` unmodified external constants total), verifying axiom
+   detection, `3` genuine upstream Lean 4.15.0 `Std` defects (`Std.Sat.AIG.denote_mkGate_cached`
+   unused premise, `Std.HashMap.getKey_insert` copy-paste duplicate of `getElem_insert`, and
+   `Std.DHashMap.Internal.List.getValue?_insertEntry_of_self` vs. `getValue?_insertEntry_self`
+   proved twice `16` lines apart in `Associative.lean:1021,1037`), `0/10` findings inside
+   `Lean4Lean` itself, `0` false positives across all `7` remaining theorem/def hygiene gates, and
+   empirical quantification of Gate 12's algebraic-scalar scope on `Std.Time`/`Lake` subtypes.
 4. **Suite D — Head-to-Head Ring Automation Profiler (`--suite ring_profiler`)**:
    Profiles `FieldLean.Core`'s `Init`-only HOAS DSL macro (`u_ring`) against `FieldLean.Automation`'s
-   `MetaM` goal-reifying automation (`u_ring_auto`) and deep Setoid subterm rewriter (`u_ring_rw`)
-   across `7` cases—left/right Gauss cubic, `Prop`-valued `USetoidOrderedField.le` AM–GM, `Type v`-valued
-   `USetoidOrderedField.lt` strict positivity, 8-variable Euler 4-square, and 18-variable `3×3`
-   determinant multiplicativity—verifying strictly `0` axioms via `#print axioms`.
+   `MetaM` goal-reifying automation (`u_ring_auto`) and deep extensible Setoid subterm rewriter
+   (`u_ring_rw` / `with hCongr`) across `13` cases—left/right Gauss cubic, `Prop`-valued
+   `USetoidOrderedField.le` AM–GM, `Type v`-valued `USetoidOrderedField.lt` strict positivity,
+   8-variable Euler 4-square, 18-variable `3×3` determinant multiplicativity, **`5` native
+   `FieldLeanCore` replays** (`UMat2`, `UMat3`, `UQuat`, `UOct` Degen–Graves 8-square, and `UOct`
+   alternativity [24 eqs], compressing `118` dedicated / `158` total manual AST+proof lines to `5`
+   one-word `by u_ring_auto` proofs), and user-supplied `Type v` `with hCongr`—verifying strictly
+   `0` axioms via `#print axioms`.
 
 ## Independent External-Kernel Verification (`Lean4Lean`)
 

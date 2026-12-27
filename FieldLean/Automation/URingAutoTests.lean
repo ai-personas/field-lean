@@ -1,4 +1,6 @@
 import FieldLean.Automation.URingAuto
+import FieldLean.Core.Functors.CayleyDicksonAndJets
+import FieldLean.Core.DiracSheafTheory
 
 set_option autoImplicit false
 
@@ -150,6 +152,76 @@ theorem uRingAuto_mat3_det_mul {S : SetoidCarrier.{u}}
     S.equiv detC (R.mul detA detB) := by
   u_ring_auto
 
+/-! ## Real `FieldLeanCore` Theorem Replays (Direct Carrier/Product Unfolding — 1 Word!)
+
+Each replay below proves the **exact** theorem statement from `FieldLeanCore`
+(`DiracSheafTheory.lean` and `CayleyDicksonAndJets.lean`) directly on the native
+`UMat2` / `UMat3` / `UQuat` / `UOct` structures with **zero** hand-written `URingExpr`
+AST helpers (`um2DetE`, `um3DetE`, `UQuatExpr`, `uoMulLoE`, etc.), demonstrating
+exact before/after proof compression at strictly `0` axioms. -/
+
+/-- Exact replay of `DiracSheafTheory.uMat2_det_mul_and_cramer` (Core: 17 L manual AST+proof -> 1 word). -/
+theorem uRingAuto_coreReplay_mat2_det_cramer {S : SetoidCarrier.{u}} (R : USetoidCommRing S)
+    (A B : UMat2 S.Carrier) :
+    S.equiv (uMat2Det R (uMat2Mul R A B)) (R.mul (uMat2Det R A) (uMat2Det R B)) ∧
+    S.equiv (uMat2Mul R A (uMat2Adj R A)).m00 (uMat2Det R A) ∧
+    S.equiv (uMat2Mul R A (uMat2Adj R A)).m01 R.zero ∧
+    S.equiv (uMat2Mul R A (uMat2Adj R A)).m10 R.zero ∧
+    S.equiv (uMat2Mul R A (uMat2Adj R A)).m11 (uMat2Det R A) := by
+  u_ring_auto
+
+/-- Exact replay of `DiracSheafTheory.uMat3_det_mul` on native `UMat3` (18 vars; Core: 25 L manual AST+proof -> 1 word). -/
+theorem uRingAuto_coreReplay_mat3_det_mul {S : SetoidCarrier.{u}} (R : USetoidCommRing S)
+    (A B : UMat3 S.Carrier) :
+    S.equiv (uMat3Det R (uMat3Mul R A B)) (R.mul (uMat3Det R A) (uMat3Det R B)) := by
+  u_ring_auto
+
+/-- Exact replay of `CayleyDicksonAndJets.uQuat_mul_conj_and_euler_four_square` on native `UQuat`
+    (8 vars, 5 equations across `UQuatSetoid` + norm; Core: 7 L proof + 40 L `UQuatExpr` AST -> 1 word). -/
+theorem uRingAuto_coreReplay_quat_euler4 {S : SetoidCarrier.{u}} (R : USetoidCommRing S)
+    (a b : UQuat S.Carrier) :
+    (UQuatSetoid S).equiv
+      (uQuatMul R a (uQuatConj R a))
+      ⟨uQuatNormSq R a, R.zero, R.zero, R.zero⟩ ∧
+    S.equiv (uQuatNormSq R (uQuatMul R a b))
+            (R.mul (uQuatNormSq R a) (uQuatNormSq R b)) := by
+  u_ring_auto
+
+/-- Exact replay of `CayleyDicksonAndJets.uOct_left_and_right_alternativity` on native `UOct`
+    (16 vars, 24 `S.equiv` component equations across `UOctSetoid`; Core: 53 L manual AST+proof -> 1 word). -/
+theorem uRingAuto_coreReplay_oct_alternativity {S : SetoidCarrier.{u}} (R : USetoidCommRing S)
+    (x y : UOct S.Carrier) :
+    (UOctSetoid S).equiv (uOctMul R (uOctMul R x x) y) (uOctMul R x (uOctMul R x y)) ∧
+    (UOctSetoid S).equiv (uOctMul R (uOctMul R y x) x) (uOctMul R y (uOctMul R x x)) ∧
+    (UOctSetoid S).equiv (uOctConj R (uOctMul R x y)) (uOctMul R (uOctConj R y) (uOctConj R x)) := by
+  u_ring_auto
+
+/-- Exact replay of `CayleyDicksonAndJets.uOct_degen_graves_eight_square` on native `UOct`
+    (16 vars, 9 equations incl. 8-square norm; Core: 16 L manual AST+proof -> 1 word). -/
+theorem uRingAuto_coreReplay_oct_degen_graves8 {S : SetoidCarrier.{u}} (R : USetoidCommRing S)
+    (x y : UOct S.Carrier) :
+    (UOctSetoid S).equiv
+      (uOctMul R x (uOctConj R x))
+      ⟨⟨uOctNormSq R x, R.zero, R.zero, R.zero⟩, (UQuatRing R).zero⟩ ∧
+    S.equiv (uOctNormSq R (uOctMul R x y))
+            (R.mul (uOctNormSq R x) (uOctNormSq R y)) := by
+  u_ring_auto
+
+/-- **User-Extensible `Type v` Setoid Rewriting (`u_ring_rw [lhs => rhs] with hCongr`)**:
+    Rewrites inside an arbitrary user-defined `Type v` constructive predicate `P : S.Carrier → Type v`
+    using a user-supplied zero-axiom congruence combinator `hCongr` (impossible via `Quot.ind`). -/
+def uRingRw_user_congr_type_witness {S : SetoidCarrier.{u}}
+    (R : USetoidCommRing S) (P : S.Carrier → Type v)
+    (hCongr : ∀ {x y : S.Carrier}, S.equiv x y → P x → P y)
+    (a b : S.Carrier)
+    (hw : P (R.add (R.mul a a) (R.mul b b))) :
+    P (R.sub (R.mul (R.add a b) (R.add a b))
+             (R.mul (unatCast R.toUSetoidSemiring 2) (R.mul a b))) := by
+  u_ring_rw [R.sub (R.mul (R.add a b) (R.add a b))
+                   (R.mul (unatCast R.toUSetoidSemiring 2) (R.mul a b)) =>
+             R.add (R.mul a a) (R.mul b b)] with hCongr
+  exact hw
+
 #print axioms uRingAuto_gauss_cubic_right_assoc
 #print axioms uRingAuto_gauss_cubic_left_assoc
 #print axioms uRingAuto_brahmagupta_fibonacci
@@ -160,5 +232,11 @@ theorem uRingAuto_mat3_det_mul {S : SetoidCarrier.{u}}
 #print axioms uRingAuto_compound_conj_and_map
 #print axioms uRingAuto_euler_four_square
 #print axioms uRingAuto_mat3_det_mul
+#print axioms uRingAuto_coreReplay_mat2_det_cramer
+#print axioms uRingAuto_coreReplay_mat3_det_mul
+#print axioms uRingAuto_coreReplay_quat_euler4
+#print axioms uRingAuto_coreReplay_oct_alternativity
+#print axioms uRingAuto_coreReplay_oct_degen_graves8
+#print axioms uRingRw_user_congr_type_witness
 
 end FieldLean.Automation.Tests

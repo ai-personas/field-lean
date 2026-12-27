@@ -1,16 +1,16 @@
-# FieldLean `v2.0.7` — Domain-First Master Theorem Index
+# FieldLean `v2.0.8` — Domain-First Master Theorem Index
 
-**`115` Lean 4.15.0 Files (`113` Canonical `Init`-Only DAG + `2` Companion `MetaM` Automation Modules) · `587,199` Lines (`586,453` DAG) · `8,463` Public (`8,454` DAG) + `4,491` Private = `12,954` Theorems · `0` Axioms (`propext = Quot.sound = Classical.choice = sorryAx = 0`) · `Lean4Lean` Independently Verified · `4`-Flag Strict Kernel Audit · `12`-Gate Zero-Postulation Audit · `30` `pytest` Suites · `85` SPICE Packs (`465/465 PASS`) · `67` LaTeX Manuscripts**
+**`115` Lean 4.15.0 Files (`113` Canonical `Init`-Only DAG + `2` Companion `MetaM` Automation Modules) · `587,449` Lines (`586,455` DAG) · `8,468` Public (`8,454` DAG) + `4,491` Private = `12,959` Theorems · `0` Axioms (`propext = Quot.sound = Classical.choice = sorryAx = 0`) · `Lean4Lean` Independently Verified · `4`-Flag Strict Kernel Audit · `12`-Gate Zero-Postulation Audit · `30` `pytest` Suites · `85` SPICE Packs (`465/465 PASS`) · `67` LaTeX Manuscripts**
 
 > Auto-synchronized with the live `FieldLean/` tree via [`verification/scripts/generate_theorem_docs.py`](../verification/scripts/generate_theorem_docs.py).
 
-## Verification Summary (`v2.0.7`)
+## Verification Summary (`v2.0.8`)
 
 | Metric | Verified Value |
 | :--- | :--- |
 | **Canonical Proof Architecture** | Single deduplicated `113`-file Lean 4.15.0 `import` DAG rooted at [`FieldLean/All.lean`](../FieldLean/All.lean) (`Init`-only, zero Mathlib, `-DwarningAsError=true --tstack=131072`) + `2` companion `FieldLeanAutomation` modules (`u_ring_auto` + `u_ring_rw`, zero axioms) |
-| **Theorem & Constant Footprint** | `8,463` public (`8,454` DAG + `9` automation verification) + `4,491` private = `12,954` deduplicated theorems (`10,880` defs/structures; `31,544` unified + `18,249` hardware-spec kernel-audited constants across `275,191` + `115,577` internal dependency edges) across `12` Lake libraries (`11` canonical DAG + `FieldLeanAutomation`) |
-| **Zero-Axiom & Anti-Smuggling Audit** | `0` axioms (Pass-0 `Lean.Environment.replay` of `97,859` raw constants in `149.7 s` + independent external-kernel `Lean4Lean --fresh` verification of all `97,859` constants of `FieldLean.All` in `471.7 s` via [`verify_lean4lean.sh`](../verification/scripts/verify_lean4lean.sh) + `trustLevel := 0` reflection in [`DiscoveryCli.lean`](../FieldLean/Audit/DiscoveryCli.lean) with all 4 strict flags `--strict-audit --strict-private-dups --strict-semantic-walls --strict-global-arith --replay-kernel` and `--agnostic-only`), `0` findings across all `15` Pass-5 kernel gates (`11` project-agnostic + `4` policy; `388/388` + `263/263` symbolic `OfNat` instances verified), `409` + `10` `#print axioms` spot checks in [`AxiomAudit.lean`](../FieldLean/Audit/AxiomAudit.lean)/[`URingAutoTests.lean`](../FieldLean/Automation/URingAutoTests.lean), and `12`-gate audit (`261/261` law structures PASS) verified by [`verify_bottom_up_zero_postulation.py`](../verification/scripts/verify_bottom_up_zero_postulation.py) |
+| **Theorem & Constant Footprint** | `8,468` public (`8,454` DAG + `14` automation verification) + `4,491` private = `12,959` deduplicated theorems (`10,885` defs/structures; `31,544` unified + `18,249` hardware-spec kernel-audited constants across `275,191` + `115,577` internal dependency edges) across `12` Lake libraries (`11` canonical DAG + `FieldLeanAutomation`) |
+| **Zero-Axiom & Anti-Smuggling Audit** | `0` axioms (Pass-0 `Lean.Environment.replay` of `97,859` raw constants in `149.7 s` + independent external-kernel `Lean4Lean --fresh` verification of all `97,859` constants of `FieldLean.All` in `471.7 s` via [`verify_lean4lean.sh`](../verification/scripts/verify_lean4lean.sh) + `trustLevel := 0` reflection in [`DiscoveryCli.lean`](../FieldLean/Audit/DiscoveryCli.lean) with all 4 strict flags `--strict-audit --strict-private-dups --strict-semantic-walls --strict-global-arith --replay-kernel` and `--agnostic-only`), `0` findings across all `15` Pass-5 kernel gates (`11` project-agnostic + `4` policy; `388/388` + `263/263` symbolic `OfNat` instances verified), `409` + `16` `#print axioms` spot checks in [`AxiomAudit.lean`](../FieldLean/Audit/AxiomAudit.lean)/[`URingAutoTests.lean`](../FieldLean/Automation/URingAutoTests.lean), and `12`-gate audit (`260/260` law structures PASS) verified by [`verify_bottom_up_zero_postulation.py`](../verification/scripts/verify_bottom_up_zero_postulation.py) |
 | **Python Simulator & Oracles** | `30` `pytest` verification suites (`533/533 PASS` in [`verification/simulator/checks/`](../verification/simulator/checks/)) |
 | **Hardware SPICE Suite (`ngspice`)** | `85` packs (`465/465 PASS`: `349` `PHYSICAL_COTS`, `50` `HYBRID_ANALOG`, `66` `BEHAVIORAL_EMUL`) in [`verification/spice/`](../verification/spice/) |
 | **LaTeX Manuscripts** | `67` self-contained vector-`TikZ` `.tex` sources in [`papers/MANIFEST.md`](../papers/MANIFEST.md) (incl. `12` full formal-methods & domain manuscripts across all `9` `FieldLean/` domains: [`Core/`](../papers/latex/core_universal_zero_axiom_setoid_mathematics_and_kernel_audit.tex), [`Algebra/`](../papers/latex/algebra_setoid_monoidal_categories_and_hochschild_cohomology.tex), [`Analysis/`](../papers/latex/analysis_constructive_real_analysis_and_nonlinear_mna_ode.tex), [`Topology/`](../papers/latex/topology_kirchhoff_matrix_tree_and_cw_chain_homotopy.tex), [`WeilJets/`](../papers/latex/weiljets_second_order_jet_autodiff_and_topological_sensitivity.tex), [`Hardware/`](../papers/latex/hardware_verified_sky130_gdsii_compiler_and_rv32i_pipeline.tex) [`×3`], [`Physics/`](../papers/latex/physics_redheffer_hochschild_cocycles_and_ep_petermann_bounds.tex) [`×2`], [`Synthesis/`](../papers/latex/synthesis_3dic_thue_morse_tsv_and_topological_foundry_bridge.tex) & [`Circuits/`](../papers/latex/circuits_topolectric_cpa_calderon_cloaking_and_ising_machines.tex)) |
@@ -34,10 +34,10 @@ Theorems parameterized over `OrderedField F` or `NonOrderedField K` (`GF5`, `Com
 | [`Topology/`](../FieldLean/Topology/) | `FieldLeanTopology` | `3` | `42,064` | `996` | `578` | Ring-polymorphic Setoid CW chain homotopy (`Int` subdivided `RP^2` torsion), general-`(n, E)` Kirchhoff Matrix-Tree Theorem & two-tree effective resistance, higher-dimensional links/sheaves/fractons, and polytopes/octonions/arbitrary-`L` Haah cubic codes |
 | [`Synthesis/`](../FieldLean/Synthesis/) | `FieldLeanSynthesis` | `13` | `15,998` | `375` | `84` | Cross-domain synthesis bridges uniting algebra, continuum analysis, circuits, physics, topology, and hardware compilation inside `FieldLean/All.lean` |
 | [`WeilJets/`](../FieldLean/WeilJets/) | `FieldLeanWeilJets` | `23` | `22,482` | `307` | `77` | Deduplicated second-order Weil jet (`k[ε]/(ε³)`) prolongations, local-ring units, multi-system base change, and topological jet crossings |
-| [`Audit/`](../FieldLean/Audit/) | `FieldLean` | `2` | `2,811` | `6` | `0` | Repository-wide zero-axiom `#print axioms` spot checks (`AxiomAudit.lean`) and `trustLevel := 0` kernel reflection + Pass-5 proof-term hygiene CLI (`DiscoveryCli.lean`) |
-| [`Automation/`](../FieldLean/Automation/) | `FieldLeanAutomation` | `2` | `746` | `9` | `0` | Optional elaboration-time `MetaM` reflective automation (`URingAuto.lean`: `u_ring_auto` + `u_ring_rw`, `URingAutoTests.lean`) outside `FieldLeanCore` and `FieldLean/All.lean` emitting zero-axiom kernel proofs |
+| [`Audit/`](../FieldLean/Audit/) | `FieldLean` | `2` | `2,813` | `6` | `0` | Repository-wide zero-axiom `#print axioms` spot checks (`AxiomAudit.lean`) and `trustLevel := 0` kernel reflection + Pass-5 proof-term hygiene CLI (`DiscoveryCli.lean`) |
+| [`Automation/`](../FieldLean/Automation/) | `FieldLeanAutomation` | `2` | `994` | `14` | `0` | Optional elaboration-time `MetaM` reflective automation (`URingAuto.lean`: `u_ring_auto` + `u_ring_rw`, `URingAutoTests.lean`) outside `FieldLeanCore` and `FieldLean/All.lean` emitting zero-axiom kernel proofs |
 | [`All.lean`](../FieldLean/All.lean) | `FieldLean` | `1` | `1,396` | `26` | `0` | Unified single-DAG root importing all 112 downstream modules (`0` axioms) |
-| **Total** | **`12` Lake Libraries (`11` DAG + `1` Auto)** | **`115`** | **`587,199`** | **`8,463`** | **`4,491`** | **Complete zero-axiom `FieldLean` repository (`113` `Init`-only DAG + `2` `FieldLeanAutomation`)** |
+| **Total** | **`12` Lake Libraries (`11` DAG + `1` Auto)** | **`115`** | **`587,449`** | **`8,468`** | **`4,491`** | **Complete zero-axiom `FieldLean` repository (`113` `Init`-only DAG + `2` `FieldLeanAutomation`)** |
 
 ## Per-File Canonical Theorem Catalogs (`docs/theorems/`)
 
@@ -160,14 +160,14 @@ See the consolidated catalog in [`theorems/WeilJets/WeilJets.md`](theorems/WeilJ
 | Lean Module | Dossier | Lines | Public Thms | Private Thms | Defs |
 | :--- | :--- | :---: | :---: | :---: | :---: |
 | [`FieldLean/Audit/AxiomAudit.lean`](../FieldLean/Audit/AxiomAudit.lean) | [`AxiomAudit.md`](theorems/Audit/AxiomAudit.md) | `775` | `6` | `0` | `0` |
-| [`FieldLean/Audit/DiscoveryCli.lean`](../FieldLean/Audit/DiscoveryCli.lean) | [`DiscoveryCli.md`](theorems/Audit/DiscoveryCli.md) | `2,036` | `0` | `0` | `88` |
+| [`FieldLean/Audit/DiscoveryCli.lean`](../FieldLean/Audit/DiscoveryCli.lean) | [`DiscoveryCli.md`](theorems/Audit/DiscoveryCli.md) | `2,038` | `0` | `0` | `88` |
 
 ### `Automation/` (`2` Lean files)
 
 | Lean Module | Dossier | Lines | Public Thms | Private Thms | Defs |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| [`FieldLean/Automation/URingAuto.lean`](../FieldLean/Automation/URingAuto.lean) | [`URingAuto.md`](theorems/Automation/URingAuto.md) | `582` | `0` | `0` | `29` |
-| [`FieldLean/Automation/URingAutoTests.lean`](../FieldLean/Automation/URingAutoTests.lean) | [`URingAutoTests.md`](theorems/Automation/URingAutoTests.md) | `164` | `9` | `0` | `1` |
+| [`FieldLean/Automation/URingAuto.lean`](../FieldLean/Automation/URingAuto.lean) | [`URingAuto.md`](theorems/Automation/URingAuto.md) | `752` | `0` | `0` | `33` |
+| [`FieldLean/Automation/URingAutoTests.lean`](../FieldLean/Automation/URingAutoTests.lean) | [`URingAutoTests.md`](theorems/Automation/URingAutoTests.md) | `242` | `14` | `0` | `2` |
 
 ## 85-Pack `ngspice` Hardware Verification Index (`465/465 PASS`)
 

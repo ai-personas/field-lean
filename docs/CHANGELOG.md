@@ -4,6 +4,22 @@ All notable changes to **Axiomatic Multiphysics Circuit Theory** are documented 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.8] - 2026-12-27
+
+### Added
+- **Transparent Carrier/Product Unfolding & User-Extensible `u_ring_rw ... with hCongr` (`FieldLean/Automation/URingAuto.lean`, `URingAutoTests.lean`)**:
+  - Upgraded `URingAuto.lean` (`752` lines) with `isPureFVarProjChain`, `reduceCarrierProj`, and `isRingOpHead` so `reifyRingExpr` transparently unfolds carrier projections (`(uMat3Mul R A B).a00`, `(uOctMul R x y).lo.q0`) and ring definitions (`uMat3Det`, `uQuatNormSq`, `uOctNormSq`) while keeping opaque atoms unexpanded, and added automatic `whnf` product-Setoid splitting (`UQuatSetoid`, `UOctSetoid`, `UComplexSetoid`, `SetoidProd`) in `proveCompoundRingGoal`.
+  - Added user-extensible `Prop`/`Type v` rewriting `u_ring_rw [lhs => rhs] with hCongr` via `tryUserCongrRewrite` (handling arbitrary `.const` and `.fvar` predicates/relations).
+  - Added `5` native `FieldLeanCore` replays in `URingAutoTests.lean` (`242` lines, `16/16` `#print axioms` checks, `0` axioms, independently verified by `Lean4Lean` in `35.91 s`, `0` errors) compressing `118` dedicated manual AST+proof lines (`158` lines including the `40`-line `UQuatExpr` scaffolding) across `UMat2`, `UMat3`, `UQuat`, `UOct` Degen–Graves 8-square, and `UOct` alternativity (`24` eqs) to `5` one-word `by u_ring_auto` proofs, plus `uRingRw_user_congr_type_witness` on an arbitrary user `Type v` predicate `P` (`33.3 ms` tac / `24.2 ms` TC).
+- **Large-Scale `6,957`-Constant Unmodified External Audit (`FieldLean/Audit/DiscoveryCli.lean`, `verification/benchmarks/run_audit_benchmarks.py`)**:
+  - Added `!Linter.isDeprecated env n` filtering in Gate 7 (`DiscoveryCli.lean`, `2,038` lines) so intentional `@[deprecated]` backward-compatibility aliases in external libraries (e.g., `12` aliases in `Batteries`) are not flagged as duplicate clones.
+  - Scaled `Suite C` (`--agnostic-only`, `151.5 s` total) across all `4` fast stock Lean 4.15.0 `Std` top-level packages (`Std.Sat` `526`, `Std.Data` `2,145`, `Std.Internal` `75`, `Std.Time` `1,600` = `4,346` consts) plus optional local `Lean4Lean` + `Batteries`/`Lake` (`2,611` consts): uncovering **`3` genuine upstream Lean 4.15.0 `Std` defects** (adding `Std.DHashMap.Internal.List.getValue?_insertEntry_of_self` [`Associative.lean:1021`] vs. `getValue?_insertEntry_self` [`Associative.lean:1037`], proved twice `16` lines apart in the same file), **`0/10` findings inside Mario Carneiro's `Lean4Lean`**, `0` false positives across all `7` remaining theorem/def hygiene gates, and candid quantification of Gate 12's algebraic-scalar scope on `Std.Time`/`Lake` calendar/log subtypes (`21+2`).
+  - Expanded `Suite D` ring profiler to `13/13` zero-axiom profiled proofs (covering all `5` native Core replays and `with hCongr`).
+
+### Changed
+- **Direct Lewis (CPP 2019) Comparison & Manuscript Synchronization (`Paper #1`, `README.md`, `FieldLean/README.md`, `docs/THEOREM_INDEX.md`, `papers/MANIFEST.md`, `CITATION.cff`)**:
+  - Added a direct quantitative comparison in Paper #1 §3.2 contrasting our constructive zero-axiom `TropicalAndPadic.lean` (`Init`-only, explicit `(d, c)` avoiding LPO, kernel `rfl` on $\sqrt{2}\in\mathbb{Z}_7$ and $\sqrt{17}\in\mathbb{Z}_2$) against Lewis's CPP 2019 Mathlib Hensel development (~`4,500` L total / ~`400` L Hensel, classical `propext`/`Quot.sound`/`Classical.choice`, `rfl` blocked), and synchronized all `v2.0.8` metrics (`15,571` L featured suite, `586,455` L DAG / `587,449` L total, `8,468` public + `4,491` private = `12,959` theorems, `260/260` law structures, `409 + 16` `#print axioms` checks).
+
 ## [2.0.7] - 2026-12-27
 
 ### Added

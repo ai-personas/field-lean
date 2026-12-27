@@ -1,5 +1,5 @@
 """
-FieldLean Module 187 (`v2.0.7`) — 50-Theorem Multi-Field Python Algebraic, Geometric DRC & MNA Oracle
+FieldLean Module 187 (`v2.0.8`) — 50-Theorem Multi-Field Python Algebraic, Geometric DRC & MNA Oracle
 `simulator/checks/check_pcb_tile_gerber_foundry_compiler.py` (`Theorems T187.1–T187.50`)
 
 Audits all 50 zero-axiom theorems of Module 187 (Formalized Lean-Spec-to-Gerber One-Shot

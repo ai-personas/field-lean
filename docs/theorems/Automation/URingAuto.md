@@ -1,7 +1,7 @@
 # `FieldLean.Automation.URingAuto`
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Automation/URingAuto.lean`](../../../FieldLean/Automation/URingAuto.lean)
-- **Verified Metrics:** `582` lines · `0` public theorems · `0` private theorems · `29` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
+- **Verified Metrics:** `752` lines · `0` public theorems · `0` private theorems · `33` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
 ## Module Overview
@@ -10,4 +10,4 @@ FieldLean.Automation.URingAuto — Zero-Axiom Reflective Ring Automation (`u_rin
 
 ## Public Declarations
 
-This module provides `29` core definitions/structures and `0` internal proof helpers; see [`FieldLean/Automation/URingAuto.lean`](../../../FieldLean/Automation/URingAuto.lean).
+This module provides `33` core definitions/structures and `0` internal proof helpers; see [`FieldLean/Automation/URingAuto.lean`](../../../FieldLean/Automation/URingAuto.lean).
