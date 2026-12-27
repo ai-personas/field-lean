@@ -41,7 +41,7 @@
 \makeatother
 
 \setlength{\parskip}{1.6pt plus 0.4pt minus 0.2pt}
-\emergencystretch=1.8em
+\emergencystretch=2em
 
 \AtBeginDocument{%
   \setlength{\abovedisplayskip}{4.0pt plus 1.0pt minus 1.0pt}%
@@ -88,7 +88,7 @@
 Segmented superconducting magnetic energy storage (SMES) rings, inductive pulsed-power compression ladders, and flux-pump current equalizers store energy in persistent coil currents $i_r$ linked by bypass crowbar switches and commutation dump resistors~\cite{buck1956,luongo1996,kaczmarz1937,neumann1950}. In a three-coil series-loop ladder $(L_1,L_2,L_3)$ with junction crowbars $(S_{12},S_{23})$ shunted by dump resistors $(R_{\mathrm{sw12}},R_{\mathrm{sw23}})$ (Fig.~\ref{fig:schematic}), opening $S_{12}$ while holding $S_{23}$ closed diverts the difference current $i_1 - i_2$ into $R_{\mathrm{sw12}}$. Equal and opposite Faraday voltage impulses $\mp \int v_{12}\,dt$ act on $L_1$ and $L_2$, driving both coils to their inductance-weighted shared current $i_m = (L_1 i_1 + L_2 i_2)/(L_1 + L_2)$ before $S_{12}$ re-closes at zero current (ZCS).
 
 \textbf{Honest Mathematical Framing and Electromagnetic Duality.}
-Algebraically, Module~137 is the exact magnetic dual ($C_r \leftrightarrow L_r$, $v_r \leftrightarrow i_r$, $Q_{\mathrm{tot}} \leftrightarrow \Phi_{\mathrm{tot}}$) of three-cell capacitive charge sharing: $S_{12}$ and $S_{23}$ act as $\mathrm{diag}(L_1,L_2,L_3)$-orthogonal projections onto $\{i_1=i_2\}$ and $\{i_2=i_3\}$ in $\mathbb{R}^3$ whose orthogonal complements intersect at principal angle $\cos^2\theta = \kappaL = \frac{L_1 L_3}{(L_1+L_2)(L_2+L_3)}$~\cite{neumann1950,kaczmarz1937}, while the four-sample equilibrium supercurrent predictor is a 2-periodic Hankel / Aitken $\Delta^2$ / Shanks extrapolation~\cite{aitken1926,shanks1955}. Module~137 contributes: (1) a 1,891-line, 100\%-zero-axiom constructive Lean~4.15.0 derivation over any \texttt{OrderedField F} directly from raw Faraday impulse balance without assuming energy conservation, calculus, or Hilbert-space completeness; (2) the exact magnetic Artin braid $6{:}2{:}1$ iso-loss cone witness; (3) single-Hall-probe blind reconstruction of $(L_1,L_3,\kappaL,i_3,I_\infty)$; and (4) hardware-honest \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} verification of non-ideal inductive constraints absent in capacitive banks.
+Algebraically, Module~137 is the exact magnetic dual ($C_r \leftrightarrow L_r$, $v_r \leftrightarrow i_r$, $Q_{\mathrm{tot}} \leftrightarrow \Phi_{\mathrm{tot}}$) of three-cell capacitive charge sharing: $S_{12}$ and $S_{23}$ act as $\mathrm{diag}(L_1,L_2,L_3)$-orthogonal projections onto $\{i_1=i_2\}$ and $\{i_2=i_3\}$ in $\mathbb{R}^3$ whose orthogonal complements intersect at principal angle $\cos^2\theta = \kappaL = \frac{L_1 L_3}{(L_1+L_2)(L_2+L_3)}$~\cite{neumann1950,kaczmarz1937}, while the four-sample equilibrium supercurrent predictor is a 2-periodic Hankel / Aitken $\Delta^2$ / Shanks extrapolation~\cite{aitken1926,shanks1955}. Module~137 contributes: (1) a 1,891-line, 100\%-zero-axiom constructive Lean~4.15.0~\cite{lean4} derivation over any \texttt{OrderedField F} directly from raw Faraday impulse balance without assuming energy conservation, calculus, or Hilbert-space completeness; (2) the exact magnetic Artin braid $6{:}2{:}1$ iso-loss cone witness; (3) single-Hall-probe blind reconstruction of $(L_1,L_3,\kappaL,i_3,I_\infty)$; and (4) hardware-honest \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} verification of non-ideal inductive constraints absent in capacitive banks.
 
 \textbf{Sober Engineering Scope Boundaries.}
 Unlike low-leakage film capacitors, real inductive ladders obey four strict physical regimes:
@@ -511,7 +511,7 @@ S.~Kaczmarz, ``Angen\"aherte Aufl\"osung von Systemen linearer Gleichungen,'' \e
 A.~C.~Aitken, ``On Bernoulli's numerical solution of algebraic equations,'' \emph{Proc.\ Roy.\ Soc.\ Edinburgh}, vol.~46, pp.~289--305, 1926.
 
 \bibitem{shanks1955}
-D.~Shanks, ``Non-linear transformations of divergent and slowly convergent sequences,'' \emph{J.\ Math.\ Phys.}, vol.~34, pp.~1--42, 1955.
+D.~Shanks, ``Non-linear trans\-for\-ma\-tions of di\-ver\-gent and slowly con\-ver\-gent sequences,'' \emph{J.\ Math.\ Phys.}, vol.~34, pp.~1--42, 1955.
 
 \bibitem{lean4}
 L.~de~Moura and S.~Ullrich, ``The Lean~4 theorem prover and programming language,'' in \emph{Proc.\ CADE-28}, LNCS 12699, pp.~625--635, 2021.

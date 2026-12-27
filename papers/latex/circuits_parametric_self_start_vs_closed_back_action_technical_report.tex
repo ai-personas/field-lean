@@ -35,6 +35,7 @@
 \fancyhead[R]{\small\color{slate}Parametric Self-Start vs.\ Closed Back-Action Dichotomy}
 \fancyfoot[C]{\small\color{slate}\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
+\emergencystretch=2.0em
 
 \title{\vspace{-1.2em}\textbf{\Large\color{navy}Parametric Self-Start Threshold ($m > 2/Q$) vs.\ Closed Self-Pump Back-Action Dichotomy:\\[0.3em]
 \large Constructive Zero-Axiom Lean 4 Formalization and \texttt{ngspice-39}/\texttt{DOP853} Hardware Verification (\texttt{Module\_\allowbreak{}174})}}
@@ -94,7 +95,7 @@ For any elastance transition $S_0 \to S_1$:
 \end{enumerate}
 \end{theorem}
 
-\section{Parametric Self-Start Threshold ($m > 2/Q$) and Varactor Limit Cycle}
+\section{Parametric Self-Start Threshold (\texorpdfstring{$m > 2/Q$}{m > 2/Q}) and Varactor Limit Cycle}
 
 For a resonant tank satisfying $\omega_0^2 L = S_0$ ($\omega_0, L, R > 0$) with quality factor $Q = \omega_0 L / R$, define the $2\omega_0$ cycle-averaged pump power, ohmic dissipation, and parametric negative resistance:
 \begin{equation}
@@ -164,15 +165,15 @@ Finally, \texttt{parPmp\_\allowbreak{}concrete\_\allowbreak{}rational\_\allowbre
 
 \section{Complete Index of Formalized Lean 4.15.0 Theorems}
 
-Table~\ref{tab:theorems} catalogs all 16 public theorems in \texttt{FieldLean/\allowbreak{}Circuits/\allowbreak{}ChiralFluctuationAndParametric.lean} (lines 1--1753; 25 private algebraic lemmas support the constructive ordered-field proofs).
+Table~\ref{tab:theorems} catalogs all 16 public theorems in \texttt{FieldLean/\allowbreak{}Circuits/\allowbreak{}Chiral\allowbreak{}Fluctuation\allowbreak{}And\allowbreak{}Parametric.lean} (lines 1--1753; 25 private algebraic lemmas support the constructive ordered-field proofs).
 
-\begin{table}[h!]
+\begin{table}[!htbp]
 \centering
 \scriptsize
-\renewcommand{\arraystretch}{1.18}
+\renewcommand{\arraystretch}{1.10}
 \begin{tabularx}{\textwidth}{@{}l l >{\raggedright\arraybackslash}X c@{}}
 \toprule
-\textbf{ID} & \textbf{Lean Theorem Name (\texttt{FieldLean/\allowbreak{}Circuits/\allowbreak{}ChiralFluctuationAndParametric.lean})} & \textbf{Core Mathematical Result} & \textbf{Line} \\
+\textbf{ID} & \textbf{Lean Theorem Name (\texttt{FieldLean/\allowbreak{}Circuits/\allowbreak{}Chiral\allowbreak{}Fluctuation\allowbreak{}And\allowbreak{}Parametric.lean})} & \textbf{Core Mathematical Result} & \textbf{Line} \\
 \midrule
 T001 & \texttt{parPmp\_\allowbreak{}time\_\allowbreak{}varying\_\allowbreak{}elastance\_\allowbreak{}discrete\_\allowbreak{}energy\_\allowbreak{}identity} & $\Delta H_{\mathrm{elec}} = W_{\mathrm{pump}} - Q_{\mathrm{Joule}}$ from raw discrete KVL & 214 \\
 T002 & \texttt{parPmp\_\allowbreak{}time\_\allowbreak{}varying\_\allowbreak{}reluctance\_\allowbreak{}dual\_\allowbreak{}energy\_\allowbreak{}identity} & Dual $\Delta H_{\mathrm{dual}} = W_{\mathrm{pump,mag}} - Q_G$ from Faraday + KCL & 270 \\
@@ -200,10 +201,10 @@ T016 & \texttt{parPmp\_\allowbreak{}concrete\_\allowbreak{}rational\_\allowbreak
 
 Pack~64 (\texttt{pack\_\allowbreak{}64\_\allowbreak{}parPmp\_\allowbreak{}parametric\_\allowbreak{}threshold\_\allowbreak{}vs\_\allowbreak{}back\_\allowbreak{}action\_\allowbreak{}dichotomy}) validates \texttt{Module\_\allowbreak{}174} on a battery-free, zero-DC-supply series resonant tank ($L = 10\,\mathrm{mH}$, $R_{\mathrm{coil}} = 2.0\,\Omega$, $C_0 = 1.0\,\mu\mathrm{F}$, $f_0 = 1591.55\,\mathrm{Hz}$, $Q_0 = 50.0$, $2/Q_0 = 0.0400$) seeded solely with $V_{C0}(0) = 1.00\,\mathrm{mV}$ ($U_{\mathrm{elec}}(0) = 0.50\,\mathrm{pJ}$) and feeding a COTS $4\times\,\text{1N4148}$ bridge rectifier into a $10\,\mu\mathrm{F} \parallel 2.2\,\mathrm{k}\Omega$ floating DC load. Exact charge conservation ($i_C = \dot{q}$) is enforced in \texttt{ngspice-39} via physical capacitor $C_0$ in series with elastance modulation source $B_{\mathrm{mod}}(V_{C0})$.
 
-\begin{table}[h!]
+\begin{table}[!htbp]
 \centering
 \scriptsize
-\renewcommand{\arraystretch}{1.2}
+\renewcommand{\arraystretch}{1.15}
 \begin{tabularx}{\textwidth}{@{}l l >{\raggedright\arraybackslash}X l c@{}}
 \toprule
 \textbf{ID} & \textbf{Regime / Benchmark} & \textbf{Measured Outputs (\texttt{ngspice-39} + \texttt{DOP853})} & \textbf{Error / Metric} & \textbf{Status} \\
@@ -219,7 +220,7 @@ Pack~64 (\texttt{pack\_\allowbreak{}64\_\allowbreak{}parPmp\_\allowbreak{}parame
 \end{table}
 
 \subsection*{Detailed Steady-State Energy Closure (\texttt{B174\_\allowbreak{}02}) and Closed-Box Drain (\texttt{B174\_\allowbreak{}04})}
-Integrating \texttt{B174\_\allowbreak{}02} over 20 exact periods ($20 T_0 = 12.5664\,\mathrm{ms}$) in deep steady state ($t \in [0.470, 0.48257]\,\mathrm{s}$) yields exact open-system accounting matching Theorem~\texttt{T009}:
+Integrating \texttt{B174\_\allowbreak{}02} over 20 exact periods ($20 T_0 = 12.5664\,\mathrm{ms}$) in deep steady state ($t \in [0.470,\allowbreak 0.48257]\,\mathrm{s}$) yields exact open-system accounting matching Theorem~\texttt{T009}:
 \begin{center}
 \small
 \begin{tabular}{@{}l r r@{}}

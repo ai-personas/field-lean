@@ -756,9 +756,9 @@ agreeing with the exact non-polynomial varactor ODE to a relative error of \text
 \centering
 \caption{Structural comparison of closed zero-Casimir $D_4$ persistent DC rectification (\texttt{M173}) against known persistent-current, ratchet, FPUT, and port-Hamiltonian paradigms.}
 \label{tab:literature}
-\footnotesize
-\setlength{\tabcolsep}{4.0pt}
-\begin{tabularx}{\textwidth}{l c c c c Y}
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.235\textwidth}ccccY@{}}
 \toprule
 \textbf{Paradigm} & \textbf{Closed?} & \textbf{$B_{\mathrm{ext}}\!=\!0$?} & \textbf{Casimir$\,=\!0$?} & \textbf{$D_N$ \& $\mathcal{C}$-Odd?} & \textbf{Governing Mechanism \& Contrast with Present Theorem} \\
 \midrule
@@ -767,7 +767,7 @@ AC Driven Hamiltonian Ratchets~\cite{Flach2000,Denisov2014} & \textbf{No} ($\Del
 Port-Hamiltonian Casimir Theory~\cite{BraytonMoser1964,WyattChuaOster1977,vanderSchaft2014} & Yes & Yes & $\mathbf{1}^\top x = \text{const}$ & General graph & Identifies topological loop/cutset Casimirs $\mathbf{1}^\top \Phi = 0$, implicitly assuming $\Phi_{\mathrm{loop}} \equiv 0 \implies \overline{I_{\mathrm{loop}}} = 0$ without the $N=3 \to N=4$ breaking transition. \\
 FPUT $\beta$-Chains \& Breathers~\cite{FPUT1955,Rosenberg1966,FlachWillis1998} & Yes & Yes & Momentum $P$ & Cyclic chain & Analyzes modal energy equipartition and spatial breathers; never derives zero-Casimir $\mathcal{O}_4 = 6 b x_2(x_1^2-y_1^2)$ DC current/voltage rectification or $N=3$ $SO(2)$ obstruction. \\
 Open/Biased Circuit Breaking (\texttt{M153}--\texttt{M160}) & \textbf{No} (open/pump) & Hall $B\!\neq\!0$ & Broken locally & Asymmetric/active & Uses carrier gain, radiating boundaries, external pumps $C(t)$, or Hall gyrators; ledger restored in extended universe. \\
-\textbf{This Work (\texttt{FieldLean/\allowbreak{}Circuits/\allowbreak{}ChiralFluctuationAndParametric.lean})} & \textbf{Yes ($\Delta H \equiv 0$)} & \textbf{Yes ($B_{\mathrm{ext}}\!=\!0$)} & \textbf{Yes ($\Phi_{\mathrm{loop}},Q_{\mathrm{tot}}\!\equiv\!0$)} & \textbf{Yes ($D_4$, $f(-x)\!=\!-f(x)$)} & \textbf{Autonomous internal $2:1$ phase locking shatters hidden $N=3$ $SO(2)$ angular momentum and zero-Casimir DC silence in pure passive COTS hardware.} \\
+\textbf{This Work (\texttt{FieldLean/\allowbreak{}Circuits/\allowbreak{}Chiral\allowbreak{}Fluctuation\allowbreak{}And\allowbreak{}Parametric.lean})} & \textbf{Yes ($\Delta H \equiv 0$)} & \textbf{Yes ($B_{\mathrm{ext}}\!=\!0$)} & \textbf{Yes ($\Phi_{\mathrm{loop}},Q_{\mathrm{tot}}\!\equiv\!0$)} & \textbf{Yes ($D_4$, $f(-x)\!=\!-f(x)$)} & \textbf{Autonomous internal $2:1$ phase locking shatters hidden $N=3$ $SO(2)$ angular momentum and zero-Casimir DC silence in pure passive COTS hardware.} \\
 \bottomrule
 \end{tabularx}
 \end{table*}

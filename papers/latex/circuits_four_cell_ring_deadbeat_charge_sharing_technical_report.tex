@@ -41,7 +41,7 @@
 \makeatother
 
 \setlength{\parskip}{1.6pt plus 0.4pt minus 0.2pt}
-\emergencystretch=1.8em
+\emergencystretch=2em
 
 \AtBeginDocument{%
   \setlength{\abovedisplayskip}{4.0pt plus 1.0pt minus 1.0pt}%
@@ -91,10 +91,10 @@ Switched-capacitor charge-equalization networks are widely deployed in modular 4
 From a linear-algebraic viewpoint, on a uniform four-cell bank ($C_i = C$), Phase~1 ($\{S_{12},S_{34}\}$) and Ring Phase~2 ($\{S_{23},S_{41}\}$) are commuting orthogonal projections onto two planes in $\mathbb{R}^4$ whose intersection is the equilibrium line $\mathrm{span}(1,1,1,1)$; their composition is literally the two-stage butterfly of the $4\times 4$ Haar / Walsh--Hadamard fast transform~\cite{walsh1923,neumann1950}, whose nilpotent non-equilibrium product explains the exact one-cycle deadbeat collapse ($\lambda_{\mathrm{ring}}=0$). Conversely, omitting $S_{41}$ replaces the $\phi_2$ plane projection by a hyperplane projection onto $\{v_2=v_3\}$ whose principal angle against $\{v_1=v_2,\;v_3=v_4\}$ satisfies $\cos^2\theta = 1/2$~\cite{kaczmarz1937}. What Module~145 contributes is:
 \begin{enumerate}
   \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
-  \item A strictly bottom-up, zero-axiom constructive formalization of all 12 public (58 total) theorems over an arbitrary \texttt{OrderedField F} in Stock Lean~4.15.0 directly from $q=Cv$, local KCL, and closed-switch Ohm's law---assuming zero conservation postulates, zero spectral/matrix libraries, and zero real completeness;
+  \item A strictly bottom-up, zero-axiom constructive formalization of all 12 public (58 total) theorems over an arbitrary \texttt{OrderedField F} in Stock Lean~4.15.0~\cite{lean4} directly from $q=Cv$, local KCL, and closed-switch Ohm's law---assuming zero conservation postulates, zero spectral/matrix libraries, and zero real completeness;
   \item Exact closed-form open-chain trajectories and a non-Archimedean Bernoulli bound proving constructive asymptotic Joule heat invariance between the one-cycle ring and infinite-cycle open chain;
   \item Exact closed-form analysis of the unequal alternating checkerboard ring $(C_a,C_b,C_a,C_b)$, revealing quadratic single-phase free-energy contraction $\rhoM = [(C_a-C_b)/(C_a+C_b)]^2$ and quartic per-cycle contraction $\rhoM^2$; and
-  \item Direct \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} transient verification including heterogeneous MOSFET $R_{\mathrm{on}}$ calorimetry.
+  \item Direct \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39}~\cite{ngspice39} transient verification including heterogeneous MOSFET $R_{\mathrm{on}}$ calorimetry.
 \end{enumerate}
 
 \textbf{Target Hardware Domains.}

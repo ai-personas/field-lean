@@ -1666,6 +1666,20 @@ def uCauchyRealToDyadicRealOrderedFieldHom :
     UOrderedFieldHom uCauchyRealOrderedField uDyadicRealCompleteField.toUSetoidOrderedField :=
   uSetoidOrderedField_transport_fwdHom uDyadicRealIsoCauchyReal.symm uCauchyRealOrderedField
 
+/-- **Definitional Canonicity Witness (`uDyadicRealCompleteField_and_hensel_compute_by_rfl`)**:
+    Because algebraic SIP transport (`uSetoidCommRing_transport`, `uCauchyCompleteField_transport`)
+    and general polynomial Hensel lifting (`uPadicSqrt2InZ7`) traverse **zero axioms** (`0 Quot.sound`,
+    `0 propext`, `0 Classical.choice` — avoiding stuck `Eq.rec w (Quot.sound h)` eliminations into `Type`),
+    transported `Type`-valued operations, Cauchy-sequence terms, and $p$-adic approximants compute to
+    concrete Grothendieck integer pairs by pure kernel `rfl`
+    ($(3-1)(4-1) \mapsto 13-7=6$; $1_{\mathbb{R}_2,0} \mapsto 4/2^2=1$; $\sqrt{2}\bmod 7^2 \mapsto 12-2=10$)! -/
+theorem uDyadicRealCompleteField_and_hensel_compute_by_rfl :
+    (FieldLean.Core.uSetoidCommRing_transport uGrothIntIsoZPair FieldLean.Core.UGrothIntRing).mul
+      ⟨3, 1⟩ ⟨4, 1⟩ = ⟨13, 7⟩ ∧
+    uDyadicRealCompleteField.one.seq 0 = ⟨⟨4, 0⟩, 2⟩ ∧
+    FieldLean.Core.uPadicSqrt2InZ7.approx 1 = ⟨12, 2⟩ :=
+  ⟨rfl, rfl, rfl⟩
+
 /-! ## 5. Constructive Continuum Maslov Dequantization (`CauchyReal → UTropical CauchyReal`) -/
 
 /-- `(CauchyReal, +, ccRealMin)` as a `UTropValueMonoid`, generating the Continuum Tropical

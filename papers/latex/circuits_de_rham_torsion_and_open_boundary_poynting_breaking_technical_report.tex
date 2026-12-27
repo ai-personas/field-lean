@@ -101,7 +101,7 @@ In finite-difference time-domain (FDTD) Yee grids~\cite{yee1966}, finite-integra
   \item \textbf{Resistor-Free Energy Decay and Coherent Super-Accumulation:} High-$Q$ lossless cavities ($\eta \equiv 0$, $\sigma \equiv 0$) coupled to waveguide apertures or Silver--M\"uller absorbing boundaries~\cite{silver1949} lose $100\%$ of their stored electromagnetic energy without generating a single femtowatt of Ohmic heat---or conversely multiply interior stored energy $>16\times$ under time-reversed coherent port illumination without internal sources.
 \end{enumerate}
 
-In \texttt{FieldLean/Algebra/OrderedAndFiniteFields.lean} (\texttt{M07}), both failure modes were excluded by packaging $\mathrm{div}(\mathrm{curl}^*\!H)=0$ and $\langle H,\mathrm{curl}\,E\rangle = \langle\mathrm{curl}^*\!H, E\rangle$ inside \texttt{ExperimentalFieldComplex}. Module~\texttt{M154} dismantles those bundled assumptions down to raw incidence entries over \texttt{OrderedField F}, proving all 16 public theorems in Table~\ref{tab:cochTr_theorems} with zero axioms.
+In \texttt{FieldLean/\allowbreak{}Algebra/\allowbreak{}Ordered\allowbreak{}And\allowbreak{}Finite\allowbreak{}Fields.lean} (\texttt{M07}), both failure modes were excluded by packaging $\mathrm{div}(\mathrm{curl}^*\!H)=0$ and $\langle H,\mathrm{curl}\,E\rangle = \langle\mathrm{curl}^*\!H, E\rangle$ inside \texttt{Experimental\allowbreak{}Field\allowbreak{}Complex}. Module~\texttt{M154} dismantles those bundled assumptions down to raw incidence entries over \texttt{OrderedField F}, proving all 16 public theorems in Table~\ref{tab:cochTr_theorems} with zero axioms.
 
 \section{Cellular Matrix Complex, Cochain Torsion, and Proca Channels}
 \label{sec:torsion}
@@ -236,7 +236,7 @@ Suppose $D_{2,fe}^{\mathrm{curl}} - D_{2,ef}^* = \sum_{b=0}^{N_b-1} B_{H,bf} B_{
 \section{SPICE Pack 44 \texttt{PHYSICAL\_\allowbreak{}COTS} Verification and Rules}
 \label{sec:spice}
 
-All four \texttt{Pack 44} netlists are 100\% \texttt{PHYSICAL\_\allowbreak{}COTS} (pure passive LC cavities, coaxial radiation port resistors, and inductive Proca shunt branches, $4/4$ \textbf{PASS} in 0.66\,s; Table~\ref{tab:pack44}).
+All four \texttt{Pack 44} netlists are 100\% \texttt{PHYSICAL\_\allowbreak{}COTS} (pure passive LC cavities, coaxial radiation port resistors, and inductive Proca shunt branches, $4/4$ \textbf{PASS} in 0.66\,s in \texttt{ngspice-39}~\cite{ngspice39}; Table~\ref{tab:pack44}).
 
 \begin{table}[!t]
 \centering

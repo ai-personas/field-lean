@@ -41,7 +41,7 @@
 \makeatother
 
 \setlength{\parskip}{1.6pt plus 0.4pt minus 0.2pt}
-\emergencystretch=1.8em
+\emergencystretch=2em
 
 \AtBeginDocument{%
   \setlength{\abovedisplayskip}{4.0pt plus 1.0pt minus 1.0pt}%
@@ -87,13 +87,13 @@
 Step-up DC--DC boost regulators power automotive $12\text{\,V}\to 24/48\text{\,V}$ auxiliary buses, USB-PD EPR rails, power-factor-correction (PFC) pre-regulators, and RF/audio envelope-tracking amplifiers~\cite{middlebrook1976,erickson2020,viswanathan2002}. Unlike buck converters---whose control-to-output response is minimum-phase and allows high-bandwidth feedback near a fraction of the switching frequency $f_{\mathrm{sw}}$---conventional continuous-conduction-mode (CCM) boost converters exhibit non-minimum-phase initial voltage undershoot whenever the duty ratio $D$ steps upward, restricting closed-loop crossover bandwidth to roughly $\omega_c \lesssim \omega_{\mathrm{RHPZ}}/3 = (1-D)^2 R_{\mathrm{load}}/(3L)$~\cite{middlebrook1976,erickson2020}.
 
 \textbf{Honest Control and Power-Electronics Framing.}
-In classical power electronics, the boost RHPZ is derived by averaging the switched state equations over a PWM period $\Delta t = 1/f_{\mathrm{sw}}$, perturbing around an equilibrium $(V_0, I_0, D_0)$, and taking the Laplace transform to obtain the small-signal numerator zero $s_z = +(1-D_0)^2 R_{\mathrm{load}}/L$~\cite{middlebrook1976,erickson2020}. Likewise, adding a shorted-inductor freewheeling interval to decouple charging from output delivery was introduced experimentally and via small-signal state-space models as the \emph{tri-state boost converter} by Viswanathan, Srinivasan, and Oruganti~\cite{viswanathan2002}. What Module~149 contributes is distinct and foundational:
+In classical power electronics, the boost RHPZ is derived by averaging the switched state equations over a PWM period $\Delta t = 1/f_{\mathrm{sw}}$, perturbing around an equilibrium $(V_0, I_0, D_0)$, and taking the Laplace transform to obtain the small-signal numerator zero $s_z = +(1-D_0)^2 R_{\mathrm{load}}/L$~\cite{middlebrook1976,erickson2020}. Likewise, topological schemes eliminating the positive zero in fixed-frequency boost stages~\cite{sable1990}---specifically adding a shorted-inductor freewheeling interval to decouple charging from output delivery---were introduced experimentally and via small-signal state-space models as the \emph{tri-state boost converter} by Viswanathan, Srinivasan, and Oruganti~\cite{viswanathan2002}. What Module~149 contributes is distinct and foundational:
 \begin{enumerate}
   \setlength{\itemsep}{1.2pt}\setlength{\parskip}{0pt}
-  \item \emph{Zero-Axiom Non-Asymptotic Discrete Proof:} Every identity is proved constructively over an arbitrary \texttt{OrderedField F} in Stock Lean~4.15.0 (\texttt{Init}-only, zero axioms) directly from finite-cycle branch laws ($\Delta \Phi = L\,\Delta i_L$, $\Delta q_C = C\,\Delta v_C$, KCL) without small-signal linearization, real completeness, or Laplace transforms.
+  \item \emph{Zero-Axiom Non-Asymptotic Discrete Proof:} Every identity is proved constructively over an arbitrary \texttt{OrderedField F} in Stock Lean~4.15.0~\cite{lean4} (\texttt{Init}-only, zero axioms) directly from finite-cycle branch laws ($\Delta \Phi = L\,\Delta i_L$, $\Delta q_C = C\,\Delta v_C$, KCL) without small-signal linearization, real completeness, or Laplace transforms.
   \item \emph{Exact Cycle-1 RHPZ Timescale Equivalence:} Theorem~\ref{thm:undershoot} proves an exact large-signal bidirectional threshold: Cycle-1 voltage drops ($V_1 < V_0$) \emph{if and only if} $\Delta t < \frac{2L}{(1-D_0)(1-D_1)R_{\mathrm{load}}}$, decomposing the drop into the stiff-inductor charge-starvation dip $\Delta D\,\Delta t\,I_0/C$ minus the finite-$L$ Cycle-1 current ramp gain.
   \item \emph{Exact Tri-State Minimum-Phase \& Midpoint First-Law Proof:} Theorems~\ref{thm:tristate}--\ref{thm:energy} prove unconditional Cycle-1 step-up positivity ($V_0 < V_{\mathrm{tri}}(1)$ for all $\Delta t > 0$) whenever $0 < \Delta D \le D_{\mathrm{free},0}$ at fixed $D_{\mathrm{off}}$, alongside an exact three-subinterval discrete energy conservation theorem.
-  \item \emph{Honest Hardware Cost \& Reserve Boundary:} Section~\ref{sec:spice} quantifies the engineering price of tri-state operation in \texttt{ngspice-39}: circulating freewheeling current elevates $I_L = V_{\mathrm{out}}/(D_{\mathrm{off}} R_{\mathrm{load}})$ and conduction losses during $D_{\mathrm{free}}$, and any transient command exceeding the freewheeling reserve ($\Delta D > D_{\mathrm{free},0}$) immediately forces $D_{\mathrm{off}}$ compression and RHPZ re-emergence.
+  \item \emph{Honest Hardware Cost \& Reserve Boundary:} Section~\ref{sec:spice} quantifies the engineering price of tri-state operation in \texttt{ngspice-39}~\cite{ngspice39}: circulating freewheeling current elevates $I_L = V_{\mathrm{out}}/(D_{\mathrm{off}} R_{\mathrm{load}})$ and conduction losses during $D_{\mathrm{free}}$, and any transient command exceeding the freewheeling reserve ($\Delta D > D_{\mathrm{free},0}$) immediately forces $D_{\mathrm{off}}$ compression and RHPZ re-emergence.
 \end{enumerate}
 
 \begin{figure*}[!t]

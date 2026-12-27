@@ -27,7 +27,7 @@
   linkcolor=accent,
   citecolor=tealacc,
   urlcolor=accent,
-  pdftitle={Dual-Lyapunov Gyrator-RLC Sub-Unity TUR Breach (M166) — Zero-Axiom Lean 4.15.0 & PHYSICAL\_COTS ngspice-39 Preprint},
+  pdftitle={Dual-Lyapunov Gyrator-RLC Sub-Unity TUR Breach (M166) - Zero-Axiom Lean 4.15.0 and PHYSICAL\_COTS ngspice-39 Preprint},
   pdfauthor={Ramesh Ganesan}
 }
 
@@ -68,7 +68,7 @@
 \title{\vspace{-10pt}\textbf{\Large Dual-Lyapunov Gyrator--$RLC$ Quadrature Clocks: Quartic Routh--Hurwitz Dynamic Stabilization, Reciprocal $LC$ Inertia No-Go ($\mathcal{Q}>2$), and Sub-Unity TUR Breaching ($\mathcal{Q}=7/9 < 1 < 2$)}\vspace{-4pt}}
 \author{\textbf{Ramesh Ganesan}\\
 \small FieldLean (\texttt{v2.0.1}) --- Axiomatic Multiphysics Circuit Theory: Module~\texttt{M166} (\texttt{Pack 56})\\
-\small 3{{,}}734 Lines Stock \texttt{Init}-Only Lean~4.15.0 $\cdot$ 33 Zero-Axiom Theorems (12 Public + 21 Private) $\cdot$ 4/4 \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39}\vspace{-6pt}}
+\footnotesize 3{{,}}734 Lines Stock \texttt{Init}-Only Lean~4.15.0 $\cdot$ 33 Zero-Axiom Theorems (12 Public + 21 Private) $\cdot$ 4/4 \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39}\vspace{-6pt}}
 \date{December 14, 2026}
 
 \begin{document}
@@ -93,7 +93,7 @@ Module~\texttt{M166} adheres to two strict engineering and foundational invarian
 \section{Mathematical Architecture and Core Breakthroughs}
 \label{sec:math}
 
-\subsection{Primal \& Dual $4\times 4$ Lyapunov Solutions and Quartic Hurwitz Stability}
+\subsection{Primal \& Dual \texorpdfstring{$4\times 4$}{4x4} Lyapunov Solutions and Quartic Hurwitz Stability}
 For the 4-state vector $x = (q_1, q_2, \phi_1, \phi_2)^\top$ obeying $\dot{x} = A x + \xi(t)$ with thermal diffusion $D(\theta)$, all four quartic Routh--Hurwitz determinants $(H_1,H_2,H_3,H_4)$ and all four Sylvester minors of the exact Primal covariance $\Sigma$ ($A\Sigma + \Sigma A^\top + 2D(\theta) = 0$) are strictly positive if and only if
 \begin{equation}
   \Delta \coloneqq C R^2 + C R R_g \alpha - L \alpha^2 > 0
@@ -146,7 +146,7 @@ From the exact Dual Green--Kubo Lyapunov solution $A^\top J + J A + M_s = 0$ and
 
 \section{Machine-Checked Public Theorem Ledger (\texttt{M166})}
 \label{sec:ledger}
-Table~\ref{tab:thm_ledger} enumerates all 12 public theorems exported by section \texttt{M166DualLyapunovGyratorRLCTURBreachModule} in \texttt{FieldLean/\allowbreak{}Circuits/\allowbreak{}ChiralFluctuationAndParametric.lean} (imported by \texttt{FieldLean/\allowbreak{}All.lean}) (supported by 21 private constructive lemmas, totaling 33 theorems across 3{{,}}734 lines). Every single entry is audited at \texttt{trustLevel := 0} via \texttt{FieldLean/\allowbreak{}Audit/\allowbreak{}DiscoveryCli.lean} with zero axiom dependencies.
+Table~\ref{tab:thm_ledger} enumerates all 12 public theorems exported by section \texttt{M166\allowbreak{}Dual\allowbreak{}Lyapunov\allowbreak{}Gyrator\allowbreak{}RLC\allowbreak{}TUR\allowbreak{}Breach\allowbreak{}Module} in \texttt{FieldLean/\allowbreak{}Circuits/\allowbreak{}Chiral\allowbreak{}Fluctuation\allowbreak{}And\allowbreak{}Parametric.lean} (imported by \texttt{FieldLean/\allowbreak{}All.lean}) (supported by 21 private constructive lemmas, totaling 33 theorems across 3{{,}}734 lines). Every single entry is audited at \texttt{trustLevel := 0} via \texttt{FieldLean/\allowbreak{}Audit/\allowbreak{}DiscoveryCli.lean} with zero axiom dependencies.
 
 \begin{table*}[!htbp]
 \centering

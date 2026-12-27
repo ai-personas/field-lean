@@ -180,7 +180,7 @@ Wave~11 (\texttt{M137}--\texttt{M152}, Table~\ref{tab:wave11_roster}) derives an
 \section{Universal Signed-Metric Projection Algebra}
 \label{sec:projection}
 
-Capacitive charge sharing (\texttt{M136}, \texttt{M142}, \texttt{M145}), inductive SMES flux sharing (\texttt{M137}), and polarity-inverting H-bridge switched-capacitor anti-braids (\texttt{M138}) share a single metric geometry over \texttt{OrderedField F}. Let $w_a, w_b > 0$ denote generalized storage weights ($C_i$ for capacitors with state $x_i = V_i$, or $L_i$ for inductors with state $x_i = I_i$) and let $\mathrm{sgn} \in F$ satisfy $\mathrm{sgn}^2 = 1$ ($\mathrm{sgn}=+1$ for direct parallel/flux-aiding merge; $\mathrm{sgn}=-1$ for H-bridge polarity-inverted merge). Define the signed projection mean, pair operator, doubled metric energy, and loss functional:
+Capacitive charge sharing (\texttt{M136}, \texttt{M142}, \texttt{M145}), inductive SMES flux sharing (\texttt{M137}), and polarity-inverting H-bridge switched-capacitor anti-braids (\texttt{M138}) share a single alternating-projection metric geometry~\cite{kaczmarz1937} over \texttt{OrderedField F}. Let $w_a, w_b > 0$ denote generalized storage weights ($C_i$ for capacitors with state $x_i = V_i$, or $L_i$ for inductors with state $x_i = I_i$) and let $\mathrm{sgn} \in F$ satisfy $\mathrm{sgn}^2 = 1$ ($\mathrm{sgn}=+1$ for direct parallel/flux-aiding merge; $\mathrm{sgn}=-1$ for H-bridge polarity-inverted merge). Define the signed projection mean, pair operator, doubled metric energy, and loss functional:
 \begin{align}
   \mu(w_a,w_b,\mathrm{sgn},x_a,x_b) &= \frac{w_a x_a + \mathrm{sgn}\cdot w_b x_b}{w_a + w_b}, \label{eq:proj_mean}\\
   \Pi_{w_a,w_b}^{\mathrm{sgn}}(x_a,x_b) &= \bigl(\mu,\; \mathrm{sgn}\cdot\mu\bigr), \label{eq:proj_pair}\\
@@ -253,7 +253,7 @@ On the zero-mean dipolar profile $s_{\mathrm{dip}} = (1,1,-1,-1)$, the wrap-arou
 \section{Boucherot Gyrator \& Absorptive Notch Firewall}
 \label{sec:firewall}
 
-Representing sinusoidal phasors over \texttt{OrderedField F} as real 2-tuples $(R,X)$ with $(a,b)(c,d)=(ac-bd,ad+bc)$ and $|(a,b)|^2 = a^2+b^2$, we cascade a resonant Boucherot LCL T-network ($Z_{L1}=Z_{L2}=(0,X_0)$, $Z_C=(0,-X_0)$, $X_0 \neq 0$, \texttt{M143}) into a constant-resistance dual-reactance Bridged-T absorptive harmonic notch ($Z_{\mathrm{load}} \equiv (R_0,0)$ at all frequencies via $Z_{\mathrm{bridge}}Z_{\mathrm{shunt}} = R_0^2$, \texttt{M141}):
+Representing sinusoidal phasors over \texttt{OrderedField F} as real 2-tuples $(R,X)$ with $(a,b)(c,d)=(ac-bd,ad+bc)$ and $|(a,b)|^2 = a^2+b^2$, we cascade a resonant Boucherot LCL T-network~\cite{boucherot1919} ($Z_{L1}=Z_{L2}=(0,X_0)$, $Z_C=(0,-X_0)$, $X_0 \neq 0$, \texttt{M143}) into a constant-resistance dual-reactance Bridged-T absorptive harmonic notch~\cite{zobel1928,morgan2017} ($Z_{\mathrm{load}} \equiv (R_0,0)$ at all frequencies via $Z_{\mathrm{bridge}}Z_{\mathrm{shunt}} = R_0^2$, \texttt{M141}):
 
 \begin{theorem}[Boucherot + Absorptive Notch Fault Firewall, \code{m152\ub cascaded\ub boucherot\ub gyrator\ub and\ub absorptive\ub notch\ub fault\ub firewall}]
 \label{thm:firewall}

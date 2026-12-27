@@ -1,7 +1,7 @@
 # `FieldLean.Core.Normalizers`
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Core/Normalizers.lean`](../../../FieldLean/Core/Normalizers.lean)
-- **Verified Metrics:** `983` lines · `34` public theorems · `4` private theorems · `46` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
+- **Verified Metrics:** `1,046` lines · `35` public theorems · `4` private theorems · `49` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
 - **Companion Artifacts:** [Conference Manuscript](../../../papers/latex/core_universal_zero_axiom_setoid_mathematics_and_kernel_audit.tex)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
@@ -9,7 +9,7 @@
 
 FieldLean.Core.Normalizers — Rule-1 Universal `CommSemiring` & `CommRing` Polynomial Normalizers Zero-axiom, 100% structural-recursion, graded-lex carry-tree implementation of **Rule 1 (Initial / Free Algebra Evaluation)** from the 5-Rule Theorem Transfer Calculus (`0` axioms, `0` `simp`, `0` `funext`, `0` `WellFounded.fix`):
 
-## Public Zero-Axiom Theorems (`34`)
+## Public Zero-Axiom Theorems (`35`)
 
 | Line | Theorem | Summary |
 | :---: | :--- | :--- |
@@ -47,3 +47,4 @@ FieldLean.Core.Normalizers — Rule-1 Universal `CommSemiring` & `CommRing` Poly
 | [`L893`](../../../FieldLean/Core/Normalizers.lean#L893) | `evalUSignedPoly_mul` | — |
 | [`L928`](../../../FieldLean/Core/Normalizers.lean#L928) | `evalUSignedPoly_uNormRing` | — |
 | [`L977`](../../../FieldLean/Core/Normalizers.lean#L977) | `uCommRingNorm_decide` | **One-line Rule-1 Universal Polynomial Theorem Prover (`uCommRingNorm_decide`)**! |
+| [`L1031`](../../../FieldLean/Core/Normalizers.lean#L1031) | `uRing_gauss_cubic_identity` | **Gauss's 3-Variable Cubic Factorization Identity (`uRing_gauss_cubic_identity`)**: Proved in **1 line** via automatic `Init`-only named-variable reification… |

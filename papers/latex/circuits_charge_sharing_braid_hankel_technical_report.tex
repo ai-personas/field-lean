@@ -41,7 +41,7 @@
 \makeatother
 
 \setlength{\parskip}{1.6pt plus 0.4pt minus 0.2pt}
-\emergencystretch=1.8em
+\emergencystretch=2em
 
 \AtBeginDocument{%
   \setlength{\abovedisplayskip}{4.0pt plus 1.0pt minus 1.0pt}%
@@ -183,14 +183,17 @@ with doubled pairwise Lagrange Joule heats
   2H_{23}(s) = \frac{C_2 C_3}{C_2+C_3}(v_2-v_3)^2.
 \end{equation}
 Define the two alternating schedules starting from $S_{12}$ or $S_{23}$:
-\begin{align*}
-  \mathrm{schedA}_0(s) &= S_{12}(s), &
+{\small
+\begin{equation*}
+\begin{alignedat}{2}
+  \mathrm{schedA}_0(s) &= S_{12}(s), &\;\;
   \mathrm{schedB}_0(s) &= S_{23}(s),\\
-  \mathrm{schedA}_{2j+1} &= S_{23}\circ\mathrm{schedA}_{2j}, &
+  \mathrm{schedA}_{2j+1} &= S_{23}\circ\mathrm{schedA}_{2j}, &\;\;
   \mathrm{schedA}_{2j+2} &= S_{12}\circ\mathrm{schedA}_{2j+1},\\
-  \mathrm{schedB}_{2j+1} &= S_{12}\circ\mathrm{schedB}_{2j}, &
+  \mathrm{schedB}_{2j+1} &= S_{12}\circ\mathrm{schedB}_{2j}, &\;\;
   \mathrm{schedB}_{2j+2} &= S_{23}\circ\mathrm{schedB}_{2j+1}.
-\end{align*}
+\end{alignedat}
+\end{equation*}}
 Notice $k=0$ corresponds to 1 switch closure ($m=1$), and $k=2$ corresponds to the 3-step Artin braid words $S_{12}S_{23}S_{12}$ and $S_{23}S_{12}S_{23}$.
 
 \subsection{Family I: Pairwise Sharing \& Spectral Collapse}
@@ -225,7 +228,10 @@ Applying the complementary switch (\code{m136\ub one\ub step\ub spectral\ub coll
 \begin{theorem}[All-Horizon Energy Commutator \& Zero Crossover; Lean Theorems 5--6]
 For every horizon $k \in \mathbb{N}$ (\code{m136\ub all\ub horizon\ub noncommutative\ub energy\ub commutator}),
 \begin{equation}
-  2E(\mathrm{schedA}_k(s)) - 2E(\mathrm{schedB}_k(s)) = -\kappaB^k \bigl(2H_{12}(s) - 2H_{23}(s)\bigr).
+  \begin{aligned}
+    &2E(\mathrm{schedA}_k(s)) - 2E(\mathrm{schedB}_k(s)) \\
+    &\quad = -\kappaB^k \bigl(2H_{12}(s) - 2H_{23}(s)\bigr).
+  \end{aligned}
   \label{eq:commutator}
 \end{equation}
 Consequently (\code{m136\ub greedy\ub first\ub strictly\ub dominates\ub all\ub horizons}), if $H_{12}(s) < H_{23}(s)$, then for \emph{every} $k \in \mathbb{N}$,
@@ -360,7 +366,7 @@ In \code{m136\ub ev\ub bms\ub rational\ub master\ub witness}, instantiating $C_1
 \section{Constructive Zero-Axiom Proof Architecture}
 \label{sec:lean}
 
-Unlike numerical linear-algebra proofs that invoke real completeness, spectral decomposition, or Mathlib's classical tactics, Module~136 is built strictly bottom-up in Stock Lean~4.15.0 (\texttt{Init}-only) over a polymorphic \texttt{OrderedField F}. Every public theorem is audited via \texttt{\#print axioms} and depends on \textbf{zero} axioms: 0 \texttt{propext}, 0 \texttt{Quot.sound}, 0 \texttt{Classical.choice}, and 0 \texttt{sorryAx}.
+Unlike numerical linear-algebra proofs that invoke real completeness, spectral decomposition, or Mathlib's classical tactics, Module~136 is built strictly bottom-up in Stock Lean~4.15.0~\cite{lean4} (\texttt{Init}-only) over a polymorphic \texttt{OrderedField F}. Every public theorem is audited via \texttt{\#print axioms} and depends on \textbf{zero} axioms: 0 \texttt{propext}, 0 \texttt{Quot.sound}, 0 \texttt{Classical.choice}, and 0 \texttt{sorryAx}.
 
 The module comprises \textbf{27 total theorems} (12 public theorems + 15 private algebraic lemmas) structured in four dependency layers:
 \begin{enumerate}
@@ -398,7 +404,7 @@ The module comprises \textbf{27 total theorems} (12 public theorems + 15 private
 \section{SPICE Verification and Real-World Stress Analysis}
 \label{sec:spice}
 
-Every public theorem was cross-checked against six transient \texttt{ngspice-39} netlists (Pack~26, \texttt{B136\_\allowbreak{}01}--\texttt{B136\_\allowbreak{}06}, all \textbf{PASS}, Table~\ref{tab:audit_spice}) using realistic MOSFET switch resistances $R_{\mathrm{on12}} = 50\text{\,m}\Omega$, $R_{\mathrm{on23}} = 85\text{\,m}\Omega$ on the $(C_1,C_2,C_3) = (4,2,6)\text{\,mF}$ witness bank, whose pairwise RC time constants are $\tau_{12} = R_{\mathrm{on12}}\frac{C_1 C_2}{C_1+C_2} = 66.67\,\mu\text{s}$ and $\tau_{23} = R_{\mathrm{on23}}\frac{C_2 C_3}{C_2+C_3} = 127.50\,\mu\text{s}$.
+Every public theorem was cross-checked against six transient \texttt{ngspice-39}~\cite{ngspice39} netlists (Pack~26, \texttt{B136\_\allowbreak{}01}--\texttt{B136\_\allowbreak{}06}, all \textbf{PASS}, Table~\ref{tab:audit_spice}) using realistic MOSFET switch resistances $R_{\mathrm{on12}} = 50\text{\,m}\Omega$, $R_{\mathrm{on23}} = 85\text{\,m}\Omega$ on the $(C_1,C_2,C_3) = (4,2,6)\text{\,mF}$ witness bank, whose pairwise RC time constants are $\tau_{12} = R_{\mathrm{on12}}\frac{C_1 C_2}{C_1+C_2} = 66.67\,\mu\text{s}$ and $\tau_{23} = R_{\mathrm{on23}}\frac{C_2 C_3}{C_2+C_3} = 127.50\,\mu\text{s}$.
 
 Because Equations~\eqref{eq:blind_c}--\eqref{eq:hankel} divide voltage differences, practical engineering viability depends critically on three non-idealities: incomplete RC settling, parallel cell leakage, and ADC quantization noise. Table~\ref{tab:stress} and Fig.~\ref{fig:stress} report our full non-ideal stress suite (including 500-trial uniform quantization Monte Carlo at 5\,V full scale).
 
@@ -432,7 +438,7 @@ ADC ($\Delta V{=}0.2$\,V) & 16-bit (500 trials, 5\,V FS) & $0.37\text{--}0.73\%$
   % Left plot: RC Settling error vs dwell multiple
   \begin{axis}[
     at={(0cm,0cm)},
-    width=8.1cm, height=4.4cm,
+    width=8.0cm, height=4.4cm,
     ymode=log,
     xlabel={\scriptsize Switch Dwell Time ($T_{\mathrm{dwell}} / \tau$)},
     ylabel={\scriptsize $C_3$ Reconstruction Error (\%)},
@@ -456,8 +462,8 @@ ADC ($\Delta V{=}0.2$\,V) & 16-bit (500 trials, 5\,V FS) & $0.37\text{--}0.73\%$
 
   % Right plot: ADC Monte Carlo p95 error bars (500 trials, 5V FS)
   \begin{axis}[
-    at={(9.3cm,0cm)},
-    width=8.1cm, height=4.4cm,
+    at={(9.10cm,0cm)},
+    width=8.0cm, height=4.4cm,
     ybar, bar width=15pt,
     ymode=log,
     log origin=infty,
@@ -492,7 +498,7 @@ ADC ($\Delta V{=}0.2$\,V) & 16-bit (500 trials, 5\,V FS) & $0.37\text{--}0.73\%$
   \end{axis}
 
   % Embedded Real-World Usage callout spanning both panels
-  \node[draw=primary!70, fill=panelbg, rounded corners=2pt, text width=17.0cm, inner sep=4.5pt, align=left, font=\scriptsize] at (8.55cm, -1.55cm) {%
+  \node[draw=primary!70, fill=panelbg, rounded corners=2pt, text width=16.75cm, inner sep=4.5pt, align=left, font=\scriptsize] at (8.40cm, -1.55cm) {%
     \textbf{\color{primary}Real-World Usage (Hardware Design Rules for Supercap SoH \& SAR-ADC BIST):}
     To keep blind capacitance reconstruction below $1\%$ p95 error without current sensors, enforce (1) dwell time $T_{\mathrm{dwell}} \ge 7\tau_{\max}$ ($0.37\%$ error; $10\tau$ gives $0.018\%$), (2) parallel leakage $R_{\mathrm{leak}} \ge 10\text{\,k}\Omega$/cell ($0.11\text{--}0.14\%$), and (3) a 16-bit ADC when operating at small excitation $\Delta V = 0.2\text{\,V}$ ($0.37\text{--}0.73\%$ p95, $0.13\text{\,mV}$ on $V_\infty$), where 10-bit quantization fails catastrophically ($28.6\text{--}55.6\%$ p95).%
   };
@@ -534,7 +540,7 @@ S.~Kaczmarz, ``Angen\"aherte Aufl\"osung von Systemen linearer Gleichungen,'' \e
 A.~C.~Aitken, ``On Bernoulli's numerical solution of algebraic equations,'' \emph{Proc.\ Roy.\ Soc.\ Edinburgh}, vol.~46, pp.~289--305, 1926.
 
 \bibitem{shanks1955}
-D.~Shanks, ``Non-linear transformations of divergent and slowly convergent sequences,'' \emph{J.\ Math.\ Phys.}, vol.~34, pp.~1--42, 1955.
+D.~Shanks, ``Non-linear trans\-for\-ma\-tions of divergent and slowly convergent sequences,'' \emph{J.\ Math.\ Phys.}, vol.~34, pp.~1--42, 1955.
 
 \bibitem{ngspice39}
 P.~Nenzi and H.~Vogt, \emph{ngspice User's Manual Version 39}, 2023.

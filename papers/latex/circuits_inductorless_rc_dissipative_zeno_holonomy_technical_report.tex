@@ -27,7 +27,7 @@
   linkcolor=accent,
   citecolor=tealacc,
   urlcolor=accent,
-  pdftitle={Inductorless Marx--Farey RC Dissipative Zeno Holonomy (M161) — Zero-Axiom Lean 4.15.0 & PHYSICAL\_COTS ngspice-39 Preprint},
+  pdftitle={Inductorless Marx--Farey RC Dissipative Zeno Holonomy (M161) -- Zero-Axiom Lean 4.15.0 and PHYSICAL\_COTS ngspice-39 Preprint},
   pdfauthor={Ramesh Ganesan}
 }
 
@@ -68,7 +68,7 @@
 \title{\vspace{-10pt}\textbf{\Large Inductorless Marx--Farey $RC$ Dissipative Zeno Holonomy: Exact Conformal $SO(2,F)$ Givens Gates, $O(1/M)$ Joule Budgets, and 4-Capacitor Non-Abelian $SO(3,F)$ Commutators over Constructive Ordered Fields}\vspace{-4pt}}
 \author{\textbf{Ramesh Ganesan}\\
 \small FieldLean (\texttt{v2.0.1}) --- Axiomatic Multiphysics Circuit Theory: Module~\texttt{M161} (\texttt{Pack 51})\\
-\small 3{{,}}010 Lines Stock \texttt{Init}-Only Lean~4.15.0 $\cdot$ 47 Zero-Axiom Theorems (12 Public + 35 Private) $\cdot$ 4/4 \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39}\vspace{-6pt}}
+\footnotesize 3{{,}}010 Lines Stock \texttt{Init}-Only Lean~4.15.0 $\cdot$ 47 Zero-Axiom Theorems (12 Public + 35 Private) $\cdot$ 4/4 \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39}\vspace{-6pt}}
 \date{December 14, 2026}
 
 \begin{document}
@@ -94,7 +94,7 @@ Module~\texttt{M161} adheres to two strict engineering and foundational invarian
 \label{sec:math}
 
 \subsection{Cochain Dark Subspaces and Weierstrass Arc Transport}
-For a passive $N$-capacitor bank with equal unit capacitances and a switch-selected incidence coboundary matrix $B_m$, relaxing all closed resistive loops projects the capacitor voltage vector orthogonally onto the zero-dissipation dark subspace $\mathcal{D}_m = \operatorname{im}(B_m^\top)$ (\lid{marxRc\ub{}rc\ub{}cochain\ub{}equilibrium\ub{}orthogonal\ub{}projection\ub{}energy\ub{}law}). A single series KVL loop with signed incidence vector $\mathbf{w}$ executes the exact Householder-like rank-1 projection $P_{\mathbf{w}} = I - \frac{\mathbf{w}\mathbf{w}^\top}{\|\mathbf{w}\|_2^2}$ (\lid{marxRc\ub{}single\ub{}series\ub{}kvl\ub{}loop\ub{}householder\ub{}projection}).
+For a passive $N$-capacitor bank with equal unit capacitances and a switch-selected incidence coboundary matrix $B_m$, Tellegen cochain orthogonality~\cite{Tellegen1952} ensures that relaxing all closed resistive loops projects the capacitor voltage vector orthogonally onto the zero-dissipation dark subspace $\mathcal{D}_m = \operatorname{im}(B_m^\top)$ (\lid{marxRc\ub{}rc\ub{}cochain\ub{}equilibrium\ub{}orthogonal\ub{}projection\ub{}energy\ub{}law}). A single series KVL loop with signed incidence vector $\mathbf{w}$ executes the exact Householder-like rank-1 projection $P_{\mathbf{w}} = I - \frac{\mathbf{w}\mathbf{w}^\top}{\|\mathbf{w}\|_2^2}$ (\lid{marxRc\ub{}single\ub{}series\ub{}kvl\ub{}loop\ub{}householder\ub{}projection}).
 
 To eliminate trigonometric functions and square roots over an arbitrary constructive \texttt{OrderedField F}, \texttt{M161} parameterizes the unit circle via rational Weierstrass coordinates $\hat{\gamma}(u) = \big(\tfrac{2u}{1+u^2}, \tfrac{1-u^2}{1+u^2}\big)$, satisfying the exact step-overlap identity
 \begin{equation}
@@ -110,7 +110,7 @@ On $\mathcal{D}_0 = \{(v_x,v_y,0)\} \cong F^2$, the $M=6J$-step balanced bi-lune
 breaking both the $25\%$ two-step transfer cap (\lid{marxRc\ub{}two\ub{}step\ub{}passive\ub{}rc\ub{}transfer\ub{}quarter\ub{}energy\ub{}ceiling}) and the $50\%$ single-step charge-sharing barrier (\lid{marxRc\ub{}constructive\ub{}zeno\ub{}joule\ub{}budget\ub{}and\ub{}half\ub{}barrier\ub{}breakout}).
 \end{theorem}
 
-\subsection{Marx--Farey Hyperplane Synthesis and Non-Abelian $SO(3,F)$ Holonomy}
+\subsection{Marx--Farey Hyperplane Synthesis and Non-Abelian \texorpdfstring{$SO(3,F)$}{SO(3,F)} Holonomy}
 Grouping $3K$ identical unit capacitors into Marx series-parallel banks realizes arbitrary rational Farey normal vectors $\mathbf{w}_n$ via $\mathrm{Avg}(\mathrm{SeriesProj}(\mathrm{Embed}(\mathbf{v}))) = \mathbf{v} - \frac{\langle \mathbf{w}_n,\mathbf{v}\rangle}{KS}\mathbf{w}_n$ (\lid{marxRc\ub{}marx\ub{}series\ub{}parallel\ub{}cochain\ub{}compression\ub{}identity}). On $N=4$ identical capacitors, composing the 6-step octant holonomy loops $U_{12}$ and $U_{23}$ yields a strict non-Abelian $SO(3,F)$ commutator:
 \begin{equation}
   \|(U_{23}U_{12} - U_{12}U_{23})\mathbf{e}_2\|_2^2 = \frac{5}{16} V_0^2 > 0,
@@ -148,7 +148,7 @@ routing output charge to orthogonal capacitors with opposite polarities: $(-V_0/
 
 \section{Machine-Checked Public Theorem Ledger (\texttt{M161})}
 \label{sec:ledger}
-Table~\ref{tab:thm_ledger} enumerates all 12 public theorems exported by section \texttt{M161InductorlessRCDissipativeZenoHolonomyModule} in \texttt{FieldLean/\allowbreak{}Circuits/\allowbreak{}NonconservativeOpenSystems.lean} (imported by \texttt{FieldLean/\allowbreak{}All.lean}) (supported by 35 private constructive lemmas, totaling 47 theorems across 3{{,}}010 lines). Every single entry is audited at \texttt{trustLevel := 0} via \texttt{FieldLean/\allowbreak{}Audit/\allowbreak{}DiscoveryCli.lean} with zero axiom dependencies.
+Table~\ref{tab:thm_ledger} enumerates all 12 public theorems exported by section \texttt{M161\allowbreak{}Inductorless\allowbreak{}RC\allowbreak{}Dissipative\allowbreak{}Zeno\allowbreak{}Holonomy\allowbreak{}Module} in \texttt{FieldLean/\allowbreak{}Circuits/\allowbreak{}Nonconservative\allowbreak{}Open\allowbreak{}Systems.lean} (imported by \texttt{FieldLean/\allowbreak{}All.lean}) (supported by 35 private constructive lemmas, totaling 47 theorems across 3{{,}}010 lines). Every single entry is audited at \texttt{trustLevel := 0} via \texttt{FieldLean/\allowbreak{}Audit/\allowbreak{}DiscoveryCli.lean} with zero axiom dependencies.
 
 \begin{table*}[!htbp]
 \centering

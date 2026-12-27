@@ -41,7 +41,7 @@
 \makeatother
 
 \setlength{\parskip}{1.6pt plus 0.4pt minus 0.2pt}
-\emergencystretch=1.8em
+\emergencystretch=2.0em
 
 \AtBeginDocument{%
   \setlength{\abovedisplayskip}{4.0pt plus 1.0pt minus 1.0pt}%
@@ -90,10 +90,10 @@ Long-cable resistive thermometry and strain metrology face a persistent wiring t
 In classical projective geometry, fractional-linear (M\"obius) transformations $x \mapsto (ax+b)/(cx+d)$ with $ad-bc \neq 0$ form the projective general linear group $\mathrm{PGL}(2,F)$, whose fundamental four-point invariant is the cross-ratio~\cite{ahlfors1979}. In microwave vector network analysis (VNA), the complex analog of three-standard calibration is well known as Open-Short-Load (OSL) port de-embedding~\cite{bauer1974,marks1997}, and multi-reference resistive ratio techniques appear in bridge auto-calibration~\cite{gilbert1998}. Module~139 makes no claim to inventing projective invariants; instead, its specific scientific and engineering contributions are:
 \begin{enumerate}
   \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
-  \item \emph{Zero-Axiom Constructive Emergence:} Deriving all 13 public (30 total) theorems in Stock Lean~4.15.0 (\texttt{Init}-only) over an arbitrary \texttt{OrderedField F} purely from branch Ohm's law and local KCL---proving the unconditional determinant collapse $ad-bc = A_{\mathrm{adc}} V_{\mathrm{exc}} R_{\mathrm{top}}$ and constructing the open-circuit asymptote $y_{\mathrm{open}} = a/c$ directly from $i_x = 0$ without limits or real completeness;
+  \item \emph{Zero-Axiom Constructive Emergence:} Deriving all 13 public (30 total) theorems in Stock Lean~4.15.0~\cite{lean4} (\texttt{Init}-only) over an arbitrary \texttt{OrderedField F} purely from branch Ohm's law and local KCL---proving the unconditional determinant collapse $ad-bc = A_{\mathrm{adc}} V_{\mathrm{exc}} R_{\mathrm{top}}$ and constructing the open-circuit asymptote $y_{\mathrm{open}} = a/c$ directly from $i_x = 0$ without limits or real completeness;
   \item \emph{Pole-Free Universal Blind Inversion \& Matched-$R_{\mathrm{on}}$ Cancellation:} Proving a Vandermonde-factored closed-form estimator (\code{m139\ub blindRxReconstruct}) whose denominator never vanishes for any $R_x$ (even $R_x \in \{R_0,R_1,R_2\}$), while proving that uniform monolithic CMOS mux switch resistance $R_{\mathrm{on}}$ acts as a pure translation $x \mapsto x+R_{\mathrm{on}} \in \mathrm{PGL}(2,F)$ and cancels identically;
   \item \emph{Exact Structural Insufficiency \& Conditioning Laws:} Closed-form error decompositions for 2-wire, 3-wire, and 3-tap affine estimators alongside an exact finite-perturbation sub-unity condition number $\kappa_{\mathrm{geom}}(\rho) = (\rho-1)/(\rho+1) < 1$ under geometric tap spacing;
-  \item \emph{100\% \texttt{PHYSICAL\_\allowbreak{}COTS} Hardware \& Noise Envelope:} Four \texttt{ngspice-39} netlists using native resistors, DC/pulse sources, and CMOS switches only (zero behavioral or controlled sources), plus 1,000-trial ADC quantization and $\Delta R_{\mathrm{on}}$ mismatch bounds.
+  \item \emph{100\% \texttt{PHYSICAL\_\allowbreak{}COTS} Hardware \& Noise Envelope:} Four \texttt{ngspice-39}~\cite{ngspice39} netlists using native resistors, DC/pulse sources, and CMOS switches only (zero behavioral or controlled sources), plus 1,000-trial ADC quantization and $\Delta R_{\mathrm{on}}$ mismatch bounds.
 \end{enumerate}
 
 \textbf{Scope Boundary.}
@@ -368,7 +368,7 @@ Module~139 is formalized strictly bottom-up in Stock Lean~4.15.0 (\texttt{Init}-
 \toprule
 \textbf{Bench} & \textbf{Class} & \textbf{Lean Theorem(s) (0 Axioms: 0 \texttt{propext}, 0 \texttt{Quot.sound}, 0 \texttt{Classical.choice})} & \textbf{Theoretical Target} & \textbf{\texttt{ngspice-39} Measured (Err)} \\
 \midrule
-\texttt{B139\_\allowbreak{}01} & \texttt{COTS} & \code{m139\ub emergent\ub loaded\ub cable\ub mobius\ub transfer}, \code{...open\ub circuit\ub asymptote}, \code{...determinant\ub strict\ub positivity}, \code{...difference\ub factorization}, \code{...monotonicity...} & $y(0,100,138.5,200,\infty) =$ $[0.2966, 0.6361, 0.7502, 0.9164, 3.8488]$\,V & $[0.2966, 0.6361, 0.7502,$ $0.9164, 3.8488]$\,V ($1.27{\times}10^{-5}$) \\
+\texttt{B139\_\allowbreak{}01} & \texttt{COTS} & \code{m139\ub emergent\ub loaded\ub cable\ub mobius\ub transfer}, \code{...open\ub circuit\ub asymptote}, \code{...determinant\ub strict\ub positivity}, \code{...difference\ub factorization}, \code{...monotonicity...} & $y(0,100,138.5,200,\infty) =$ $[0.2966, 0.6361, 0.7502,$ $0.9164, 3.8488]$\,V & $[0.2966, 0.6361, 0.7502,$ $0.9164, 3.8488]$\,V ($1.27{\times}10^{-5}$) \\
 \texttt{B139\_\allowbreak{}02} & \texttt{COTS} & \code{m139\ub emergent\ub four\ub tap\ub cross\ub ratio\ub universal\ub invariance}, \code{m139\ub blind\ub rx\ub closed\ub form\ub inversion}, \code{...pt100...master\ub witness} & $\mathrm{CR}{=}-1.252033$ ($-\frac{154}{123}$), $\hat{R}_x{=}138.5000\,\Omega$ ($50\,\Omega$, $25\%$ droop) & $\mathrm{CR}_{\mathrm{field}}{=}-1.252031$, $\hat{R}_x{=}138.49998\,\Omega$ ($8.58{\times}10^{-7}$) \\
 \texttt{B139\_\allowbreak{}03} & \texttt{COTS} & \code{m139\ub short\ub open\ub ref\ub three\ub calibration\ub simplification} (4-state Open/Short/$100\,\Omega$ mux) & Pt100 $(0,100,250)^\circ$C $= [100.0, 138.5, 194.1]\,\Omega$ & $[100.0000, 138.5000,$ $194.1000]\,\Omega$ ($1.80{\times}10^{-7}$) \\
 \texttt{B139\_\allowbreak{}04} & \texttt{COTS} & \code{m139\ub naive\ub two\ub wire...}, \code{...three\ub wire...}, \code{...three\ub tap\ub affine\ub insufficiency...}, \code{...geometric\ub tap\ub spacing\ub condition\ub number\ub identity} & 4-tap $138.5000\,\Omega$, 3-tap $+8.9028\,\Omega$, $\mathrm{CR}(140){=}-2.0000$ & 4-tap $138.5000\,\Omega$, 3-tap $+8.9028\,\Omega$, 2W $173.6\,\Omega$, 3W $157.6\,\Omega$ ($1.61{\times}10^{-6}$) \\

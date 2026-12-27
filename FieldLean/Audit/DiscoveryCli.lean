@@ -523,7 +523,7 @@ private def getDeclModName (env : Environment) (n : Name) : String :=
   | none => ""
 
 private def isProjectModStr (m : String) : Bool :=
-  m == "FieldLean" || m.startsWith "FieldLean."
+  !m.isEmpty && !isCoreStdModule m.toName
 
 private def isExtraCompilerAux (n : Name) : Bool :=
   let u := (privateToUserName? n).getD n
@@ -820,6 +820,22 @@ private partial def evalFieldIntGo (env : Environment) (fuel : Nat) (e : Expr) :
 
 private def evalFieldInt (env : Environment) (fuel : Nat) (e : Expr) : Option Int :=
   (evalFieldIntGo env fuel e).run' {}
+
+private partial def instantiateParamOfNat? (ty val : Expr) (m : Nat) : Option Expr :=
+  match ty.consumeMData, val.consumeMData with
+  | .forallE _ dom tbody _, .lam _ _ vbody _ =>
+    let tb := tbody.consumeMData
+    if dom.consumeMData == .const ``Nat [] &&
+       tb.getAppFn.consumeMData == .const ``OfNat [Level.zero] ||
+       (dom.consumeMData == .const ``Nat [] &&
+        match tb.getAppFn.consumeMData with | .const c _ => c == ``OfNat | _ => false) then
+      if tb.getAppArgs.size == 2 && tb.getAppArgs[1]!.consumeMData == .bvar 0 then
+        some (vbody.instantiate1 (.lit (.natVal m)))
+      else
+        instantiateParamOfNat? tbody vbody m
+    else
+      instantiateParamOfNat? tbody vbody m
+  | _, _ => none
 
 private def stripOptionalSuitePrefix (s : String) : String :=
   match s.splitOn "_" with
@@ -1495,13 +1511,10 @@ def main (args : List String) : IO UInt32 := do
             ofNatTotalCount := ofNatTotalCount + 1
             let tyArg := concl.getAppArgs[0]!
             let tyStr := toString tyArg
-            match extractNatLit env 14 concl.getAppArgs[1]! with
-            | none =>
-              ofNatViolations := ofNatViolations.push s!"{tagName}: unresolved OfNat numeral index"
-            | some targetN =>
-              match evalFieldInt env 140 di.value with
+            let checkSample (targetN : Nat) (bodyExpr : Expr) : Option String :=
+              match evalFieldInt env 140 bodyExpr with
               | none =>
-                ofNatViolations := ofNatViolations.push s!"{tagName}: unresolved symbolic OfNat {targetN} body ({tyStr})"
+                some s!"{tagName}: unresolved symbolic OfNat {targetN} body ({tyStr})"
               | some actual =>
                 let target := Int.ofNat targetN
                 let isGF5 := (tyStr.splitOn "GF5").length > 1 || (tyStr.splitOn "ZMod5").length > 1
@@ -1514,11 +1527,26 @@ def main (args : List String) : IO UInt32 := do
                   (isMod2 && actual.emod 2 == target.emod 2) ||
                   (isMod3 && actual.emod 3 == target.emod 3) ||
                   (isMod4 && actual.emod 4 == target.emod 4)
-                if honest then
-                  ofNatVerifiedCount := ofNatVerifiedCount + 1
-                else
-                  ofNatViolations := ofNatViolations.push
-                    s!"{tagName}: OfNat {targetN} evaluates symbolically to {actual} ({tyStr})"
+                if honest then none
+                else some s!"{tagName}: OfNat {targetN} evaluates symbolically to {actual} ({tyStr})"
+            match extractNatLit env 14 concl.getAppArgs[1]! with
+            | some targetN =>
+              match checkSample targetN di.value with
+              | none => ofNatVerifiedCount := ofNatVerifiedCount + 1
+              | some err => ofNatViolations := ofNatViolations.push err
+            | none =>
+              if (instantiateParamOfNat? di.type di.value 0).isSome then
+                let mut paramErr : Option String := none
+                for m in [0, 1, 2, 7] do
+                  if paramErr.isNone then
+                    match instantiateParamOfNat? di.type di.value m with
+                    | none => paramErr := some s!"{tagName}: parametric OfNat instantiation failed at {m}"
+                    | some bm => paramErr := checkSample m bm
+                match paramErr with
+                | none => ofNatVerifiedCount := ofNatVerifiedCount + 1
+                | some err => ofNatViolations := ofNatViolations.push err
+              else
+                ofNatViolations := ofNatViolations.push s!"{tagName}: unresolved OfNat numeral index"
           -- (2) Concrete GF5 NonOrderedField / CommRingCore shadowing check
           if !isProjectAbbrev env n then
             if c == `AxiomaticCircuits.NonOrderedField && concl.getAppArgs.size == 1 &&

@@ -41,7 +41,7 @@
 \makeatother
 
 \setlength{\parskip}{1.6pt plus 0.4pt minus 0.2pt}
-\emergencystretch=1.8em
+\emergencystretch=2em
 
 \AtBeginDocument{%
   \setlength{\abovedisplayskip}{4.0pt plus 1.0pt minus 1.0pt}%
@@ -90,10 +90,10 @@ Because passive resistor--capacitor ($RC$) networks store only electrostatic ene
 In classical continuous-time network synthesis, Fialkow and Gerst~\cite{fialkow1951} showed that a 3-terminal grounded $RC$ two-port satisfies $0 \le H(s) \le 1$ for real $s \ge 0$ (forcing the first non-zero initial derivative at $t=0^+$ to be non-negative), while Elmore~\cite{elmore1948} and Rubinstein, Penfield, and Horowitz~\cite{rubinstein1983} established monotonicity for grounded-capacitor $RC$ trees. Conversely, Bowen and Sz\'ekely~\cite{szekely1997} noted that passive floating-capacitor $RC$ networks can momentarily exceed the input step voltage $V_{\mathrm{in}}$. What Module~140 contributes is:
 \begin{enumerate}
   \setlength{\itemsep}{1.2pt}\setlength{\parskip}{0pt}
-  \item A \emph{100\% zero-axiom constructive formalization} in Stock Lean~4.15.0 (\texttt{Init}-only, 12 public and 35 total theorems) over an arbitrary \texttt{OrderedField F} directly from $q=Cv$, Ohm's law, and discrete nodal KCL---assuming zero real-analysis completeness, matrix-exponential calculus, or energy postulates;
+  \item A \emph{100\% zero-axiom constructive formalization} in Stock Lean~4.15.0~\cite{lean4} (\texttt{Init}-only, 12 public and 35 total theorems) over an arbitrary \texttt{OrderedField F} directly from $q=Cv$, Ohm's law, and discrete nodal KCL---assuming zero real-analysis completeness, matrix-exponential calculus, or energy postulates;
   \item Exact necessary-and-sufficient (\texttt{iff}) algebraic thresholds over $F$ for common-ground zero-start target overshoot ($v_{\mathrm{out}}(1) > V_{\mathrm{dc}}$), non-minimum-phase $RC$ bridge negative undershoot ($v_{\mathrm{diff}}(1) < 0 < V_{\mathrm{diff,dc}}$), and the exact Step-1 vs.\ Step-2 $[0,V_{\mathrm{in}}]$ rail-bound boundary ($3a^2 < G^2$);
   \item Constructive proof via discrete Green--Gauss duality that above-rail ($v > V_{\mathrm{in}}$) and below-ground ($v < 0$) floating-capacitor excursions never violate thermodynamic passivity ($\Delta E_C + Q_R = W_{\mathrm{src}}$ with $E_C, Q_R \ge 0$), because energy bounds the $C$-weighted $\ell^2$ branch norm rather than the $\ell^\infty$ nodal extremum;
-  \item Four pure-\texttt{R/C/V} \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} netlists (Pack~30, \texttt{B140\_\allowbreak{}01}--\texttt{B140\_\allowbreak{}04}) and 500-trial tolerance/driver-impedance stress envelopes.
+  \item Four pure-\texttt{R/C/V} \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39}~\cite{ngspice39} netlists (Pack~30, \texttt{B140\_\allowbreak{}01}--\texttt{B140\_\allowbreak{}04}) and 500-trial tolerance/driver-impedance stress envelopes.
 \end{enumerate}
 
 \begin{figure*}[!t]

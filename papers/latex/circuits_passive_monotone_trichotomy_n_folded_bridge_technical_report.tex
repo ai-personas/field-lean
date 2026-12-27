@@ -27,7 +27,7 @@
   linkcolor=accent,
   citecolor=tealacc,
   urlcolor=accent,
-  pdftitle={Passive Monotone Trichotomy \& N-Folded Bridge (M164) — Zero-Axiom Lean 4.15.0 & PHYSICAL\_COTS ngspice-39 Preprint},
+  pdftitle={Passive Monotone Trichotomy \& N-Folded Bridge (M164) --- Zero-Axiom Lean 4.15.0 \& PHYSICAL\_COTS ngspice-39 Preprint},
   pdfauthor={Ramesh Ganesan}
 }
 
@@ -68,7 +68,8 @@
 \title{\vspace{-10pt}\textbf{\Large The Passive Monotone Transfer Trichotomy: Zero-Calculus Secant Harmonic Maximum Principle, $K_4$-Minor-Free Universal Monotonicity, and an 8-Part \texttt{1N4148} N-Shaped Double-Polarity-Reversal Bridge}\vspace{-4pt}}
 \author{\textbf{Ramesh Ganesan}\\
 \small FieldLean (\texttt{v2.0.1}) --- Axiomatic Multiphysics Circuit Theory: Module~\texttt{M164} (\texttt{Pack 54})\\
-\small 2{{,}}649 Lines Stock \texttt{Init}-Only Lean~4.15.0 $\cdot$ 34 Zero-Axiom Theorems (12 Public + 22 Private) $\cdot$ 4/4 \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39}\vspace{-6pt}}
+\small 2{{,}}649 Lines Stock \texttt{Init}-Only Lean~4.15.0 $\cdot$ 34 Zero-Axiom Theorems (12 Public + 22 Private)\\
+\small 4/4 \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39}\vspace{-6pt}}
 \date{December 14, 2026}
 
 \begin{document}
@@ -80,7 +81,7 @@ When a passive network of strictly monotone two-terminal branches is driven by a
 
 \section{Introduction and Constructive Discipline}
 \label{sec:intro}
-Non-monotonic N-shaped current-voltage curves and polarity reversals are classically engineered using tunnel diodes, thyristors, or active operational amplifiers. Module~\texttt{M164} establishes a sharp graph-theoretic boundary: strictly passive, strictly increasing branches cannot reverse any internal branch current on any Series-Parallel ($K_4$-minor-free) graph, nor can they reverse any grounded node potential on \emph{any} graph, yet on $K_4$ the differential bridge current $I_{AB}(V_{\mathrm{src}})$ can cross zero twice in a passive N-fold.
+Non-monotonic N-shaped current-voltage curves and polarity reversals are classically engineered using tunnel diodes, thyristors, or active operational amplifiers. Module~\texttt{M164} establishes a sharp graph-theoretic boundary: strictly passive, strictly increasing branches cannot reverse any internal branch current on any Series-Parallel ($K_4$-minor-free) graph~\cite{CalvertKeady2004}, nor can they reverse any grounded node potential on \emph{any} graph, yet on $K_4$ the differential bridge current $I_{AB}(V_{\mathrm{src}})$ can cross zero twice in a passive N-fold.
 
 Module~\texttt{M164} adheres to two strict engineering and foundational invariants across the unified \texttt{FieldLean v2.0.1} repository (113 canonical \texttt{.lean} files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems verified at \texttt{trustLevel := 0}, 465/465 passing \texttt{ngspice-39} netlists across 85 packs):
 \begin{enumerate}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
@@ -140,7 +141,7 @@ For any network of strictly passive, strictly increasing two-terminal branches d
 
 \section{Machine-Checked Public Theorem Ledger (\texttt{M164})}
 \label{sec:ledger}
-Table~\ref{tab:thm_ledger} enumerates all 12 public theorems exported by section \texttt{M164PassiveMonotoneTrichotomyNFoldedBridgeModule} in \texttt{FieldLean/\allowbreak{}Circuits/\allowbreak{}NonconservativeOpenSystems.lean} (imported by \texttt{FieldLean/\allowbreak{}All.lean}) (supported by 22 private constructive lemmas, totaling 34 theorems across 2{{,}}649 lines). Every single entry is audited at \texttt{trustLevel := 0} via \texttt{FieldLean/\allowbreak{}Audit/\allowbreak{}DiscoveryCli.lean} with zero axiom dependencies.
+Table~\ref{tab:thm_ledger} enumerates all 12 public theorems exported by section \texttt{M164\allowbreak{}Passive\allowbreak{}Monotone\allowbreak{}Trichotomy\allowbreak{}NFolded\allowbreak{}Bridge\allowbreak{}Module} in \texttt{FieldLean/\allowbreak{}Circuits/\allowbreak{}Nonconservative\allowbreak{}Open\allowbreak{}Systems.lean} (imported by \texttt{FieldLean/\allowbreak{}All.lean}) (supported by 22 private constructive lemmas, totaling 34 theorems across 2{{,}}649 lines). Every single entry is audited at \texttt{trustLevel := 0} via \texttt{FieldLean/\allowbreak{}Audit/\allowbreak{}DiscoveryCli.lean} with zero axiom dependencies.
 
 \begin{table*}[!htbp]
 \centering

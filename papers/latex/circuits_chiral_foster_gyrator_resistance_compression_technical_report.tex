@@ -27,7 +27,7 @@
   linkcolor=accent,
   citecolor=tealacc,
   urlcolor=accent,
-  pdftitle={Chiral Foster's First Theorem \& Gyrator Compression (M165) — Zero-Axiom Lean 4.15.0 & PHYSICAL\_COTS ngspice-39 Preprint},
+  pdftitle={Chiral Foster's First Theorem and Gyrator Compression (M165) - Zero-Axiom Lean 4.15.0 and PHYSICAL\_COTS ngspice-39 Preprint},
   pdfauthor={Ramesh Ganesan}
 }
 
@@ -80,7 +80,7 @@ Foster's 1949 resistance sum rule ($\sum_{i<j} g_{ij} R_{ij}^{\mathrm{eff}} = V 
 
 \section{Introduction and Constructive Discipline}
 \label{sec:intro}
-In reciprocal networks, Thomson's minimum-power principle and Foster's First Theorem~\cite{Foster1949} rigidly lock the weighted sum of pairwise effective resistances to $V-1$, independent of resistor values. Because a passive Tellegen gyrator is skew-symmetric ($\Gamma^\top = -\Gamma$), it neither consumes nor generates net energy ($v^\top \Gamma v \equiv 0$). Module~\texttt{M165} proves bottom-up that even without supplying energy, chiral deflection strictly lowers effective resistance everywhere in the graph—including across edges sharing zero vertices with the gyrator.
+In reciprocal networks, Thomson's minimum-power principle and Foster's First Theorem~\cite{Foster1949} rigidly lock the weighted sum of pairwise effective resistances to $V-1$, independent of resistor values. Because a passive Tellegen gyrator is skew-symmetric ($\Gamma^\top = -\Gamma$), Tellegen virtual-power orthogonality~\cite{Tellegen1952} ensures it neither consumes nor generates net energy ($v^\top \Gamma v \equiv 0$). Module~\texttt{M165} proves bottom-up that even without supplying energy, chiral deflection strictly lowers effective resistance everywhere in the graph—including across edges sharing zero vertices with the gyrator.
 
 Module~\texttt{M165} adheres to two strict engineering and foundational invariants across the unified \texttt{FieldLean v2.0.1} repository (113 canonical \texttt{.lean} files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems verified at \texttt{trustLevel := 0}, 465/465 passing \texttt{ngspice-39} netlists across 85 packs):
 \begin{enumerate}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
@@ -93,7 +93,7 @@ Module~\texttt{M165} adheres to two strict engineering and foundational invarian
 \section{Mathematical Architecture and Core Breakthroughs}
 \label{sec:math}
 
-\subsection{Universal $N$-Node Dirichlet Deflection Compression}
+\subsection{Universal \texorpdfstring{$N$}{N}-Node Dirichlet Deflection Compression}
 Let $G$ be the symmetric positive-semidefinite conductance Laplacian of a connected $N$-node resistor graph and $\Gamma = -\Gamma^\top$ be any lossless gyrator coupling. Because $v^\top(G+\Gamma)v = v^\top G v$ (\lid{chiFst\ub{}gyrator\ub{}zero\ub{}power\ub{}orthogonality}), decomposing the chiral solution $v = v_{\mathrm{rec}} + \delta$ reveals that the chiral deflection $\delta$ adds non-negative Dirichlet energy $\delta^\top G \delta \ge 0$ under fixed terminal current, strictly compressing driving-point resistance $R_{ij}^{\mathrm{eff}}(\Gamma) \le R_{ij}^{\mathrm{eff}}(0)$ (\lid{chiFst\ub{}universal\ub{}dirichlet\ub{}deflection\ub{}resistance\ub{}compression}) and forcing a non-negative Foster sum defect (\lid{chiFst\ub{}universal\ub{}n\ub{}node\ub{}chiral\ub{}foster\ub{}defect\ub{}nonneg}).
 
 \begin{theorem}[Chiral Foster's First Theorem on $K_3$ \& Disjoint-Edge Compression on $K_4$]
@@ -133,7 +133,7 @@ invariant under $\gamma \mapsto -\gamma$ (\lid{chiFst\ub{}triangle\ub{}chiral\ub
 
 \section{Machine-Checked Public Theorem Ledger (\texttt{M165})}
 \label{sec:ledger}
-Table~\ref{tab:thm_ledger} enumerates all 12 public theorems exported by section \texttt{M165ChiralFosterGyratorResistanceCompressionModule} in \texttt{FieldLean/\allowbreak{}Circuits/\allowbreak{}NonconservativeOpenSystems.lean} (imported by \texttt{FieldLean/\allowbreak{}All.lean}) (supported by 6 private constructive lemmas, totaling 18 theorems across 889 lines). Every single entry is audited at \texttt{trustLevel := 0} via \texttt{FieldLean/\allowbreak{}Audit/\allowbreak{}DiscoveryCli.lean} with zero axiom dependencies.
+Table~\ref{tab:thm_ledger} enumerates all 12 public theorems exported by section \texttt{M165\allowbreak{}Chiral\allowbreak{}Foster\allowbreak{}Gyrator\allowbreak{}Resistance\allowbreak{}Compression\allowbreak{}Module} in \texttt{FieldLean/\allowbreak{}Circuits/\allowbreak{}Nonconservative\allowbreak{}Open\allowbreak{}Systems.lean} (imported by \texttt{FieldLean/\allowbreak{}All.lean}) (supported by 6 private constructive lemmas, totaling 18 theorems across 889 lines). Every single entry is audited at \texttt{trustLevel := 0} via \texttt{FieldLean/\allowbreak{}Audit/\allowbreak{}DiscoveryCli.lean} with zero axiom dependencies.
 
 \begin{table*}[!htbp]
 \centering

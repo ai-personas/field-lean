@@ -41,7 +41,7 @@
 \makeatother
 
 \setlength{\parskip}{1.5pt plus 0.4pt minus 0.2pt}
-\emergencystretch=1.8em
+\emergencystretch=2.0em
 
 \AtBeginDocument{%
   \setlength{\abovedisplayskip}{3.8pt plus 1.0pt minus 1.0pt}%
@@ -91,7 +91,7 @@ Low-intermediate-frequency (low-IF) radio receivers for Bluetooth Low Energy (BL
 In classical complex phasor notation, the single-stage polyphase transfer asymmetry $H(\pm\omega) = (1 \pm \omega RC)/(1 + j\omega RC)$ and Chebyshev pole staggering are well-known engineering results~\cite{gingell1973,kaukovuori2008}. However, standard treatments rely on three informal shortcuts: (1) complex-analytic algebra over $\mathbb{C}$, obscuring how chirality symmetry breaking arises purely from real two-component $(I,Q)$ cochain KCL; (2) an approximate ``high-impedance-scaled or buffered cascade'' assumption when multiplying single-stage image-rejection ratios; and (3) linearized first-order Taylor estimates ($\mathrm{IRR} \approx 4/\epsilon^2$) for $RC$ mismatch. Module~144 advances the theory in four concrete ways:
 \begin{enumerate}
   \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
-  \item \emph{Zero-Axiom Constructive Foundation:} All 12 public (63 total) theorems are proved strictly bottom-up over an arbitrary \texttt{OrderedField F} in Stock Lean~4.15.0 (\texttt{Init}-only, zero complex axioms, zero calculus, zero \texttt{Classical.choice}, zero \texttt{propext}), representing 2D phasors as pairs $(x_{\mathrm{re}},x_{\mathrm{im}})\in F^2$ with $+90^\circ$ operator $\Jop(x_{\mathrm{re}},x_{\mathrm{im}})=(-x_{\mathrm{im}},x_{\mathrm{re}})$.
+  \item \emph{Zero-Axiom Constructive Foundation:} All 12 public (63 total) theorems are proved strictly bottom-up over an arbitrary \texttt{OrderedField F} in Stock Lean~4.15.0~\cite{lean4} (\texttt{Init}-only, zero complex axioms, zero calculus, zero \texttt{Classical.choice}, zero \texttt{propext}), representing 2D phasors as pairs $(x_{\mathrm{re}},x_{\mathrm{im}})\in F^2$ with $+90^\circ$ operator $\Jop(x_{\mathrm{re}},x_{\mathrm{im}})=(-x_{\mathrm{im}},x_{\mathrm{re}})$.
   \item \emph{Constructive $+3.01\text{\,dB}$ Voltage Gain vs.\ Strict Passivity:} We resolve the classic textbook paradox in which an unloaded passive $RC$ ring delivers $|V_{\mathrm{out},k}| = \sqrt{2}\,|V_{\mathrm{in},k}|$ ($+3.01\text{\,dB}$) on positive sequence by proving directly from four-port KCL and $\langle \Delta V_C, \Jop\Delta V_C\rangle = 0$ that total four-source active input power equals four-resistor Joule heat $P_{\mathrm{src}} = P_{\mathrm{res}} = \frac{4Gu^2}{1+u^2}\mathrm{normSq}(X) > 0$ ($=2G\,\mathrm{normSq}(X)$ at $u=1$).
   \item \emph{Exact Unbuffered Cascade Loading-Invariance:} We prove that for \emph{any} symmetric downstream load admittance $Y_L$, the upstream four-port driving-point admittance of a Gingell stage satisfies $Y_{\mathrm{in}}(+\mathrm{seq}) = Y_{\mathrm{in}}(-\mathrm{seq}) = (G+j\omega C) - (G^2-\omega^2 C^2)/(G+j\omega C+Y_L)$. Hence inter-stage loading affects insertion gain identically on both chiralities and \emph{cancels out of $\mathrm{IRR}(\omega)$ to machine precision} without buffers!
   \item \emph{Exact Rational Mismatch Mode-Conversion Laws:} We prove both the universal four-branch tolerance envelope $[\epsilon/(2-\epsilon)]^2$ for all $|\delta_k|\le\epsilon<2$ and the exact $C_4 \to C_2$ chirality mode-conversion identity $2\epsilon^2/[4+(2-\epsilon^2)^2]$ versus exact zero mode conversion under uniform CMOS process/temperature drift.
@@ -483,7 +483,7 @@ Module~144 comprises \textbf{3,446 lines} of pure constructive Lean~4.15.0 code 
 \section{SPICE Verification and CMOS Hardware Stress}
 \label{sec:spice}
 
-All four netlists in Pack~34 (\texttt{B144\_\allowbreak{}01}--\texttt{B144\_\allowbreak{}04}, Table~\ref{tab:audit_spice}) pass automated \texttt{PHYSICAL\_\allowbreak{}COTS} element auditing (containing exclusively passive \texttt{R}, \texttt{C}, and independent \texttt{V} sources; zero \texttt{B/E/G/H/F} elements) and match our exact Lean rational theorems to $3.1{\times}10^{-7}$--$5.0{\times}10^{-5}$ relative error in \texttt{ngspice-39}.
+All four netlists in Pack~34 (\texttt{B144\_\allowbreak{}01}--\texttt{B144\_\allowbreak{}04}, Table~\ref{tab:audit_spice}) pass automated \texttt{PHYSICAL\_\allowbreak{}COTS} element auditing (containing exclusively passive \texttt{R}, \texttt{C}, and independent \texttt{V} sources; zero \texttt{B/E/G/H/F} elements) and match our exact Lean rational theorems to $3.1{\times}10^{-7}$--$5.0{\times}10^{-5}$ relative error in \texttt{ngspice-39}~\cite{ngspice39}.
 
 To quantify manufacturing yield in integrated CMOS and discrete COTS builds, we executed a 300-trial, 24-element uniform Monte Carlo stress suite across the full 12-node nodal admittance matrix of the 3-stage $(1\text{\,k}\Omega,10\text{\,k}\Omega,100\text{\,k}\Omega)$ cascade over $[1.0,2.5]\text{\,MHz}$ alongside $\pm 20\%$ global CMOS $RC$ corner shifts (Table~\ref{tab:stress}, Fig.~\ref{fig:stress}).
 

@@ -12,7 +12,7 @@
 \usepackage{fancyhdr}
 
 \setlength{\parskip}{4pt plus 1.5pt minus 0.5pt}
-\emergencystretch=1.5em
+\emergencystretch=2em
 
 \definecolor{navy}{RGB}{20,52,100}
 \definecolor{slate}{RGB}{65,80,100}
@@ -60,7 +60,7 @@
 
 \section{Motivation: The Algebraic Obstruction to Ordering \texorpdfstring{$i^2 = -1$}{i\^2 = -1}}
 
-Throughout Modules \texttt{M01}--\texttt{M174}, every discrete conservation law, Lyapunov decay inequality, and discrete Green--Gauss identity is parameterized over a single self-contained typeclass \texttt{OrderedField F} built directly on Lean~4's \texttt{Init} kernel without Mathlib. In \texttt{OrderedField F}, squares are non-negative ($\forall x \in F,\; 0 \le x^2$, proved via \texttt{OrderedField.lt\_\allowbreak{}trichotomy}) and $0 < 1$. While this setting captures real-valued time-domain electrodynamics without approximation, frequency-domain circuit theory lives intrinsically over quadratic field extensions $F(i)$ where $i^2 = -1$.
+Throughout Modules \texttt{M01}--\texttt{M174}, every discrete conservation law, Lyapunov decay inequality, and discrete Green--Gauss identity is parameterized over a single self-contained typeclass \texttt{OrderedField F} built directly on Lean~4's~\cite{lean4} \texttt{Init} kernel without Mathlib. In \texttt{OrderedField F}, squares are non-negative ($\forall x \in F,\; 0 \le x^2$, proved via \texttt{OrderedField.lt\_\allowbreak{}trichotomy}) and $0 < 1$. While this setting captures real-valued time-domain electrodynamics without approximation, frequency-domain circuit theory lives intrinsically over quadratic field extensions $F(i)$ where $i^2 = -1$.
 
 In \texttt{Part 6} of \texttt{Module\_\allowbreak{}175}, we prove constructively that \texttt{OrderedField} \emph{cannot} be instantiated on any ring extension hosting $i^2 = -1$:
 
@@ -74,11 +74,11 @@ In any \texttt{[OrderedField K]}, no element $j \in K$ satisfies $j^2 = -1$ (\te
 
 Formalizing AC phasor cohomology and complex scattering with zero axioms exposes two coupled challenges:
 \begin{enumerate}
-  \item \textbf{Order-free linear algebra and graph cohomology:} Kirchhoff's current law (KCL), nodal coboundaries, $2\times 2$ two-port Cramer inversion, M\"obius impedance transformations, and Tellegen's virtual-power theorem use only commutative ring/field axioms and finite-index permutation---never $<$ or $\le$. Tying them to \texttt{OrderedField} artificially blocks complex instantiation.
+  \item \textbf{Order-free linear algebra and graph cohomology:} Kirchhoff's current law (KCL), nodal coboundaries, $2\times 2$ two-port Cramer inversion, M\"obius impedance transformations, and Tellegen's virtual-power theorem~\cite{tellegen1952} use only commutative ring/field axioms and finite-index permutation---never $<$ or $\le$. Tying them to \texttt{OrderedField} artificially blocks complex instantiation.
   \item \textbf{Choice-free total multiplicative inversion:} In classical formalizations (such as Mathlib's \texttt{Classical.\allowbreak decEq}), field inversion is defined by $z^{-1} = \text{if } z = 0 \text{ then } 0 \text{ else } \dots$, pulling \texttt{Classical.choice}, \texttt{propext}, and \texttt{Quot.sound} into every downstream theorem. To preserve \texttt{AxiomaticCircuits}' strict zero-axiom invariant across all 242 public theorems of \texttt{Module\_\allowbreak{}175}, complex inversion must be \emph{definitionally total} without decidable equality on $F$.
 \end{enumerate}
 
-Table~\ref{tab:arch} summarizes the 10-part modular architecture of \texttt{FieldLean/\allowbreak{}Algebra/\allowbreak{}OrderedAndFiniteFields.lean} (7,027 lines; standalone self-contained monograph \texttt{FieldLean/\allowbreak{}Algebra/\allowbreak{}OrderedAndFiniteFields.lean}, 8,011 lines). Every public theorem passes \texttt{\#print axioms} under stock \texttt{lean -DwarningAsError=true} with zero axiom dependencies.
+Table~\ref{tab:arch} summarizes the 10-part modular architecture of \texttt{FieldLean/\allowbreak{}Algebra/\allowbreak{}Ordered\allowbreak{}And\allowbreak{}Finite\allowbreak{}Fields.lean} (7,027 lines; standalone self-contained monograph \texttt{FieldLean/\allowbreak{}Algebra/\allowbreak{}Ordered\allowbreak{}And\allowbreak{}Finite\allowbreak{}Fields.lean}, 8,011 lines). Every public theorem passes \texttt{\#print axioms} under stock \texttt{lean -Dwarning\allowbreak{}As\allowbreak{}Error=true} with zero axiom dependencies.
 
 \begin{table}[!htbp]
 \centering
@@ -195,14 +195,14 @@ On any \texttt{CircuitGraph V E} over \texttt{ComplexExt F} with nodal potential
 
 \section{Brune Immittance Inversion, Zobel/Boucherot Gyrators \& Smith Unitarity}
 
-\textbf{Brune passivity preservation and total immittance involution (\texttt{Part~8}, \texttt{T214}--\texttt{T222}).} Writing $Y = Z^{-1} = \langle G, B\rangle$ with $G = \operatorname{Re}(Z)/|Z|^2$ and $B = -\operatorname{Im}(Z)/|Z|^2$ (\texttt{T214}), total inversion satisfies $(Z^{-1})^{-1} = Z$ for \emph{every} $Z \in \mathrm{ComplexExt}\,F$ including $Z = 0$ (\texttt{T215}), $(Z^*)^{-1} = (Z^{-1})^*$, and $|Z^{-1}|^2 = 1/|Z|^2$ ($Z \neq 0$). Remarkably, strict positive-real passivity is preserved unconditionally without a $Z \neq 0$ side-condition:
+\textbf{Brune passivity preservation and total immittance involution (\texttt{Part~8}, \texttt{T214}--\texttt{T222}).} Writing $Y = Z^{-1} = \langle G, B\rangle$ with $G = \operatorname{Re}(Z)/|Z|^2$ and $B = -\operatorname{Im}(Z)/|Z|^2$ (\texttt{T214}), total inversion satisfies $(Z^{-1})^{-1} = Z$ for \emph{every} $Z \in \mathrm{ComplexExt}\,F$ including $Z = 0$ (\texttt{T215}), $(Z^*)^{-1} = (Z^{-1})^*$, and $|Z^{-1}|^2 = 1/|Z|^2$ ($Z \neq 0$). Remarkably, Brune's strict positive-real passivity~\cite{brune1931} is preserved unconditionally without a $Z \neq 0$ side-condition:
 
 \begin{theorem}[Unconditional Brune Passivity Equivalence \& Parallel Closure; \texttt{T216}--\texttt{T220}]
 \label{thm:brune}
 For \emph{every} $Z \in \mathrm{ComplexExt}\,F$, $0 < \operatorname{Re}(Z) \iff 0 < \operatorname{Re}(Z^{-1})$ (\texttt{nofFld\_\allowbreak{}imm\_\allowbreak strict\_\allowbreak{}positive\_\allowbreak real\_\allowbreak{}inversion\_\allowbreak{}iff}): in the forward direction $\operatorname{Re}(Z) > 0 \implies |Z|^2 > 0$; conversely, $0 < \operatorname{Re}(Z)/|Z|^2$ rules out $\operatorname{Re}(Z) = 0$ (since $0 / N = 0$), forcing $|Z|^2 > 0$ and $\operatorname{Re}(Z) = (\operatorname{Re}(Z)/|Z|^2)|Z|^2 > 0$. For $Z \neq 0$, $0 \le \operatorname{Re}(Z) \iff 0 \le \operatorname{Re}(Z^{-1})$, $\operatorname{Re}(Z^{-1}) = 0 \iff \operatorname{Re}(Z) = 0$, $\operatorname{Im}(Z^{-1}) = 0 \iff \operatorname{Im}(Z) = 0$ (\texttt{T217}), and $\operatorname{Im}(Z) > 0 \iff \operatorname{Im}(Z^{-1}) < 0$ (\texttt{T218}). Whenever $\operatorname{Re}(Z_1) > 0$ and $\operatorname{Re}(Z_2) > 0$, $Z_1^{-1} + Z_2^{-1} \neq 0$, $\operatorname{Re}((Z_1^{-1} + Z_2^{-1})^{-1}) > 0$ (\texttt{T219}), and $(Z_1^{-1} + Z_2^{-1})^{-1} = (Z_1 Z_2)/(Z_1 + Z_2)$ whenever $Z_1, Z_2, Z_1 + Z_2 \neq 0$ (\texttt{T220}).
 \end{theorem}
 
-\textbf{Zobel all-frequency constant-resistance twin and Boucherot \texttt{LCL} gyrator (\texttt{T223}--\texttt{T226}).} Rather than expanding quartic real denominators, we observe that $Z_1 = \langle R, X\rangle$ and $Z_2 = \langle R, -R^2/X\rangle$ ($R, X \neq 0$) obey the algebraic factorization $Z_1 Z_2 = \langle R^2 + R^2,\; R(X - R^2/X)\rangle = \mathrm{ofReal}(R)\,(Z_1 + Z_2)$. Combining this with $(Z_1^{-1} + Z_2^{-1})(Z_1 Z_2) = Z_1 + Z_2$ and cancelling $Z_1 Z_2 \neq 0$ proves $\langle R, X\rangle^{-1} + \langle R, -R^2/X\rangle^{-1} = \mathrm{ofReal}(1/R)$ and its inverse $\mathrm{ofReal}(R)$ for all $X \neq 0$ (\texttt{T223}); setting $L = R^2 C$ makes the parallel $RL \parallel RC$ bridge purely resistive ($Z_{\mathrm{in}} = R$) across \emph{every} frequency $\omega > 0$ (\texttt{T224}). Similarly, for a resonant symmetric Boucherot \texttt{L-C-L} T-network with series arms $Z_L = \langle 0, X\rangle$ and shunt arm $Z_C = \langle 0, -X\rangle$ ($X = \omega L = 1/(\omega C) \neq 0$, Fig.~\ref{fig:smith_boucherot}a):
+\textbf{Zobel all-frequency constant-resistance twin and Boucherot \texttt{LCL} gyrator (\texttt{T223}--\texttt{T226})~\cite{zobel1928,boucherot1919}.} Rather than expanding quartic real denominators, we observe that $Z_1 = \langle R, X\rangle$ and $Z_2 = \langle R, -R^2/X\rangle$ ($R, X \neq 0$) obey the algebraic factorization $Z_1 Z_2 = \langle R^2 + R^2,\; R(X - R^2/X)\rangle = \mathrm{ofReal}(R)\,(Z_1 + Z_2)$. Combining this with $(Z_1^{-1} + Z_2^{-1})(Z_1 Z_2) = Z_1 + Z_2$ and cancelling $Z_1 Z_2 \neq 0$ proves $\langle R, X\rangle^{-1} + \langle R, -R^2/X\rangle^{-1} = \mathrm{ofReal}(1/R)$ and its inverse $\mathrm{ofReal}(R)$ for all $X \neq 0$ (\texttt{T223}); setting $L = R^2 C$ makes the parallel $RL \parallel RC$ bridge purely resistive ($Z_{\mathrm{in}} = R$) across \emph{every} frequency $\omega > 0$ (\texttt{T224}). Similarly, for a resonant symmetric Boucherot \texttt{L-C-L} T-network with series arms $Z_L = \langle 0, X\rangle$ and shunt arm $Z_C = \langle 0, -X\rangle$ ($X = \omega L = 1/(\omega C) \neq 0$, Fig.~\ref{fig:smith_boucherot}a):
 
 \begin{theorem}[Complex Boucherot \texttt{LCL} Constant-Current Gyrator; \texttt{T225}--\texttt{T226}]
 \label{thm:boucherot}
@@ -281,7 +281,7 @@ At dead short ($Z_{\mathrm{load}} = 0$), $I_{\mathrm{in}} = 0$ while $I_{\mathrm
 \label{fig:smith_boucherot}
 \end{figure}
 
-\textbf{Cayley--Smith scattering unitarity and 3-way energy trichotomy (\texttt{Part~9}, \texttt{T227}--\texttt{T236}).} For real reference impedance $Z_0 > 0$ and load $Z \in \mathrm{ComplexExt}\,F$ with $Z + \mathrm{ofReal}(Z_0) \neq 0$ (guaranteed constructively whenever $\operatorname{Re}(Z) \ge 0$ by \texttt{T227}), let $\Gamma(Z,Z_0) = (Z - \mathrm{ofReal}\,Z_0)/(Z + \mathrm{ofReal}\,Z_0)$. Combining norm multiplicativity $|\Gamma|^2 = |Z - Z_0|^2 / |Z + Z_0|^2$ (\texttt{T229}) with the polarization identity $|Z + Z_0|^2 - |Z - Z_0|^2 = 4 Z_0 \operatorname{Re}(Z)$ (\texttt{T228}) yields the master scattering theorem:
+\textbf{Cayley--Smith scattering unitarity and 3-way energy trichotomy (\texttt{Part~9}, \texttt{T227}--\texttt{T236})~\cite{smith1939}.} For real reference impedance $Z_0 > 0$ and load $Z \in \mathrm{ComplexExt}\,F$ with $Z + \mathrm{ofReal}(Z_0) \neq 0$ (guaranteed constructively whenever $\operatorname{Re}(Z) \ge 0$ by \texttt{T227}), let $\Gamma(Z,Z_0) = (Z - \mathrm{ofReal}\,Z_0)/(Z + \mathrm{ofReal}\,Z_0)$. Combining norm multiplicativity $|\Gamma|^2 = |Z - Z_0|^2 / |Z + Z_0|^2$ (\texttt{T229}) with the polarization identity $|Z + Z_0|^2 - |Z - Z_0|^2 = 4 Z_0 \operatorname{Re}(Z)$ (\texttt{T228}) yields the master scattering theorem:
 
 \begin{theorem}[Master Smith-Chart Power Law, 3-Way Trichotomy \& Inverse Cayley; \texttt{T230}--\texttt{T236}]
 \label{thm:smith}
@@ -289,13 +289,13 @@ Whenever $Z_0 > 0$ and $Z + \mathrm{ofReal}(Z_0) \neq 0$:
 \begin{equation}
   1 - |\Gamma(Z, Z_0)|^2 \;=\; \frac{4 Z_0 \operatorname{Re}(Z)}{|Z + \mathrm{ofReal}(Z_0)|^2},
 \end{equation}
-establishing the exact 3-way bidirectional energy trichotomy (\texttt{nofFld\_\allowbreak{}smith\_\allowbreak passivity\_\allowbreak{}unitarity\_\allowbreak amplification\_\allowbreak trichotomy\_\allowbreak{}iff}):
+yielding the 3-way bidirectional energy trichotomy ({\small\texttt{nofFld\_\allowbreak{}smith\_\allowbreak passivity\_\allowbreak{}unitarity\_\allowbreak amplification\_\allowbreak trichotomy\_\allowbreak{}iff}}):
 \begin{equation}
   |\Gamma|^2 < 1 \iff \operatorname{Re}(Z) > 0, \qquad
   |\Gamma|^2 = 1 \iff \operatorname{Re}(Z) = 0, \qquad
   |\Gamma|^2 > 1 \iff \operatorname{Re}(Z) < 0.
 \end{equation}
-Furthermore: (i)~conjugation and immittance inversion satisfy $\Gamma(\overline{Z}, Z_0) = \overline{\Gamma(Z, Z_0)}$ and $\Gamma(Z^{-1}, Z_0^{-1}) = -\Gamma(Z, Z_0)$ (\texttt{T233}); (ii)~$\Gamma \neq 1$ and $Z = \mathrm{ofReal}(Z_0)\frac{1 + \Gamma}{1 - \Gamma}$ reconstructs $Z$ bijectively with Smith-chart circle equations $(u - \frac{r}{r+1})^2 + v^2 = \frac{1}{(r+1)^2}$ and $(u - 1)^2 + (v - \frac{1}{x})^2 = \frac{1}{x^2}$ for normalized $z = r + ix$ (\texttt{T234}--\texttt{T235}); and (iii)~Kurokawa power waves $a = (V + Z_0 I)/2$, $b = (V - Z_0 I)/2$ obey $b = \Gamma a$ and $|a|^2 - |b|^2 = Z_0 \operatorname{Re}(V \overline{I})$ (\texttt{T236}).
+Furthermore: (i)~conjugation and immittance inversion satisfy $\Gamma(\overline{Z}, Z_0) = \overline{\Gamma(Z, Z_0)}$ and $\Gamma(Z^{-1}, Z_0^{-1}) = -\Gamma(Z, Z_0)$ (\texttt{T233}); (ii)~$\Gamma \neq 1$ and $Z = \mathrm{ofReal}(Z_0)\frac{1 + \Gamma}{1 - \Gamma}$ reconstructs $Z$ bijectively with Smith-chart circle equations $(u - \frac{r}{r+1})^2 + v^2 = \frac{1}{(r+1)^2}$ and $(u - 1)^2 + (v - \frac{1}{x})^2 = \frac{1}{x^2}$ for normalized $z = r + ix$ (\texttt{T234}--\texttt{T235}); and (iii)~Kurokawa power waves~\cite{kurokawa1965} $a = (V + Z_0 I)/2$, $b = (V - Z_0 I)/2$ obey $b = \Gamma a$ and $|a|^2 - |b|^2 = Z_0 \operatorname{Re}(V \overline{I})$ (\texttt{T236}).
 \end{theorem}
 
 \section{Universal Gaussian-Rational \texorpdfstring{$\mathbb{Q}(i)$}{Q(i)} and \texorpdfstring{$50\,\Omega$}{50-Ohm} RF Bench Witnesses}

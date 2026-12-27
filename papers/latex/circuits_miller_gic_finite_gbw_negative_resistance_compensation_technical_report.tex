@@ -41,7 +41,7 @@
 \makeatother
 
 \setlength{\parskip}{1.6pt plus 0.4pt minus 0.2pt}
-\emergencystretch=1.8em
+\emergencystretch=2em
 
 \AtBeginDocument{%
   \setlength{\abovedisplayskip}{4.0pt plus 1.0pt minus 1.0pt}%
@@ -87,7 +87,7 @@
 Operational-amplifier feedback networks routinely replace bulky magnetic inductors in active filters~\cite{sallen1955,antoniou1969}, multiply on-chip compensation capacitors via the Miller effect~\cite{miller1920}, and null coaxial cable capacitance via unity-gain guard shields. Yet practicing analog designers repeatedly encounter a deceptive instability: a unity-gain op-amp buffer wired with a large feedback resistor $R_f$ (used for input-bias cancellation or ESD protection) and just $0.5\text{--}5\text{\,pF}$ of inverting-pin input capacitance $C_{\mathrm{in}}$ breaks into megahertz rail-to-rail oscillation as soon as a coaxial cable or ADC sampling capacitor is attached to its output~\cite{solomon1974,gray2009}.
 
 \textbf{Honest Mathematical Framing.}
-Small-signal 1-pole op-amp impedance synthesis, Sallen-Key $K<3$ damping~\cite{sallen1955}, and Antoniou's generalized impedance converter (GIC)~\cite{antoniou1969} are classical linear circuit results traditionally derived over $\mathbb{C}$ using heuristic high-gain approximations. What Module~147 contributes is: (1) a strictly bottom-up, 100\%-zero-axiom constructive derivation over an arbitrary \texttt{OrderedField F} using explicit real $(I,Q)$ 2-tuple phasors---without $\sqrt{-1}$ field extensions, \texttt{propext}, or postulated passivity; (2) the exact closed-form Nyquist semicircle identity for finite-GBW follower synthetic output inductance; (3) an exact sum-of-squares decomposition proving that passive output isolation $R_{\mathrm{iso}} \ge R_o(\omega_t \tau_{\mathrm{in}} - 1)$ eliminates the feedback-lag negative-resistance band across \emph{all} $\omega > 0$ simultaneously; and (4) live \texttt{ngspice-39} non-ideal stress bounds.
+Small-signal 1-pole op-amp impedance synthesis, Sallen-Key $K<3$ damping~\cite{sallen1955}, and Antoniou's generalized impedance converter (GIC)~\cite{antoniou1969} are classical linear circuit results traditionally derived over $\mathbb{C}$ using heuristic high-gain approximations. What Module~147 contributes is: (1) a strictly bottom-up, 100\%-zero-axiom constructive derivation over an arbitrary \texttt{OrderedField F} in Stock Lean~4.15.0~\cite{lean4} using explicit real $(I,Q)$ 2-tuple phasors---without $\sqrt{-1}$ field extensions, \texttt{propext}, or postulated passivity; (2) the exact closed-form Nyquist semicircle identity for finite-GBW follower synthetic output inductance; (3) an exact sum-of-squares decomposition proving that passive output isolation $R_{\mathrm{iso}} \ge R_o(\omega_t \tau_{\mathrm{in}} - 1)$ eliminates the feedback-lag negative-resistance band across \emph{all} $\omega > 0$ simultaneously; and (4) live \texttt{ngspice-39} non-ideal stress bounds.
 
 \textbf{Sober Engineering Scope Boundaries.}
 Because our theorems model linear small-signal phasor response under a single dominant integrator pole $A(j\omega) = -j\omega_t/\omega$ and constant open-loop output resistance $R_o$:

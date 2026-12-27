@@ -27,7 +27,7 @@
   linkcolor=accent,
   citecolor=tealacc,
   urlcolor=accent,
-  pdftitle={Isothermal Chiral Johnson-Nyquist Circulation (M167) — Zero-Axiom Lean 4.15.0 & PHYSICAL\_COTS ngspice-39 Preprint},
+  pdftitle={Isothermal Chiral Johnson-Nyquist Circulation (M167) -- Zero-Axiom Lean 4.15.0 and PHYSICAL\_COTS ngspice-39 Preprint},
   pdfauthor={Ramesh Ganesan}
 }
 
@@ -94,9 +94,12 @@ Module~\texttt{M167} adheres to two strict engineering and foundational invarian
 \label{sec:math}
 
 \subsection{2-Port Isothermal No-Go vs.\ 3-Port Cyclic Ring}
-For an arbitrary asymmetric 2-port $RC$ + lossless gyrator network $(G_1,G_2,C_1,C_2,g)>0$ at common bath energy $\theta = k_B T$, exact $2\times 2$ Sylvester--Lyapunov integration yields
+For an arbitrary asymmetric 2-port $RC$ + lossless Tellegen gyrator network~\cite{Tellegen1952} $(G_1,G_2,C_1,C_2,g)>0$ at common bath energy $\theta = k_B T$, exact $2\times 2$ Sylvester--Lyapunov integration yields
 \begin{equation}
-  P_{1\to 2} = P_{2\to 1} = \frac{G_1 G_2 g^2 \theta}{(C_1 G_2 + C_2 G_1)(G_1 G_2 + g^2)} \implies J_{\mathrm{circ}}^{(2)} \equiv 0
+  \begin{aligned}
+    P_{1\to 2} = P_{2\to 1} &= \frac{G_1 G_2 g^2 \theta}{(C_1 G_2 + C_2 G_1)(G_1 G_2 + g^2)} \\
+    &\implies J_{\mathrm{circ}}^{(2)} \equiv 0
+  \end{aligned}
 \end{equation}
 (\lid{chiJn\ub{}two\ub{}port\ub{}universal\ub{}isothermal\ub{}circulation\ub{}nogo}).
 
@@ -131,7 +134,7 @@ On a 3-port cyclic $RC$ + gyrator ring $(G_0, C, g) > 0$, bath-decomposed Green-
 
 \section{Machine-Checked Public Theorem Ledger (\texttt{M167})}
 \label{sec:ledger}
-Table~\ref{tab:thm_ledger} enumerates all 12 public theorems exported by section \texttt{M167IsothermalChiralJohnsonNyquistCirculationModule} in \texttt{FieldLean/\allowbreak{}Circuits/\allowbreak{}ChiralFluctuationAndParametric.lean} (imported by \texttt{FieldLean/\allowbreak{}All.lean}) (supported by 7 private constructive lemmas, totaling 19 theorems across 966 lines). Every single entry is audited at \texttt{trustLevel := 0} via \texttt{FieldLean/\allowbreak{}Audit/\allowbreak{}DiscoveryCli.lean} with zero axiom dependencies.
+Table~\ref{tab:thm_ledger} enumerates all 12 public theorems exported by section \texttt{M167\allowbreak{}Isothermal\allowbreak{}Chiral\allowbreak{}Johnson\allowbreak{}Nyquist\allowbreak{}Circulation\allowbreak{}Module} in \texttt{FieldLean/\allowbreak{}Circuits/\allowbreak{}Chiral\allowbreak{}Fluctuation\allowbreak{}And\allowbreak{}Parametric.lean} (imported by \texttt{FieldLean/\allowbreak{}All.lean}) (supported by 7 private constructive lemmas, totaling 19 theorems across 966 lines). Every single entry is audited at \texttt{trustLevel := 0} via \texttt{FieldLean/\allowbreak{}Audit/\allowbreak{}DiscoveryCli.lean} with zero axiom dependencies.
 
 \begin{table*}[!htbp]
 \centering

@@ -33,10 +33,11 @@
 
 \setlength{\columnsep}{5.8mm}
 \renewcommand{\baselinestretch}{1.01}
-\renewcommand{\dbltopfraction}{0.92}
+\renewcommand{\dbltopfraction}{0.90}
 \renewcommand{\topfraction}{0.90}
-\renewcommand{\textfraction}{0.07}
-\renewcommand{\dblfloatpagefraction}{0.84}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.85}
+\renewcommand{\dblfloatpagefraction}{0.85}
 
 \makeatletter
 \renewcommand{\section}{\@startsection{section}{1}{\z@}{-1.85ex plus -0.4ex minus -0.2ex}{0.75ex plus 0.15ex}{\normalfont\large\bfseries\color{primary}}}
@@ -115,7 +116,7 @@ In Waves~1--11 (\texttt{M01}--\texttt{M152} plus \texttt{S27}: 187,818 lines, 4,
 
 Wave~12 (\texttt{M153}--\texttt{M160}, Table~\ref{tab:wave12_roster}) poses and constructively resolves the converse foundational question: \emph{Because every conservation law across \texttt{M01--M152} emerged from specific algebraic cancellations, what happens when each microscopic structural hypothesis is relaxed---and are those hypotheses mathematically necessary (\texttt{iff}) as well as sufficient?}
 
-\begin{table*}[!t]
+\begin{table*}[tbp]
 \centering
 \caption{Wave~12 (\texttt{M153}--\texttt{M160}, SPICE Packs 43--50) Nonconservative Open-System Architecture: Classical Law Broken, Microscopic Hinge, Verified Constructive \texttt{iff} Dichotomy, Zero-Axiom Theorem Counts, and \texttt{ngspice-39} Hardware Scrutiny (\texttt{COTS / HYB / BEH}).}
 \label{tab:wave12_roster}
@@ -203,7 +204,7 @@ Over any \texttt{OrderedField F}:
 \end{enumerate}
 \end{theorem}
 
-\begin{figure*}[!t]
+\begin{figure*}[tbp]
 \centering
 \begin{tikzpicture}[
   font=\scriptsize,
@@ -313,7 +314,7 @@ Whenever curl transpose mismatch factors through boundary traces $D_{2,fe}^{\mat
 \end{enumerate}
 \end{theorem}
 
-\begin{figure}[!t]
+\begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[
   font=\scriptsize,
@@ -367,7 +368,7 @@ Over any \texttt{OrderedField F}:
 \subsection{Non-Hermitian Manley--Rowe Breaking and Spacetime Jumps}
 \label{subsec:tmEnrg_mr}
 
-\begin{figure}[!t]
+\begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[
   font=\scriptsize,
@@ -435,7 +436,7 @@ where $\det\mathbf{T} = 1 \iff Y_{12} = Y_{21}$! Under $K$-stage cascading, $\de
 \end{enumerate}
 \end{theorem}
 
-\begin{figure}[!t]
+\begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[
   font=\scriptsize,
@@ -530,7 +531,7 @@ Let $C_1, C_2, C_3 > 0$ and $r_{12}, r_{23}, r_{31} > 0$, and let $L_w(q) = w_1 
 \end{enumerate}
 \end{theorem}
 
-\begin{figure*}[!t]
+\begin{figure*}[tbp]
 \centering
 \begin{tikzpicture}[
   font=\scriptsize,
@@ -630,7 +631,7 @@ Consider two grounded unit capacitors coupled by symmetric damping $\alpha = \fr
 \end{enumerate}
 \end{theorem}
 
-\begin{figure}[!t]
+\begin{figure}[htbp]
 \centering
 \begin{tikzpicture}[
   font=\scriptsize,
@@ -726,7 +727,7 @@ For $U(q) = \frac{1}{2}a q^2 + \frac{1}{4}b q^4$ ($v(q)=a q + b q^3$) and $W_{\m
 \end{enumerate}
 \end{theorem}
 
-\begin{figure*}[!t]
+\begin{figure*}[tbp]
 \centering
 \begin{tikzpicture}[
   font=\scriptsize,
@@ -794,7 +795,7 @@ Over any \texttt{OrderedField F}:
 \end{enumerate}
 \end{theorem}
 
-\begin{figure*}[!t]
+\begin{figure*}[tbp]
 \centering
 \begin{tikzpicture}[
   font=\scriptsize,
@@ -821,7 +822,7 @@ Over any \texttt{OrderedField F}:
 \label{fig:m160}
 \end{figure*}
 
-\begin{table*}[!t]
+\begin{table*}[tbp]
 \centering
 \caption{Summary of Certified Rational Master Witnesses Across All Eight Wave~12 Modules (\texttt{M153}--\texttt{M160}, Verified over Arbitrary \texttt{OrderedField F}).}
 \label{tab:master_witnesses}
@@ -849,7 +850,7 @@ Over any \texttt{OrderedField F}:
 
 Every theoretical dichotomy in Wave~12 is paired with four standalone \texttt{ngspice-39}~\cite{ngspice39} netlists (\texttt{Packs 43--50}, 32 netlists total, expanding the Packs~01--42 224-netlist baseline to \textbf{256/256 PASS (100.0\%)} in 24.61\,s across 10 worker threads, within the 85-pack \textbf{465/465 PASS} \texttt{FieldLean v2.0.1} suite). Strict element-card auditing confirms that \textbf{30 of the 32 Wave~12 netlists (93.8\%)} contain \emph{zero} behavioral \texttt{B}-sources: 9 are 100\% \texttt{PHYSICAL\_\allowbreak{}COTS} (pure passive \texttt{R/L/C/K}, \texttt{1N4148}, \texttt{2N2222A}, \texttt{SW}, and native nonlinear \texttt{C(v)}), 21 are \texttt{HYBRID\_\allowbreak{}ANALOG} (COTS passives plus linear \texttt{E/G/H/F} controlled op-amp/gyrator/turns-ratio stages, bringing Packs~01--50 cumulative totals to 148 \texttt{PHYSICAL\_\allowbreak{}COTS}, 43 \texttt{HYBRID\_\allowbreak{}ANALOG}, and 65 \texttt{BEHAVIORAL\_\allowbreak{}EMULATION}, i.e., 191/256 or $74.6\%$ non-behavioral), and only 2 (\texttt{B159\_\allowbreak{}02} and \texttt{B159\_\allowbreak{}04}) use \texttt{BEHAVIORAL\_\allowbreak{}EMULATION} specifically to pit SPICE's native \texttt{method=trap} solver on an exact quartic $v=q^3$ branch against an explicit Itoh--Abe discrete-gradient companion subcircuit! Table~\ref{tab:spice32} records the quantitative verification ledger across all 32 Wave~12 benchmarks.
 
-\begin{table*}[!t]
+\begin{table*}[tbp]
 \centering
 \caption{Complete Wave~12 (\texttt{Packs 43--50}, 32 Netlists) Quantitative \texttt{ngspice-39} vs.\ Stock Lean~4.15.0 Verification Ledger (\texttt{32/32 PASS}; \texttt{465/465 PASS} across \texttt{FieldLean v2.0.1}).}
 \label{tab:spice32}
@@ -901,13 +902,13 @@ Every theoretical dichotomy in Wave~12 is paired with four standalone \texttt{ng
 
 To provide a self-contained formal audit checklist between this monograph and the unified Stock Lean~4.15.0 repository (\texttt{FieldLean v2.0.1}), Table~\ref{tab:complete_index} enumerates every public theorem across \texttt{M153}--\texttt{M160} alongside its exact mathematical conservation dichotomy and primary \texttt{ngspice-39} hardware benchmark.
 
-\begin{table*}[!t]
+\begin{table*}[tbp]
 \centering
 \caption{Complete Architectural Directory of All 126 Public 100\%-Zero-Axiom Theorems Formalized in Wave~12 (\texttt{M153}--\texttt{M160}).}
 \label{tab:complete_index}
-\scriptsize
-\setlength{\tabcolsep}{3.5pt}
-\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3.2pt}
+\fontsize{5.8pt}{6.7pt}\selectfont\renewcommand{\arraystretch}{1.02}
+\renewcommand{\code}[1]{{\ttfamily #1}}
 \begin{tabularx}{\textwidth}{@{}llYc@{}}
 \toprule
 \textbf{Mod.} & \textbf{Theorem Family} & \textbf{Verified Stock Lean 4.15.0 Public Theorem Identifiers (\texttt{0} Axioms)} & \textbf{Bench} \\

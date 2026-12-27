@@ -980,4 +980,67 @@ theorem uCommRingNorm_decide {S : SetoidCarrier.{u}} (R : USetoidCommRing S)
     S.equiv (evalURingExpr R ρ e1) (evalURingExpr R ρ e2) :=
   universal_open_equation_transfer uCommRingFreeAlgebra e1 e2 h_norm R ρ
 
+/-! ## 5. Automatic `Init`-Only Named-Variable Reification Frontend (`u_ring_eq%`, `u_ring`) -/
+
+/-- List-backed variable lookup reducing definitionally (`rfl`) on concrete variable indices. -/
+def uEnvLookup {α : Type u} (dflt : α) : List α → Nat → α
+  | [], _        => dflt
+  | x :: _, 0    => x
+  | _ :: xs, k + 1 => uEnvLookup dflt xs k
+
+/-- Exact `Nat → URingExpr` numeral embedding (`0 ↦ .zero`, `1 ↦ .one`, `k+2 ↦ natCast (k+1) + 1`). -/
+def URingExpr.natCast : Nat → URingExpr
+  | 0     => .zero
+  | 1     => .one
+  | k + 2 => .add (URingExpr.natCast (k + 1)) .one
+
+/-- Exact natural-number power on `URingExpr` (`a^2 ≡ a * a`, `a^3 ≡ (a * a) * a` definitionally). -/
+def URingExpr.pow : URingExpr → Nat → URingExpr
+  | _, 0     => .one
+  | e, 1     => e
+  | e, k + 2 => .mul (URingExpr.pow e (k + 1)) e
+
+instance : Add URingExpr := ⟨URingExpr.add⟩
+instance : Sub URingExpr := ⟨URingExpr.sub⟩
+instance : Mul URingExpr := ⟨URingExpr.mul⟩
+instance : Neg URingExpr := ⟨URingExpr.neg⟩
+instance (n : Nat) : OfNat URingExpr n := ⟨URingExpr.natCast n⟩
+instance : HPow URingExpr Nat URingExpr := ⟨URingExpr.pow⟩
+
+/-- Recursive `Init`-only HOAS binder shadowing user variables `[x0, x1, ...]` as `URingExpr` ASTs. -/
+syntax "uReifyRingStep% " "(" term ")" " [" ident,* "] " term : term
+macro_rules
+  | `(uReifyRingStep% ($_) [] $body) => `($body)
+  | `(uReifyRingStep% ($idx) [$x:ident] $body) =>
+    `((fun ($x : URingExpr) => $body) (URingExpr.var $idx))
+  | `(uReifyRingStep% ($idx) [$x:ident, $xs:ident,*] $body) =>
+    `((fun ($x : URingExpr) => uReifyRingStep% ($idx + 1) [$xs,*] $body) (URingExpr.var $idx))
+
+/-- Zero-axiom `Init`-only named-variable ring reification & normalization macro (`0` `import Lean`). -/
+macro "u_ring_eq% " R:term:max " [" xs:ident,* "] " lhs:term:51 " = " rhs:term:51 : term =>
+  `(uCommRingNorm_decide $R (uEnvLookup ($R).zero [$xs,*])
+      (uReifyRingStep% (0) [$xs,*] $lhs) (uReifyRingStep% (0) [$xs,*] $rhs) rfl)
+
+/-- Zero-axiom `Init`-only named-variable ring normalization tactic (`u_ring R [a, b, ...] lhs = rhs`). -/
+macro "u_ring " R:term:max " [" xs:ident,* "] " lhs:term:51 " = " rhs:term:51 : tactic =>
+  `(tactic| exact u_ring_eq% $R [$xs,*] $lhs = $rhs)
+
+/-- **Gauss's 3-Variable Cubic Factorization Identity (`uRing_gauss_cubic_identity`)**:
+    Proved in **1 line** via automatic `Init`-only named-variable reification `u_ring`
+    with zero hand-written `URingExpr` ASTs and strictly **zero axioms**! -/
+theorem uRing_gauss_cubic_identity {S : SetoidCarrier.{u}}
+    (R : USetoidCommRing S) (a b c : S.Carrier) :
+    let three := R.add (R.add R.one R.one) R.one
+    S.equiv
+      (R.sub (R.add (R.add (R.mul (R.mul a a) a) (R.mul (R.mul b b) b)) (R.mul (R.mul c c) c))
+             (R.mul three (R.mul (R.mul a b) c)))
+      (R.mul (R.add (R.add a b) c)
+             (R.sub (R.sub (R.sub (R.add (R.add (R.mul a a) (R.mul b b)) (R.mul c c))
+                                  (R.mul a b))
+                           (R.mul b c))
+                    (R.mul c a))) := by
+  u_ring R [a, b, c]
+    (a ^ 3 + b ^ 3 + c ^ 3 - 3 * (a * b * c)) =
+    ((a + b + c) * (a ^ 2 + b ^ 2 + c ^ 2 - a * b - b * c - c * a))
+
 end FieldLean.Core

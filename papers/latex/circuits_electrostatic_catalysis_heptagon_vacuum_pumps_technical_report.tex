@@ -27,7 +27,7 @@
   linkcolor=accent,
   citecolor=tealacc,
   urlcolor=accent,
-  pdftitle={Electrostatic Catalysis \& Vacuum-Catalyst Pumps (M170) — Zero-Axiom Lean 4.15.0 & PHYSICAL\_COTS ngspice-39 Preprint},
+  pdftitle={Electrostatic Catalysis and Vacuum-Catalyst Pumps (M170) - Zero-Axiom Lean 4.15.0 and PHYSICAL\_COTS ngspice-39 Preprint},
   pdfauthor={Ramesh Ganesan}
 }
 
@@ -68,7 +68,7 @@
 \title{\vspace{-10pt}\textbf{\Large Electrostatic Catalysis in Passive $RC$ Switched-Capacitor Networks: 28-Chord 7-Vertex Reachability Heptagons ($<2/3$), $\ell_\infty$ Signed-Parallel Barriers, and Cold- / Zero-Volt Vacuum-Catalyst Over-Rail Voltage Pumps}\vspace{-4pt}}
 \author{\textbf{Ramesh Ganesan}\\
 \small FieldLean (\texttt{v2.0.1}) --- Axiomatic Multiphysics Circuit Theory: Module~\texttt{M170} (\texttt{Pack 60})\\
-\small 4{{,}}810 Lines Stock \texttt{Init}-Only Lean~4.15.0 $\cdot$ 64 Zero-Axiom Theorems (12 Public + 52 Private) $\cdot$ 4/4 \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39}\vspace{-6pt}}
+\footnotesize 4{{,}}810 Lines Stock \texttt{Init}-Only Lean~4.15.0 $\cdot$ 64 Zero-Axiom Theorems (12 Public + 52 Private) $\cdot$ 4/4 \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39}\vspace{-6pt}}
 \date{December 14, 2026}
 
 \begin{document}
@@ -80,7 +80,7 @@ Direct passive parallel charge sharing between two equal capacitors initialized 
 
 \section{Introduction and Constructive Discipline}
 \label{sec:intro}
-In quantum thermodynamics, catalytic states enable state transitions forbidden under direct thermal operations while returning unchanged. Module~\texttt{M170} establishes the exact classical electrostatic counterpart in passive switched-capacitor circuits: an auxiliary capacitor returned to its exact initial voltage unlocks forbidden voltage-order inversions, reduces total Joule dissipation, and—when combined with 3-branch series KVL loops—pumps primary voltages strictly above the initial supply rail using only sub-unity or even $0\,\text{V}$ uncharged catalysts.
+In quantum thermodynamics, catalytic states enable state transitions forbidden under direct thermal operations while returning unchanged. Whereas standard switched-capacitor loss bounds invoke Tellegen's network power theorem~\cite{Tellegen1952} top-down, Module~\texttt{M170} establishes the exact classical electrostatic counterpart bottom-up in passive switched-capacitor circuits: an auxiliary capacitor returned to its exact initial voltage unlocks forbidden voltage-order inversions, reduces total Joule dissipation, and—when combined with 3-branch series KVL loops—pumps primary voltages strictly above the initial supply rail using only sub-unity or even $0\,\text{V}$ uncharged catalysts.
 
 Module~\texttt{M170} adheres to two strict engineering and foundational invariants across the unified \texttt{FieldLean v2.0.1} repository (113 canonical \texttt{.lean} files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems verified at \texttt{trustLevel := 0}, 465/465 passing \texttt{ngspice-39} netlists across 85 packs):
 \begin{enumerate}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
@@ -132,7 +132,7 @@ Across any finite parallel word $w \in \texttt{List elCat\_\allowbreak{}ParOp}$ 
 
 \section{Machine-Checked Public Theorem Ledger (\texttt{M170})}
 \label{sec:ledger}
-Table~\ref{tab:thm_ledger} enumerates all 12 public theorems exported by section \texttt{M170ElectrostaticCatalysisHeptagonVacuumPumpModule} in \texttt{FieldLean/\allowbreak{}Circuits/\allowbreak{}ChiralFluctuationAndParametric.lean} (imported by \texttt{FieldLean/\allowbreak{}All.lean}) (supported by 52 private constructive lemmas, totaling 64 theorems across 4{{,}}810 lines). Every single entry is audited at \texttt{trustLevel := 0} via \texttt{FieldLean/\allowbreak{}Audit/\allowbreak{}DiscoveryCli.lean} with zero axiom dependencies.
+Table~\ref{tab:thm_ledger} enumerates all 12 public theorems exported by section \texttt{M170\allowbreak{}Electrostatic\allowbreak{}Catalysis\allowbreak{}Heptagon\allowbreak{}Vacuum\allowbreak{}Pump\allowbreak{}Module} in \texttt{FieldLean/\allowbreak{}Circuits/\allowbreak{}Chiral\allowbreak{}Fluctuation\allowbreak{}And\allowbreak{}Parametric.lean} (imported by \texttt{FieldLean/\allowbreak{}All.lean}) (supported by 52 private constructive lemmas, totaling 64 theorems across 4{{,}}810 lines). Every single entry is audited at \texttt{trustLevel := 0} via \texttt{FieldLean/\allowbreak{}Audit/\allowbreak{}DiscoveryCli.lean} with zero axiom dependencies.
 
 \begin{table*}[!htbp]
 \centering

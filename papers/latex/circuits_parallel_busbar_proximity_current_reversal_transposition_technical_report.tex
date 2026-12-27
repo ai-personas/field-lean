@@ -41,7 +41,7 @@
 \makeatother
 
 \setlength{\parskip}{1.5pt plus 0.4pt minus 0.2pt}
-\emergencystretch=1.8em
+\emergencystretch=2.0em
 
 \AtBeginDocument{%
   \setlength{\abovedisplayskip}{3.8pt plus 1.0pt minus 1.0pt}%
@@ -90,10 +90,10 @@ High-current GaN and SiC voltage regulator modules (VRMs), traction inverter bus
 Proximity-induced current crowding among parallel strands and its mitigation via conductor transposition are classical foundations of Roebel bar stator windings~\cite{roebel1914}, Litz-wire twisting~\cite{sullivan1999}, and partial-inductance loop analysis~\cite{paul2010}. What Module~151 contributes is:
 \begin{enumerate}
   \setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
-  \item \emph{Zero-Axiom Constructive Emergence:} Formalizing all 12 public (23 total) theorems in Stock Lean~4.15.0 (\texttt{Init}-only) over an arbitrary \texttt{OrderedField F} directly from branch Ohm--Faraday equations and KCL---avoiding complex numbers $\mathbb{C}$, square roots, or postulated energy positivity;
+  \item \emph{Zero-Axiom Constructive Emergence:} Formalizing all 12 public (23 total) theorems in Stock Lean~4.15.0~\cite{lean4} (\texttt{Init}-only) over an arbitrary \texttt{OrderedField F} directly from branch Ohm--Faraday equations and KCL---avoiding complex numbers $\mathbb{C}$, square roots, or postulated energy positivity;
   \item \emph{Exact Reversal Threshold \& No-Go for Resistive Tapering:} Proving $i_{1,\mathrm{HF}} < 0 \iff L_2 < M \iff i_{2,\mathrm{HF}} > I_{\mathrm{tot}}$, proving $L_1=L_2 \implies M < L_2$ (forbidding reversal), and proving that whereas $M < L_2$ permits zero-eddy-loss resistive tapering $R_1/R_2 = (L_1-M)/(L_2-M)$, the reversal regime $M > L_2$ makes passive resistive matching \emph{impossible} ($R_1(L_2-M) < 0 < R_2(L_1-M)$), leaving topological transposition as the sole passive cure;
   \item \emph{Dual-Lagrange Excess AC Loss \& Midpoint Transposition Algebra:} Proving the exact all-frequency excess AC loss identity via $(R_1+R_2)(R_1 a^2 + R_2 b^2) = R_1 R_2 (a+b)^2 + (R_1 a - R_2 b)^2$ and proving that $180^\circ$ midpoint transposition preserves $L_{\mathrm{loop}}$ while boosting $\det L$ by $((L_1-L_2)/2)^2$;
-  \item \emph{100\% \texttt{PHYSICAL\_\allowbreak{}COTS} Verification \& PCB Via Tolerances:} Four passive \texttt{R,L,K} \texttt{ngspice-39} netlists (\texttt{Pack 41}) plus off-center crossover ($\alpha \neq 0.5$) and PCB via-array parasitic envelopes.
+  \item \emph{100\% \texttt{PHYSICAL\_\allowbreak{}COTS} Verification \& PCB Via Tolerances:} Four passive \texttt{R,L,K} \texttt{ngspice-39}~\cite{ngspice39} netlists (\texttt{Pack 41}) plus off-center crossover ($\alpha \neq 0.5$) and PCB via-array parasitic envelopes.
 \end{enumerate}
 
 \textbf{Scope Boundary.}
@@ -338,7 +338,7 @@ Swapping geometric slots at midpoint $l/2$ yields $B_{\mathrm{tr}} = ((R_1+R_2)/
 \section{Constructive Zero-Axiom Proof Architecture}
 \label{sec:lean}
 
-Module~151 (\code{FieldLean/\allowbreak{}Circuits/\allowbreak{}RingBalancingAndConverters.lean}, compiled under \texttt{-DwarningAsError=true} and imported by \code{FieldLean/\allowbreak{}All.lean}) exports \textbf{12 public theorems} verified with \textbf{zero} axioms at \texttt{trustLevel := 0} via \code{FieldLean/\allowbreak{}Audit/\allowbreak{}DiscoveryCli.lean}:
+Module~151 (\code{FieldLean/\allowbreak{}Circuits/\allowbreak{}Ring\allowbreak{}Balancing\allowbreak{}And\allowbreak{}Converters.lean}, compiled under \texttt{-DwarningAsError=true} and imported by \code{FieldLean/\allowbreak{}All.lean}) exports \textbf{12 public theorems} verified with \textbf{zero} axioms at \texttt{trustLevel := 0} via \code{FieldLean/\allowbreak{}Audit/\allowbreak{}DiscoveryCli.lean}:
 \begin{enumerate}
   \setlength{\itemsep}{1.2pt}\setlength{\parskip}{0pt}
   \item \emph{Dual-Lagrange \& Square-Completion Algebra:} Proving $(R_1+R_2)(R_1 a^2 + R_2 b^2) = R_1 R_2 (a+b)^2 + (R_1 a - R_2 b)^2$ eliminates circulating-current fraction subtractions in Theorem~7, while instantiating Eq.~\eqref{eq:mag_sq} at $(1,-1)$ yields Eq.~\eqref{eq:loop_pos} in four lines.

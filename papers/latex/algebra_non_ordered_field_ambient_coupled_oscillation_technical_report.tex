@@ -69,7 +69,7 @@ Why do strictly passive one-dimensional circuits over an ordered scalar field $\
 \section{Introduction and Algebraic Motivation}
 \label{sec:intro}
 
-Classical lumped-element circuit theory begins over an ordered scalar field $\OrderedField\,F$ (such as $\mathbb{Q}$ or a constructive real subfield), where every branch voltage and current is totally ordered and satisfies square non-negativity $x^2 \ge 0$. Within $\OrderedField\,F$, positivity is simultaneously an analytical convenience and a severe structural cage: sums of positive-conductance Joule losses vanish only at the zero state, $1 + x^2 = 0$ has no root, and energy-preserving scalar state transitions $v_{n+1} = r v_n$ satisfy $r^2 = 1 \iff r \in \{+1,-1\}$, precluding smooth autonomous multi-phase oscillation in a single scalar degree of freedom.
+Classical lumped-element circuit theory begins over an ordered scalar field $\OrderedField\,F$ (such as $\mathbb{Q}$ or a constructive real subfield), where every branch voltage and current is totally ordered and satisfies square non-negativity $x^2 \ge 0$. While multi-loop nonlinear $LC$ rings and externally modulated $2\omega_0$ elastance tanks over $\OrderedField\,F$ support closed persistent circulation and open-reservoir parametric pumping~\cite{AxiomaticCircuitsM173,AxiomaticCircuitsM174}, within passive one-dimensional networks over $\OrderedField\,F$ positivity is simultaneously an analytical convenience and a severe structural cage: sums of positive-conductance Joule losses vanish only at the zero state, $1 + x^2 = 0$ has no root, and energy-preserving scalar state transitions $v_{n+1} = r v_n$ satisfy $r^2 = 1 \iff r \in \{+1,-1\}$, precluding smooth autonomous multi-phase oscillation in a single scalar degree of freedom.
 
 In Module~175 of the \textsc{AxiomaticCircuits} formalization~\cite{AxiomaticCircuitsV175}, field arithmetic, $2\times 2$ Cramer solvability, $\mathrm{GL}(2,K)$ M\"obius transformations, and discrete Fubini graph cohomology were decoupled from total ordering into the constructive typeclass $\NonOrderedField\,K$, and instantiated by the choice-free complex extension $\ComplexExt\,F = \{\langle a,b\rangle : a,b \in F\}$ equipped with the total multiplicative inverse
 \begin{equation}
@@ -267,7 +267,7 @@ Let $\beta > 0$ and $G_{\mathrm{coil}}, G_{\mathrm{load}} > 0$.
 \end{theorem}
 
 \subsection{\texorpdfstring{Galois-Conjugate $2\omega_0$ Parametric Gain (\texttt{Part 6})}{Galois-Conjugate 2w0 Parametric Gain (Part 6)}}
-Whereas linear time-invariant admittances $I = Y V$ are $\ComplexExt\,F$-linear, pumping a varactor or time-varying capacitance at $2\omega_0$ mixes a signal phasor $V$ with its Galois conjugate $\overline{V} \in \mathrm{Gal}(\ComplexExt\,F / F)$, yielding the antilinear shunt operator (\leanid{m176\ld p06\ld paramCurrent}, \texttt{30} public theorems):
+Whereas linear time-invariant admittances $I = Y V$ are $\ComplexExt\,F$-linear, pumping a varactor or time-varying capacitance at $2\omega_0$~\cite{ManleyRowe1956,AxiomaticCircuitsM174} mixes a signal phasor $V$ with its Galois conjugate $\overline{V} \in \mathrm{Gal}(\ComplexExt\,F / F)$, yielding the antilinear shunt operator (\leanid{m176\ld p06\ld paramCurrent}, \texttt{30} public theorems):
 \begin{equation}
   I_{\mathrm{param}}(V) = (G + i\delta)V - i\eta\,\overline{V}, \qquad G, \eta, \delta \in F.
   \label{eq:param_current}
