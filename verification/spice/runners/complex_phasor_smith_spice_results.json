@@ -1,5 +1,5 @@
 {
-  "release": "v2.0.1",
+  "release": "v2.0.2",
   "simulator": "** ngspice-39 : Circuit level simulation program (+ scipy.linalg.solve exact complex MNA)",
   "total_packs": 1,
   "total_netlists": 4,

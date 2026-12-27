@@ -7,7 +7,7 @@
 [![Sync Zenodo & SWH](https://github.com/ai-personas/field-lean/actions/workflows/sync-zenodo-swh-citation.yml/badge.svg)](https://github.com/ai-personas/field-lean/actions/workflows/sync-zenodo-swh-citation.yml)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-A zero-axiom, `Init`-only **Lean 4.15.0** formalization of universal Setoid categorical logic, constructive real analysis, algebraic topology, circuit and multiphysics synthesis, and verified silicon/RISC-V hardware compilers. Built without Mathlib or postulated laws across `113` canonical `.lean` files (`31,422` audited library constants + `18,134` hardware specification constants, `0` axioms).
+A zero-axiom, `Init`-only **Lean 4.15.0** formalization of universal Setoid categorical logic, constructive real analysis, algebraic topology, circuit and multiphysics synthesis, and verified silicon/RISC-V hardware compilers. Built without Mathlib or postulated laws across `113` canonical `.lean` files (`31,513` audited library constants + `18,218` hardware specification constants, `0` axioms).
 
 ## Quick Start
 

@@ -42,7 +42,7 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\footnotesize\textit{Secant-Incremental Rayleigh Splitting (M163) (\texttt{Wave 13}, \texttt{FieldLean v2.0.1})}}
+\fancyhead[L]{\footnotesize\textit{Secant-Incremental Rayleigh Splitting (M163) (\texttt{Wave 13}, \texttt{FieldLean v2.0.2})}}
 \fancyhead[R]{\footnotesize\textit{Standalone Technical Report}}
 \fancyfoot[C]{\footnotesize\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
@@ -67,7 +67,7 @@
 
 \title{\vspace{-10pt}\textbf{\Large Secant--Incremental Rayleigh Splitting on Series-Parallel Graphs: Conductance Elasticity Thresholds, Depth-2 Quadratic Collapse, and Constructive Uniqueness of Ohm's Law ($s=1$)}\vspace{-4pt}}
 \author{\textbf{Ramesh Ganesan}\\
-\small FieldLean (\texttt{v2.0.1}) --- Axiomatic Multiphysics Circuit Theory: Module~\texttt{M163} (\texttt{Pack 53})\\
+\small FieldLean (\texttt{v2.0.2}) --- Axiomatic Multiphysics Circuit Theory: Module~\texttt{M163} (\texttt{Pack 53})\\
 \small 1{{,}}921 Lines Stock \texttt{Init}-Only Lean~4.15.0 $\cdot$ 42 Zero-Axiom Theorems (13 Public + 29 Private)\\
 \small 4/4 \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39}\vspace{-6pt}}
 \date{December 14, 2026}
@@ -76,14 +76,14 @@
 \maketitle
 
 \begin{abstract}\noindent
-Rayleigh's monotonicity law guarantees that increasing any branch resistance in a linear network cannot decrease the driving-point resistance, and Calvert--Keady extended DC secant monotonicity to nonlinear power-law networks on Series-Parallel (SP) graphs. Module~\texttt{M163} of \emph{FieldLean} (\texttt{v2.0.1}, 1{{,}}921 lines, 42 zero-axiom theorems: 13 public \texttt{\#print axioms} audits and 29 private lemmas over constructive \texttt{OrderedField F}) proves that DC secant resistance $R_{\mathrm{sec}}$ and small-signal incremental resistance $r_{\mathrm{diff}} = (\partial I/\partial V)^{-1}$ split in opposite directions on even a 2-branch parallel digon whenever branch conductance elasticity exceeds unity ($\mathcal{E}_g > 1$). While quadratic ($s=2$) branches preserve incremental Rayleigh monotonicity on depth-1 digons and 3-branch SP dividers, we exhibit an exact depth-2 4-branch SP rational witness where $R_{\mathrm{sec}}$ rises ($\tfrac{1}{9}\to\tfrac{1}{8}$) while $r_{\mathrm{diff}}$ falls ($\tfrac{20}{269}\to\tfrac{22}{299}$), together with its planar V--I dual at $s=1/2$, isolating linear Ohm's law ($s=1$) as the unique Rayleigh-monotone power law. All 4/4 \texttt{100\% PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} benchmarks (\texttt{Pack 53}) pass (max error $6.22\times 10^{-5}$), including a $+38.4\%$ DC rise paired with an $-88.2\%$ AC drop in a 2-part \texttt{1N4148}$\,\parallel\,R_p$ digon.
+Rayleigh's monotonicity law guarantees that increasing any branch resistance in a linear network cannot decrease the driving-point resistance, and Calvert--Keady extended DC secant monotonicity to nonlinear power-law networks on Series-Parallel (SP) graphs. Module~\texttt{M163} of \emph{FieldLean} (\texttt{v2.0.2}, 1{{,}}921 lines, 42 zero-axiom theorems: 13 public \texttt{\#print axioms} audits and 29 private lemmas over constructive \texttt{OrderedField F}) proves that DC secant resistance $R_{\mathrm{sec}}$ and small-signal incremental resistance $r_{\mathrm{diff}} = (\partial I/\partial V)^{-1}$ split in opposite directions on even a 2-branch parallel digon whenever branch conductance elasticity exceeds unity ($\mathcal{E}_g > 1$). While quadratic ($s=2$) branches preserve incremental Rayleigh monotonicity on depth-1 digons and 3-branch SP dividers, we exhibit an exact depth-2 4-branch SP rational witness where $R_{\mathrm{sec}}$ rises ($\tfrac{1}{9}\to\tfrac{1}{8}$) while $r_{\mathrm{diff}}$ falls ($\tfrac{20}{269}\to\tfrac{22}{299}$), together with its planar V--I dual at $s=1/2$, isolating linear Ohm's law ($s=1$) as the unique Rayleigh-monotone power law. All 4/4 \texttt{100\% PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} benchmarks (\texttt{Pack 53}) pass (max error $6.22\times 10^{-5}$), including a $+38.4\%$ DC rise paired with an $-88.2\%$ AC drop in a 2-part \texttt{1N4148}$\,\parallel\,R_p$ digon.
 \end{abstract}
 
 \section{Introduction and Constructive Discipline}
 \label{sec:intro}
 Braess's paradox is widely associated with non-Series-Parallel Wheatstone bridges ($K_4$ minors). Calvert and Keady~\cite{CalvertKeady2004} proved that for strictly increasing power-law resistances on Series-Parallel (SP) graphs, the large-signal DC secant resistance $R_{\mathrm{sec}} = V/I$ is universally monotone. Module~\texttt{M163} overturns the folk assumption that SP topology protects small-signal impedance: increasing a parallel shunt resistor $R_p$ forces more bias current into a superlinear diode branch, lowering its differential impedance so sharply that total small-signal resistance $r_{\mathrm{diff}}$ plunges even as DC resistance rises.
 
-Module~\texttt{M163} adheres to two strict engineering and foundational invariants across the unified \texttt{FieldLean v2.0.1} repository (113 canonical \texttt{.lean} files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems verified at \texttt{trustLevel := 0}, 465/465 passing \texttt{ngspice-39} netlists across 85 packs):
+Module~\texttt{M163} adheres to two strict engineering and foundational invariants across the unified \texttt{FieldLean v2.0.2} repository (113 canonical \texttt{.lean} files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems verified at \texttt{trustLevel := 0}, 465/465 passing \texttt{ngspice-39} netlists across 85 packs):
 \begin{enumerate}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
   \item \textbf{Zero-Axiom Constructivism over \texttt{OrderedField F}:} Every public theorem compiles in stock Lean~4.15.0~\cite{deMoura2021} importing exclusively \texttt{Init} (zero \texttt{Mathlib}, zero \texttt{propext}, zero \texttt{Quot.sound}, zero \texttt{Classical.choice}, zero \texttt{sorryAx}, and zero warnings under \texttt{-DwarningAsError=true}). All physical laws emerge bottom-up from branch constitutive equations and Kirchhoff/Faraday coboundaries without postulating conservation laws or No-Go decrees.
   \item \textbf{100\% \texttt{PHYSICAL\_\allowbreak{}COTS} Benchtop Realizability:} All four verification netlists in \texttt{Pack 53} pass automated primitive-card scrutiny in \texttt{ngspice-39}~\cite{Ngspice2023} with zero \texttt{B/E/G/H/F/S/W} behavioral controlled sources outside \texttt{.control} blocks.
@@ -184,7 +184,7 @@ Table~\ref{tab:thm_ledger} enumerates all 13 public theorems exported by section
 
 \section{100\% \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} Verification (\texttt{Pack 53})}
 \label{sec:spice}
-Every algebraic identity, threshold, and witness theorem in Module~\texttt{M163} is cross-checked against four standalone Tier-1 Direct COTS Benchtop netlists in \texttt{ngspice-39} (\texttt{Pack 53}). Table~\ref{tab:spice_bench} summarizes the exact theoretical predictions, simulated COTS measurements, relative errors/drifts, and pass statuses recorded in the \texttt{FieldLean v2.0.1} SPICE verification ledger (\texttt{verification/\allowbreak{}spice/\allowbreak{}reports/\allowbreak{}circuits\_\allowbreak{}chiral\_\allowbreak{}fluctuation\_\allowbreak{}cots\_\allowbreak{}spice\_\allowbreak{}report.md}).
+Every algebraic identity, threshold, and witness theorem in Module~\texttt{M163} is cross-checked against four standalone Tier-1 Direct COTS Benchtop netlists in \texttt{ngspice-39} (\texttt{Pack 53}). Table~\ref{tab:spice_bench} summarizes the exact theoretical predictions, simulated COTS measurements, relative errors/drifts, and pass statuses recorded in the \texttt{FieldLean v2.0.2} SPICE verification ledger (\texttt{verification/\allowbreak{}spice/\allowbreak{}reports/\allowbreak{}circuits\_\allowbreak{}chiral\_\allowbreak{}fluctuation\_\allowbreak{}cots\_\allowbreak{}spice\_\allowbreak{}report.md}).
 
 \begin{table*}[!htbp]
 \centering
@@ -207,9 +207,9 @@ Every algebraic identity, threshold, and witness theorem in Module~\texttt{M163}
 \end{tabularx}
 \end{table*}
 
-\section{Discussion and Unified \texttt{FieldLean v2.0.1} Integration}
+\section{Discussion and Unified \texttt{FieldLean v2.0.2} Integration}
 \label{sec:discussion}
-Module~\texttt{M163} demonstrates that frontier non-textbook circuit phenomena can be established simultaneously at the highest level of mathematical rigor---zero-axiom constructive proofs over an arbitrary \texttt{OrderedField F}---and at the benchtop hardware level using exclusively discrete, off-the-shelf components. Within the unified \texttt{FieldLean v2.0.1} repository (\texttt{FieldLean/All.lean}: 113 canonical files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems, 465/465 passing \texttt{ngspice-39} netlists across 85 packs), \texttt{M163} integrates seamlessly with the shared field-algebra, graph-cochain, and thermodynamic helper layers without introducing any external library dependencies or classical axioms.
+Module~\texttt{M163} demonstrates that frontier non-textbook circuit phenomena can be established simultaneously at the highest level of mathematical rigor---zero-axiom constructive proofs over an arbitrary \texttt{OrderedField F}---and at the benchtop hardware level using exclusively discrete, off-the-shelf components. Within the unified \texttt{FieldLean v2.0.2} repository (\texttt{FieldLean/All.lean}: 113 canonical files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems, 465/465 passing \texttt{ngspice-39} netlists across 85 packs), \texttt{M163} integrates seamlessly with the shared field-algebra, graph-cochain, and thermodynamic helper layers without introducing any external library dependencies or classical axioms.
 
 \begin{thebibliography}{99}\footnotesize\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
 \bibitem{CalvertKeady2004} B.~Calvert and G.~Keady, ``Braess's paradox and power-law nonlinearities in networks,'' \emph{J.\ Aust.\ Math.\ Soc.}, vol.~77, pp.~229--249, 2004.
@@ -218,5 +218,5 @@ Module~\texttt{M163} demonstrates that frontier non-textbook circuit phenomena c
 \end{thebibliography}
 
 
-\vspace{4pt}\noindent{\footnotesize\textit{Canonical FieldLean (\texttt{v2.0.1}) Repository \& Permanent Archive:} \texttt{https://github.com/ai-personas/field-lean} $\cdot$ Zenodo Concept DOI: \texttt{10.5281/zenodo.25278540} (archived DOI: \texttt{10.5281/zenodo.25673432}).}\par
+\vspace{4pt}\noindent{\footnotesize\textit{Canonical FieldLean (\texttt{v2.0.2}) Repository \& Permanent Archive:} \texttt{https://github.com/ai-personas/field-lean} $\cdot$ Zenodo Concept DOI: \texttt{10.5281/zenodo.25278540} (archived DOI: \texttt{10.5281/zenodo.25673432}).}\par
 \end{document}

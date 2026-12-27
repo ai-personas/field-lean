@@ -85,7 +85,7 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\footnotesize\itshape FieldLean (\texttt{v2.0.1}): Universal Zero-Axiom Setoid Core \& 15-Gate Kernel-Reflection Audit}
+\fancyhead[L]{\footnotesize\itshape FieldLean (\texttt{v2.0.2}): Universal Zero-Axiom Setoid Core \& 15-Gate Kernel-Reflection Audit}
 \fancyhead[R]{\footnotesize\itshape Journal Manuscript (Preprint)}
 \fancyfoot[C]{\footnotesize\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
@@ -115,7 +115,7 @@
 \large Constructive Algebraic Structure Transport, General Polynomial Hensel Lifting, Graded-Lex Carry-Tree Normalization, and Repository-Wide Deduplication}
 
 \author{\textbf{Ramesh Ganesan}\\
-\footnotesize Independent Researcher $\cdot$ \textsc{FieldLean} Formalization Project (\texttt{v2.0.1}) $\cdot$ \url{https://github.com/ai-personas/field-lean}\\
+\footnotesize Independent Researcher $\cdot$ \textsc{FieldLean} Formalization Project (\texttt{v2.0.2}) $\cdot$ \url{https://github.com/ai-personas/field-lean}\\
 \footnotesize Stock \texttt{Init}-Only Lean 4.15.0 (\texttt{Lean.Environment.replay}, \texttt{0 propext}, \texttt{0 Quot.sound}, \texttt{0 Classical.choice}, \texttt{0 sorryAx})}
 \date{\vspace{-0.8em}\footnotesize December 27, 2026}
 
@@ -126,7 +126,7 @@
 \begin{abstract}
 Large mechanized libraries face two persistent hazards: axiom leakage (\texttt{propext}, \texttt{Quot.sound}, \texttt{Classical.choice}) through quotients, tactics such as \texttt{simp}, and classical typeclasses, which enlarges the trusted axiom base and disrupts witness extraction or kernel reduction; and silent formalization pathologies---cloned carriers, \texttt{abbrev}-masked theorem clones, vacuous \texttt{OfNat} coercions, shadowed instances, unused or echoed \texttt{Prop} binders, unbridged constants, and dead imports---that pass standard typechecking unnoticed.
 
-We present the Universal Zero-Axiom Mathematical Core and Kernel Audit architecture of \textsc{FieldLean} (\texttt{v2.0.1}): $113$ canonical \texttt{.lean} files ($585{,}295$ lines, $10$ Lake libraries) built strictly over stock \texttt{Init}-only Lean 4.15.0 with $0$ axioms, $0$ \texttt{simp}, and $0$ \texttt{funext}. Its $11$-module Core and Bridge ($10{,}850$ lines, $196$ public + $50$ private theorems, $507$ defs) implement a choice-free Setoid Structure Identity Principle with full algebraic structure transport up to \lid{UCauchyCompleteField} (instantiating binary \lid{UDyadicReal} as a Cauchy-complete ordered field in $2$ lines vs.\ $255$ lines directly, while preserving pure kernel-\texttt{rfl} evaluation on transported operations), a five-pattern transfer interface, a $12$-level stratified algebraic hierarchy, four functor towers---including Cayley--Dickson $\mathbb{C},\mathbb{H},\mathbb{O}$, order-$k$ Weil jets, tropical semirings, and a general arbitrary-degree polynomial Hensel's Lemma over $\mathbb{Z}_p[X]$ with a certified $\sqrt{2}\in\mathbb{Z}_7$ witness---certified graded-lex carry-tree normalizers ($O(|p|+|q|)$ addition, $O(|q|)$ scaling, $O(|p||q|\log|p|)$ multiplication) paired with an \texttt{Init}-only named-variable reification tactic (\lid{u\ub{}ring}), Dirac--Sheaf duality, and uniform $O(\varepsilon\ln 2)$ continuum Maslov dequantization. Paired with our kernel auditor (\lid{DiscoveryCli.lean}, $1{,}828$ lines) combining Pass~0 independent replay (\texttt{Lean.Environment.replay}, $97{,}793$ constants of \lid{FieldLean.All} replayed in $150.8\,\mathrm{s}$, $0$ errors), exhaustive \texttt{CollectAxioms}, and $15$ Pass-5 hygiene gates ($15/15$ adversarial kernel mutants, $9/9$ static mutation suites, and $0/15$ false positives across a $17$-module external Lean 4.15.0 benchmark), this pipeline drove a \texttt{v1.94.0} $\to$ \texttt{v2.0.0} deduplication unifying $116$ \lid{GF5} defs, $21$ helper groups, and $1{,}181$ theorem-clone groups while trimming $31{,}212$ net lines and growing public theorems ($7{,}759 \to 8{,}448$).
+We present the Universal Zero-Axiom Mathematical Core and Kernel Audit architecture of \textsc{FieldLean} (\texttt{v2.0.2}): $113$ canonical \texttt{.lean} files ($585{,}295$ lines, $10$ Lake libraries) built strictly over stock \texttt{Init}-only Lean 4.15.0 with $0$ axioms, $0$ \texttt{simp}, and $0$ \texttt{funext}. Its $11$-module Core and Bridge ($10{,}850$ lines, $196$ public + $50$ private theorems, $507$ defs) implement a choice-free Setoid Structure Identity Principle with full algebraic structure transport up to \lid{UCauchyCompleteField} (instantiating binary \lid{UDyadicReal} as a Cauchy-complete ordered field in $2$ lines vs.\ $255$ lines directly, while preserving pure kernel-\texttt{rfl} evaluation on transported operations), a five-pattern transfer interface, a $12$-level stratified algebraic hierarchy, four functor towers---including Cayley--Dickson $\mathbb{C},\mathbb{H},\mathbb{O}$, order-$k$ Weil jets, tropical semirings, and a general arbitrary-degree polynomial Hensel's Lemma over $\mathbb{Z}_p[X]$ with a certified $\sqrt{2}\in\mathbb{Z}_7$ witness---certified graded-lex carry-tree normalizers ($O(|p|+|q|)$ addition, $O(|q|)$ scaling, $O(|p||q|\log|p|)$ multiplication) paired with an \texttt{Init}-only named-variable reification tactic (\lid{u\ub{}ring}), Dirac--Sheaf duality, and uniform $O(\varepsilon\ln 2)$ continuum Maslov dequantization. Paired with our kernel auditor (\lid{DiscoveryCli.lean}, $1{,}828$ lines) combining Pass~0 independent replay (\texttt{Lean.Environment.replay}, $97{,}793$ constants of \lid{FieldLean.All} replayed in $150.8\,\mathrm{s}$, $0$ errors), exhaustive \texttt{CollectAxioms}, and $15$ Pass-5 hygiene gates ($15/15$ adversarial kernel mutants, $9/9$ static mutation suites, and $0/15$ false positives across a $17$-module external Lean 4.15.0 benchmark), this pipeline drove a \texttt{v1.94.0} $\to$ \texttt{v2.0.0} deduplication unifying $116$ \lid{GF5} defs, $21$ helper groups, and $1{,}181$ theorem-clone groups while trimming $31{,}212$ net lines and growing public theorems ($7{,}759 \to 8{,}448$).
 
 \vspace{4pt}\noindent\textbf{Keywords:} Interactive theorem proving, Lean~4, constructive setoids, algebraic structure transport, Hensel's lemma, polynomial normalization, kernel-reflection auditing.
 \end{abstract}
@@ -174,12 +174,12 @@ Beyond axiom hygiene, large formal repositories---especially multi-domain librar
 \textbf{Combined Core, Bridge \& Audit Suite (13 files)} & \textbf{Verified inside \lid{FieldLean/All.lean} ($113$ files, $585{,}295$ lines across $10$ Lake libraries)} & \textbf{202} & \textbf{50} & \textbf{591} & \textbf{13{,}445} \\
 \bottomrule
 \end{tabularx}
-\caption{Exact per-file inventory of the $11$-module Universal Zero-Axiom Mathematical Core and Bridge plus the $2$-module Kernel Audit suite in \textsc{FieldLean} (\texttt{v2.0.1}), measured directly on Lean 4.15.0 sources under \lid{FieldLean/}. Defs counts \texttt{def}, \texttt{partial def}, \texttt{abbrev}, \texttt{structure}, \texttt{inductive}, \texttt{class}, and \texttt{instance} declarations.}
+\caption{Exact per-file inventory of the $11$-module Universal Zero-Axiom Mathematical Core and Bridge plus the $2$-module Kernel Audit suite in \textsc{FieldLean} (\texttt{v2.0.2}), measured directly on Lean 4.15.0 sources under \lid{FieldLean/}. Defs counts \texttt{def}, \texttt{partial def}, \texttt{abbrev}, \texttt{structure}, \texttt{inductive}, \texttt{class}, and \texttt{instance} declarations.}
 \label{tab:core_modules}
 \end{table*}
 
 \paragraph{Contributions.}
-This paper presents the Universal Zero-Axiom Mathematical Core (\texttt{FieldLeanCore}), Cross-Domain Bridge (\lid{UniversalCoreBridge.lean}), and 15-Gate Kernel-Reflection Auditor (\lid{DiscoveryCli.lean}) anchoring \textsc{FieldLean} (\texttt{v2.0.1})~\cite{FieldLean2026}. Every mathematical module is built strictly over stock Lean 4.15.0's \texttt{Init} prelude~\cite{deMoura2021} under \texttt{-DwarningAsError=true} with strictly \emph{zero axioms} (\texttt{propext = Quot.sound = Classical.choice = sorryAx = 0}, plus zero \texttt{simp} and zero \texttt{funext}), while \lid{DiscoveryCli.lean} is a separate compiled metaprogram (intentionally using \texttt{partial def} and \texttt{IO}) that independently replays and audits the library. Our contributions are fivefold:
+This paper presents the Universal Zero-Axiom Mathematical Core (\texttt{FieldLeanCore}), Cross-Domain Bridge (\lid{UniversalCoreBridge.lean}), and 15-Gate Kernel-Reflection Auditor (\lid{DiscoveryCli.lean}) anchoring \textsc{FieldLean} (\texttt{v2.0.2})~\cite{FieldLean2026}. Every mathematical module is built strictly over stock Lean 4.15.0's \texttt{Init} prelude~\cite{deMoura2021} under \texttt{-DwarningAsError=true} with strictly \emph{zero axioms} (\texttt{propext = Quot.sound = Classical.choice = sorryAx = 0}, plus zero \texttt{simp} and zero \texttt{funext}), while \lid{DiscoveryCli.lean} is a separate compiled metaprogram (intentionally using \texttt{partial def} and \texttt{IO}) that independently replays and audits the library. Our contributions are fivefold:
 \begin{enumerate}
   \item \textbf{Choice-Free Setoid SIP with Full Algebraic Structure Transport (\S\ref{sec:sip_transfer}):} \lid{SetoidCarrier}, \lid{SetoidIso}, \lid{ExtPred}, and \texttt{Type}-valued \lid{PartialSetoidOp} extended with structure-transport combinators for every tier from \lid{USetoidCommMonoid} up to \lid{UCauchyCompleteField} plus certified isomorphism homomorphisms, realizing CoqEAL-style data refinement~\cite{CohenDenesMortberg2013} with zero axioms, alongside a lightweight five-pattern functorial transfer interface.
   \item \textbf{12-Level Stratified Algebraic Hierarchy and Four Functor Towers (\S\ref{sec:lattice_functors}):} A DAG of $12$ constructive Setoid theories generating Grothendieck integers and Ore localization; quotients, Bézout $\mathbb{F}_p$, and $\mathbb{F}_{p^2}$; Cayley--Dickson $\mathbb{C},\mathbb{H},\mathbb{O}$ and order-$k$ Weil jets; tropical semirings; and projective-limit $\mathbb{Z}_p,\mathbb{Q}_p$ culminating in a constructive \textbf{General Arbitrary-Degree Polynomial Hensel's Lemma over $\mathbb{Z}_p[X]$} (existence, root verification, and uniqueness) with a certified $\sqrt{2}\in\mathbb{Z}_7$ witness.
@@ -600,7 +600,7 @@ Ensuring zero-axiom soundness and library hygiene across $585{,}295$ lines canno
 \renewcommand{\arraystretch}{1.06}
 \begin{tabularx}{\textwidth}{@{}r l Y Y r@{}}
 \toprule
-\textbf{\#} & \textbf{Pass-5 Gate (\lid{DiscoveryCli.lean})} & \textbf{Kernel Reflection Mechanism (\texttt{Expr} / \texttt{Environment})} & \textbf{Formalization Pathology Eliminated} & \textbf{\texttt{v2.0.1}} \\
+\textbf{\#} & \textbf{Pass-5 Gate (\lid{DiscoveryCli.lean})} & \textbf{Kernel Reflection Mechanism (\texttt{Expr} / \texttt{Environment})} & \textbf{Formalization Pathology Eliminated} & \textbf{\texttt{v2.0.2}} \\
 \midrule
 1 & \lid{unusedPropHyps} & \lid{isPropositionExpr} + De Bruijn \lid{hasEffectiveUse} (:353,939) & Unused \texttt{Prop} binders (incl.\ implicit/underscore) & 0 \\
 2 & \lid{echoedHyps} & \lid{isEchoedOrSymm} across conjuncts (:928) & Conclusions echoing or \texttt{.symm}-echoing a hypothesis & 0 \\
@@ -646,7 +646,7 @@ Complementing kernel reflection, the Python verifier \lid{verify\ub{}bottom\ub{}
   arr/.style={-{Stealth[length=2.0mm]},thick,accent!85}
 ]
   % Top panel: Audit pipeline (x in [0, 17.2])
-  \node[font=\scriptsize\bfseries,anchor=west,text=accent] at (0.0, 2.68) {A. Two-Tier Zero-Axiom Kernel Replay, Reflection, and Static/Semantic Verification Pipeline (FieldLean \texttt{v2.0.1})};
+  \node[font=\scriptsize\bfseries,anchor=west,text=accent] at (0.0, 2.68) {A. Two-Tier Zero-Axiom Kernel Replay, Reflection, and Static/Semantic Verification Pipeline (FieldLean \texttt{v2.0.2})};
   \node[box,text width=3.55cm] (p1) at (1.92, 1.68) {\textbf{Lean 4.15.0 Build}\\113 files $\cdot$ 10 Lake libs\\\texttt{-DwarningAsError=true}};
   \node[box,text width=3.85cm] (p2) at (6.22, 1.68) {\textbf{Pass 0 Replay + Pass 4}\\97{,}793 consts replayed (151\,s)\\\texttt{CollectAxioms}: \textbf{0} axioms};
   \node[gbox,text width=4.05cm] (p3) at (10.72, 1.68) {\textbf{15-Gate Pass-5 Hygiene}\\\lid{canonDefEqType}, \texttt{OfNat} (388+263),\\Bridge DAG, Dead Imports: \textbf{0}};
@@ -657,7 +657,7 @@ Complementing kernel reflection, the Python verifier \lid{verify\ub{}bottom\ub{}
   \draw[arr] (p3) -- (p4);
 
   % Bottom panel: v1.94.0 -> v2.0.0 deduplication impact
-  \node[font=\scriptsize\bfseries,anchor=west,text=warnaccent] at (0.0, 0.78) {B. Repository-Wide \texttt{v1.94.0} $\to$ \texttt{v2.0.0} Consolidation (and \texttt{v2.0.1} Upgraded Core Snapshot)};
+  \node[font=\scriptsize\bfseries,anchor=west,text=warnaccent] at (0.0, 0.78) {B. Repository-Wide \texttt{v1.94.0} $\to$ \texttt{v2.0.0} Consolidation (and \texttt{v2.0.2} Upgraded Core Snapshot)};
 
   \node[wbox,text width=3.55cm] (b1) at (1.92, -0.32) {\textbf{Total Source Lines}\\$615{,}217 \to 584{,}005$\\(\textbf{$-31{,}212$ net}; $585{,}295$ now)};
   \node[wbox,text width=3.85cm] (b2) at (6.22, -0.32) {\textbf{Audited Library Constants}\\$37{,}518 \to 31{,}422$ (\textbf{$-16.2\%$})\\Specs: $21{,}379 \to 18{,}134$ (\texttt{-15\%})};
@@ -668,7 +668,7 @@ Complementing kernel reflection, the Python verifier \lid{verify\ub{}bottom\ub{}
   \draw[arr,warnaccent!85] (b2) -- (b3);
   \draw[arr,subaccent!85] (b3) -- (b4);
 \end{tikzpicture}
-\caption{End-to-end verification architecture including Pass~0 independent kernel replay (Panel~A) and measured \texttt{v1.94.0} $\to$ \texttt{v2.0.0}/\texttt{v2.0.1} deduplication impact across all $113$ Lean 4.15.0 modules (Panel~B).}
+\caption{End-to-end verification architecture including Pass~0 independent kernel replay (Panel~A) and measured \texttt{v1.94.0} $\to$ \texttt{v2.0.0}/\texttt{v2.0.2} deduplication impact across all $113$ Lean 4.15.0 modules (Panel~B).}
 \label{fig:audit_pipeline}
 \end{figure*}
 
@@ -732,7 +732,7 @@ To verify that \lid{DiscoveryCli.lean} generalizes beyond \textsc{FieldLean}'s c
 \renewcommand{\arraystretch}{1.06}
 \begin{tabularx}{\columnwidth}{@{}Y r r r@{}}
 \toprule
-\textbf{Repository Metric (\lid{FieldLean/})} & \textbf{\texttt{v1.94.0}} & \textbf{\texttt{v2.0.0}} & \textbf{\texttt{v2.0.1} (Now)} \\
+\textbf{Repository Metric (\lid{FieldLean/})} & \textbf{\texttt{v1.94.0}} & \textbf{\texttt{v2.0.0}} & \textbf{\texttt{v2.0.2} (Now)} \\
 \midrule
 Canonical \texttt{.lean} files / Lake libs & 102 / 9 & 113 / 10 & 113 / 10 \\
 Universal Core + Bridge lines & 0 & 9{,}743 & 10{,}850 \\
@@ -748,11 +748,11 @@ Pass-5 kernel gates / findings & 9 / 0 & 15 / 0 & 15 / 0 \\
 Kernel axioms (incl.\ Pass~0 replay) & 0 & 0 & 0 \\
 \bottomrule
 \end{tabularx}
-\caption{Measured before/after metrics across the \texttt{v1.94.0} $\to$ \texttt{v2.0.0} deduplication campaign and the upgraded \texttt{v2.0.1} core (algebraic SIP transport, general polynomial Hensel lifting, graded-lex carry-tree normalizers + \lid{u\ub{}ring}, and Pass~0 kernel replay).}
+\caption{Measured before/after metrics across the \texttt{v1.94.0} $\to$ \texttt{v2.0.0} deduplication campaign and the upgraded \texttt{v2.0.2} core (algebraic SIP transport, general polynomial Hensel lifting, graded-lex carry-tree normalizers + \lid{u\ub{}ring}, and Pass~0 kernel replay).}
 \label{tab:dedup_impact}
 \end{table}
 
-Activating the six new Pass-5 gates and Gate~12 across the pre-existing $102$-file \texttt{v1.94.0} repository exposed widespread structural duplication accumulated across independent tracks (Figure~\ref{fig:audit_pipeline}, Table~\ref{tab:dedup_impact}). Two concrete examples illustrate Pass~5 in action: (i)~\lid{canonDefEqType} flagged pairs of theorems across separate tracks proving identical finite-field or natural-number commutativity identities where one track used a local \texttt{abbrev} carrier alias and a locally instantiated typeclass argument, collapsing $1{,}181$ such duplicate theorem groups; and (ii)~\lid{duplicateCarrierOrLocalDefs} together with \lid{shadowedConcreteFields} detected $116$ module-local \lid{GF5} operation clones and shadowed \lid{NonOrderedField GF5} declarations, unifying them onto canonical \lid{GF5} and \lid{univGF5CommRingCore}, while ad-hoc quaternion, octonion, 2-jet, dual-number, tropical, and signed-pair structures were redirected onto \lid{UQuat}, \lid{UOct}, \lid{UJet2}, \lid{UDual}, \lid{UTrop}, and \lid{UGrothPair}. Overall, despite adding $11$ Core+Bridge modules ($9{,}743$ lines in \texttt{v2.0.0}; $10{,}850$ lines after our \texttt{v2.0.1} upgrades), total source lines fell from $615{,}217$ to $584{,}005$ ($-31{,}212$ net lines in \texttt{v2.0.0}; $585{,}295$ now), audited constants dropped $16.0\%$ in \lid{FieldLean.All} ($37{,}518 \to 31{,}513$), deduplicated public theorems grew from $7{,}759$ to $8{,}448$ ($+689$), and mean internal graph density rose from $6.99$ to $8.72$ edges per constant.
+Activating the six new Pass-5 gates and Gate~12 across the pre-existing $102$-file \texttt{v1.94.0} repository exposed widespread structural duplication accumulated across independent tracks (Figure~\ref{fig:audit_pipeline}, Table~\ref{tab:dedup_impact}). Two concrete examples illustrate Pass~5 in action: (i)~\lid{canonDefEqType} flagged pairs of theorems across separate tracks proving identical finite-field or natural-number commutativity identities where one track used a local \texttt{abbrev} carrier alias and a locally instantiated typeclass argument, collapsing $1{,}181$ such duplicate theorem groups; and (ii)~\lid{duplicateCarrierOrLocalDefs} together with \lid{shadowedConcreteFields} detected $116$ module-local \lid{GF5} operation clones and shadowed \lid{NonOrderedField GF5} declarations, unifying them onto canonical \lid{GF5} and \lid{univGF5CommRingCore}, while ad-hoc quaternion, octonion, 2-jet, dual-number, tropical, and signed-pair structures were redirected onto \lid{UQuat}, \lid{UOct}, \lid{UJet2}, \lid{UDual}, \lid{UTrop}, and \lid{UGrothPair}. Overall, despite adding $11$ Core+Bridge modules ($9{,}743$ lines in \texttt{v2.0.0}; $10{,}850$ lines after our \texttt{v2.0.2} upgrades), total source lines fell from $615{,}217$ to $584{,}005$ ($-31{,}212$ net lines in \texttt{v2.0.0}; $585{,}295$ now), audited constants dropped $16.0\%$ in \lid{FieldLean.All} ($37{,}518 \to 31{,}513$), deduplicated public theorems grew from $7{,}759$ to $8{,}448$ ($+689$), and mean internal graph density rose from $6.99$ to $8.72$ edges per constant.
 
 % =============================================================================
 \section{Related Work, Comparison, and Limitations}
@@ -773,7 +773,7 @@ Cubical Agda~\cite{VezzosiMortbergAbel2019} & Agda & Constructive Cubical TT (HI
 C-CoRN / MathClasses~\cite{CruzFilipe2004,SpittersVanDerWeegen2011} & Coq & Constructive Setoids (0 choice) & \texttt{setoid\_rewrite}~\cite{Sozeau2009} & Constructive algebra/analysis; no $\mathbb{O}$/$\mathbb{Z}_p[X]$/Maslov & Standard Coq kernel check \\
 \texttt{lean4checker} / \texttt{SafeVerify} / \texttt{Lean4Lean}~\cite{lean4checker,SafeVerify,Carneiro2026,lean4exportNanoda} & Lean 4 & Kernel replay / Lean-in-Lean / Rust TC & N/A (auditors only) & N/A (meta-tools only) & Replay, external TC, std-axiom check (no 15-gate hygiene) \\
 \midrule
-\textbf{FieldLean (\texttt{v2.0.1})} & \textbf{Lean 4} & \textbf{Zero axioms (\texttt{Init}-only, \texttt{0 simp}, \texttt{0 funext})} & \textbf{Choice-free algebraic Setoid SIP + 5 patterns} & \textbf{12-level hierarchy, 4 towers ($\mathbb{Z}$, $\mathbb{F}_{p^2}$, $\mathbb{C},\mathbb{H},\mathbb{O}$, $J^k$, $\mathbb{T}$, $\mathbb{Z}_p[X]$ Hensel, $\mathbb{Q}_p$), graded-lex carry-tree normalizers} & \textbf{Pass~0 \texttt{Environment.replay} + \texttt{CollectAxioms} + 15 Pass-5 + 12 static gates} \\
+\textbf{FieldLean (\texttt{v2.0.2})} & \textbf{Lean 4} & \textbf{Zero axioms (\texttt{Init}-only, \texttt{0 simp}, \texttt{0 funext})} & \textbf{Choice-free algebraic Setoid SIP + 5 patterns} & \textbf{12-level hierarchy, 4 towers ($\mathbb{Z}$, $\mathbb{F}_{p^2}$, $\mathbb{C},\mathbb{H},\mathbb{O}$, $J^k$, $\mathbb{T}$, $\mathbb{Z}_p[X]$ Hensel, $\mathbb{Q}_p$), graded-lex carry-tree normalizers} & \textbf{Pass~0 \texttt{Environment.replay} + \texttt{CollectAxioms} + 15 Pass-5 + 12 static gates} \\
 \bottomrule
 \end{tabularx}
 \caption{Comparison of \textsc{FieldLean}'s Universal Zero-Axiom Mathematical Core and kernel replay + 15-gate hygiene auditor against major formal-mathematics frameworks and Lean kernel checkers.}
@@ -803,7 +803,7 @@ Rigorous formal-methods engineering requires stating boundaries explicitly:
 \section{Conclusion}
 \label{sec:conclusion}
 
-Universal constructive algebra and repository-scale kernel hygiene auditing reinforce each other directly inside stock \texttt{Init}-only Lean 4.15.0. Pairing a choice-free Setoid Structure Identity Principle with full algebraic structure transport up to \lid{UCauchyCompleteField}, a 12-level stratified algebraic hierarchy, four system-generating functor towers (including general polynomial Hensel's Lemma over $\mathbb{Z}_p[X]$ and $\sqrt{2}\in\mathbb{Z}_7$), certified graded-lex carry-tree normalizers with \texttt{Init}-only \lid{u\ub{}ring} reification, and Dirac--Sheaf/Maslov bridges with Pass~0 independent kernel replay (\texttt{97{,}793} constants replayed with $0$ errors), $15$ Pass-5 kernel-reflection gates ($15/15$ adversarial mutant recall; $0/15$ false positives across $12$ clean external Lean 4.15.0 modules), and $12$ static gates enables \textsc{FieldLean} (\texttt{v2.0.1}) to sustain $113$ files ($585{,}295$ lines, $8{,}448$ deduplicated public theorems) at strictly zero axioms and zero hygiene findings---while trimming $31{,}212$ net lines during deduplication and raising internal graph density to $8.72$ edges per constant.
+Universal constructive algebra and repository-scale kernel hygiene auditing reinforce each other directly inside stock \texttt{Init}-only Lean 4.15.0. Pairing a choice-free Setoid Structure Identity Principle with full algebraic structure transport up to \lid{UCauchyCompleteField}, a 12-level stratified algebraic hierarchy, four system-generating functor towers (including general polynomial Hensel's Lemma over $\mathbb{Z}_p[X]$ and $\sqrt{2}\in\mathbb{Z}_7$), certified graded-lex carry-tree normalizers with \texttt{Init}-only \lid{u\ub{}ring} reification, and Dirac--Sheaf/Maslov bridges with Pass~0 independent kernel replay (\texttt{97{,}793} constants replayed with $0$ errors), $15$ Pass-5 kernel-reflection gates ($15/15$ adversarial mutant recall; $0/15$ false positives across $12$ clean external Lean 4.15.0 modules), and $12$ static gates enables \textsc{FieldLean} (\texttt{v2.0.2}) to sustain $113$ files ($585{,}295$ lines, $8{,}448$ deduplicated public theorems) at strictly zero axioms and zero hygiene findings---while trimming $31{,}212$ net lines during deduplication and raising internal graph density to $8.72$ edges per constant.
 
 % =============================================================================
 \section*{Statements and Declarations}
@@ -851,7 +851,7 @@ L.~Cruz-Filipe, H.~Geuvers, and F.~Wiedijk, ``C-CoRN, the Constructive Coq Repos
 L.~de~Moura and S.~Ullrich, ``The Lean 4 theorem prover and programming language,'' in \emph{Proc.\ CADE-28}, LNAI, vol.~12699, Springer, pp.~625--635, 2021.
 
 \bibitem{FieldLean2026}
-R.~Ganesan, ``FieldLean (\texttt{v2.0.1}): Constructive Zero-Axiom Lean~4 Multiphysics \& Circuit Theory,'' GitHub \& Zenodo, \url{https://github.com/ai-personas/field-lean}, Release DOI: \href{https://doi.org/10.5281/zenodo.25673432}{10.5281/zenodo.25673432}, Concept DOI: \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}, 2026.
+R.~Ganesan, ``FieldLean (\texttt{v2.0.2}): Constructive Zero-Axiom Lean~4 Multiphysics \& Circuit Theory,'' GitHub \& Zenodo, \url{https://github.com/ai-personas/field-lean}, Release DOI: \href{https://doi.org/10.5281/zenodo.25673432}{10.5281/zenodo.25673432}, Concept DOI: \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}, 2026.
 
 \bibitem{Garillot2009}
 F.~Garillot, G.~Gonthier, A.~Mahboubi, and L.~Rideau, ``Packaging mathematical structures,'' in \emph{Proc.\ TPHOLs 2009}, LNCS, vol.~5674, Springer, pp.~327--342, 2009.

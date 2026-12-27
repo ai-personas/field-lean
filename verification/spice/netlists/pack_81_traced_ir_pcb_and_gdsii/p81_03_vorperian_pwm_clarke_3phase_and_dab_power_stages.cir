@@ -1,5 +1,5 @@
 * B188_03: Multi-Rail Power Tree, 48V->12V Sync Buck, 3-Phase Clarke Inverter & Phase-Shifted DAB (100% PHYSICAL_COTS)
-* FieldLean v2.0.1 Module 188 (Pack 81) - Part C, Theorems T188.11-T188.15
+* FieldLean v2.0.2 Module 188 (Pack 81) - Part C, Theorems T188.11-T188.15
 * Zero behavioral/controlled/switch/coupled-inductor/subcircuit cards (0 B/E/G/H/F/S/W/K/X);
 * 100% flat physical V, R, L, C, D, M devices.
 *

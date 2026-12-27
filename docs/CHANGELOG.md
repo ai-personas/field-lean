@@ -4,6 +4,20 @@ All notable changes to **Axiomatic Multiphysics Circuit Theory** are documented 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.2] - 2026-12-27
+
+### Added
+- **Constructive Algebraic SIP Structure Transport, General Polynomial Hensel Lifting, Graded-Lex Carry-Tree Normalizers, `Init`-Only `u_ring` Tactic & Pass-0 Kernel Replay (`FieldLean/Core/`, `UniversalCoreBridge.lean`, `DiscoveryCli.lean`)**:
+  - Added full per-tier algebraic Setoid SIP structure transport (`uSetoidCommMonoid_transport` .. `uCauchyCompleteField_transport`) with certified isomorphism homomorphisms in [`FieldLean/Core/Theories/Lattice.lean`](../FieldLean/Core/Theories/Lattice.lean), instantiating binary dyadic Cauchy reals (`uDyadicRealCompleteField`) in `2` lines and proving kernel-`rfl` definitional canonicity (`uDyadicRealCompleteField_and_hensel_compute_by_rfl`) in [`FieldLean/Synthesis/UniversalCoreBridge.lean`](../FieldLean/Synthesis/UniversalCoreBridge.lean).
+  - Added general arbitrary-degree polynomial Hensel's Lemma over $\mathbb{Z}_p[X]$ (`uUniPoly_taylor_expand`, `uPadicHenselRoot`, `uPadicHenselRoot_eval_zero`, `uPadicHenselRoot_unique`) and certified $\sqrt{2} \in \mathbb{Z}_7$ witness (`uPadicSqrt2InZ7_sq_eq_two`) in [`FieldLean/Core/Functors/TropicalAndPadic.lean`](../FieldLean/Core/Functors/TropicalAndPadic.lean).
+  - Upgraded [`FieldLean/Core/Normalizers.lean`](../FieldLean/Core/Normalizers.lean) to graded-lex monomial ordering (`uMonomMul_preserves_gradedLex_lt`), $O(|q|)$ scaling, $O(|p||q|\log|p|)$ carry-tree multiplication (`uMergeCarry`), and an `Init`-only HOAS named-variable reification macro/tactic (`u_ring`, `uRing_gauss_cubic_identity`, zero `import Lean`).
+  - Added Pass-0 independent kernel proof-term replay (`--replay-kernel` via `Lean.Environment.replay`, replaying `97,793` raw constants of `FieldLean.All` with `0` errors), project-agnostic module auditing, canonical module-level cross-edge connectivity, and parametric `(n : Nat) → OfNat T n` symbolic sampling (`388/388` unified + `263/263` spec `OfNat` instances) in [`FieldLean/Audit/DiscoveryCli.lean`](../FieldLean/Audit/DiscoveryCli.lean) (`401` `#print axioms` checks in [`FieldLean/Audit/AxiomAudit.lean`](../FieldLean/Audit/AxiomAudit.lean)).
+
+### Changed
+- **Complete Legacy `m<num>_` Identifier Elimination & 67-Manuscript Zero-Warning Publication Suite (`FieldLean/`, `papers/latex/`, `docs/`)**:
+  - Replaced all `238` legacy `m<num>_` public/private Lean declarations and `45` `M<num>` types/namespaces across `FieldLean/` with domain-semantic identifiers (enforced permanently in [`verification/scripts/sync_and_verify_extracts.py`](../verification/scripts/sync_and_verify_extracts.py)).
+  - Upgraded all `13` flagship formal-methods & domain manuscripts and cleaned all `54` technical reports and visual guides (`67/67` LaTeX manuscripts in [`papers/latex/`](../papers/latex/) compiling with `0` warnings, `0` uncited/missing bibliography entries, and $\le 1.26\,\mathrm{pt}$ max overfull boxes).
+
 ## [2.0.1] - 2026-12-26
 
 ### Changed

@@ -62,18 +62,20 @@ def update_if_changed(path: pathlib.Path, new_text: str, changed: list[str], dry
             path.write_text(new_text, encoding="utf-8")
 
 
-def sync_latex_file(txt: str, vtag: str, zenodo_doi: str | None) -> str:
+def read_readme_swhid(root: pathlib.Path) -> str | None:
+    raw = (root / "README.md").read_text(encoding="utf-8")
+    m = re.search(r"swh:1:snp:([0-9a-f]{40})", raw)
+    return m.group(1) if m else None
+
+
+def sync_latex_file(txt: str, vtag: str, zenodo_doi: str | None, swh_hex: str | None = None) -> str:
     """Update current release version tags in a .tex manuscript while preserving historical baselines."""
     out_lines: list[str] = []
     for line in txt.splitlines(keepends=True):
-        # 1. Historical deduplication baseline lines (`v1.94.0 -> v2.0.0`): preserve `v2.0.0` in the baseline!
+        # 1. Historical deduplication baseline lines (`v1.94.0 -> v2.0.0`): preserve `v1.94.0` and `v2.0.0`,
+        #    update any post-2.0.0 release tag (`v2.0.1`, `v2.0.2`, ...) to `vtag`!
         if "v1.94.0" in line:
-            # Special case: abstract sentence in core_* opens with `\textsc{FieldLean} (\texttt{vX.Y.Z}):`
-            line = re.sub(
-                r"(\\textsc\{FieldLean\}\s*\(\\texttt\{)v\d+\.\d+\.\d+(\}\))",
-                rf"\g<1>{vtag}\g<2>",
-                line,
-            )
+            line = re.sub(r"\bv2\.(?!0\.0\b)\d+\.\d+\b", vtag, line)
             out_lines.append(line)
             continue
 
@@ -83,23 +85,23 @@ def sync_latex_file(txt: str, vtag: str, zenodo_doi: str | None) -> str:
             continue
 
         # 3. Historical v1.76.0 monolith postscript span (`v1.84.0--vX.Y.Z`) in synthesis_*:
-        #    Preserve `v1.76.0` and `v1.84.0`, update only `v2.x.y` -> vtag
+        #    Preserve `v1.76.0` and `v1.84.0`, update only `v2.x.y` -> vtag (preserving explicit `v2.0.0` column headers if paired with `Now`)
         line = re.sub(r"\bv2\.\d+\.\d+\b", vtag, line)
 
         # 4. Update canonical archival footer & bibliography Release/Version Zenodo DOI if provided
         if zenodo_doi:
-            if "Canonical FieldLean" in line and "archived DOI:" in line:
-                line = re.sub(
-                    r"\(archived DOI:\s*\\texttt\{10\.5281/zenodo\.\d+\}\)",
-                    rf"(archived DOI: \\texttt{{{zenodo_doi}}})",
-                    line,
-                )
-            if "Release DOI:" in line or "Version DOI:" in line:
-                line = re.sub(
-                    r"((?:Release|Version) DOI:\s*\\href\{https://doi\.org/)10\.5281/zenodo\.\d+(\}\{)10\.5281/zenodo\.\d+(\})",
-                    rf"\g<1>{zenodo_doi}\g<2>{zenodo_doi}\g<3>",
-                    line,
-                )
+            zenodo_id = zenodo_doi.split(".")[-1]
+            line = re.sub(
+                r"10\.5281/(?:\\allowbreak\{\})?zenodo\.(?!25278540\b)\d+",
+                lambda m: f"10.5281/\\allowbreak{{}}zenodo.{zenodo_id}" if "\\allowbreak" in m.group(0) else zenodo_doi,
+                line,
+            )
+        if swh_hex and "swh:1:snp:" in line:
+            line = re.sub(
+                r"swh:1:snp:(?:\\allowbreak\{\}|[0-9a-f]){40,}",
+                rf"swh:1:snp:\\allowbreak{{}}{swh_hex[:16]}\\allowbreak{{}}{swh_hex[16:32]}\\allowbreak{{}}{swh_hex[32:]}",
+                line,
+            )
         out_lines.append(line)
     return "".join(out_lines)
 
@@ -211,10 +213,12 @@ def bump_repository(
     )
     update_if_changed(p, mf, changed, dry_run)
 
-    # 7. papers/latex/*.tex (all 59 self-contained manuscripts)
-    for tp in sorted((root / "papers/latex").glob("*.tex")):
+    # 7. papers/latex/*.tex (all self-contained manuscripts)
+    swh_hex = read_readme_swhid(root)
+    tex_paths = sorted((root / "papers/latex").glob("*.tex"))
+    for tp in tex_paths:
         tt = tp.read_text(encoding="utf-8")
-        new_tt = sync_latex_file(tt, vtag, eff_doi)
+        new_tt = sync_latex_file(tt, vtag, eff_doi, swh_hex)
         update_if_changed(tp, new_tt, changed, dry_run)
 
     # 8. Regenerate docs/THEOREM_INDEX.md & docs/theorems/**/*.md from lakefile.toml
@@ -245,7 +249,8 @@ def check_sync(root: pathlib.Path) -> int:
         print(f"Run: python3 verification/scripts/bump_version.py {ver}")
         return 1
 
-    print(f"[PASS] All versioned files, docs, web labs, compilers, SPICE reports, and 59 LaTeX manuscripts match v{ver} (Zenodo DOI {cff_doi}).")
+    n_tex = len(list((root / "papers/latex").glob("*.tex")))
+    print(f"[PASS] All versioned files, docs, web labs, compilers, SPICE reports, and {n_tex} LaTeX manuscripts match v{ver} (Zenodo DOI {cff_doi}).")
     return 0
 
 

@@ -42,7 +42,7 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\footnotesize\textit{Electrostatic Catalysis \& Vacuum-Catalyst Pumps (M170) (\texttt{Wave 13}, \texttt{FieldLean v2.0.1})}}
+\fancyhead[L]{\footnotesize\textit{Electrostatic Catalysis \& Vacuum-Catalyst Pumps (M170) (\texttt{Wave 13}, \texttt{FieldLean v2.0.2})}}
 \fancyhead[R]{\footnotesize\textit{Standalone Technical Report}}
 \fancyfoot[C]{\footnotesize\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
@@ -67,7 +67,7 @@
 
 \title{\vspace{-10pt}\textbf{\Large Electrostatic Catalysis in Passive $RC$ Switched-Capacitor Networks: 28-Chord 7-Vertex Reachability Heptagons ($<2/3$), $\ell_\infty$ Signed-Parallel Barriers, and Cold- / Zero-Volt Vacuum-Catalyst Over-Rail Voltage Pumps}\vspace{-4pt}}
 \author{\textbf{Ramesh Ganesan}\\
-\small FieldLean (\texttt{v2.0.1}) --- Axiomatic Multiphysics Circuit Theory: Module~\texttt{M170} (\texttt{Pack 60})\\
+\small FieldLean (\texttt{v2.0.2}) --- Axiomatic Multiphysics Circuit Theory: Module~\texttt{M170} (\texttt{Pack 60})\\
 \footnotesize 4{{,}}810 Lines Stock \texttt{Init}-Only Lean~4.15.0 $\cdot$ 64 Zero-Axiom Theorems (12 Public + 52 Private) $\cdot$ 4/4 \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39}\vspace{-6pt}}
 \date{December 14, 2026}
 
@@ -75,14 +75,14 @@
 \maketitle
 
 \begin{abstract}\noindent
-Direct passive parallel charge sharing between two equal capacitors initialized at $(1,0)$ stalls at $(\tfrac{1}{2},\tfrac{1}{2})$ with $\tfrac{1}{4}CV^2$ Joule loss. Module~\texttt{M170} of \emph{FieldLean} (\texttt{v2.0.1}, 4{{,}}810 lines, 64 zero-axiom theorems: 12 public \texttt{\#print axioms} audits and 52 private lemmas over constructive \texttt{OrderedField F}) introduces an auxiliary catalyst capacitor $\gamma C$ pre-charged to $v_0^*$ that interacts via passive $RC$ switches and returns identically to $v_0^*$. We prove path-independent cyclic dissipation telescoping, exact 3-phase catalytic voltage-order inversion with reduced Joule loss, and universal sharpness of a 28-chord 7-vertex convex reachability heptagon confining all finite common-ground parallel schedules to $V_B \le \frac{1+2\gamma}{2+3\gamma} < \frac{2}{3}$. While signed-parallel H-bridge merges remain trapped in $[-M,M]^N$, passive series-loop redistribution unlocks both a 2-phase sub-unity Cold-Catalyst Pump ($5\,\text{V}\to 6.0000\,\text{V}$ via a restored $3\,\text{V}$ catalyst) and a 4-phase Zero-Volt Vacuum-Catalyst Pump ($5\,\text{V}\to 5.5000\,\text{V}$ via two $0\,\text{V}\to 0\,\text{V}$ catalysts). All 4/4 \texttt{100\% PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} benchmarks (\texttt{Pack 60}) pass with max error $2.33\times 10^{-6}$.
+Direct passive parallel charge sharing between two equal capacitors initialized at $(1,0)$ stalls at $(\tfrac{1}{2},\tfrac{1}{2})$ with $\tfrac{1}{4}CV^2$ Joule loss. Module~\texttt{M170} of \emph{FieldLean} (\texttt{v2.0.2}, 4{{,}}810 lines, 64 zero-axiom theorems: 12 public \texttt{\#print axioms} audits and 52 private lemmas over constructive \texttt{OrderedField F}) introduces an auxiliary catalyst capacitor $\gamma C$ pre-charged to $v_0^*$ that interacts via passive $RC$ switches and returns identically to $v_0^*$. We prove path-independent cyclic dissipation telescoping, exact 3-phase catalytic voltage-order inversion with reduced Joule loss, and universal sharpness of a 28-chord 7-vertex convex reachability heptagon confining all finite common-ground parallel schedules to $V_B \le \frac{1+2\gamma}{2+3\gamma} < \frac{2}{3}$. While signed-parallel H-bridge merges remain trapped in $[-M,M]^N$, passive series-loop redistribution unlocks both a 2-phase sub-unity Cold-Catalyst Pump ($5\,\text{V}\to 6.0000\,\text{V}$ via a restored $3\,\text{V}$ catalyst) and a 4-phase Zero-Volt Vacuum-Catalyst Pump ($5\,\text{V}\to 5.5000\,\text{V}$ via two $0\,\text{V}\to 0\,\text{V}$ catalysts). All 4/4 \texttt{100\% PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} benchmarks (\texttt{Pack 60}) pass with max error $2.33\times 10^{-6}$.
 \end{abstract}
 
 \section{Introduction and Constructive Discipline}
 \label{sec:intro}
 In quantum thermodynamics, catalytic states enable state transitions forbidden under direct thermal operations while returning unchanged. Whereas standard switched-capacitor loss bounds invoke Tellegen's network power theorem~\cite{Tellegen1952} top-down, Module~\texttt{M170} establishes the exact classical electrostatic counterpart bottom-up in passive switched-capacitor circuits: an auxiliary capacitor returned to its exact initial voltage unlocks forbidden voltage-order inversions, reduces total Joule dissipation, and—when combined with 3-branch series KVL loops—pumps primary voltages strictly above the initial supply rail using only sub-unity or even $0\,\text{V}$ uncharged catalysts.
 
-Module~\texttt{M170} adheres to two strict engineering and foundational invariants across the unified \texttt{FieldLean v2.0.1} repository (113 canonical \texttt{.lean} files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems verified at \texttt{trustLevel := 0}, 465/465 passing \texttt{ngspice-39} netlists across 85 packs):
+Module~\texttt{M170} adheres to two strict engineering and foundational invariants across the unified \texttt{FieldLean v2.0.2} repository (113 canonical \texttt{.lean} files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems verified at \texttt{trustLevel := 0}, 465/465 passing \texttt{ngspice-39} netlists across 85 packs):
 \begin{enumerate}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
   \item \textbf{Zero-Axiom Constructivism over \texttt{OrderedField F}:} Every public theorem compiles in stock Lean~4.15.0~\cite{deMoura2021} importing exclusively \texttt{Init} (zero \texttt{Mathlib}, zero \texttt{propext}, zero \texttt{Quot.sound}, zero \texttt{Classical.choice}, zero \texttt{sorryAx}, and zero warnings under \texttt{-DwarningAsError=true}). All physical laws emerge bottom-up from branch constitutive equations and Kirchhoff/Faraday coboundaries without postulating conservation laws or No-Go decrees.
   \item \textbf{100\% \texttt{PHYSICAL\_\allowbreak{}COTS} Benchtop Realizability:} All four verification netlists in \texttt{Pack 60} pass automated primitive-card scrutiny in \texttt{ngspice-39}~\cite{Ngspice2023} with zero \texttt{B/E/G/H/F/S/W} behavioral controlled sources outside \texttt{.control} blocks.
@@ -173,7 +173,7 @@ Table~\ref{tab:thm_ledger} enumerates all 12 public theorems exported by section
 
 \section{100\% \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} Verification (\texttt{Pack 60})}
 \label{sec:spice}
-Every algebraic identity, threshold, and witness theorem in Module~\texttt{M170} is cross-checked against four standalone Tier-1 Direct COTS Benchtop netlists in \texttt{ngspice-39} (\texttt{Pack 60}). Table~\ref{tab:spice_bench} summarizes the exact theoretical predictions, simulated COTS measurements, relative errors/drifts, and pass statuses recorded in the \texttt{FieldLean v2.0.1} SPICE verification ledger (\texttt{verification/\allowbreak{}spice/\allowbreak{}reports/\allowbreak{}circuits\_\allowbreak{}chiral\_\allowbreak{}fluctuation\_\allowbreak{}cots\_\allowbreak{}spice\_\allowbreak{}report.md}).
+Every algebraic identity, threshold, and witness theorem in Module~\texttt{M170} is cross-checked against four standalone Tier-1 Direct COTS Benchtop netlists in \texttt{ngspice-39} (\texttt{Pack 60}). Table~\ref{tab:spice_bench} summarizes the exact theoretical predictions, simulated COTS measurements, relative errors/drifts, and pass statuses recorded in the \texttt{FieldLean v2.0.2} SPICE verification ledger (\texttt{verification/\allowbreak{}spice/\allowbreak{}reports/\allowbreak{}circuits\_\allowbreak{}chiral\_\allowbreak{}fluctuation\_\allowbreak{}cots\_\allowbreak{}spice\_\allowbreak{}report.md}).
 
 \begin{table*}[!htbp]
 \centering
@@ -196,9 +196,9 @@ Every algebraic identity, threshold, and witness theorem in Module~\texttt{M170}
 \end{tabularx}
 \end{table*}
 
-\section{Discussion and Unified \texttt{FieldLean v2.0.1} Integration}
+\section{Discussion and Unified \texttt{FieldLean v2.0.2} Integration}
 \label{sec:discussion}
-Module~\texttt{M170} demonstrates that frontier non-textbook circuit phenomena can be established simultaneously at the highest level of mathematical rigor---zero-axiom constructive proofs over an arbitrary \texttt{OrderedField F}---and at the benchtop hardware level using exclusively discrete, off-the-shelf components. Within the unified \texttt{FieldLean v2.0.1} repository (\texttt{FieldLean/All.lean}: 113 canonical files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems, 465/465 passing \texttt{ngspice-39} netlists across 85 packs), \texttt{M170} integrates seamlessly with the shared field-algebra, graph-cochain, and thermodynamic helper layers without introducing any external library dependencies or classical axioms.
+Module~\texttt{M170} demonstrates that frontier non-textbook circuit phenomena can be established simultaneously at the highest level of mathematical rigor---zero-axiom constructive proofs over an arbitrary \texttt{OrderedField F}---and at the benchtop hardware level using exclusively discrete, off-the-shelf components. Within the unified \texttt{FieldLean v2.0.2} repository (\texttt{FieldLean/All.lean}: 113 canonical files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems, 465/465 passing \texttt{ngspice-39} netlists across 85 packs), \texttt{M170} integrates seamlessly with the shared field-algebra, graph-cochain, and thermodynamic helper layers without introducing any external library dependencies or classical axioms.
 
 \begin{thebibliography}{99}\footnotesize\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
 \bibitem{Tellegen1952} B.~D.~H. Tellegen, ``A general network theorem, with applications,'' \emph{Philips Res.\ Rep.}, vol.~7, pp.~259--269, 1952.
@@ -207,5 +207,5 @@ Module~\texttt{M170} demonstrates that frontier non-textbook circuit phenomena c
 \end{thebibliography}
 
 
-\vspace{4pt}\noindent{\footnotesize\textit{Canonical FieldLean (\texttt{v2.0.1}) Repository \& Permanent Archive:} \texttt{https://github.com/ai-personas/field-lean} $\cdot$ Zenodo Concept DOI: \texttt{10.5281/zenodo.25278540} (archived DOI: \texttt{10.5281/zenodo.25673432}).}\par
+\vspace{4pt}\noindent{\footnotesize\textit{Canonical FieldLean (\texttt{v2.0.2}) Repository \& Permanent Archive:} \texttt{https://github.com/ai-personas/field-lean} $\cdot$ Zenodo Concept DOI: \texttt{10.5281/zenodo.25278540} (archived DOI: \texttt{10.5281/zenodo.25673432}).}\par
 \end{document}
