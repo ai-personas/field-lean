@@ -93,8 +93,8 @@ jobs:
               "partial def": r"\bpartial\s+def\b",
               "stray #print axioms in library": r"^\s*#print\s+axioms\b",
           }
-          allow_partial = {"FieldLean/Audit/DiscoveryCli.lean"}
-          allow_print_axioms = {"FieldLean/Audit/AxiomAudit.lean"}
+          allow_partial = {"FieldLean/Audit/DiscoveryCli.lean", "FieldLean/Automation/URingAuto.lean"}
+          allow_print_axioms = {"FieldLean/Audit/AxiomAudit.lean", "FieldLean/Automation/URingAutoTests.lean"}
           bad = []
           lean_files = sorted(lean_dir.rglob("*.lean"))
           assert lean_files, "No .lean files found under FieldLean/"

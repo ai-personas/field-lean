@@ -6,7 +6,7 @@
 
 | Version | Status | Verification Scope |
 | :--- | :--- | :--- |
-| **`v2.0.x`** | Actively maintained | 113 Lean 4.15.0 canonical files / 192 modules (12,884 theorems: 8,417 public + 4,467 private), 85 SPICE packs (465/465), 30 `pytest` suites (533/533), 12 HTML5 browser labs |
+| **`v2.0.x`** | Actively maintained | 113 Lean 4.15.0 canonical DAG files + 2 `FieldLeanAutomation` files / 192 modules (12,928 theorems: 8,452 public + 4,476 private, `Lean4Lean` verified), 85 SPICE packs (465/465), 30 `pytest` suites (533/533), 12 HTML5 browser labs |
 | `v1.76.x` – `v1.94.x` | Security / soundness backports only | Replaced by `v2.0.0` |
 | `< v1.76.0` | Unsupported | Archived historical releases |
 

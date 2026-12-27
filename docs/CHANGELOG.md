@@ -4,6 +4,15 @@ All notable changes to **Axiomatic Multiphysics Circuit Theory** are documented 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.5] - 2026-12-27
+
+### Fixed
+- **CI Static Guard Alignment (`.github/workflows/verify-lean.yml`)**:
+  - Updated the inline `allow_partial` / `allow_print_axioms` allowlists in `.github/workflows/verify-lean.yml` to include `FieldLean/Automation/URingAuto.lean` and `FieldLean/Automation/URingAutoTests.lean`, matching `verification/scripts/verify_bottom_up_zero_postulation.py` so `Verify Lean 4.15.0` CI passes cleanly on `main`.
+- **Exact Manuscript Line Citation & Secondary Documentation Synchronization**:
+  - Updated `URingAuto.lean:71--582` → `URingAuto.lean:83--582` (exact start of `reifyRingExpr`) in Paper #1 so `81/81` explicit `File.lean:line` citations hit their exact target declarations.
+  - Synchronized [`FieldLean/README.md`](../FieldLean/README.md), [`CITATION.cff`](../CITATION.cff) abstract, and [`.github/SECURITY.md`](../.github/SECURITY.md) with the live `115`-file (`113` DAG + `2` `FieldLeanAutomation`), `11`-library, `31,513`-constant, `388/388` `OfNat`, `401 + 8` `#print axioms`, `261/261` law-structure, `Lean4Lean`-verified metrics.
+
 ## [2.0.4] - 2026-12-27
 
 ### Added
