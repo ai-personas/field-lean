@@ -69,8 +69,8 @@ PROHIBITED_PATTERNS = {
     "stray #print axioms in library": r"^\s*#print\s+axioms\b",
 }
 
-ALLOW_PARTIAL = {"FieldLean/Audit/DiscoveryCli.lean", "FieldLean/Tactics/URingAuto.lean"}
-ALLOW_PRINT_AXIOMS = {"FieldLean/Audit/AxiomAudit.lean", "FieldLean/Tactics/URingAutoTests.lean"}
+ALLOW_PARTIAL = {"FieldLean/Audit/DiscoveryCli.lean", "FieldLean/Automation/URingAuto.lean"}
+ALLOW_PRINT_AXIOMS = {"FieldLean/Audit/AxiomAudit.lean", "FieldLean/Automation/URingAutoTests.lean"}
 
 SUSPICIOUS_BINDER_RE = re.compile(
     r"[\(\{]\s*(h_?(?:laws?|boltzmann|brillouin|josephson|shockley|trig|"

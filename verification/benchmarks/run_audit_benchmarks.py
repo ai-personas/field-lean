@@ -490,13 +490,13 @@ def run_suite_lean_std() -> bool:
 
 
 # ============================================================================
-# Suite D: Head-to-Head Ring Tactic Profiler (`u_ring` vs `u_ring_auto`)
+# Suite D: Head-to-Head Ring Automation Profiler (`u_ring` vs `u_ring_auto` & `u_ring_rw`)
 # ============================================================================
 PROFILER_HEADER = """import FieldLean.Core.Normalizers
-import FieldLean.Tactics.URingAuto
+import FieldLean.Automation.URingAuto
 
 open FieldLean.Core
-universe u
+universe u v
 set_option profiler true
 set_option profiler.threshold 1
 """
@@ -562,11 +562,46 @@ theorem prof_u_ring_auto_right {S : SetoidCarrier.{u}}
 #print axioms prof_u_ring_auto_right
 """,
     ),
+    (
+        "u_ring_rw_am_gm",
+        PROFILER_HEADER
+        + """
+theorem prof_u_ring_rw_am_gm {S : SetoidCarrier.{u}}
+    (F : USetoidOrderedField.{u, v} S) (a b : S.Carrier) :
+    F.le F.zero
+      (F.sub (F.mul (F.add a b) (F.add a b))
+             (F.mul (unatCast F.toUSetoidSemiring 4) (F.mul a b))) := by
+  u_ring_rw [F.sub (F.mul (F.add a b) (F.add a b))
+                   (F.mul (unatCast F.toUSetoidSemiring 4) (F.mul a b)) =>
+             F.mul (F.sub a b) (F.sub a b)]
+  exact uOrderedField_sq_nonneg F (F.sub a b)
+
+#print axioms prof_u_ring_rw_am_gm
+""",
+    ),
+    (
+        "u_ring_rw_type_lt",
+        PROFILER_HEADER
+        + """
+def prof_u_ring_rw_type_lt {S : SetoidCarrier.{u}}
+    (F : USetoidOrderedField.{u, v} S) (a b : S.Carrier)
+    (hab : PSum (F.apartZero a) (F.apartZero b)) :
+    F.lt F.zero
+      (F.sub (F.mul (F.add a b) (F.add a b))
+             (F.mul (unatCast F.toUSetoidSemiring 2) (F.mul a b))) := by
+  u_ring_rw [F.sub (F.mul (F.add a b) (F.add a b))
+                   (F.mul (unatCast F.toUSetoidSemiring 2) (F.mul a b)) =>
+             F.add (F.mul a a) (F.mul b b)]
+  exact uOrderedField_sum_sq_pos F hab
+
+#print axioms prof_u_ring_rw_type_lt
+""",
+    ),
 ]
 
 
 def run_suite_ring_profiler(tmp: pathlib.Path) -> bool:
-    print("=== [Suite D] Head-to-Head Ring Tactic Profiler (`u_ring` vs `u_ring_auto`) ===")
+    print("=== [Suite D] Head-to-Head Ring Automation Profiler (`u_ring` vs `u_ring_auto` & `u_ring_rw`) ===")
     all_ok = True
     for label, code in PROFILER_CASES:
         src = tmp / f"Prof_{label}.lean"
@@ -584,7 +619,7 @@ def run_suite_ring_profiler(tmp: pathlib.Path) -> bool:
             f"kernel_tc={m_tc.group(1) if m_tc else 'n/a':>8s}, "
             f"zero_axioms={zero_ax}"
         )
-    print(f"  => Suite D Summary: {'PASS' if all_ok else 'FAIL'} (all 3 profiled Gauss cubic proofs depend on 0 axioms).\n")
+    print(f"  => Suite D Summary: {'PASS' if all_ok else 'FAIL'} (all 5 profiled u_ring / u_ring_auto / u_ring_rw proofs depend on 0 axioms).\n")
     return all_ok
 
 

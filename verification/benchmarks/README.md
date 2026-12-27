@@ -35,7 +35,18 @@ up automatically (maintaining zero binary artifacts in Git).
    genuine upstream Lean 4.15.0 defects (`Std.Sat.AIG.denote_mkGate_cached` unused hypothesis
    and `Std.HashMap.getKey_insert` copy-paste duplicate of `Std.HashMap.getElem_insert`), and
    `0` false positives across the remaining 12 theorem/definition hygiene gates.
-4. **Suite D — Head-to-Head Ring Tactic Profiler (`--suite ring_profiler`)**:
-   Profiles `FieldLean.Core`'s `Init`-only HOAS DSL macro (`u_ring`) against `FieldLean.Tactics`'s
-   `MetaM` automatic goal-reifying tactic (`u_ring_auto`) on identical Gauss 3-variable cubic
-   factorization goals (both left- and right-associated) and verifies `0` axioms via `#print axioms`.
+4. **Suite D — Head-to-Head Ring Automation Profiler (`--suite ring_profiler`)**:
+   Profiles `FieldLean.Core`'s `Init`-only HOAS DSL macro (`u_ring`) against `FieldLean.Automation`'s
+   `MetaM` goal-reifying automation (`u_ring_auto`) and deep Setoid subterm rewriter (`u_ring_rw`,
+   both `Prop`-valued `USetoidOrderedField.le` AM–GM and `Type v`-valued `USetoidOrderedField.lt`
+   strict positivity witnesses), verifying strictly `0` axioms via `#print axioms`.
+
+## Independent External-Kernel Verification (`Lean4Lean`)
+
+To verify the compiled `.olean` environments independently of Lean 4's C++ kernel using Mario
+Carneiro's Lean-in-Lean typechecker (`digama0/lean4lean` @ `9787817` built on stock Lean 4.15.0):
+
+```bash
+bash verification/scripts/verify_lean4lean.sh            # Core (all 10 modules) + AutomationTests
+bash verification/scripts/verify_lean4lean.sh --bridge   # Also verify UniversalCoreBridge
+```

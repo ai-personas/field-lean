@@ -4,6 +4,19 @@ All notable changes to **Axiomatic Multiphysics Circuit Theory** are documented 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.4] - 2026-12-27
+
+### Added
+- **Independent External-Kernel Verification via `Lean4Lean` (`verification/scripts/verify_lean4lean.sh`)**:
+  - Verified the compiled `.olean` environments independently of Lean 4's C++ kernel using Mario Carneiro's verified Lean-in-Lean typechecker (`digama0/lean4lean` @ `9787817` built on stock Lean 4.15.0): `FieldLean.Core.DiracSheafTheory` (all `10` `FieldLeanCore` modules, `4,347` raw constants: `109.54 s`, `0` errors), `FieldLean.Automation.URingAutoTests` (`8/8` proofs & `Type v` witnesses: `1.40 s`, `0` errors), `FieldLean.Synthesis.UniversalCoreBridge` (`44,057` raw constants: `223.19 s`, `0` errors), and the **entire 113-file `FieldLean.All` DAG** (`97,793` raw constants: `470.66 s`, `0` errors).
+- **Deep Zero-Axiom Setoid Subterm Rewriting (`u_ring_rw`) & Compound-Goal `u_ring_auto` (`FieldLean/Automation/URingAuto.lean`, `URingAutoTests.lean`)**:
+  - Upgraded `u_ring_auto` to split `And` conjunctions, peel outer `SetoidMap.toFun` congruences (`f.congr`), and automatically project `USetoidCommRing` from `USetoidLocalRing`/`UHeytingField`/`USetoidOrderedField`/`UCauchyCompleteField`.
+  - Added `u_ring_rw [lhs => rhs]` performing deep zero-axiom Setoid subterm rewriting inside compound `Prop` (`ExtPred.holds`, `USetoidOrderedField.le`, `S.equiv`, `∧`, `∨`, `¬`, `→`, `↔`) and `Type v` (`USetoidOrderedField.lt`, `UHeytingField.apartZero`, `USetoidLocalRing.IsUnitW`) goals through nested `SetoidMap.toFun` and ring operations — proving constructive AM–GM $0 \le (a+b)^2 - 4ab$ (`33.7 ms` tactic / `21.8 ms` kernel TC) and `Type v`-valued strict positivity $0 < (a+b)^2 - 2ab$ (`33.7 ms` / `21.7 ms`) with strictly `0` axioms (`8/8` `#print axioms` checks PASS).
+
+### Changed
+- **Renamed Companion Automation Library (`FieldLean/Tactics/` → `FieldLean/Automation/`, `FieldLeanTactics` → `FieldLeanAutomation`)**:
+  - Aligned directory, namespace (`FieldLean.Automation`), Lake library, benchmark harness (`Suite D`), static audit allowlists, `docs/THEOREM_INDEX.md` (`8,445` canonical DAG + `7` automation = `8,452` public theorems across `115` files / `586,222` lines), and Paper #1 (also disabling `--` monospace ligatures in LaTeX so CLI flags render as exact `--`).
+
 ## [2.0.3] - 2026-12-27
 
 ### Added

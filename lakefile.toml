@@ -1,5 +1,5 @@
 name = "field_lean"
-version = "2.0.3"
+version = "2.0.4"
 srcDir = "."
 defaultTargets = [
   "FieldLeanCore",
@@ -13,7 +13,7 @@ defaultTargets = [
   "FieldLeanSynthesis",
   "FieldLeanWeilJets",
   "FieldLean",
-  "FieldLeanTactics",
+  "FieldLeanAutomation",
   "field_lean_discovery"
 ]
 
@@ -189,10 +189,10 @@ roots = [
 ]
 
 [[lean_lib]]
-name = "FieldLeanTactics"
+name = "FieldLeanAutomation"
 roots = [
-  "FieldLean.Tactics.URingAuto",
-  "FieldLean.Tactics.URingAutoTests"
+  "FieldLean.Automation.URingAuto",
+  "FieldLean.Automation.URingAutoTests"
 ]
 
 [[lean_exe]]
