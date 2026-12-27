@@ -1,5 +1,5 @@
 * B187_02: [[A,B],[B,A]] Common-Centroid Thermal Gradient Bridge & 6.4 mm HV Creepage Trench (100% PHYSICAL_COTS)
-* FieldLean v2.0.3 Module 187 (Pack 80) - Part B, Theorems T187.9-T187.10
+* FieldLean v2.0.4 Module 187 (Pack 80) - Part B, Theorems T187.9-T187.10
 * Zero behavioral cards (0 B/E/G/H/F/S/W/X); pure physical V, R, C elements.
 *
 * Bench 1: 2D Linear Power-MOSFET Hotspot PCB Thermal Field T(x, y) = 25 + 1.5*x + 0.8*y [degC]
