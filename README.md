@@ -54,5 +54,5 @@ All `113` canonical `Init`-only formal modules live under [`FieldLean/`](FieldLe
 ## Authorship, Citation & License
 
 - **Author:** Ramesh Ganesan, with proof-engineering, code, and drafting assistance from **Google Gemini**.
-- **Citation & Archives:** See [`CITATION.cff`](CITATION.cff) · Zenodo DOI [`10.5281/zenodo.25687008`](https://doi.org/10.5281/zenodo.25687008) (latest: [`10.5281/zenodo.25278540`](https://doi.org/10.5281/zenodo.25278540)) · Software Heritage [`swh:1:snp:deaeb34d5dd9af9c053b9287e2d2a5d873eb57be`](https://archive.softwareheritage.org/browse/origin/directory/?origin_url=https://github.com/ai-personas/field-lean).
+- **Citation & Archives:** See [`CITATION.cff`](CITATION.cff) · Zenodo DOI [`10.5281/zenodo.25690100`](https://doi.org/10.5281/zenodo.25690100) (latest: [`10.5281/zenodo.25278540`](https://doi.org/10.5281/zenodo.25278540)) · Software Heritage [`swh:1:snp:68c7063a6cfde7f75bdb7e1708c8e3b56a9791d9`](https://archive.softwareheritage.org/browse/origin/directory/?origin_url=https://github.com/ai-personas/field-lean).
 - **License & Governance:** [Apache-2.0](LICENSE) · [Contributing](.github/CONTRIBUTING.md) · [Security](.github/SECURITY.md) · [Code of Conduct](.github/CODE_OF_CONDUCT.md).
