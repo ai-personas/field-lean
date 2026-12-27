@@ -2,7 +2,7 @@
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Hardware/PcbTileGuardBandDrc.lean`](../../../FieldLean/Hardware/PcbTileGuardBandDrc.lean)
 - **Verified Metrics:** `16,119` lines · `64` public theorems · `145` private theorems · `332` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
-- **Companion Artifacts:** [Python Compiler](../../../verification/simulator/pcb_tile_gerber_foundry_compiler.py) · [Pytest Oracle](../../../verification/simulator/checks/check_pcb_tile_gerber_foundry_compiler.py) · [SPICE Pack 80](../../../verification/spice/netlists/pack_80_pcb_tile_gerber_foundry)
+- **Companion Artifacts:** [Conference Manuscript](../../../papers/latex/hardware_monoidal_cots_stock_and_zero_drc_pcb_gerber_compiler.tex) · [Python Compiler](../../../verification/simulator/pcb_tile_gerber_foundry_compiler.py) · [Pytest Oracle](../../../verification/simulator/checks/check_pcb_tile_gerber_foundry_compiler.py) · [SPICE Pack 80](../../../verification/spice/netlists/pack_80_pcb_tile_gerber_foundry)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
 ## Module Overview

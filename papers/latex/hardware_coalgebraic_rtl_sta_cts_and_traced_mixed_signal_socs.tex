@@ -1,0 +1,793 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.72in,top=0.82in,bottom=0.82in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,tabularx,array,multirow}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[raggedright]{titlesec}
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black,
+  pdftitle={Coalgebraic Synchronous RTL Synthesis, Verified Static Timing and Elmore Clock-Tree Closure, and Traced Mixed-Signal SoC Compilation in Zero-Axiom Lean 4.15.0},
+  pdfauthor={Ramesh Ganesan}
+}
+
+\definecolor{accent}{RGB}{18,64,118}
+\definecolor{subaccent}{RGB}{32,110,82}
+\definecolor{viacolor}{RGB}{180,90,20}
+\definecolor{codebg}{RGB}{246,248,251}
+\definecolor{codeframe}{RGB}{204,214,226}
+\definecolor{kwcolor}{RGB}{18,64,118}
+\definecolor{cmtcolor}{RGB}{85,105,120}
+
+\lstdefinelanguage{Lean4}{
+  morekeywords={structure,inductive,mutual,end,abbrev,def,theorem,lemma,where,by,intro,have,exact,let,in,fun,match,with,if,then,else,forall,Prop,Type,Nat,Int,Fin,Bool,List,Option,String,UInt8,deriving},
+  sensitive=true, morecomment=[l]{--}, morecomment=[s]{/-}{-/}, morestring=[b]"
+}
+\lstset{
+  language=Lean4,
+  basicstyle=\ttfamily\scriptsize\upshape,
+  keywordstyle=\color{kwcolor}\fontseries{b}\selectfont,
+  commentstyle=\color{cmtcolor}\itshape,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  framesep=4pt,
+  aboveskip=4pt,
+  belowskip=4pt,
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  literate=
+    {_}{{\textunderscore\allowbreak}}1
+    {→}{{$\to$}}1
+    {←}{{$\leftarrow$}}1
+    {∀}{{$\forall$}}1
+    {∃}{{$\exists$}}1
+    {≤}{{$\le$}}1
+    {≥}{{$\ge$}}1
+    {≠}{{$\ne$}}1
+    {∧}{{$\land$}}1
+    {∨}{{$\lor$}}1
+    {↔}{{$\leftrightarrow$}}1
+    {∈}{{$\in$}}1
+    {×}{{$\times$}}1
+    {⟨}{{$\langle$}}1
+    {⟩}{{$\rangle$}}1
+    {·}{{$\cdot$}}1
+    {α}{{$\alpha$}}1
+    {β}{{$\beta$}}1
+    {ω}{{$\omega$}}1
+    {φ}{{$\varphi$}}1
+    {τ}{{$\tau$}}1
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\itshape FieldLean (\texttt{v2.0.1}): Coalgebraic RTL, STA/CTS \& Mixed-Signal SoCs}
+\fancyhead[R]{\footnotesize\itshape Journal Manuscript (Preprint)}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\ub}{\_\allowbreak}
+\newcommand{\slsh}{/\allowbreak}
+\newcommand{\dt}{.\allowbreak}
+\newcommand{\lid}[1]{\texttt{\footnotesize #1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlist[itemize]{leftmargin=1.25em,itemsep=2pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=1.35em,itemsep=2pt,topsep=3pt}
+\setlength{\columnsep}{0.24in}
+\emergencystretch=2.2em
+
+\title{\vspace{-1.1em}\textbf{\Large Coalgebraic Synchronous RTL Synthesis, Verified Static Timing and Elmore Clock-Tree Closure, and Traced Mixed-Signal SoC Compilation in Zero-Axiom Lean 4.15.0}\\[0.25em]
+\large Guarded-Delay Stream Coalgebras, Typed FIRRTL/Verilog-2005 Bijection, Liberty NLDM/OCV DAG STA, Penfield--Rubinstein DME Zero-Skew CTS, and Dual-Foundry \texttt{FreeTracedSMC} Lowering Across 15 Formal SoC
+Specifications}
+
+\author{\textbf{Ramesh Ganesan}\\
+\footnotesize Independent Researcher $\cdot$ \textsc{FieldLean} Formalization Project (\texttt{v2.0.1})\\
+\footnotesize \url{https://github.com/ai-personas/field-lean} $\cdot$ Stock \texttt{Init}-Only Lean 4.15.0 (\texttt{trustLevel := 0}, \texttt{0} Axioms)}
+\date{\footnotesize December 26, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Formal hardware verification frameworks such as Kami, K\^oika, Silver Oak/Cava, Vericert, and Bedrock2 certify register-transfer-level (RTL) semantics down to emitted Verilog, while silicon signoff relies on unverified C++
+engines (e.g., CIRCT, OpenSTA, TritonCTS, and custom P-cell generators) for FIRRTL-to-Verilog lowering, Static Timing Analysis (STA), Clock-Tree Synthesis (CTS), parasitic back-annotation, and mixed-signal System-on-Chip
+(SoC) integration. We close this gap inside \textsc{FieldLean} (\texttt{v2.0.1}), formalizing a zero-axiom, Mathlib-free coalgebraic RTL, physical-timing signoff, and universal traced-monoidal mixed-signal compiler stack
+strictly in stock \texttt{Init}-only Lean 4.15.0 ($56{,}409$ lines across $21$ canonical files; $423$ public and $598$ private deduplicated theorems totaling $1{,}021$ theorems, $1{,}653$ definitions/structures, $0$ axioms,
+$0$ \texttt{simp}, $0$ \texttt{funext}).
+
+First, in \lid{Synchronous\allowbreak{}StreamCoalgebra\dt{}lean}, we build a Setoid-enriched synchronous stream symmetric monoidal category (\lid{m189a\ub{}SyncTracedSmcECat}) with register-guarded feedback (\lid{traceReg}),
+prove cycle-accurate Mealy/Moore coalgebra bisimulation, establish an exact syntactic and multi-cycle semantic bijection between typed FIRRTL and zero-latch/zero-race IEEE 1364-2005 Verilog ASTs, verify a computable
+combinational-loop-freedom rank dichotomy and Leiserson--Saxe retiming invariance, and certify log-depth Kogge--Stone/Brent--Kung prefix adders, $Q(I,F)$ Booth--Wallace MACs, transposed FIR / Hogenauer CIC filters, and
+unrolled CORDIC rotators. Second, we formalize physical timing and CTS closure: Liberty $2\times 2$ NLDM bilinear monotonicity, Sutherland--Sproull logical effort, linear-time DAG STA arrival/required/slack duality with
+constructive critical-path extraction, multi-corner PVT/OCV envelopes with surgical hold-buffer insertion, arbitrary-branching IEEE 1481 SPEF RC-tree (\lid{m189g\ub{}RcTree}) admittance moments and
+Penfield--Rubinstein--Elmore bounds, balanced H-tree and Deferred-Merge-Embedding (DME) wire-snaking zero-skew CTS, glitch-free negative-latch integrated clock gating (ICG), Gray-code CDC safety, and IEEE 1497 SDF post-PEX
+gate upsizing. Third, in \lid{TracedMonoidal\allowbreak{}RtlRouter\dt{}lean}, \lid{FoundryRtl\allowbreak{}Synthesis\dt{}lean}, and $18$ specification files (\lid{Hardware\slsh{}Specs\slsh{}*.lean}), we formalize an open
+Joyal--Street--Verity traced monoidal hardware IR (\lid{m188a\ub{}HwIrExpr}) factoring functorially into PCB RS-274X Gerber and SkyWater SKY130A CMOS GDSII targets across Tow--Thomas/KHN biquad, leapfrog, MIMO state-space,
+Martin--Sedra switched-capacitor, and $G_m\text{-}C$ filters, $B$-bit SAR and $\Delta\Sigma$ converters, palindromic \texttt{A-B-B-A} oxide-gradient cancellation, gain-boosted OTAs, Brokaw/Kuijk bandgaps, and $15$ SoC
+specifications, empirically cross-checked against companion Python GDSII/Gerber emitters and $20/20$ \texttt{ngspice-39} netlists.
+\end{abstract}
+
+\vspace{4pt}\noindent\textbf{Keywords:} Coalgebraic RTL Synthesis; FIRRTL--Verilog Verification; Static Timing Analysis; Elmore Clock-Tree Synthesis; Traced Monoidal Categories; Mixed-Signal SoC Compilation; Lean~4.
+
+% =============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Mixed-signal System-on-Chip (SoC) design traverses an intricate sequence of abstractions: composable register-transfer-level (RTL) datapaths are lowered through intermediate representations such as
+FIRRTL~\cite{Izraelevitz2017} and CIRCT~\cite{CIRCT2021} into synthesizable IEEE 1364-2005 Verilog, retimed across register cuts~\cite{LeisersonSaxe1991}, timed across Process-Voltage-Temperature (PVT) and On-Chip Variation
+(OCV) corners via Directed Acyclic Graph (DAG) Static Timing Analysis (STA), clocked by Elmore-balanced H-trees or Deferred-Merge-Embedding (DME) wire-snaking networks~\cite{Elmore1948,RubinsteinPenfieldHorowitz1983,Chao1992}
+with glitch-free Integrated Clock-Gating (ICG) cells, and integrated alongside analog front-ends (AFEs), data converters, and power stages in CMOS GDSII~\cite{Calma1987} or printed-circuit-board (PCB) RS-274X Gerber formats.
+
+Interactive theorem-proving hardware frameworks---notably Kami~\cite{Choi2017}, K\^oika~\cite{Bourgeat2020}, Silver Oak/Cava~\cite{Blaxill2023}, Vericert~\cite{Herklotz2021}, Silver~\cite{Loow2019}, and
+Bedrock2~\cite{Erbsen2021}---have achieved major milestones in certifying pipelined processors, cryptographic accelerators, and C-to-Verilog high-level synthesis. Nevertheless, three signoff gaps remain outside existing proof
+kernels:
+\begin{enumerate}
+  \item \textbf{Coalgebraic Guarded-Feedback RTL \& FIRRTL$\leftrightarrow$Verilog Gap:} Hardware compilers manipulate feedback loops, Mealy/Moore state encodings, and FIRRTL-to-Verilog AST transformations outside a proof
+  assistant. Combinational loops, inferred transparent latches in incomplete \texttt{always} blocks, or blocking/non-blocking (\texttt{=} vs.\ \texttt{<=}) assignment races silently invalidate RTL semantics.
+  \item \textbf{Physical STA, Arbitrary-Branching SPEF RC-Trees \& CTS Gap:} Cycle-accurate RTL proofs hold in silicon \emph{only} if setup, hold, clock-skew, and clock-gating invariants close across PVT/OCV corners after
+  parasitic extraction (PEX). Open-source and commercial STA/CTS engines (e.g., OpenSTA and TritonCTS in OpenROAD~\cite{Ajayi2019}) implement Liberty Non-Linear Delay Models (NLDM), slack propagation, Penfield--Rubinstein
+  RC-tree moments, DME snaking, and hold buffering in hundreds of thousands of lines of unverified C++.
+  \item \textbf{Mixed-Signal Traced Feedback \& Dual-Foundry Lowering Gap:} Practical SoCs pair RV32I and DSP blocks with continuous-time and switched-capacitor filters, SAR and $\Delta\Sigma$ ADCs, power converters, bandgap
+  references, and interdigitated CMOS analog macros across chip-package-board boundaries. No prior zero-axiom proof kernel unifies synchronous digital stream coalgebras with Joyal--Street--Verity traced
+  monoidal~\cite{JoyalStreetVerity1996} mixed-signal lowering to both PCB Gerber and CMOS GDSII targets.
+\end{enumerate}
+
+\paragraph{Positioning Within the \textsc{FieldLean} Hardware Stack.}
+Within \textsc{FieldLean} (\texttt{v2.0.1})~\cite{FieldLean2026}, this paper complements two sibling manuscripts: (i) our physical BEOL layout and RISC-V pipeline manuscript~\cite{GanesanSky130Rv32i2026}, covering
+\lid{Sky130GdsiiCompiler\dt{}lean} (net-tagged Left-Edge routing, $140\,\mathrm{nm}$ SKY130 spacing DRC, $55\,\mathrm{nm}$ 4-sided via enclosure, tag-blind flood-fill LVS, and \texttt{List UInt8} Calma GDSII v6.0 round-trips)
+and \lid{Rv32iFiveStagePipeline\dt{}lean} (sharp $n \le 3k$ non-livelock 40-instruction RV32I 5-stage forwarded pipeline); and (ii) our discrete COTS-stock and guard-band PCB foundry compiler manuscript
+(\lid{CotsCatalogMonoidal\dt{}lean}, \lid{PcbTileGuardBandDrc\dt{}lean}). Whereas~\cite{GanesanSky130Rv32i2026} certifies 2-layer BEOL channel polygons and standalone RV32I microarchitectural liveness, the present paper
+formalizes the \emph{coalgebraic RTL synthesis, physical STA/CTS signoff, and universal traced-monoidal mixed-signal SoC compilation tower} across $21$ files.
+
+\paragraph{Contributions.}
+Built strictly in stock \texttt{Init}-only Lean 4.15.0~\cite{deMoura2021} (\texttt{-DwarningAsError=true}) and audited at \texttt{trustLevel := 0} with \emph{zero axioms} (\texttt{propext = Quot.sound = Classical.choice =
+sorryAx = 0}, \texttt{0 simp}, \texttt{0 funext}), our contributions ($56{,}409$ lines, $1{,}021$ theorems; Table~\ref{tab:module_inventory}) are:
+\begin{enumerate}
+  \item \textbf{Coalgebraic Synchronous Stream IR, FIRRTL/Verilog Bijection \& Datapaths (\S\ref{sec:rtl}):} Guarded-delay traced stream category (\lid{m189a\ub{}SyncTracedSmcECat}) with unique diagonalized feedback fixed
+  points, Mealy/Moore coalgebra bisimulation, exact FIRRTL$\leftrightarrow$zero-latch Verilog-2005 AST bijection, computable combinational-loop-freedom dichotomy, Leiserson--Saxe retiming invariance, and verified
+  Kogge--Stone, Brent--Kung, $Q(I,F)$ Booth--Wallace MAC, transposed FIR / Hogenauer CIC, and unrolled CORDIC datapaths.
+  \item \textbf{Verified DAG STA, Arbitrary-Branching SPEF RC-Trees \& Zero-Skew CTS (\S\ref{sec:sta_cts}):} Liberty $2\times 2$ NLDM monotonicity, Sutherland--Sproull logical effort, constructive DAG STA
+  arrival/required/slack duality, multi-corner PVT/OCV envelopes with surgical hold-buffer insertion, inductive \lid{m189g\ub{}RcTree} 1st/2nd admittance moments and Penfield--Rubinstein--Elmore bounds, H-tree and DME
+  wire-snaking zero-skew CTS, negative-latch \texttt{dlclkp} zero-glitch ICG, Gray-code CDC safety, SDF post-PEX upsizing, crosstalk/CMP bounds, and tropical STA homomorphisms.
+  \item \textbf{Universal \texttt{FreeTracedSMC} Mixed-Signal Lowering \& 15 SoC Specs (\S\ref{sec:mixed_signal}):} Open traced monoidal hardware AST (\lid{m188a\ub{}HwIrExpr}), dual-foundry functor factorization to PCB
+  RS-274X Gerber and SKY130A CMOS GDSII with pass-1 parasitic pre-absorption, one-shot biquad/leapfrog/MIMO/SC/$G_m\text{-}C$ filters, static CMOS and BDD/\texttt{NAND2} mapping, $B$-bit SAR and $\Delta\Sigma$ converters,
+  palindromic \texttt{A-B-B-A} oxide-gradient cancellation, cascode/gain-boosted OTAs, Brokaw/Kuijk bandgaps, latchup tap-rings, SKY130 P-cells, and $15$ formal SoC specifications ($18{,}134$ audited constants, $114{,}402$
+  dependency edges).
+  \item \textbf{Empirical Cross-Checks \& Candid Scope Analysis (\S\ref{sec:eval}--\S\ref{sec:limits}):} Alignment with companion Python GDSII/Gerber emitters, $100$ dedicated \texttt{pytest} checks, $20/20$
+  \texttt{ngspice-39} netlists (Packs 81--82), comparison with $8$ systems, and explicit physical modeling limits.
+\end{enumerate}
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}l Y r r r r@{}}
+\toprule
+\textbf{Canonical Lean 4.15.0 Module (\lid{FieldLean/})} & \textbf{Verified Coalgebraic RTL, Timing/CTS Signoff \& Traced Mixed-Signal Scope (\texttt{0} Axioms)} & \textbf{Pub} & \textbf{Priv} & \textbf{Defs} & \textbf{Lines} \\
+\midrule
+\lid{Hardware/SynchronousStreamCoalgebra.lean} & Guarded-delay stream coalgebras, FIRRTL$\leftrightarrow$Verilog-2005 bijection, retiming, prefix/MAC/FIR/CORDIC, NLDM/OCV DAG STA, \lid{m189g\ub{}RcTree} SPEF Elmore, H-tree/DME CTS, \texttt{dlclkp} ICG, SDF/CMP/DFT/EM & 77 & 298 & 580 & 20{,}507 \\
+\lid{Hardware/TracedMonoidalRtlRouter.lean} & Open \lid{FreeTracedSMC} IR, dual PCB Gerber + SKY130A GDSII functor factorization, biquad/leapfrog/MIMO/SC/$G_m\text{-}C$, SAR/$\Delta\Sigma$, \texttt{A-B-B-A} CMOS matching, OTA/bandgap/latchup, Kahn VCG + dogleg router & 75 & 187 & 482 & 18{,}912 \\
+\lid{Synthesis/FoundryRtlSynthesis.lean} & Multi-system bridge: tropical $(\min,+)$ STA semiring homomorphisms, general \lid{m177\ub{}FieldHom} slack base-change, H-tree CTS + Weil $84\times$ + GDSII/Clarke SoC coherence & 11 & 2 & 5 & 510 \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Shared IR Bases \& Formal SoC Specifications (\lid{Hardware/Specs/*.lean} --- 18 files, $18{,}134$ audited constants, $114{,}402$ dependency edges):}} \\
+\lid{Specs/\{PcbTile,TracedRtl,SyncStream\}IrBase.lean} & 3 shared IR bases: \lid{PcbTileIrBase} ($367\,\mathrm{L}$), \lid{TracedRtlIrBase} ($1{,}577\,\mathrm{L}$), \lid{SyncStreamIrBase} ($839\,\mathrm{L}$, 24 RTL/AMS primitives + per-port feedback closure) & 30 & 19 & 95 & 2{,}783 \\
+\lid{Specs/Rv32iEdgeAiBiomedicalSoc.lean} & $50\,\mathrm{MHz}$ forwarding RV32I controller + biomedical ECG AFE + SAR ADC mixed-signal SoC & 8 & 24 & 27 & 1{,}135 \\
+\lid{Specs/CordicSvpwmFocSoc.lean} & $100\,\mathrm{MHz}$ 8-stage unrolled CORDIC + Clarke--Park SVPWM 3-phase FOC motor-control SoC & 10 & 0 & 19 & 616 \\
+\lid{Specs/\{DdcSdrRadar,DigitalPidDab\}*Soc.lean} & $125\,\mathrm{MHz}$ CIC+FIR radar/SDR DDC ($314\,\mathrm{L}$) \& $80\,\mathrm{MHz}$ Kogge--Stone PID + DAB SoC ($427\,\mathrm{L}$) & 14 & 1 & 29 & 741 \\
+\lid{Specs/ComplexSpefGf5FoundrySoc.lean} & $125\,\mathrm{MHz}$ 16-sink H-tree + IEEE 1481 SPEF + $\mathrm{GF}(5)$/complex base-change foundry SoC (Spec 13) & 11 & 1 & 59 & 1{,}364 \\
+\lid{Specs/KurokawaYeeCauerBistSoc.lean} & $250\,\mathrm{MHz}$ phased-array RF / Kurokawa--Yee--Cauer + LFSR BIST foundry SoC (Spec 14) & 15 & 3 & 74 & 1{,}906 \\
+\lid{Specs/ThreeDicThueMorseCloakedSoc.lean} & 3D-IC TSV / Thue--Morse aperiodic thermal-cloaked multi-die heterogeneous SoC specification & 129 & 61 & 227 & 5{,}260 \\
+\lid{Specs/\{8 Mixed-Signal \& Power Board Specs\}} & \lid{BiomedicalEcgAiSoc}, \lid{FocMotorDriveBms}, \lid{SdrRfTransceiver}, \lid{SolarMpptDabMicrogrid}, \lid{Smps1Kw400vTo48v}, \lid{AnalogAiAccelerator1M}, \lid{EvZvsLlc3Kw2}, \lid{ZobelRfAfe} ($8$ files) & 43 & 2 & 56 & 2{,}675 \\
+\midrule
+\textbf{Subtotal: \lid{Hardware/Specs/*.lean} (\texttt{18} files)} & \textbf{3 shared IR bases + 15 formal mixed-signal, power, RF, RV32I \& 3D-IC SoC specs} & \textbf{260} & \textbf{111} & \textbf{586} & \textbf{16{,}480} \\
+\textbf{Total Verified Manuscript Scope (\texttt{21} files)} & \textbf{Audited at \texttt{trustLevel := 0} ($1{,}021$ total theorems, \texttt{0} axioms, \texttt{0 simp}, \texttt{0 funext})} & \textbf{423} & \textbf{598} & \textbf{1{,}653} & \textbf{56{,}409} \\
+\bottomrule
+\end{tabularx}
+\caption{Exact on-disk module inventory for \textsc{FieldLean}'s coalgebraic RTL, STA/CTS signoff, and traced mixed-signal SoC compiler stack (\texttt{v2.0.1}, stock \texttt{Init}-only Lean 4.15.0).}
+\label{tab:module_inventory}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  stage/.style={draw=accent!85,fill=blue!5,rounded corners=2.5pt,minimum width=2.92cm,minimum height=0.92cm,font=\scriptsize,align=center,inner sep=2pt},
+  mstage/.style={draw=subaccent!85,fill=green!6,rounded corners=2.5pt,minimum width=2.92cm,minimum height=0.92cm,font=\scriptsize,align=center,inner sep=2pt},
+  bstage/.style={draw=viacolor!90!black,fill=orange!7,rounded corners=2.5pt,minimum width=3.45cm,minimum height=0.82cm,font=\scriptsize,align=center,inner sep=2pt},
+  arr/.style={-{Stealth[length=1.9mm]},thick,accent!85},
+  marr/.style={-{Stealth[length=1.9mm]},thick,subaccent!85},
+  barr/.style={-{Stealth[length=1.9mm]},thick,viacolor!90!black}
+]
+  % Top Row
+  \node[font=\scriptsize\bfseries,anchor=west,text=accent] at (-0.10,1.90) {Layer 1 (\lid{SynchronousStreamCoalgebra.lean}): Guarded-Delay RTL Coalgebras, FIRRTL/Verilog \& STA/CTS};
+  \node[stage] (s1) at (1.36,1.16) {\textbf{\texttt{SyncTracedSMC} IR}\\\texttt{SyncHwIr} + \texttt{traceReg}\\Unique Fixed Point};
+  \node[stage,right=0.30cm of s1] (s2) {\textbf{Coalgebras \& RTL}\\Mealy/Moore Bisim.\\FIRRTL $\leftrightarrow$ Verilog};
+  \node[stage,right=0.30cm of s2] (s3) {\textbf{Retiming \& DSP}\\Leiserson--Saxe, CORDIC\\Kogge--Stone, MAC, FIR};
+  \node[stage,right=0.30cm of s3] (s4) {\textbf{DAG STA \& OCV}\\Liberty $2{\times}2$ NLDM\\Slack \& Hold Cure};
+  \node[stage,right=0.30cm of s4] (s5) {\textbf{SPEF \& Zero-Skew CTS}\\\texttt{m189g\_RcTree} Moments\\H-Tree, DME, \texttt{dlclkp}};
+  \draw[arr] (s1) -- (s2);
+  \draw[arr] (s2) -- (s3);
+  \draw[arr] (s3) -- (s4);
+  \draw[arr] (s4) -- (s5);
+
+  % Bottom Row
+  \node[font=\scriptsize\bfseries,anchor=west,text=subaccent] at (-0.10,0.24) {Layer 2 (\lid{TracedMonoidalRtlRouter.lean}): Traced Mixed-Signal SoCs};
+  \node[mstage] (m1) at (1.36,-0.58) {\textbf{\texttt{FreeTracedSMC} AST}\\\texttt{HwIrExpr} (\texttt{trace k})\\Yanking \& Superposing};
+  \node[mstage,right=0.30cm of m1] (m2) {\textbf{Analog / Data Conv.}\\Biquad, Leapfrog, SC\\$B$-Bit SAR \& $\Delta\Sigma$ ADC};
+  \node[mstage,right=0.30cm of m2] (m3) {\textbf{CMOS Physical Macros}\\\texttt{A-B-B-A} Oxide Cancel.\\OTA, Bandgap, Tap Ring};
+  \node[bstage,right=0.55cm of m3,yshift=0.28cm] (b1) {\textbf{SKY130A CMOS GDSII}\\\texttt{CmosGdsiiECat}, Sheet-$R$ Pre-Abs.};
+  \node[bstage,right=0.55cm of m3,yshift=-0.68cm] (b2) {\textbf{Multi-Layer PCB RS-274X}\\\texttt{PcbGerberECat}, Trace-$R_{\mathrm{Cu}}$ Pre-Abs.};
+
+  \draw[marr] (m1) -- (m2);
+  \draw[marr] (m2) -- (m3);
+  \draw[barr] (m3.east) -- ++(0.22,0) |- (b1.west);
+  \draw[barr] (m3.east) -- ++(0.22,0) |- (b2.west);
+  \draw[-{Stealth[length=1.9mm]},thick,dashed,accent!75] (s5.south) -- (s5.south |- b1.north);
+\end{tikzpicture}
+\caption{Architecture of \textsc{FieldLean}'s synchronous RTL, STA/CTS signoff, and dual-foundry mixed-signal compilation stack. \textbf{Top:} Guarded-delay synchronous stream coalgebras lower bijectively through FIRRTL/Verilog-2005 and close setup/hold/skew timing via DAG STA, arbitrary-branching SPEF Elmore bounds, and DME/ICG clock synthesis. \textbf{Bottom:} Open \texttt{FreeTracedSMC} graphs factor functorially into SkyWater SKY130A CMOS GDSII and multi-layer PCB RS-274X Gerber backends across $15$ formal SoC specifications.}
+\label{fig:flow}
+\end{figure*}
+
+% =============================================================================
+\section{Coalgebraic Synchronous RTL Synthesis and Verified Datapaths}
+\label{sec:rtl}
+
+Figure~\ref{fig:flow} illustrates the two-layer compilation hierarchy. In \lid{Synchronous\allowbreak{}StreamCoalgebra\dt{}lean}, synchronous digital hardware is modeled over causal discrete-time stream transformers rather
+than untyped netlists, eliminating instantaneous feedback paradoxes by construction.
+
+\subsection{Guarded-Delay Stream Monoidal IR and Causal Fixed Points}
+
+For any value carrier \texttt{Val} and bus width $n \in \mathbb{N}$, a synchronous stream is a trajectory $s : \mathbb{N} \to \mathrm{Vec}(\mathrm{Val}, n)$ (\lid{m189a\ub{}Stream}). A causal stream morphism $F : m \to n$
+(\lid{m189a\ub{}CausalStreamHom}) pairs an execution map \texttt{run} with prefix causality: if $s_1(t) = s_2(t)$ for all $0 \le t \le T$, then $F.\mathrm{run}(s_1)(T) = F.\mathrm{run}(s_2)(T)$. Over any open combinational cell signature \lid{m189a\ub{}OpenCombSig Val}, the inductive IR \lid{m189a\ub{}SyncHwIr} restricts feedback strictly to register-guarded traces (Listing~\ref{lst:synchw}).
+\begin{lstlisting}[float=t,caption={Open synchronous hardware IR with register-guarded feedback (\lid{SynchronousStreamCoalgebra.lean:457}).},label={lst:synchw}]
+inductive m189a_SyncHwIr (Val : Type u)
+    (Cell : Nat → Nat → Type u) : Nat → Nat → Type u where
+  | prim : {m n : Nat} → Cell m n → m189a_SyncHwIr Val Cell m n
+  | id : (n : Nat) → m189a_SyncHwIr Val Cell n n
+  | regDelay : {n : Nat} → m189a_Vec Val n →
+      m189a_SyncHwIr Val Cell n n
+  | seq : {a b c : Nat} → m189a_SyncHwIr Val Cell a b →
+      m189a_SyncHwIr Val Cell b c → m189a_SyncHwIr Val Cell a c
+  | par : {m1 n1 m2 n2 : Nat} →
+      m189a_SyncHwIr Val Cell m1 n1 →
+      m189a_SyncHwIr Val Cell m2 n2 →
+      m189a_SyncHwIr Val Cell (m1 + m2) (n1 + n2)
+  | braid : (m n : Nat) →
+      m189a_SyncHwIr Val Cell (m + n) (n + m)
+  | traceReg : {m n k : Nat} → m189a_Vec Val k →
+      m189a_SyncHwIr Val Cell (m + k) (n + k) →
+      m189a_SyncHwIr Val Cell m n
+\end{lstlisting}
+Because stock \texttt{Init}-only Lean 4 lacks classical domain fixed points or \texttt{Classical.choice}, we construct the feedback stream of \texttt{traceReg init body} via diagonalized finite-horizon unrolling
+$\mathrm{fbFixed}(t) := \mathrm{fbApprox}(t, t)$ (\lid{m189a\ub{}fbFixed}, line 319). Prefix causality guarantees horizon stabilization ($\mathrm{fbApprox}(K_1, t) = \mathrm{fbApprox}(K_2, t)$ for $t \le K_1, K_2$), yielding
+a constructive existence-and-uniqueness theorem:
+
+\begin{theorem}[Guarded-Delay Traced Stream E-Category and Unique Feedback Stream]
+\label{thm:sync_smc}
+For any combinational cell signature $S$ (Theorem~189.1, \lid{m189\ub{}synchronous\ub{}stream\ub{}monoidal\ub{}ir\ub{}and\ub{}guarded\ub{}delay\ub{}trace\ub{}ecategory}, line 604):
+\begin{enumerate}
+  \item \lid{m189a\ub{}SyncTracedSmcECat S} forms a Setoid-enriched symmetric monoidal category with invertible unitors and structure-preserving stream denotation functor $\mathrm{evalStream} : \mathrm{SyncTracedSMC} \to
+  \mathrm{StreamECat}(\mathrm{Val})$;
+  \item Every morphism preserves exact $n$-wire bus width and causal prefix invariance across cycles $0 \dots T$;
+  \item Every register-guarded trace $\mathrm{traceReg}(\mathrm{init}, B)$ possesses a \emph{unique} global feedback stream $\mathrm{fb} : \mathbb{N} \to \mathrm{Vec}(\mathrm{Val}, k)$ satisfying
+  \begin{equation}
+    \mathrm{fb}(0) = \mathrm{init}, \quad
+    \mathrm{fb}(t+1) = \pi_{\mathrm{right}}\!\big(B(\mathrm{ins} \oplus \mathrm{fb})(t)\big),
+  \end{equation}
+  and $\mathrm{traceReg}$ is congruent under body equivalence.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+The Setoid-enriched SMC laws and stream functoriality follow by structural induction on \lid{m189a\ub{}SyncHwIr} and extensional equality of causal stream maps, while bus-width preservation is immediate from \lid{m189a\ub{}Vec} length. For \lid{traceReg init body}, define finite-horizon iterates $\mathrm{fbApprox}(0, t) = \mathrm{init}$ and $\mathrm{fbApprox}(K+1, t+1) = \pi_{\mathrm{right}}(B(\mathrm{ins} \oplus \mathrm{fbApprox}(K))(t))$, then diagonalize via $\mathrm{fb}(t) := \mathrm{fbApprox}(t, t)$. Prefix causality of $B$ establishes stabilization $\mathrm{fbApprox}(K_1, t) = \mathrm{fbApprox}(K_2, t)$ for all $t \le K_1, K_2$, yielding $\mathrm{fb}(0) = \mathrm{init}$ and the 1-cycle shifted recurrence; uniqueness and congruence follow by strong induction on $t$ without \texttt{Classical.choice}.
+\end{proof}
+
+\subsection{Mealy/Moore Coalgebras, FIRRTL--Verilog Bijection, and Loop Freedom}
+
+To flatten nested \lid{m189a\ub{}SyncHwIr} trees into finite-state machines, \lid{m189a\ub{}lowerToMealy} aggregates register states across \lid{seq}, \lid{par}, and \lid{traceReg} into a single coalgebra $\delta : \Sigma
+\times I \to \Sigma \times O$. Theorem~189.2 (\lid{m189\ub{}mealy\ub{}moore\ub{}state\ub{}transition\ub{}coalgebra\ub{}and\ub{}cycle\ub{}accurate\ub{}bisimulation}, line 978) proves cycle-exact stream equality
+$\mathrm{evalStream}(S,\mathrm{ir})(\mathrm{ins})(t) = \mathrm{runMealy}(\mathrm{lowerToMealy}(S,\mathrm{ir}))(\mathrm{ins})(t)$ for all $t \in \mathbb{N}$, plus exact cycle-by-cycle bisimulation between 1-cycle
+output-registered Mealy cascades $\mathrm{seq}(M, \mathrm{regDelay}(y_0))$ and explicit Moore coalgebras (\lid{m189a\ub{}outputRegMealyToMoore}).
+
+Downstream, synchronous datapaths lower to typed FIRRTL modules (\lid{m189a\ub{}FirrtlModule}) and IEEE 1364-2005 Verilog ASTs (\lid{m189a\ub{}VerilogModule}). Structural RTL synthesizability
+(\lid{m189a\ub{}verilogZeroLatchZeroRace}) enforces zero latch-inferring combinational \texttt{always} blocks (pure continuous \texttt{assign} combinational logic) and strictly non-blocking (\texttt{<=}) clocked register
+assignments:
+\begin{lstlisting}[caption={Exact typed FIRRTL $\leftrightarrow$ synthesizable Verilog-2005 AST bijection and multi-cycle execution equivalence (\lid{SynchronousStreamCoalgebra.lean:1827}).},label={lst:firrtl}]
+theorem m189_typed_firrtl_and_synthesizable_verilog_ast_lowering_bijection :
+    (∀ d : m189a_SyncDatapath,
+      m189a_verilogZeroLatchZeroRace (m189a_toVerilog d)) ∧
+    (∀ fm : m189a_FirrtlModule,
+      m189a_verilogToFirrtl (m189a_firrtlToVerilog fm) = fm) ∧
+    (∀ vm : m189a_VerilogModule,
+      m189a_verilogZeroLatchZeroRace vm →
+      m189a_firrtlToVerilog (m189a_verilogToFirrtl vm) = vm) ∧
+    (∀ d : m189a_SyncDatapath,
+      m189a_firrtlToVerilog (m189a_toFirrtl d) =
+        m189a_toVerilog d ∧
+      m189a_verilogToFirrtl (m189a_toVerilog d) =
+        m189a_toFirrtl d) ∧
+    (∀ (d : m189a_SyncDatapath) (rst : Nat → Bool)
+       (ins : Nat → Nat → Nat) (t : Nat),
+      m189a_evalSyncDatapath d rst ins t =
+        m189a_evalFirrtl (m189a_toFirrtl d) rst ins t ∧
+      m189a_evalFirrtl (m189a_toFirrtl d) rst ins t =
+        m189a_evalVerilog (m189a_toVerilog d) rst ins t)
+\end{lstlisting}
+Structural induction over nested FIRRTL expression/mux/register trees (\lid{m189j\ub{}lowerFirrtlAst\ub{}eval\ub{}eq}, line 18789) lifts denotational preservation to full wrapper modules. On register-cut combinational wiring
+graphs $G = (V, E)$, Theorem~189.4 (\lid{m189\ub{}combinational\ub{}loop\ub{}freedom\ub{}topological\ub{}rank\ub{}certificate\ub{}dichotomy}, line 2047) certifies a computable mutual-exclusion dichotomy: every candidate
+ranking $r : \mathrm{Fin}\,V \to \mathbb{N}$ (or $F$) produces either a strict DAG certificate (\lid{m189a\ub{}CombDagCert}, $r(\mathrm{src}(e)) < r(\mathrm{dst}(e))$) guaranteeing irreflexive walks and unique single-pass
+gate evaluation, or an explicit violating edge (\lid{m189a\ub{}CombOrderViolationCertNat}), while any closed cycle $v \leadsto^+ v$ rejects every ranking. Theorem~189.5
+(\lid{m189\ub{}leiserson\ub{}saxe\ub{}register\ub{}retiming\ub{}stream\ub{}invariance\ub{}and\ub{}period\ub{}reduction}, line 2315) proves that valid Leiserson--Saxe lag retiming $w'(e) = w(e) + r(v) - r(u) \ge 0$ conserves
+directed cycle register weights and external I/O streams while reducing clock period.
+
+\subsection{Verified Arithmetic and DSP Datapath Generators}
+
+Theorems~189.6--189.10 certify five parametric datapath families:
+\begin{itemize}
+  \item \textbf{Kogge--Stone \& Brent--Kung Carry-Prefix Monoids} (Theorem~189.6, line 2795): Proves associativity of carry-merge $(g_{\mathrm{hi}}, p_{\mathrm{hi}}) \bullet (g_{\mathrm{lo}}, p_{\mathrm{lo}}) =
+  (g_{\mathrm{hi}} \lor (p_{\mathrm{hi}} \land g_{\mathrm{lo}}),\, p_{\mathrm{hi}} \land p_{\mathrm{lo}})$, ripple-carry equivalence, $\lceil\log_2 N\rceil$ depth for Kogge--Stone~\cite{KoggeStone1973}, and $2\lceil\log_2
+  N\rceil - 1$ depth for Brent--Kung.
+  \item \textbf{$Q(I,F)$ Saturation \& Booth--Wallace MAC} (Theorem~189.7, line 3253): Certifies clamping saturation monotonicity, Radix-4 modified Booth recoding, and $3{:}2$ carry-save Wallace reduction ($c + s = a + b +
+  d$).
+  \item \textbf{Transposed Pipelined FIR \& Hogenauer CIC Decimator} (Theorem~189.8, line 3772): Proves stream equivalence between constant-1-MAC-delay systolic transposed FIR filters and direct-form convolution, plus
+  multiplierless Hogenauer CIC~\cite{Hogenauer1981} moving-sum equivalence $(1 - z^{-RM})^N / (1 - z^{-1})^N$.
+  \item \textbf{Unrolled CORDIC Rotator \& RV32I ALU Interlocks} (Theorems~189.9--189.10, lines 4084, 4580): Proves sign-independent micro-rotation gain $x_{i+1}^2 + y_{i+1}^2 = (1 + 2^{-2i})(x_i^2 + y_i^2)$, monotonic angle
+  convergence, and pipelined RV32I ALU forwarding-hazard interlock correctness.
+\end{itemize}
+
+% =============================================================================
+\section{Verified Static Timing Analysis and Elmore Clock-Tree Closure}
+\label{sec:sta_cts}
+
+Sections~189.11--189.35 of \lid{Synchronous\allowbreak{}StreamCoalgebra\dt{}lean} mechanize physical timing signoff and clock distribution over any \lid{[OrderedField F]} without floating-point rounding.
+
+\subsection{Liberty NLDM, Logical Effort, and DAG STA Duality}
+
+For Liberty (\texttt{.lib}) $2\times 2$ Non-Linear Delay Model (NLDM) tables over input slew $s \in [s_0, s_1]$ and load $C_L \in [c_0, c_1]$, Theorem~189.11
+(\lid{m189\ub{}non\ub{}linear\ub{}delay\ub{}model\ub{}slew\ub{}load\ub{}bilinear\ub{}interpolation\ub{}and\ub{}monotonicity}, line 4925) certifies exact grid-point reproduction, four-corner convex enclosure, and bivariate
+monotonicity. Theorem~189.12 (\lid{m189\ub{}sutherland\ub{}sproull\ub{}logical\ub{}effort\ub{}equal\ub{}stage\ub{}fanout\ub{}delay\ub{}minimization}, line 5623) formalizes Sutherland--Sproull CMOS logical
+effort~\cite{SutherlandSproull1991}, proving via constructive AM--GM inequalities that equal stage effort $f_k = F^{1/N}$ minimizes $N$-stage path delay $D = N F^{1/N} + P$.
+
+On topologically ordered combinational timing DAGs $G : \text{\lid{m189c\ub{}StaTimingDag F N}}$, forward arrival-time propagation $\mathrm{AT}_{\max}$ and backward required-time propagation $\mathrm{RT}_{\max}$ satisfy exact
+linear-time duality:
+\begin{lstlisting}[caption={Linear-time DAG STA arrival/required/slack duality with constructive critical-path extraction (\lid{SynchronousStreamCoalgebra.lean:6506}).},label={lst:sta}]
+theorem m189_dag_static_timing_analysis_arrival_required_slack_duality_theorem
+    {F : Type u} [OrderedField F]
+    [DecidableRel ((· ≤ ·) : F → F → Prop)]
+    {N : Nat} (G : m189c_StaTimingDag F N) :
+    (m189c_staATMax G 0 = G.tLaunch + G.tClkToQMax ∧
+     m189c_staRTMax G N =
+       G.tClk + G.tCap - G.tSetup - G.tUncert) ∧
+    (∃ pCrit : m189c_DagPath G 0 N,
+      m189c_staATMax G N =
+        m189c_staATMax G 0 + m189c_pathCombDelayMax G pCrit ∧
+      (∀ p : m189c_DagPath G 0 N,
+        m189c_pathCombDelayMax G p ≤
+          m189c_pathCombDelayMax G pCrit) ∧
+      m189c_staSetupSlack G N =
+        m189c_staRTMax G N -
+          (m189c_staATMax G 0 + m189c_pathCombDelayMax G pCrit) ∧
+      m189c_staSetupSlack G 0 = m189c_staSetupSlack G N) ∧
+    ((∀ u : Nat, u ≤ N →
+        m189c_staSetupSlack G N ≤ m189c_staSetupSlack G u) ∧
+     (∀ (u : Nat) (p1 : m189c_DagPath G 0 u)
+        (p2 : m189c_DagPath G u N),
+       m189c_staATMax G 0 + m189c_pathCombDelayMax G p1 +
+         m189c_pathCombDelayMax G p2 = m189c_staATMax G N →
+       m189c_staSetupSlack G u = m189c_staSetupSlack G N)) ∧
+    (((0 : F) ≤ m189c_staSetupSlack G N) ↔
+      (∀ p : m189c_DagPath G 0 N,
+        G.tClkToQMax + m189c_pathCombDelayMax G p +
+          G.tSetup + G.tUncert ≤
+          G.tClk + (G.tCap - G.tLaunch)))
+\end{lstlisting}
+
+\begin{theorem}[DAG STA Duality, Multi-Corner OCV, and Surgical Hold Closure]
+\label{thm:sta}
+Over any decidable ordered field $F$:
+\begin{enumerate}
+  \item \textbf{Critical-Path Attainment \& Slack Invariance} (Theorem~189.13): Without \texttt{Classical.choice}, the linear-time sweep extracts a critical path $p_{\mathrm{crit}} : 0 \leadsto N$ such that
+  $\mathrm{Slack}_{\mathrm{setup}}(u) = \mathrm{Slack}_{\mathrm{setup}}(N)$ at every node $u \in p_{\mathrm{crit}}$, $\mathrm{Slack}_{\mathrm{setup}}(N) \le \mathrm{Slack}_{\mathrm{setup}}(u)$ globally, and $0 \le
+  \mathrm{Slack}_{\mathrm{setup}}(N)$ iff all register-to-register paths close setup.
+  \item \textbf{Multi-Corner PVT/OCV \& CPPR} (Theorem~189.14, line 6866): Under late/early OCV derating ($\alpha_{\mathrm{late}} \ge 1 \ge \alpha_{\mathrm{early}} > 0$) across \texttt{SS}/\texttt{TT}/\texttt{FF} corners with
+  Common-Path Pessimism Removal (CPPR) credit $(\alpha_{\mathrm{late}} - \alpha_{\mathrm{early}}) t_{\mathrm{common}} \ge 0$, hold slack is strictly independent of clock period $T_{\mathrm{clk}}$.
+  \item \textbf{Surgical Short-Path Hold Buffering} (Theorem~189.15, line 7139): Inserting $k$ delay buffers ($\delta_{\mathrm{buf,min}} > 0$) on a hold-violating short branch eliminates hold violation while preserving
+  $\mathrm{Slack}_{\mathrm{setup}}(N) \ge 0$ whenever off-critical setup slack exceeds the late buffer delay.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+For~(1), induction over topological index $0 \le u \le N$ constructs a maximizing prefix $p_{\mathrm{pre}} : 0 \leadsto u$ attaining $\mathrm{AT}_{\max}(u)$ and a maximizing suffix $q_{\mathrm{suf}} : u \leadsto N$ attaining $\mathrm{RT}_{\max}(N) - \mathrm{RT}_{\max}(u)$ via decidable field comparisons (without choice). Concatenating $p_{\mathrm{pre}}$ with $q_{\mathrm{suf}}$ gives $\mathrm{AT}_{\max}(u) + D(q_{\mathrm{suf}}) \le \mathrm{AT}_{\max}(N)$, hence $\mathrm{Slack}_{\mathrm{setup}}(N) \le \mathrm{Slack}_{\mathrm{setup}}(u)$; along any critical path $p_1 \cdot p_2$, reverse path bounds force equality by antisymmetry, and $u = N$ yields $p_{\mathrm{crit}}$ and all-path setup equivalence. For~(2), $T_{\mathrm{clk}}$ cancels algebraically in same-edge hold checks while CPPR restores $(\alpha_{\mathrm{late}} - \alpha_{\mathrm{early}})t_{\mathrm{common}} \ge 0$. For~(3), splicing buffer delays $(\delta_{\min}, \delta_{\max})$ onto a short-path edge disjoint from $p_{\mathrm{crit}}$ raises hold slack to $\delta_{\min} - (\mathrm{RT}_{\min} - \mathrm{AT}_{\min}) \ge 0$ while keeping critical-path setup slack unchanged and off-critical setup slack $(\mathrm{RT}_{\max} - \mathrm{AT}_{\max}) - \delta_{\max} \ge 0$.
+\end{proof}
+
+In \lid{Synthesis\slsh{}FoundryRtlSynthesis\dt{}lean}, DAG STA connects directly to \textsc{FieldLean}'s algebraic core: $(\min, +)$ tropical matrix multiplication commutes homomorphically with Boolean reachability
+(\lid{b09\ub{}semiring\ub{}hom\ub{}commutes\ub{}with\ub{}matrix\ub{}mul\ub{}and\ub{}trop\ub{}bool\ub{}sta}, line 71), and STA slack rearranges invariantly under arbitrary field homomorphisms $\varphi : \mathrm{ComplexExt}(F)
+\to \mathrm{ComplexExt}(F)$ (\lid{b09\ub{}general\ub{}field\ub{}hom\ub{}sta\ub{}slack\ub{}and\ub{}single\ub{}sku\ub{}cauer\ub{}compiler\ub{}bridge}, line 450).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.80,
+  rcnode/.style={circle,draw=accent,fill=blue!10,inner sep=1.2pt,font=\tiny\bfseries},
+  sink/.style={rectangle,draw=subaccent,fill=green!12,rounded corners=1.5pt,inner sep=2pt,font=\tiny\bfseries}
+]
+  % Top panel
+  \node[font=\tiny\bfseries,text=accent,anchor=west] at (-0.2,4.10) {(a) Arbitrary-Branching \texttt{m189g\_RcTree} \& DME Zero-Skew Tap $x^\star$};
+  \node[rcnode] (drv) at (0.35,2.75) {Drv};
+  \node[rcnode] (tap) at (2.15,2.75) {$x^\star$};
+  \node[sink] (s1) at (5.35,3.42) {Sink 1 ($C_1, t_1$)};
+  \node[sink] (s2) at (5.35,2.08) {Sink 2 ($C_2, t_2$)};
+  \node[sink] (s3) at (2.15,1.48) {Subtree $k$};
+
+  \draw[thick,accent] (drv) -- node[above,font=\tiny] {$r_0, c_0$} (tap);
+  \draw[thick,subaccent] (tap) |- node[above,pos=0.74,font=\tiny] {$x^\star L$ ($r,c$)} (s1);
+  \draw[thick,viacolor!90!black] (tap) |- node[below,pos=0.74,font=\tiny] {$(1{-}x^\star)L + \Delta L$} (s2);
+  \draw[thick,accent,dashed] (tap) -- (s3);
+  \node[font=\tiny,align=left,anchor=west,text=black!80] at (3.95,1.46) {$y_1 = C_{\mathrm{tot}}$, $y_2 \le 0$ (\texttt{L13555})};
+
+  % Bottom panel
+  \draw[gray!40] (-0.2,1.02) -- (7.2,1.02);
+  \node[font=\tiny\bfseries,text=subaccent!90!black,anchor=west] at (-0.2,0.78) {(b) Glitch-Free \texttt{dlclkp} ICG (\texttt{T189.19}): Negative Latch + \texttt{AND}};
+
+  \node[draw=accent,fill=blue!6,rounded corners=2pt,minimum width=1.40cm,minimum height=0.76cm,font=\tiny,align=center] (lat) at (2.10,0.06) {Neg-Latch\\(\texttt{CLK}=0 open)};
+  \node[draw=subaccent,fill=green!8,rounded corners=2pt,minimum width=1.00cm,minimum height=0.62cm,font=\tiny\bfseries] (andg) at (4.25,0.18) {AND};
+  \node[font=\tiny,anchor=east] (en) at (0.78,0.22) {\texttt{EN $\lor$ TE}};
+  \node[font=\tiny,anchor=east] (clk) at (0.78,-0.22) {\texttt{CLK}};
+  \draw[-{Stealth[length=1.5mm]},thin] (en) -- ([yshift=0.16cm]lat.west);
+  \draw[-{Stealth[length=1.5mm]},thin] (clk) -- ([yshift=-0.20cm]lat.west);
+  \draw[-{Stealth[length=1.5mm]},thin] (clk) -| ++(2.55,0.54) -- ([yshift=0.14cm]andg.west);
+  \draw[-{Stealth[length=1.5mm]},thick,accent] (lat.east) -- node[below,font=\tiny] {$Q(t_{\mathrm{pos}})$} ([yshift=-0.14cm]andg.west);
+  \draw[-{Stealth[length=1.5mm]},thick,subaccent] (andg.east) -- ++(0.42,0) node[right,font=\tiny\bfseries] {\texttt{GCLK} (0 glitches)};
+\end{tikzpicture}
+\caption{\textbf{(a)} Inductive IEEE 1481 SPEF RC-tree (\lid{m189g\ub{}RcTree}) moment extraction and DME zero-skew tap/wire-snaking balance ($t_1 + \tau_1(x^\star) = t_2 + \tau_2(x^\star)$). \textbf{(b)} Negative-latch + \texttt{AND} integrated clock gate (\texttt{dlclkp}), holding $Q(t_{\mathrm{pos}}+k)=Q(t_{\mathrm{pos}})$ invariant throughout the high clock phase despite mid-cycle \texttt{EN} transitions.}
+\label{fig:cts_icg}
+\end{figure}
+
+\subsection{Arbitrary-Branching SPEF RC-Trees, DME Zero-Skew CTS, and Post-PEX Signoff}
+
+Going beyond unbranched wire chains, \lid{Synchronous\allowbreak{}StreamCoalgebra\dt{}lean} defines an inductive arbitrary-branching IEEE 1481 SPEF distributed RC-tree (\lid{m189g\ub{}RcTree}, Figure~\ref{fig:cts_icg}a) with
+mutually recursive driving-point admittance moments $(y_1, y_2, y_3)$ and path-addressed Penfield--Rubinstein--Elmore sink delays~\cite{Elmore1948,RubinsteinPenfieldHorowitz1983,OBrienSavarino1989}:
+\begin{lstlisting}[caption={Inductive arbitrary-branching SPEF RC-tree and per-sink path Elmore delay (\lid{SynchronousStreamCoalgebra.lean:13405,13469}).},label={lst:rctree}]
+inductive m189g_RcTree (F : Type u) : Type u where
+  | leaf (cLoad : F) : m189g_RcTree F
+  | branch (rSeg cSeg : F) (children : List (m189g_RcTree F)) :
+      m189g_RcTree F
+
+def m189g_rcTreeSinkPathDelay {F : Type u} [OrderedField F] :
+    m189g_RcTree F → List Nat → F
+  | .leaf _, _ => 0
+  | .branch rSeg cSeg children, [] =>
+    rSeg * (cSeg + m189g_rcForestTotalCap children)
+  | .branch rSeg cSeg children, idx :: rest =>
+    rSeg * (cSeg + m189g_rcForestTotalCap children) +
+      match m189g_rcForestNth? children idx with
+      | some child => m189g_rcTreeSinkPathDelay child rest
+      | none => 0
+\end{lstlisting}
+Structural mutual induction across trees and parallel child forests certifies exact first-moment capacitance conservation $\mathrm{rcTreeY1}(t) = \mathrm{rcTreeTotalCap}(t)$ (\lid{m189g\ub{}rcTreeY1\ub{}eq\ub{}totalCap}, line
+13496), second-moment delay-energy non-positivity $y_2(t) \le 0$ (\lid{m189g\ub{}rcTreeY2\ub{}nonpos}, line 13555), O'Brien--Savarino $\Pi$-model resistive shielding $C_{\mathrm{near}} < C_{\mathrm{eff}}(t_r) < y_1$
+(Theorem~189.31, line 13062), per-sink path delay bounding by the full tree Elmore sum (\lid{m189g\ub{}rcTreeSinkPathDelay\ub{}le\ub{}treeElmoreDelay}, line 13645), and Penfield--Rubinstein sibling-resistance independence:
+upstream shared trunks carry sibling subtree \emph{capacitance} while remaining strictly independent of sibling branch \emph{resistances}
+(\lid{m189g\ub{}rcTreeSinkPathDelay\ub{}y\ub{}tree\ub{}sibling\ub{}res\ub{}independent}, line 13676).
+
+Atop this RC-tree foundation, Theorems~189.16--189.45 certify physical clock synthesis and post-layout signoff:
+\begin{enumerate}
+  \item \textbf{Balanced H-Tree \& DME Asymmetric Zero-Skew CTS:} Theorem~189.16 (line 7594) and \lid{m189j\ub{}htree\ub{}balanced\ub{}arrival\ub{}eq} (line 18864) prove zero nominal skew across all $2^L$ leaves of a
+  symmetric H-tree, with exact linear process-variation sensitivity (\lid{m189\ub{}htree\ub{}skew\ub{}sensitivity\ub{}linear}, line 20486). For asymmetric loads $(C_1, t_1) \ne (C_2, t_2)$ over wire length $L$ with parasitics
+  $(r, c)$, Theorem~189.17 (\lid{m189\ub{}deferred\ub{}merge\ub{}embedding\ub{}dme\ub{}asymmetric\ub{}load\ub{}wire\ub{}snaking\ub{}zero\ub{}skew\ub{}balance}, line 7777) proves that quadratic wire-delay terms
+  $\frac{1}{2}rc(xL)^2$ and $\frac{1}{2}rc((1-x)L)^2$ cancel identically in the skew difference:
+  \begin{multline}
+    (t_1 + \tau_1(x)) - (t_2 + \tau_2(x)) = \\
+    rL(C_1 + C_2 + cL)\,x - \big((t_2 - t_1) + rL(C_2 + \tfrac{1}{2}cL)\big),
+  \end{multline}
+  yielding a unique rational zero-skew tap $x^\star \in [0,1]$ for moderate asymmetry and a positive wire-snaking detour $\Delta L = \frac{s - rC_1}{rc} - L > 0$ when $t_2 - t_1 > rL(C_1 + \frac{1}{2}cL)$. Theorem~189.18
+  (line 8015) certifies quadratic $O(L^2)$ to linear $O(L)$ delay scaling via repeater insertion.
+  \item \textbf{Glitch-Free ICG, Useful Skew \& Gray-Code CDC:} Theorem~189.19 (\lid{m189\ub{}integrated\ub{}clock\ub{}gating\ub{}icg\ub{}negative\ub{}latch\ub{}and\ub{}gate\ub{}zero\ub{}glitch\ub{}theorem}, line 8281;
+  Figure~\ref{fig:cts_icg}b) proves that a negative-latch + \texttt{AND} \texttt{dlclkp} cell forces $\mathrm{GCLK}(t) = \mathrm{false}$ when \texttt{CLK}=0, holds $Q(t_{\mathrm{pos}}+k) = Q(t_{\mathrm{pos}})$ constant
+  throughout any high window $[t_{\mathrm{pos}}, t_{\mathrm{pos}}+K]$ (unlike naive \texttt{CLK \&\& EN}, for which an explicit runt-pulse witness is constructed), preserves DFT \texttt{TE}=1 scan transparency, and saves
+  $(1-\alpha_{\mathrm{en}})C_{\mathrm{gated}}V_{\mathrm{dd}}^2 f > 0$ dynamic power. Theorem~189.20 (line 8545) certifies zero-sum cycle-borrowing conservation around closed loops and unit-Hamming-distance $W$-bit Gray-code
+  CDC FIFO safety.
+  \item \textbf{Post-PEX SDF Upsizing, Crosstalk, CMP Fill \& DFT:} Theorem~189.32 (line 13737) proves closed-form gate upsizing $m \ge m_{\min}$ closes IEEE 1497 SDF setup paths while optimizing 2-stage upstream-loaded
+  delay. Theorem~189.33 (line 13972) bounds capacitive crosstalk glitch peak $V_{\mathrm{peak}} \le \frac{C_c}{C_v + C_c} V_{\mathrm{dd}}$ and grounded shield-wire attenuation; Theorem~189.35 (line 14554) certifies
+  keepout-spaced floating CMP metal-density dummy fill; and Theorems~189.36--189.45 verify full-scan mux-DFF bijection, Boolean-difference ATPG completeness, dual-$V_t$ (\texttt{HVT}/\texttt{LVT}) leakage swapping, MTCMOS
+  rush bounds, thermal matrices, and electromigration reliability.
+\end{enumerate}
+
+% =============================================================================
+\section{Universal Traced Monoidal Mixed-Signal Lowering and 15 SoC Specs}
+\label{sec:mixed_signal}
+
+Analog filters, feedback amplifiers, data converters, and power stages obey bidirectional Kirchhoff voltage/current port relations with instantaneous closed-loop feedback. \lid{TracedMonoidal\allowbreak{}RtlRouter\dt{}lean}
+unifies these continuous-time and mixed-signal blocks inside a single categorical IR.
+
+\subsection{\texttt{FreeTracedSMC} IR and Dual-Foundry Functor Factorization}
+
+Over any field $K$ and open cell signature \lid{m188a\ub{}OpenPrimSignature K} (interpreting each $c : \mathrm{Cell}\,m\,n$ in \lid{m177\ub{}OpenPortRel K m n}), the inductive AST \lid{m188a\ub{}HwIrExpr} generates the free
+Joyal--Street--Verity traced symmetric monoidal category~\cite{JoyalStreetVerity1996}:
+\begin{lstlisting}[caption={Open compositional traced monoidal hardware AST (\lid{TracedMonoidalRtlRouter.lean:332}).},label={lst:hwir}]
+inductive m188a_HwIrExpr (Cell : Nat → Nat → Type u) :
+    Nat → Nat → Type u where
+  | prim : {m n : Nat} → Cell m n → m188a_HwIrExpr Cell m n
+  | id : (n : Nat) → m188a_HwIrExpr Cell n n
+  | seq : {a b c : Nat} → m188a_HwIrExpr Cell a b →
+      m188a_HwIrExpr Cell b c → m188a_HwIrExpr Cell a c
+  | par : {m1 n1 m2 n2 : Nat} →
+      m188a_HwIrExpr Cell m1 n1 → m188a_HwIrExpr Cell m2 n2 →
+      m188a_HwIrExpr Cell (m1 + m2) (n1 + n2)
+  | braid : (m n : Nat) → m188a_HwIrExpr Cell (m + n) (n + m)
+  | trace : {m n : Nat} → (k : Nat) →
+      m188a_HwIrExpr Cell (m + k) (n + k) →
+      m188a_HwIrExpr Cell m n
+\end{lstlisting}
+Theorem~188.1 (line 784) establishes Setoid-enriched symmetric monoidal laws and full congruence across \texttt{seq}, \texttt{par}, and \texttt{trace}; Theorem~188.2 (line 1008) proves yanking
+($\mathrm{Tr}^n(\mathrm{braid}_{n,n}) \simeq \mathrm{id}_n$), vanishing, superposing, and Schur-complement / Black's feedback gain $A / (1 - A\beta)$ whenever $1 - A\beta \ne 0$. Crucially, a single target-independent
+hardware specification factors coherently into both discrete PCB RS-274X Gerber and SkyWater SKY130A CMOS GDSII backends:
+
+\begin{theorem}[Dual-Foundry PCB Gerber and CMOS GDSII Functor Factorization]
+\label{thm:dual_foundry}
+Over any ordered field $F$ (Theorem~188.5, \lid{m188\ub{}target\ub{}independent\ub{}ir\ub{}to\ub{}dual\ub{}pcb\ub{}and\ub{}cmos\ub{}gdsii\ub{}backend\ub{}functor\ub{}factorization}, line 2687), $\mathrm{CompileToPcb} =
+\mathrm{PcbBackendF} \circ \mathrm{LowerSpec}$ and $\mathrm{CompileToGdsii} = \mathrm{GdsiiBackendF} \circ \mathrm{LowerSpec}$ satisfy:
+\begin{enumerate}
+  \item \textbf{Functoriality \& Isomorphism Preservation:} Both compilers preserve identities, cascades, and specification isomorphisms (\lid{m177\ub{}EIso}) in \lid{m188a\ub{}PcbGerberECat F} and
+  \lid{m188a\ub{}CmosGdsiiECat F};
+  \item \textbf{Cross-Backend Behavioral Agreement:} For every specification $S$, realized PCB and CMOS multi-port relations match $S.\mathrm{transfer}.\mathrm{portRel}$ identically (and agree post-extraction in
+  Theorem~188.47, line 17649);
+  \item \textbf{Pass-1 Parasitic Pre-Absorption:} PCB copper resistance $R_{\mathrm{Cu}}$ and CMOS metal sheet resistance $R_{\mathrm{sheet}}$ are pre-subtracted so $R_{\mathrm{trimmed}} + R_{\mathrm{parasitic}} =
+  Z_{\mathrm{target}}$ identically.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Because both composite compilers factor through \lid{m177\ub{}compEFunctor}, preservation of identities, cascades, and specification isomorphisms (\lid{m177\ub{}EIso}) follows directly from Setoid E-functor composition laws (\lid{m177\ub{}efunctor\ub{}preserves\ub{}eiso}). Both \lid{PcbBackendF} and \lid{GdsiiBackendF} transport the lowered open-port relation identically into \lid{realizedTransfer.portRel}, so cross-backend equivalence with $S.\mathrm{transfer}.\mathrm{portRel}$ holds by Setoid reflexivity in \lid{m177\ub{}OpenPortECat}. Finally, setting pre-absorbed nominal resistance $R_{\mathrm{trimmed}} := Z_{\mathrm{target}} - R_{\mathrm{parasitic}}$ in each backend gives $(Z_{\mathrm{target}} - R_{\mathrm{parasitic}}) + R_{\mathrm{parasitic}} = Z_{\mathrm{target}}$ by ordered-field subtraction-addition cancellation.
+\end{proof}
+
+\subsection{Analog/Switched-Cap Filters, Data Converters, and SKY130 Analog Macros}
+
+Within this dual-foundry IR, \lid{TracedMonoidal\allowbreak{}RtlRouter\dt{}lean} certifies concrete synthesis and physical macro theorems:
+\begin{itemize}
+  \item \textbf{One-Shot Continuous-Time \& Switched-Cap Lowering:} Theorem~188.6 (line 2921) lowers any rational biquad $H(s) = \frac{b_2 s^2 + b_1 s + b_0}{s^2 + (\omega_0/Q)s + \omega_0^2}$ into orthogonal Tow--Thomas /
+  KHN sizing ($R_{\mathrm{freq}} = \frac{1}{\omega_0 C}$, $R_Q = Q R_{\mathrm{freq}}$), unifying LP, HP, BP, exact notch $H_{\mathrm{Notch}}(j\omega_0)=0$, and unit-norm all-pass $|H_{\mathrm{AP}}(j\omega)|^2 = 1$.
+  Theorems~188.7--188.10 cover $n$-th order leapfrog ladders, $n$-state MIMO state-space $\dot{x} = Ax + Bu$ networks, Martin--Sedra~\cite{MartinSedra1979} bottom-plate parasitic-insensitive switched-capacitor resistors
+  ($R_{\mathrm{eq}} = \frac{1}{f_{\mathrm{clk}} C_s}$), and $G_m\text{-}C$ stages, while Theorems~188.12--188.15 cover canonical PWM buck/boost, 3-phase Clarke--Park SVPWM, Dual-Active-Bridge (DAB) power flow, and
+  Dickson/Fibonacci charge pumps.
+  \item \textbf{Static CMOS, BDD/\texttt{NAND2}, SAR \& $\Delta\Sigma$ Converters:} Theorem~188.16 (line 6187) certifies complementary PMOS/NMOS pull-up/pull-down zero contention; Theorem~188.17 (line 6534) verifies Shannon
+  BDD \texttt{MUX2} and universal \texttt{NAND2} mapping. Theorem~188.19 (line 6899) certifies $B$-bit charge-redistribution SAR ADC interval halving and $\pm \frac{1}{2}\mathrm{LSB}$ convergence:
+  \begin{lstlisting}[caption={$B$-bit binary-search SAR ADC interval-halving and $\pm \frac{1}{2}\mathrm{LSB}$ convergence (\lid{TracedMonoidalRtlRouter.lean:6899}).},label={lst:sar}]
+theorem m188_sar_adc_binary_search_cdac_exact_interval_halving_and_code_convergence
+    {F : Type u} [OrderedField F] (B : Nat) (v_in V_ref : F)
+    (bits : Fin B → Bool) (hVref : (0 : F) < V_ref)
+    (h_lo0 : (0 : F) ≤ v_in) (h_hi0 : v_in ≤ V_ref)
+    (htr : m188d_ValidSarTrace v_in B (0, V_ref) bits) :
+    let iv := m188d_sarRun B (0, V_ref) bits
+    let v_dac := (iv.1 + iv.2) / 2
+    iv.1 ≤ v_in ∧ v_in ≤ iv.2 ∧ (0 : F) < iv.2 - iv.1 ∧
+    iv.2 - iv.1 = V_ref / m188d_pow2 B ∧
+    iv.1 = (V_ref * m188d_sarCode B bits) / m188d_pow2 B ∧
+    -(V_ref / m188d_pow2 (B + 1)) ≤ v_in - v_dac ∧
+    v_in - v_dac ≤ V_ref / m188d_pow2 (B + 1)
+  \end{lstlisting}
+  Theorem~188.20 (line 7104) proves 1st- and 2nd-order $\Delta\Sigma$ high-pass quantization noise shaping $(1 - z^{-1})^k E(z)$ and $O(1/N)$ decimation decay.
+  \item \textbf{Palindromic CMOS Matching, OTA/Bandgap \& SKY130 P-Cells:} Theorem~188.27 (line 10597) proves that 4-finger \texttt{A-B-B-A} and $2K$-finger palindromic CMOS layouts co-locate device centroids at $x_0 +
+  \frac{2K-1}{2}p_{\mathrm{poly}}$, cancelling affine wafer $V_{\mathrm{th}}(x)$ and $\beta(x)$ gradients (whereas \texttt{A-A-B-B} suffers $2p_{\mathrm{poly}}$ offset) with dummy-poly STI/LOD edge-stress symmetry.
+  Theorems~188.28--188.35 certify cascode and regulated gain-boosted OTA quadratic $R_{\mathrm{out}}$ multiplication, Brokaw/Kuijk~\cite{Brokaw1974} zero-TCR bandgap references, pwell/nwell tap-ring latchup immunity, SKY130
+  \texttt{xhrpoly} and MiM unit-array P-cells (line 12783), antenna tie diodes, and Black's electromigration sizing.
+\end{itemize}
+
+\subsection{15 Formal Mixed-Signal, Power, RF, RV32I, and 3D-IC SoC Specifications}
+
+In \lid{FieldLean\slsh{}Hardware\slsh{}Specs\slsh{}} ($18$ files, $16{,}480$ lines, $260$ public and $111$ private theorems, $18{,}134$ audited constants, $114{,}402$ edges; Table~\ref{tab:module_inventory}), three shared IR
+bases (\lid{PcbTileIrBase}, \lid{TracedRtlIrBase}, and \lid{SyncStreamIrBase}) underpin $15$ formal SoC specifications. In \lid{SyncStreamIrBase\dt{}lean}, \lid{SyncMixedPrimIr} unifies $10$ synchronous digital RTL primitives
+and $14$ analog/RF/power primitives with a sound per-port combinational dependency tracker \lid{combPortDep} and $k$-step feedback closure. Certified SoCs span a $50\,\mathrm{MHz}$ forwarding RV32I biomedical SoC
+(\lid{Rv32iEdgeAiBiomedicalSoc}), a $100\,\mathrm{MHz}$ 8-stage CORDIC + SVPWM FOC SoC (\lid{CordicSvpwmFocSoc}), a $125\,\mathrm{MHz}$ CIC+FIR radar/SDR DDC (\lid{DdcSdrRadarBasebandSoc}), an $80\,\mathrm{MHz}$ Kogge--Stone
+PID + DAB microgrid SoC (\lid{DigitalPidDabMicrogridSoc}), a $125\,\mathrm{MHz}$ 16-sink H-tree + SPEF + $\mathrm{GF}(5)$ foundry SoC (\lid{ComplexSpefGf5FoundrySoc}), a $250\,\mathrm{MHz}$ phased-array Kurokawa--Yee--Cauer +
+BIST SoC (\lid{KurokawaYeeCauerBistSoc}), and a $5{,}260$-line 3D-IC Thue--Morse thermally cloaked SoC (\lid{ThreeDicThueMorseCloakedSoc}).
+
+% =============================================================================
+\section{Verification Audit, Companion Cross-Checks, and Comparison}
+\label{sec:eval}
+
+\subsection{Zero-Axiom Kernel Reflection Audit}
+
+Every declaration across all $21$ canonical files in Table~\ref{tab:module_inventory} is audited at \texttt{trustLevel := 0} by \lid{FieldLean\slsh{}Audit\slsh{}DiscoveryCli\dt{}lean} via \lid{verify\ub{}zero\ub{}axioms.sh
+--unified --specs --strict-audit}. Direct kernel \texttt{Environment} traversal confirms \textbf{zero axiom dependencies} (\texttt{propext = Quot.sound = Classical.choice = sorryAx = 0}), zero \texttt{simp}/\texttt{funext},
+and zero findings across all $15$ Pass-5 anti-smuggling/deduplication gates. All continuous NLDM, Elmore, DME, Laplace, and CMOS theorems are proved over arbitrary \lid{[OrderedField F]} (and \lid{ComplexExt F} / \lid{GF5}
+via universal base-change Theorems~188.49 and 189.49) and instantiated constructively on \lid{FieldLeanRat}.
+
+\subsection{Companion Python Compilers, Pytest Suites, and SPICE Packs 81--82}
+
+Complementing the zero-axiom Lean proofs, external cross-checks validate binary stream formatting and circuit physics (explicitly outside the Lean proof TCB):
+\begin{itemize}
+  \item \textbf{Aligned Binary GDSII v6.0 \& Gerber Python Emitters:} \lid{sync\ub{}rtl\ub{}sta\ub{}cts\ub{}mixed\ub{}signal\ub{}gdsii\ub{}compiler.py} (\lid{BinaryGdsWriter}) and
+  \lid{traced\ub{}ir\ub{}pcb\ub{}and\ub{}gdsii\ub{}compiler.py} (\lid{BinaryGdsiiWriter}) emit big-endian Calma GDSII v6.0 records across the 13 core opcodes (\texttt{HEADER 0x0002} to \texttt{ENDLIB 0x0400}, 5-point closed
+  \texttt{XY 0x1003}) aligned with Lean's \lid{m188g\ub{}gdsReal8\ub{}byte\ub{}codec\ub{}roundtrip}.
+  \item \textbf{100 Dedicated \texttt{pytest} Checks:} \lid{check\ub{}sync\ub{}rtl\ub{}sta\ub{}cts\ub{}and\ub{}mixed\ub{}signal\ub{}gdsii.py} ($50/50$) and
+  \lid{check\ub{}traced\ub{}monoidal\ub{}ir\ub{}pcb\ub{}and\ub{}gdsii.py} ($50/50$) cross-check FIRRTL/Verilog lowering, DAG STA critical paths, SPEF moments, DME snaking, ICG glitch immunity, biquad/SAR/$\Delta\Sigma$
+  responses, and GDSII/Gerber round-trips (within $533/533$ passing repository \texttt{pytest} tests).
+  \item \textbf{20/20 \texttt{ngspice-39} Benchmarks (SPICE Packs 81--82):} Pack~81 (\lid{p81\ub{}01}--\lid{p81\ub{}10}) simulates Tow--Thomas biquads, Martin--Sedra SC and $G_m\text{-}C$ filters, PWM/Clarke/DAB stages,
+  static CMOS + 4-bit SAR CDACs, Left-Edge Zobel buses, \texttt{A-B-B-A} gain-boosted cascode OTAs + bandgaps, SKY130 \texttt{xhrpoly}/MiM arrays, and dual-foundry PCB-vs.-SKY130 equivalence. Pack~82
+  (\lid{p82\ub{}01}--\lid{p82\ub{}10}) simulates retimed 4-bit Kogge--Stone CMOS pipelines, logical-effort FIR slices, multi-corner STA + surgical hold cures, 4-sink DME H-trees + \texttt{dlclkp} ICGs, SKY130 Euler rows +
+  IR-drop decaps, split \texttt{AVDD}/\texttt{DVDD} guard rings, SPEF $\Pi$-models + shielded crosstalk, scan DFT + Pierce crystal SPI I/O, dual-$V_t$ MTCMOS sleep gating, and the RV32I+FIR+H-tree+SAR+PCB capstone ($20/20$
+  \texttt{PHYSICAL\ub{}COTS}/CMOS netlists passing).
+\end{itemize}
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\textwidth}{@{}l c c Y Y Y Y@{}}
+\toprule
+\textbf{System / Flow} & \textbf{Kernel / Lang.} & \textbf{Axioms} & \textbf{RTL \& IR Lowering} & \textbf{STA / OCV Timing} & \textbf{SPEF / Zero-Skew CTS} & \textbf{Mixed-Signal \& GDSII} \\
+\midrule
+Kami~\cite{Choi2017} & Coq & Classical/Stdlib & GAA $\to$ RTL Verilog & No (unverified backend) & No & No \\
+K\^oika~\cite{Bourgeat2020} & Coq & Classical/Stdlib & Rule schedule $\to$ Verilog & No (qualitative ORAAT) & No & No \\
+Silver Oak / Cava~\cite{Blaxill2023} & Coq & Classical/Stdlib & Monadic circuits $\to$ SV & No & No & No \\
+Vericert~\cite{Herklotz2021} & Coq & CompCert axioms & C $\to$ scheduled Verilog & FSM cycle scheduling & No & No \\
+Bedrock2~\cite{Erbsen2021} & Coq & Classical/Stdlib & C + Kami RV32I SoC & No & No & Digital MMIO only \\
+CIRCT / FIRRTL~\cite{Izraelevitz2017,CIRCT2021} & C++ / MLIR & Unverified C++ & Multi-dialect FIRRTL/SV & Basic path passes (unver.) & No & No \\
+OpenROAD / OpenSTA~\cite{Ajayi2019} & C++ / Tcl & Unverified C++ & Consumes synthesized V & Full NLDM/POCV (unver.) & TritonCTS + SPEF (unver.) & Digital P\&R $\to$ GDSII \\
+Commercial LEC + STA & Proprietary C++ & Unverified C++ & BDD/SAT Equivalence & Full AOCV\slsh{}POCV\slsh{}CCS & Commercial DME\slsh{}mesh CTS & Separate AMS SPICE flow \\
+\midrule
+\textbf{FieldLean (\textup{\fontseries{b}\ttfamily v2.0.1}, This Work)} & \textbf{Lean 4.15.0} & \textbf{Zero (\textup{\fontseries{b}\ttfamily Init})} & \textbf{Stream Coalgebra, FIRRTL $\leftrightarrow$ Verilog} & \textbf{NLDM, DAG Slack, OCV, Hold Cure} & \textbf{\lid{m189g\ub{}RcTree} SPEF, H-Tree\slsh{}DME, ICG} & \textbf{\texttt{FreeTracedSMC} Dual PCB + SKY130 GDSII} \\
+\bottomrule
+\end{tabularx}
+\caption{Comparison of \textsc{FieldLean}'s coalgebraic RTL, STA/CTS signoff, and traced mixed-signal stack against formal hardware compilers and industrial/open-source EDA flows.}
+\label{tab:comparison}
+\end{table*}
+
+Table~\ref{tab:comparison} contrasts \textsc{FieldLean} against eight formal hardware and EDA systems. Whereas Kami, K\^oika, Silver Oak, Vericert, and Bedrock2 verify larger processor/software stacks in Coq while delegating
+timing, CTS, and layout to unverified tools, and CIRCT/OpenROAD execute industrial P\&R in unverified C++, \textsc{FieldLean} uniquely mechanizes FIRRTL$\leftrightarrow$Verilog lowering, DAG STA slack duality,
+arbitrary-branching SPEF Elmore bounds, DME/ICG clock closure, and dual-foundry mixed-signal lowering inside a zero-axiom proof kernel.
+
+% =============================================================================
+\section{Scope, Limitations, and Threats to Validity}
+\label{sec:limits}
+
+We explicitly note four scope boundaries:
+\begin{enumerate}
+  \item \textbf{Algebraic Elmore/\allowbreak{}NLDM Timing vs.\ Sub-$28\,\mathrm{nm}$ CCS/\allowbreak{}POCV Signoff:} Our STA/CTS proofs certify $2\times 2$ bilinear NLDM tables, topological DAG max/min propagation, O'Brien--Sa\-va\-ri\-no $\Pi$-models, and
+  Penfield--Rubinstein--Elmore RC-tree bounds. Advanced-node signoff requires Composite Current Source (CCS) receiver models, non-tree resistive clock-mesh solvers, Miller-coupled waveform propagation, and statistical
+  Parametric OCV (POCV) outside our algebraic model.
+  \item \textbf{Lean Algebraic/AST Records vs.\ Companion Python Emitters:} Inside Lean 4.15.0, FIRRTL--Verilog-2005 equivalence operates on typed ASTs (\lid{m189a\ub{}FirrtlModule} $\leftrightarrow$
+  \lid{m189a\ub{}VerilogModule}), and dual-foundry functors certify open-port relations, parasitic pre-absorption, and GDSII \texttt{REAL8}/5-point box encodings (paired with byte-level \texttt{List UInt8} channel GDSII
+  compilation in \lid{Sky130GdsiiCompiler\dt{}lean}~\cite{GanesanSky130Rv32i2026}). Disk-level \texttt{.gds}, \texttt{.gbr}, and \texttt{.cir} files for \texttt{pytest} and \texttt{ngspice-39} cross-checks are generated by
+  companion Python scripts (\lid{*\ub{}compiler.py}), which lie outside the Lean TCB.
+  \item \textbf{First-Order Analog Macromodels \& Affine Gradients:} Mixed-signal proofs certify nodal KCL transfer functions under linear op-amp/OTA models and affine 1D/2D wafer oxide/thermal gradients $p(x,y) = p_0 + g_x x
+  + g_y y$. Short-channel BSIM4/PSP nonlinearities, $1/f$ noise, random Pelgrom mismatch, and 3D substrate EM coupling are validated empirically in SPICE Packs~81--82 rather than proved in Lean.
+  \item \textbf{Kernel Execution Throughput:} While our theorems quantify over arbitrary sizes $N$, million-gate P\&R inside Lean's pure kernel reducer is impractical; extracting verified Lean 4 passes to native C via Lean's
+  compiler backend is natural future work.
+\end{enumerate}
+
+% =============================================================================
+\section{Related Work and Conclusion}
+\label{sec:related}
+
+\paragraph{Related Work.}
+Mechanized RTL frameworks span ACL2 microprocessor proofs, Bluespec guarded-atomic-action systems Kami~\cite{Choi2017} and K\^oika~\cite{Bourgeat2020}, monadic circuit DSLs Silver Oak/Cava~\cite{Blaxill2023}, HOL4 verified
+hardware/software stacks in Silver~\cite{Loow2019}, CompCert-based HLS in Vericert~\cite{Herklotz2021}, and SoC integration in Bedrock2~\cite{Erbsen2021}. Structural IR frameworks FIRRTL~\cite{Izraelevitz2017} and
+CIRCT~\cite{CIRCT2021} standardize unverified Scala/C++ lowering; our Theorem~189.3 provides a zero-axiom mechanized bijection for zero-latch/zero-race FIRRTL$\leftrightarrow$Verilog-2005. Categorically, Joyal, Street, and
+Verity~\cite{JoyalStreetVerity1996} formulated traced monoidal categories, applied to passive linear networks by Baez and Fong~\cite{BaezFong2018} and digital circuits by Ghica and Jung~\cite{GhicaJung2016}. In physical EDA,
+Leiserson and Saxe~\cite{LeisersonSaxe1991} introduced retiming, Kogge--Stone~\cite{KoggeStone1973} formulated log-depth prefix adders, Sutherland--Sproull~\cite{SutherlandSproull1991} introduced logical effort, and
+Elmore~\cite{Elmore1948}, Rubinstein--Penfield--Horowitz~\cite{RubinsteinPenfieldHorowitz1983}, O'Brien--Savarino~\cite{OBrienSavarino1989}, and Chao et al.~\cite{Chao1992} established RC-tree moments and DME zero-skew clock
+routing.
+
+\paragraph{Conclusion.}
+We have presented a $56{,}409$-line, $1{,}021$-theorem zero-axiom formalization in stock \texttt{Init}-only Lean 4.15.0 unifying guarded-delay synchronous RTL coalgebras, typed FIRRTL$\leftrightarrow$Verilog-2005 lowering,
+NLDM/OCV DAG STA slack duality, arbitrary-branching SPEF RC-tree Elmore moments, DME/ICG zero-skew clock closure, and \texttt{FreeTracedSMC} dual-foundry PCB Gerber and SKY130A CMOS GDSII compilation across $15$ formal SoC
+specifications, demonstrating that RTL synthesis, physical timing closure, and mixed-signal lowering can share a single axiom-free proof kernel.
+
+% =============================================================================
+\section*{Statements and Declarations}
+
+\paragraph{Data and Artifact Availability.}
+All Lean 4.15.0 formalizations, zero-axiom kernel audit scripts, Python verification oracles, and \texttt{ngspice} benchmarks for \textsc{FieldLean} (\texttt{v2.0.1}) are publicly archived under the Apache-2.0 license at \url{https://github.com/ai-personas/field-lean}, Zenodo Release DOI \href{https://doi.org/10.5281/zenodo.25673432}{10.5281/zenodo.25673432} (Concept DOI \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}), and Software Heritage \texttt{\footnotesize swh:1:snp:947491c853\allowbreak{}74440bd9f7\allowbreak{}6d3946fb62\allowbreak{}90e1b499f9}. All theorems and zero-axiom audit gates are reproducible via \texttt{\footnotesize lake build \&\& bash verification/\allowbreak{}scripts/\allowbreak{}verify\ub{}zero\ub{}axioms.sh --unified --specs --strict-audit}.
+
+\paragraph{Funding and Competing Interests.}
+This work received no external funding. The author declares no competing financial or non-financial interests.
+
+\paragraph{Acknowledgments and AI Assistance Disclosure.}
+Proof engineering, software tooling, and manuscript drafting were assisted by Google Gemini. All formal theorems were independently checked from first principles by stock Lean 4.15.0 (\texttt{trustLevel := 0}, zero axioms), and the author verified every mathematical claim and assumes sole scholarly responsibility.
+
+% =============================================================================
+\begin{thebibliography}{25}\small\setlength{\itemsep}{1.2pt}
+\bibitem{Ajayi2019}
+T.~Ajayi \emph{et al.}, ``Toward an open-source digital flow: first learnings from the OpenROAD project,'' in \emph{Proc.\ 56th DAC}, ACM, 2019, art.~76, pp.~76:1--76:4, doi:\,\href{https://doi.org/10.1145/3316781.3326334}{10.1145/3316781.3326334}.
+
+\bibitem{BaezFong2018}
+J.~C.~Baez and B.~Fong, ``A compositional framework for passive linear networks,'' \emph{Theory Appl.\ Categ.}, vol.~33, no.~38, pp.~1158--1222, 2018.
+
+\bibitem{Blaxill2023}
+B.~Blaxill, S.~Gr\"utter, J.~Philipoom, and S.~Singh, ``Silver Oak: hardware software co-design and co-verification in Coq,'' in \emph{Proc.\ PLARCH @ PLDI}, 2023.
+
+\bibitem{Bourgeat2020}
+T.~Bourgeat, C.~Pit-Claudel, A.~Chlipala, and Arvind, ``The essence of Bluespec: a core language for rule-based hardware design,'' in \emph{Proc.\ 41st ACM SIGPLAN PLDI}, 2020, pp.~243--257.
+
+\bibitem{Brokaw1974}
+A.~P.~Brokaw, ``A simple three-terminal IC bandgap reference,'' \emph{IEEE J.\ Solid-State Circuits}, vol.~9, no.~6, pp.~388--393, 1974.
+
+\bibitem{Calma1987}
+Calma Company, \emph{GDSII Stream Format Manual, Release 6.0}, Feb.\ 1987.
+
+\bibitem{Chao1992}
+T.-H.~Chao, Y.-C.~Hsu, J.-M.~Ho, K.~D.~Boese, and A.~B.~Kahng, ``Zero skew clock routing with minimum wirelength,'' \emph{IEEE Trans.\ Circuits Syst.\ II}, vol.~39, no.~11, pp.~799--814, 1992.
+
+\bibitem{Choi2017}
+J.~Choi, M.~Vijayaraghavan, B.~Sherman, A.~Chlipala, and Arvind, ``Kami: a platform for high-level parametric hardware specification and its modular verification,'' \emph{Proc.\ ACM Program.\ Lang.\ (ICFP)}, vol.~1, art.~24,
+pp.~1--30, 2017.
+
+\bibitem{CIRCT2021}
+CIRCT Project Contributors, ``CIRCT: Circuit IR Compilers and Tools,'' LLVM Foundation, \url{https://circt.llvm.org/}, 2021.
+
+\bibitem{deMoura2021}
+L.~de~Moura and S.~Ullrich, ``The Lean 4 theorem prover and programming language,'' in \emph{Proc.\ CADE-28 (LNAI 12699)}, Springer, 2021, pp.~625--635.
+
+\bibitem{Elmore1948}
+W.~C.~Elmore, ``The transient response of damped linear networks with particular regard to wideband amplifiers,'' \emph{J.\ Appl.\ Phys.}, vol.~19, no.~1, pp.~55--63, 1948.
+
+\bibitem{Erbsen2021}
+A.~Erbsen, S.~Gruetter, J.~Choi, C.~Wood, and A.~Chlipala, ``Integration verification across software and hardware for a simple embedded system,'' in \emph{Proc.\ 42nd ACM SIGPLAN PLDI}, 2021, pp.~604--619.
+
+\bibitem{FieldLean2026}
+R.~Ganesan, ``FieldLean (\texttt{v2.0.1}): Constructive Zero-Axiom Lean~4 Multiphysics \& Circuit Theory,'' GitHub \& Zenodo, \url{https://github.com/ai-personas/field-lean}, Release DOI:
+\href{https://doi.org/10.5281/zenodo.25673432}{10.5281/zenodo.25673432}, Concept DOI: \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}, 2026.
+
+\bibitem{GanesanSky130Rv32i2026}
+R.~Ganesan, ``Verified silicon layout compilation and non-livelock RISC-V pipelines in zero-axiom Lean 4.15.0,'' \textsc{FieldLean} Technical Manuscript (\texttt{v2.0.1}), Dec.\ 2026.
+
+\bibitem{GhicaJung2016}
+D.~R.~Ghica and A.~Jung, ``Categorical semantics of digital circuits,'' in \emph{Proc.\ FMCAD}, IEEE, 2016, pp.~41--48.
+
+\bibitem{Herklotz2021}
+Y.~Herklotz, J.~D.~Pollard, N.~Ramanathan, and J.~Wickerson, ``Formal verification of high-level synthesis,'' \emph{Proc.\ ACM Program.\ Lang.\ (OOPSLA)}, vol.~5, art.~117, pp.~1--30, 2021.
+
+\bibitem{Hogenauer1981}
+E.~B.~Hogenauer, ``An economical class of digital filters for decimation and interpolation,'' \emph{IEEE Trans.\ Acoust., Speech, Signal Process.}, vol.~29, no.~2, pp.~155--162, 1981.
+
+\bibitem{Izraelevitz2017}
+A.~Izraelevitz \emph{et al.}, ``Reusability is FIRRTL ground: hardware construction languages, compiler frameworks, and transformations,'' in \emph{Proc.\ IEEE/ACM ICCAD}, 2017, pp.~209--216.
+
+\bibitem{JoyalStreetVerity1996}
+A.~Joyal, R.~Street, and D.~Verity, ``Traced monoidal categories,'' \emph{Math.\ Proc.\ Cambridge Philos.\ Soc.}, vol.~119, no.~3, pp.~447--468, 1996.
+
+\bibitem{KoggeStone1973}
+P.~M.~Kogge and H.~S.~Stone, ``A parallel algorithm for the efficient solution of a general class of recurrence equations,'' \emph{IEEE Trans.\ Comput.}, vol.~C-22, no.~8, pp.~786--793, 1973.
+
+\bibitem{LeisersonSaxe1991}
+C.~E.~Leiserson and J.~B.~Saxe, ``Retiming synchronous circuitry,'' \emph{Algorithmica}, vol.~6, pp.~5--35, 1991.
+
+\bibitem{Loow2019}
+A.~L\"o\"ow \emph{et al.}, ``Verified compilation on a verified processor,'' in \emph{Proc.\ 40th ACM SIGPLAN PLDI}, 2019, pp.~1041--1053.
+
+\bibitem{MartinSedra1979}
+K.~Martin and A.~S.~Sedra, ``Strays-insensitive switched-capacitor filters based on bilinear $z$-transform,'' \emph{Electron.\ Lett.}, vol.~15, no.~13, pp.~365--366, 1979.
+
+\bibitem{OBrienSavarino1989}
+P.~R.~O'Brien and T.~L.~Savarino, ``Modeling the driving-point characteristic of resistive interconnect for accurate delay estimation,'' in \emph{Proc.\ IEEE ICCAD}, 1989, pp.~512--515.
+
+\bibitem{RubinsteinPenfieldHorowitz1983}
+J.~Rubinstein, P.~Penfield~Jr., and M.~A.~Horowitz, ``Signal delay in RC tree networks,'' \emph{IEEE Trans.\ Comput.-Aided Des.}, vol.~CAD-2, no.~3, pp.~202--211, 1983.
+
+\bibitem{SutherlandSproull1991}
+I.~E.~Sutherland and R.~F.~Sproull, ``Logical effort: designing for speed on the back of an envelope,'' in \emph{Proc.\ ARVLSI}, MIT Press, 1991, pp.~1--16.
+\end{thebibliography}
+\end{document}

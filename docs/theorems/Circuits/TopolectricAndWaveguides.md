@@ -2,6 +2,7 @@
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Circuits/TopolectricAndWaveguides.lean`](../../../FieldLean/Circuits/TopolectricAndWaveguides.lean)
 - **Verified Metrics:** `24,638` lines · `474` public theorems · `4` private theorems · `451` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
+- **Companion Artifacts:** [Conference Manuscript](../../../papers/latex/circuits_topolectric_cpa_calderon_cloaking_and_ising_machines.tex)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
 ## Module Overview

@@ -2,6 +2,7 @@
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Synthesis/ActiveTopologicalSynthesis.lean`](../../../FieldLean/Synthesis/ActiveTopologicalSynthesis.lean)
 - **Verified Metrics:** `286` lines · `6` public theorems · `0` private theorems · `5` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
+- **Companion Artifacts:** [Conference Manuscript](../../../papers/latex/circuits_topolectric_cpa_calderon_cloaking_and_ising_machines.tex)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
 ## Module Overview

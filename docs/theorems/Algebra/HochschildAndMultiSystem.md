@@ -2,6 +2,7 @@
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Algebra/HochschildAndMultiSystem.lean`](../../../FieldLean/Algebra/HochschildAndMultiSystem.lean)
 - **Verified Metrics:** `1,928` lines · `93` public theorems · `13` private theorems · `58` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
+- **Companion Artifacts:** [Conference Manuscript](../../../papers/latex/algebra_setoid_monoidal_categories_and_hochschild_cohomology.tex)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
 ## Module Overview

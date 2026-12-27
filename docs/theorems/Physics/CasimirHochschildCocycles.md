@@ -2,7 +2,7 @@
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Physics/CasimirHochschildCocycles.lean`](../../../FieldLean/Physics/CasimirHochschildCocycles.lean)
 - **Verified Metrics:** `19,115` lines · `56` public theorems · `276` private theorems · `310` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
-- **Companion Artifacts:** [Pytest Oracle](../../../verification/simulator/checks/check_categorical_casimir_cocycles.py) · [SPICE Pack 78](../../../verification/spice/netlists/pack_78_categorical_casimir_cohomology)
+- **Companion Artifacts:** [Conference Manuscript](../../../papers/latex/physics_redheffer_hochschild_cocycles_and_ep_petermann_bounds.tex) · [Pytest Oracle](../../../verification/simulator/checks/check_categorical_casimir_cocycles.py) · [SPICE Pack 78](../../../verification/spice/netlists/pack_78_categorical_casimir_cohomology)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
 ## Public Zero-Axiom Theorems (`56`)

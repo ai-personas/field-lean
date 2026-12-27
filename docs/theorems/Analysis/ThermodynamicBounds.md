@@ -2,7 +2,7 @@
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Analysis/ThermodynamicBounds.lean`](../../../FieldLean/Analysis/ThermodynamicBounds.lean)
 - **Verified Metrics:** `2,090` lines · `22` public theorems · `26` private theorems · `11` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
-- **Companion Artifacts:** [Conference Manuscript](../../../papers/latex/analysis_constructive_real_analysis_and_nonlinear_mna_ode.tex)
+- **Companion Artifacts:** [Conference Manuscript (Analysis)](../../../papers/latex/analysis_constructive_real_analysis_and_nonlinear_mna_ode.tex) · [Conference Manuscript (Physics Networks)](../../../papers/latex/physics_lumped_photovoltaic_electrothermal_and_deionization_networks.tex)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
 ## Module Overview

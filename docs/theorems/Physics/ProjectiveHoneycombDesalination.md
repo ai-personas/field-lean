@@ -2,6 +2,7 @@
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Physics/ProjectiveHoneycombDesalination.lean`](../../../FieldLean/Physics/ProjectiveHoneycombDesalination.lean)
 - **Verified Metrics:** `938` lines · `9` public theorems · `4` private theorems · `29` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
+- **Companion Artifacts:** [Conference Manuscript](../../../papers/latex/physics_lumped_photovoltaic_electrothermal_and_deionization_networks.tex) · [SPICE Pack 70](../../../verification/spice/netlists/pack_70_projective_honeycomb_desalination)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
 ## Module Overview

@@ -2,6 +2,7 @@
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Synthesis/EnergyQuantumGraphSynthesis.lean`](../../../FieldLean/Synthesis/EnergyQuantumGraphSynthesis.lean)
 - **Verified Metrics:** `495` lines · `6` public theorems · `0` private theorems · `6` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
+- **Companion Artifacts:** [Conference Manuscript](../../../papers/latex/circuits_topolectric_cpa_calderon_cloaking_and_ising_machines.tex)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
 ## Module Overview

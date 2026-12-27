@@ -2,7 +2,7 @@
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Physics/RadiativeSkyWindowCooling.lean`](../../../FieldLean/Physics/RadiativeSkyWindowCooling.lean)
 - **Verified Metrics:** `3,665` lines · `15` public theorems · `43` private theorems · `50` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
-- **Companion Artifacts:** [Pytest Oracle](../../../verification/simulator/checks/check_radiative_sky_window_cooler.py) · [SPICE Pack 72](../../../verification/spice/netlists/pack_72_radiative_sky_window_cooling)
+- **Companion Artifacts:** [Conference Manuscript](../../../papers/latex/physics_lumped_photovoltaic_electrothermal_and_deionization_networks.tex) · [Pytest Oracle](../../../verification/simulator/checks/check_radiative_sky_window_cooler.py) · [SPICE Pack 72](../../../verification/spice/netlists/pack_72_radiative_sky_window_cooling)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
 ## Module Overview

@@ -1,0 +1,806 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.72in,top=0.82in,bottom=0.82in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,tabularx,array,multirow}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black,
+  pdftitle={Hochschild 2- and 3-Cocycles of Redheffer--Schur Scattering, Biorthogonal Petermann Bounds, and n-th Order Exceptional-Point Jordan Resolvents in Zero-Axiom Lean 4.15.0},
+  pdfauthor={Ramesh Ganesan}
+}
+
+\definecolor{accent}{RGB}{18,64,118}
+\definecolor{subaccent}{RGB}{32,110,82}
+\definecolor{codebg}{RGB}{246,248,251}
+\definecolor{codeframe}{RGB}{204,214,226}
+\definecolor{kwcolor}{RGB}{18,64,118}
+\definecolor{cmtcolor}{RGB}{85,105,120}
+
+\lstdefinelanguage{Lean4}{
+  morekeywords={structure,def,abbrev,theorem,lemma,where,by,intro,have,exact,let,in,fun,match,with,if,then,else,forall,Prop,Type,Nat,Int,Fin,Bool,inductive,section,end,namespace},
+  alsoother={_},
+  sensitive=true,
+  morecomment=[l]{--},
+  morecomment=[s]{/-}{-/},
+  morestring=[b]"
+}
+\lstset{
+  language=Lean4,
+  basicstyle=\ttfamily\scriptsize\upshape,
+  keywordstyle=\color{kwcolor}\fontseries{b}\selectfont,
+  commentstyle=\color{cmtcolor}\itshape,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  framesep=3pt,
+  xleftmargin=3pt,
+  xrightmargin=3pt,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  literate=
+    {→}{{$\to$}}1
+    {↔}{{$\leftrightarrow$}}1
+    {←}{{$\leftarrow$}}1
+    {∀}{{$\forall$}}1
+    {∃}{{$\exists$}}1
+    {¬}{{$\neg$}}1
+    {≤}{{$\le$}}1
+    {≥}{{$\ge$}}1
+    {≠}{{$\ne$}}1
+    {∧}{{$\land$}}1
+    {∨}{{$\lor$}}1
+    {≈}{{$\approx$}}1
+    {ᵣ}{{$_{\mathrm{r}}$}}1
+    {⟨}{{$\langle$}}1
+    {⟩}{{$\rangle$}}1
+    {⋆}{{$\star$}}1
+    {∘}{{$\circ$}}1
+    {•}{{$\bullet$}}1
+    {×}{{$\times$}}1
+    {∑}{{$\sum$}}1
+    {∏}{{$\prod$}}1
+    {‖}{{$\|$}}1
+    {Ω}{{$\Omega$}}1
+    {Δ}{{$\Delta$}}1
+    {Φ}{{$\Phi$}}1
+    {Γ}{{$\Gamma$}}1
+    {Σ}{{$\Sigma$}}1
+    {α}{{$\alpha$}}1
+    {β}{{$\beta$}}1
+    {γ}{{$\gamma$}}1
+    {δ}{{$\delta$}}1
+    {ε}{{$\varepsilon$}}1
+    {η}{{$\eta$}}1
+    {θ}{{$\theta$}}1
+    {κ}{{$\kappa$}}1
+    {λ}{{$\lambda$}}1
+    {μ}{{$\mu$}}1
+    {ρ}{{$\rho$}}1
+    {σ}{{$\sigma$}}1
+    {τ}{{$\tau$}}1
+    {φ}{{$\varphi$}}1
+    {ω}{{$\omega$}}1
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\itshape FieldLean (\texttt{v2.0.1}): Redheffer--Hochschild Cocycles \& EP Petermann Bounds}
+\fancyhead[R]{\footnotesize\itshape Journal Manuscript (Preprint)}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\ub}{\_\allowbreak}
+\newcommand{\slsh}{/\allowbreak}
+\newcommand{\lid}[1]{\texttt{\footnotesize #1}}
+\newcommand{\OrderedField}{\texttt{OrderedField}}
+\newcommand{\NonOrderedField}{\texttt{NonOrderedField}}
+\newcommand{\ComplexExt}{\texttt{ComplexExt}}
+\newcommand{\GFFive}{\texttt{GF5}}
+\newcommand{\CommRingCore}{\texttt{m177\ub{}CommRingCore}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlist[itemize]{leftmargin=1.25em,itemsep=1.2pt,topsep=2.2pt}
+\setlist[enumerate]{leftmargin=1.35em,itemsep=1.2pt,topsep=2.2pt}
+\setlength{\columnsep}{0.24in}
+\emergencystretch=1.6em
+
+\title{\vspace{-1.1em}\textbf{\Large Hochschild 2- and 3-Cocycles of Redheffer--Schur Scattering, Biorthogonal Petermann Bounds, and $n$-th Order Exceptional-Point Jordan Resolvents in Zero-Axiom Lean 4.15.0}\\[0.25em]
+\large Reflective Multivariate Polynomial Normalization, Clausen--von Staudt Characteristic Poles, Hurwitz--Adams Skew-Operator Parity, and the Lau--Clerk Quantum $\mathrm{EP}_4$ Signal-to-Noise Ceiling}
+
+\author{\textbf{Ramesh Ganesan}\\
+\footnotesize Independent Researcher $\cdot$ \textsc{FieldLean} Formalization Project (\texttt{v2.0.1}) $\cdot$ \url{https://github.com/ai-personas/field-lean}\\
+\footnotesize Stock \texttt{Init}-Only Lean 4.15.0 (\texttt{trustLevel := 0}, \texttt{0 propext}, \texttt{0 Quot.sound}, \texttt{0 Classical.choice}, \texttt{0 sorryAx})}
+\date{\footnotesize December 26, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Scattering-matrix composition across multi-cavity waveguide cascades and non-Hermitian coupled-mode resonators is governed by two subtle algebraic structures: (i) the Redheffer star product and Kron--Schur nodal elimination carry internal multiple-reflection denominators whose associativity across three and four sequential ports obeys multiplicative Hochschild 2-cocycle and Stasheff--Mac Lane pentagon 3-cocycle laws, and (ii) defective $n$-th order non-Hermitian exceptional points ($\mathrm{EP}_n$) exhibit $\delta^{-n}$ nilpotent Jordan-resolvent susceptibility enhancement that is counterbalanced in quantum and thermal linear-response metrology by biorthogonal Petermann eigenvector non-orthogonality and higher-order bath-noise amplification. Existing interactive theorem-prover libraries either rely on classical axioms (\texttt{propext}, \texttt{Quot.sound}, \texttt{Classical.choice}) for matrix and cohomological algebra or omit non-Hermitian Petermann and Redheffer--Schur network theory altogether.
+
+We present a self-contained, zero-axiom formalization of Redheffer--Schur scattering cohomology, division-algebra skew-operator parity, and exceptional-point Petermann noise bounds inside \textsc{FieldLean} (\texttt{v2.0.1}), built strictly on stock Lean 4.15.0's \texttt{Init} prelude across 3 canonical modules ($41{,}269$ lines, $111$ public and $832$ private theorems, $984$ definitions/structures, $0$ kernel or custom axioms, $0$ \texttt{simp}, $0$ \texttt{funext}). First, we construct a reflective sparse multivariate polynomial normalizer over arbitrary commutative ring cores (\CommRingCore) that certifies Euler's 4-square, Degen's 8-square octonion norm, and rectangular $2\times 3$ Weinstein--Aronszajn determinant identities via pure kernel reduction. Second, we formalize a \texttt{funext}-free simplicial Hochschild cochain complex ($d^1\circ d^0 = 0$, $d^2\circ d^1 = 0$, $d^3\circ d^2 = 0$), proving Redheffer and Schur 2-cocycle laws, 4-cavity pentagon coherence, Mayer--Vietoris cut-vertex decoupling, and non-commutative Weinstein--Aronszajn--Sylvester reciprocity over arbitrary non-ordered fields (\NonOrderedField, covering \OrderedField~$F$, \ComplexExt~$F$, and \GFFive). Third, we establish discrete Euler--Maclaurin telescoping for $B_2, B_4, B_6$ with Clausen--von Staudt characteristic-5/characteristic-7 pole dichotomies, 4-point \GFFive\ Number-Theoretic Transform (NTT) circulant diagonalization, completed-square Smith-chart passivity minima, algebraic Kenneth--Klich reciprocal mirror bounds versus chiral circulator and $\mathrm{SL}(2,K)$ cascades, and Hurwitz--Adams $D \in \{3,4,8,2m\}$ skew-symmetric kernel parity. Finally, we prove general $N$-dimensional real and complex Lagrange identities, biorthogonal Petermann lower bounds ($K \ge 1$, strict $K > 1$ for non-normal modes), unbroken $\mathcal{PT}$-symmetric Petermann divergence, and exact $\mathrm{EP}_4$ quartic signal-gain versus octupole bath-noise cancellation mechanizing the Lau--Clerk fundamental SNR ceiling.
+\end{abstract}
+
+\vspace{4pt}\noindent\textbf{Keywords:} Redheffer star product; Hochschild cohomology; exceptional points; Petermann excess-noise factor; Lau--Clerk SNR ceiling; Hurwitz--Adams algebras; Lean~4 formalization.
+
+% =============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+When linear multi-port electromagnetic cavities or lumped admittance blocks are cascaded sequentially, their composite scattering operator is not a naive matrix product; instead, it is given by the Redheffer star product~\cite{Redheffer1962} $M_1 \star M_2$, while nodal Dirichlet-to-Neumann (DtN) admittance blocks compose via Kron--Schur Gaussian elimination~\cite{Kron1939}. At each internal interface, multiple reflections generate a secular denominator $\Omega(M_1,M_2) = 1 - r_{R,1} r_{L,2}$ (or boundary sum $\Sigma(Y_1,Y_2) = y_{RR,1} + y_{LL,2}$) whose logarithm determines the finite-dimensional scattering interaction energy in the Krein--Lifshitz--Kenneth--Klich TGTG trace-determinant formalism~\cite{KennethKlich2006,Rahi2009}. Proving that three-body and four-body cavity gluings yield parenthesization-independent scattering operators and consistent generalized forces requires showing that $\Omega$ satisfies a multiplicative Hochschild 2-cocycle identity~\cite{Hochschild1945} and a four-object Stasheff--Mac Lane pentagon 3-cocycle coherence law~\cite{MacLane1963}.
+
+A second, closely connected algebraic phenomenon governs open non-Hermitian photonic and electronic sensors operating near an $n$-th order exceptional point ($\mathrm{EP}_n$), where $n$ eigenvalues and eigenvectors coalesce into a defective nilpotent Jordan block $N_n$ ($N_n^n = 0$, $N_n^{n-1} \ne 0$)~\cite{Kato1995,MiriAlu2019}. While the resolvent $(\delta I_n - N_n)^{-1} = \sum_{m=0}^{n-1} \delta^{-(m+1)} N_n^m$ amplifies off-diagonal corner perturbations as $\delta^{-n}$ (producing $n$-th root eigenvalue splitting $\Delta\lambda \propto \varepsilon_g^{1/n}$~\cite{Wiersig2014,Chen2017}), non-normality simultaneously skews left and right eigenvectors $(L, R)$, inflating quantum and thermal noise via the Petermann excess-noise factor~\cite{Petermann1979,Siegman1989,Berry2003}
+\begin{equation}
+  K(L, R) := \frac{\|L\|^2\,\|R\|^2}{|\langle L, R\rangle|^2} \ge 1.
+\end{equation}
+As established theoretically by Lau and Clerk~\cite{LauClerk2018} and confirmed in subsequent quantum-metrology analyses~\cite{Langbein2018}, evaluating signal power alone is misleading: in a Markovian bath-coupled linear-response readout at an $n$-th order Jordan pole, the $\delta^{-2n}$ signal-power boost in $|R_{n,1n}|^2$ is accompanied by a matching $\delta^{-2n}$ multipole bath-noise variance $\sigma_{\mathrm{bath}}^2 \sum_{j=1}^n |R_{n,1j}|^2$, imposing a strict parameter-independent signal-to-noise ratio (SNR) ceiling.
+
+\paragraph{Modeling Scope and Formalization Hygiene.}
+Following the explicit Scope Notes of \lid{FieldLean/Physics/} in \textsc{FieldLean} (\texttt{v2.0.1})~\cite{FieldLean2026}, we maintain a strict mathematical distinction throughout this manuscript between \emph{certified finite-dimensional algebraic and lumped-port network theorems} and \emph{continuum field-theoretic partial differential equations}. Every theorem presented here is parameterized over constructive algebraic structures---arbitrary commutative ring cores (\CommRingCore~$R$), order-free fields (\NonOrderedField~$K$, simultaneously instantiated over ordered fields \OrderedField~$F$, Gaussian/complex extensions \ComplexExt~$F$, and characteristic-5 Galois arithmetic \GFFive), and first- or second-order Weil jet rings $K[\varepsilon]/(\varepsilon^2)$, $K[\varepsilon]/(\varepsilon^3)$. These theorems certify exact scattering-matrix identities, Hochschild coboundary laws, discrete Euler--Maclaurin polynomial summations, division-algebra skew-matrix factorizations, Jordan-resolvent identities, and biorthogonal Cauchy--Schwarz/Lagrange Petermann bounds. Continuum three-dimensional quantum-electrodynamic (QED) Lifshitz contour integrals over infinite-dimensional Green's dyadics and stochastic operator master equations lie outside our finite-dimensional formalization scope (\S\ref{sec:limits}).
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}l Y r r r r@{}}
+\toprule
+\textbf{Canonical Lean 4.15.0 Module (\lid{FieldLean/})} & \textbf{Algebraic, Cohomological \& Non-Hermitian Mathematical Scope (\texttt{Init}-Only, \texttt{0} Axioms)} & \textbf{Pub} & \textbf{Priv} & \textbf{Defs} & \textbf{Lines} \\
+\midrule
+\lid{Physics/CasimirHochschildCocycles.lean} & Redheffer \& Schur 2-/3-cocycles, Mayer--Vietoris cut-vertex decoupling, $B_2/B_4$ Euler--Maclaurin \& \GFFive\ poles, completed-square Smith minima, Kenneth--Klich vs.\ chiral circulators, 3D vs.\ 4D/2$m$ skew-matrix parity, $\mathrm{EP}_2/\mathrm{EP}_3$ Jordan resolvents & 56 & 276 & 310 & 19{,}115 \\
+\lid{Physics/CasimirLevitationAndEpSensors.lean} & Non-commutative Weinstein--Aronszajn reciprocity, $B_6$ char-7 pole migration, \GFFive\ 4-point NTT circulants, quartic double-well Smith bistability, 8D octonionic skew operators, $\mathrm{SL}(2,K)$ groupoid, degree-$n$ Hochschild complex, complex Petermann \& unfolded $\mathrm{EP}_4$ Lau--Clerk SNR ceiling & 43 & 521 & 613 & 21{,}246 \\
+\lid{Algebra/MultivariatePolynomial.lean} & Certified sparse multivariate polynomial normalizer (\lid{PolyExpr}, \lid{NormPoly}), Euler 4-square, 3D Lagrange, $2\times 3$ Weinstein--Aronszajn, and 16-variable Degen 8-square octonion norm multiplicativity & 12 & 35 & 61 & 908 \\
+\midrule
+\textbf{Total Redheffer--Hochschild \& EP Suite} & \textbf{Audited in \lid{FieldLean/All.lean} \& \lid{FieldLean/Audit/DiscoveryCli.lean} (\texttt{0} axioms, \texttt{0} \texttt{simp}, \texttt{0} \texttt{funext})} & \textbf{111} & \textbf{832} & \textbf{984} & \textbf{41{,}269} \\
+\bottomrule
+\end{tabularx}
+\caption{Exact on-disk canonical module inventory and kernel-verified metrics for the Redheffer--Hochschild cocycle and exceptional-point Petermann suite in \textsc{FieldLean} (\texttt{v2.0.1}; Defs counts \texttt{def}, \texttt{abbrev}, \texttt{structure}, \texttt{inductive}, and \texttt{class} declarations).}
+\label{tab:inventory}
+\end{table*}
+
+\paragraph{Contributions.}
+Table~\ref{tab:inventory} summarizes the three canonical modules ($41{,}269$ lines, $943$ total theorems, $984$ definitions/structures) built exclusively on Lean 4.15.0's \texttt{Init} prelude~\cite{deMoura2021} and verified at \texttt{trustLevel := 0} to depend on zero axioms (\texttt{propext = Quot.sound = Classical.choice = sorryAx = 0}, zero \texttt{simp}, zero \texttt{funext}). Our contributions are fivefold:
+\begin{enumerate}
+  \item \textbf{Reflective Sparse Multivariate Polynomial Normalizer (\S\ref{sec:poly}):} A structurally recursive sparse polynomial ring normalizer over arbitrary \CommRingCore~$R$ (\lid{evalPolyExpr\ub{}eq\ub{}evalNormPoly}, \lid{poly\ub{}eq\ub{}of\ub{}norm\ub{}eq}) discharging 8-, 12-, and 16-variable composition-algebra and determinant identities (\lid{euler\ub{}four\ub{}square}, \lid{weinstein\ub{}aronszajn\ub{}2x3}, \lid{degen\ub{}eight\ub{}square}) without classical tactics.
+  \item \textbf{\texttt{funext}-Free Simplicial Hochschild Complex and Redheffer--Schur Cocycles (\S\ref{sec:hochschild}):} Pointwise coboundary nilpotency $d^1\circ d^0 = 0$, $d^2\circ d^1 = 0$, and 10-pair pentagon cancellation $d^3\circ d^2 = 0$ over arbitrary associative bimodules, paired with universal Redheffer and Kron--Schur 2-cocycles, 4-cavity Stasheff--Mac Lane pentagon coherence, Mayer--Vietoris cut-vertex decoupling, and non-commutative $2\times 3$ Weinstein--Aronszajn--Sylvester determinant reciprocity.
+  \item \textbf{Clausen--von Staudt Characteristic Poles, \GFFive\ NTT Rings, and Chiral Immittance Models (\S\ref{sec:arith_smith}):} Exact finite-$N$ discrete Euler--Maclaurin telescoping for $B_2 = 1/6$, $B_4 = -1/30$, and $B_6 = 1/42$ capturing $\zeta(-1) < 0 < \zeta(-3)$ vs.\ $\zeta(-5) < 0$ sign alternation, characteristic-5 denominator pole formation ($B_4$) and healing ($B_6$) with characteristic-7 migration, 4-point \GFFive\ NTT circulant diagonalization, completed-square 1-stage and 2-stage double-well Smith-chart potentials, Kenneth--Klich reciprocal mirror bounds versus chiral circulators, and verified $\mathrm{SL}(2,K)$ groupoid embeddings.
+  \item \textbf{Hurwitz--Adams Skew-Operator Parity (\S\ref{sec:hurwitz}):} Constructive contrast between the $3\times 3$ (and general $(2m+1)$-dimensional) skew-symmetric null-axis obstruction and non-singular $4\times 4$ quaternionic isoclinic $\mathfrak{su}(2)_L\oplus\mathfrak{su}(2)_R$, $8\times 8$ pure-imaginary octonionic $S^6$ left-multiplication, and $2m$-mode symplectic Pfaffian factorizations.
+  \item \textbf{Biorthogonal Petermann Bounds and Unfolded $\mathrm{EP}_4$ Lau--Clerk SNR Cancellation (\S\ref{sec:ep_petermann}--\S\ref{sec:eval}):} Arbitrary-$N$ real and \ComplexExt~$F$ Lagrange identities, Petermann bounds $K \ge 1$ (strict $K > 1$ for non-collinear modes), unbroken $\mathcal{PT}$-symmetric $2\times 2$ Hamiltonian Petermann divergence, and unfolded $\mathrm{EP}_4$ quartic Jordan-resolvent gain versus octupole bath-noise cancellation, audited by kernel reflection, 60 \texttt{pytest} checks, and 10 \texttt{ngspice} netlists.
+\end{enumerate}
+
+% =============================================================================
+\section{Certified Multivariate Polynomial Normalization and Composition Algebras}
+\label{sec:poly}
+
+Proving high-degree multi-variable polynomial identities over an abstract ring without Lean's \texttt{simp}, \texttt{ring}, \texttt{omega}, or \texttt{propext} quickly becomes intractable if done by manual associativity-commutativity rewriting: expanding a $3\times 3$ determinant of quadratic entries or a 16-variable octonion norm product generates hundreds of monomials. In \lid{FieldLean/Algebra/MultivariatePolynomial.lean} ($908$ lines), we build a certified, axiom-free sparse polynomial normalizer directly over any minimal commutative ring record \CommRingCore~$R$.
+
+\subsection{Sparse Monomial Normal Form and Reflective Soundness}
+
+Signed integer coefficients are represented constructively without quotienting via an inductive type \lid{SInt} (\lid{zero}, \lid{pos n} for $n+1$, and \lid{neg n} for $-(n+1)$) equipped with structurally recursive arithmetic (\lid{SInt.add}, \lid{SInt.mul}, \lid{SInt.eval}). Sparse monomials \lid{Mono := List (Nat × Nat)} store strictly variable-sorted `(varIdx, exponent)` pairs merged via \lid{monoInsert} and multiplied via \lid{monoMul}, while canonical polynomials \lid{NormPoly := List (SInt × Mono)} maintain lexicographically sorted non-zero terms via \lid{normCons} (which drops zero-coefficient terms immediately), \lid{normInsert}, \lid{normAdd}, \lid{normNeg}, \lid{normMul}, and \lid{normPow}.
+
+Syntactic ring expressions are reified into an inductive AST \lid{PolyExpr} and normalized by structural recursion:
+\begin{lstlisting}[float=t,caption={Reflective polynomial normalizer and soundness over any \CommRingCore~$R$ (\lid{Multivariate\allowbreak Polynomial.lean:\allowbreak 452,477,507}).},label={lst:poly}]
+inductive PolyExpr : Type
+  | constZ : SInt → PolyExpr
+  | var : Nat → PolyExpr
+  | add : PolyExpr → PolyExpr → PolyExpr
+  | sub : PolyExpr → PolyExpr → PolyExpr
+  | neg : PolyExpr → PolyExpr
+  | mul : PolyExpr → PolyExpr → PolyExpr
+  | pow : PolyExpr → Nat → PolyExpr
+
+theorem evalPolyExpr_eq_evalNormPoly {R : Type u}
+    (cr : m177_CommRingCore R) (env : Nat → R) :
+    ∀ e : PolyExpr,
+      evalPolyExpr cr env e = evalNormPoly cr env (normalizePoly e)
+
+theorem poly_eq_of_norm_eq {R : Type u}
+    (cr : m177_CommRingCore R) (env : Nat → R)
+    (p q : PolyExpr) (h : normalizePoly p = normalizePoly q) :
+    evalPolyExpr cr env p = evalPolyExpr cr env q := by
+  rw [evalPolyExpr_eq_evalNormPoly cr env p,
+      evalPolyExpr_eq_evalNormPoly cr env q, h]
+\end{lstlisting}
+Whenever two closed \lid{PolyExpr} trees $p$ and $q$ normalize to the same sorted list, Lean 4's kernel discharges \texttt{h : normalizePoly p = normalizePoly q} by pure definitional reduction (\texttt{rfl}) with zero axioms.
+
+\subsection{Euler 4-Square, \texorpdfstring{$2\times 3$}{2x3} Weinstein--Aronszajn, and Degen 8-Square Identities}
+
+Using \lid{poly\ub{}eq\ub{}of\ub{}norm\ub{}eq}, \lid{MultivariatePolynomial.lean} certifies five foundational identities over any \CommRingCore~$R$:
+\begin{enumerate}
+  \item \textbf{Euler's 4-Square Identity and Quaternion Algebra} (\lid{euler\ub{}four\ub{}square} at line~531, \lid{q4Norm\ub{}mul} at line~656, \lid{q4\ub{}mul\ub{}assoc} at line~700): For Hamilton quaternions $x, y, z \in R^4$, $N_4(x \cdot_{\mathbb{H}} y) = N_4(x) N_4(y)$ and $(x \cdot_{\mathbb{H}} y) \cdot_{\mathbb{H}} z = x \cdot_{\mathbb{H}} (y \cdot_{\mathbb{H}} z)$, each discharged by \texttt{rfl} on normalized 8- and 12-variable polynomials.
+  \item \textbf{3D Lagrange Cross-Product Identity} (\lid{lagrange\ub{}identity\ub{}3d}, line~564): $(\sum_{i=1}^3 a_i^2)(\sum_{i=1}^3 b_i^2) = (\sum_{i=1}^3 a_i b_i)^2 + \|a \times b\|_2^2$.
+  \item \textbf{Rectangular $2\times 3$ Weinstein--Aronszajn Identity} (\lid{weinstein\ub{}aronszajn\ub{}2x3}, line~604): For arbitrary $A \in R^{2\times 3}$ and $B \in R^{3\times 2}$ (12 independent ring variables),
+  \begin{equation}
+    \det\nolimits_2(I_2 - A B) = \det\nolimits_3(I_3 - B A).
+  \end{equation}
+  \item \textbf{Degen's 8-Square Octonion Norm Multiplicativity} (\lid{degen\ub{}eight\ub{}square}, line~780): Rather than brute-force expanding all $64 \times 64$ cross-monomials in 16 variables, we combine Cayley--Dickson doubling $(p,q)\cdot_{\mathbb{O}}(r,s) = (p r - \bar{s} q,\; s p + q \bar{r})$ with reflective quaternion adjoint identities $\langle x, \bar{s} y\rangle_4 = \langle s x, y\rangle_4$ (\lid{q4\ub{}dot\ub{}left\ub{}adj}) and $\langle x r, y\rangle_4 = \langle x, y \bar{r}\rangle_4$ (\lid{q4\ub{}dot\ub{}right\ub{}adj}) plus \lid{q4\ub{}mul\ub{}assoc}, cancelling the inner-product cross terms $\langle p r, \bar{s} q\rangle_4 = \langle s p, q \bar{r}\rangle_4$ algebraically:
+\end{enumerate}
+
+\begin{lstlisting}[float=t,caption={Zero-axiom Degen 8-square octonion norm multiplicativity via Cayley--Dickson doubling (\lid{Multivariate\allowbreak Polynomial.lean:\allowbreak 780}).},label={lst:degen}]
+theorem degen_eight_square {R : Type u} (cr : m177_CommRingCore R)
+    (a0 a1 a2 a3 a4 a5 a6 a7 b0 b1 b2 b3 b4 b5 b6 b7 : R) :
+    let p : Q4 R := (a0, a1, a2, a3)
+    let q : Q4 R := (a4, a5, a6, a7)
+    let r : Q4 R := (b0, b1, b2, b3)
+    let s : Q4 R := (b4, b5, b6, b7)
+    let u := q4Sub cr (q4Mul cr p r) (q4Mul cr (q4Conj cr s) q)
+    let v := q4Add cr (q4Mul cr s p) (q4Mul cr q (q4Conj cr r))
+    cr.add (q4Norm cr u) (q4Norm cr v) =
+      cr.mul (cr.add (q4Norm cr p) (q4Norm cr q))
+             (cr.add (q4Norm cr r) (q4Norm cr s))
+\end{lstlisting}
+
+% =============================================================================
+\section{Simplicial Hochschild Complex, Redheffer--Schur Cocycles, and Determinant Reciprocity}
+\label{sec:hochschild}
+
+\subsection{\texorpdfstring{\texttt{funext}}{funext}-Free Simplicial Hochschild Cochain Complex}
+
+In standard classical formalizations, proving $d^{n+1} \circ d^n = 0$ for Hochschild cochains $C^n(A, M) := A^n \to M$ invokes functional extensionality (\texttt{funext}), which in Lean 4 depends on \texttt{Quot.sound}. In \lid{CasimirLevitationAndEpSensors.lean} (lines~20438--20735), we formalize associative unital $K$-algebras (\lid{m185\ub{}AssocAlgOver K A}), $A$-bimodules (\lid{m185\ub{}AlgBimodule K A M alg}), simplicial face maps \lid{m185\ub{}finFace} merging adjacent arguments $(a_i, a_{i+1}) \mapsto a_i a_{i+1}$, and the degree-$n$ alternating coboundary \lid{m185\ub{}hochschildDiff} evaluated pointwise without \texttt{funext}:
+\begin{equation}
+\begin{aligned}
+  (d^n f)(a_0,\dots,a_n) &= a_0 \bullet f(a_1,\dots,a_n) \\
+  &\;+ \sum_{i=0}^{n-1} (-1)^{i+1} f(a_0,\dots,a_i a_{i+1},\dots,a_n) \\
+  &\;+ (-1)^{n+1} f(a_0,\dots,a_{n-1}) \bullet a_n.
+\end{aligned}
+\end{equation}
+
+\begin{lstlisting}[float=t,caption={Pointwise \texttt{funext}-free Hochschild cochain complex $d^{k+1}\circ d^k = 0$ (\lid{Casimir\allowbreak Levitation\allowbreak AndEpSensors.lean:\allowbreak 20535--20660}).},label={lst:hoch}]
+theorem m185_hochschildDiff0_apply {K A M : Type u} [NonOrderedField K]
+    {alg : m185_AssocAlgOver K A} (bm : m185_AlgBimodule K A M alg)
+    (f : m185_HochschildCochain A M 0) (xs : Fin 1 → A) :
+    m185_hochschildDiff bm 0 f xs =
+    bm.add (bm.lsmul (xs (w1a7_fz 0)) (f (fun i => xs i.succ)))
+           (bm.neg (bm.rsmul (f (fun i => xs i.castSucc)) (xs (w1a7_fz 0))))
+
+theorem m185_hochschild_d1_d0_eq_zero {K A M : Type u} [NonOrderedField K]
+    {alg : m185_AssocAlgOver K A} (bm : m185_AlgBimodule K A M alg)
+    (m : M) (a b : A) :
+    m185_hochschildD1 bm
+      (fun x => bm.add (bm.lsmul x m) (bm.neg (bm.rsmul m x))) a b = bm.zero
+
+theorem m185_hochschild_d2_d1_eq_zero {K A M : Type u} [NonOrderedField K]
+    {alg : m185_AssocAlgOver K A} (bm : m185_AlgBimodule K A M alg)
+    (f : A → M) (a b c : A) :
+    m185_hochschildD2 bm (m185_hochschildD1 bm f) a b c = bm.zero
+
+theorem m185_hochschild_d3_d2_eq_zero {K A M : Type u} [NonOrderedField K]
+    {alg : m185_AssocAlgOver K A} (bm : m185_AlgBimodule K A M alg)
+    (g : A → A → M) (a b c d : A) :
+    m185_hochschildD3 bm (m185_hochschildD2 bm g) a b c d = bm.zero
+\end{lstlisting}
+In particular, \lid{m185\ub{}hochschild\ub{}d2\ub{}d1\ub{}eq\ub{}zero} cancels 6 paired bimodule terms via $A$-associativity and left-right bimodule compatibility $(a \bullet x)\bullet c = a \bullet (x \bullet c)$, while \lid{m185\ub{}hochschild\ub{}d3\ub{}d2\ub{}eq\ub{}zero} cancels all 20 expanded terms in 10 exact opposite-sign pairs, certifying the 4-object pentagon coboundary law in full generality.
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}[c]{0.495\textwidth}
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  pnode/.style={draw=accent!85,fill=blue!4,rounded corners=2.5pt,font=\scriptsize,inner sep=3.5pt,align=center},
+  cnode/.style={draw=subaccent!85,fill=subaccent!10,rounded corners=3pt,font=\scriptsize,inner sep=4.5pt,align=center},
+  earr/.style={-{Stealth[length=2.1mm]},thick,accent!80},
+  carr/.style={-{Stealth[length=1.9mm]},semithick,dashed,subaccent!85}
+]
+  \node[pnode] (p1) at (0, 3.45) {$((M_1 \star M_2)\star M_3)\star M_4$\\[1pt]\tiny $P_1 = \Omega_{12}\,\Omega_{(12)3}\,\Omega_{((12)3)4}$};
+  \node[pnode] (p2) at (-3.95, 1.65) {$(M_1 \star (M_2\star M_3))\star M_4$\\[1pt]\tiny $P_2 = \Omega_{23}\,\Omega_{1(23)}\,\Omega_{(1(23))4}$};
+  \node[pnode] (p3) at (3.95, 1.65) {$(M_1 \star M_2)\star (M_3\star M_4)$\\[1pt]\tiny $P_3 = \Omega_{12}\,\Omega_{34}\,\Omega_{(12)(34)}$};
+  \node[pnode] (p4) at (-2.75, -1.75) {$M_1 \star ((M_2\star M_3)\star M_4)$\\[1pt]\tiny $P_4 = \Omega_{23}\,\Omega_{(23)4}\,\Omega_{1((23)4)}$};
+  \node[pnode] (p5) at (2.75, -1.75) {$M_1 \star (M_2\star (M_3\star M_4))$\\[1pt]\tiny $P_5 = \Omega_{34}\,\Omega_{2(34)}\,\Omega_{1(2(34))}$};
+  \node[cnode] (om) at (0, 0.05) {\textbf{Master Secular Cocycle}\\[1pt]$\Omega_{1234}$ (\texttt{\tiny m185\ub{}hochschildMaster4})\\[1pt]\tiny $\delta\Omega = P_k / P_1 = 1$};
+
+  \draw[earr] (p1) -- (p2); \draw[earr] (p1) -- (p3);
+  \draw[earr] (p2) -- (p4); \draw[earr] (p3) -- (p5); \draw[earr] (p4) -- (p5);
+  \draw[carr] (p1) -- (om); \draw[carr] (p2) -- (om);
+  \draw[carr] (p3) -- (om); \draw[carr] (p4) -- (om); \draw[carr] (p5) -- (om);
+\end{tikzpicture}%
+}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.485\textwidth}
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  mode/.style={circle,draw=accent!85,fill=blue!5,minimum size=0.80cm,font=\scriptsize\bfseries,inner sep=1pt},
+  bath/.style={draw=red!70!black,fill=red!5,rounded corners=2pt,font=\scriptsize,inner sep=3pt},
+  karr/.style={-{Stealth[length=2.1mm]},very thick,accent!85},
+  earr/.style={-{Stealth[length=2.1mm]},very thick,subaccent!85,dashed},
+  barr/.style={-{Stealth[length=1.8mm]},semithick,red!70!black}
+]
+  \node[mode] (m1) at (0.0, 0.95) {$1$};
+  \node[mode] (m2) at (1.80, 0.95) {$2$};
+  \node[mode] (m3) at (3.60, 0.95) {$3$};
+  \node[mode] (m4) at (5.40, 0.95) {$4$};
+
+  \draw[karr] (m1) -- node[above=2pt,font=\scriptsize] {$\kappa$} (m2);
+  \draw[karr] (m2) -- node[above=2pt,font=\scriptsize] {$\kappa$} (m3);
+  \draw[karr] (m3) -- node[above=2pt,font=\scriptsize] {$\kappa$} (m4);
+  \draw[earr] (m4) to[bend left=22] node[below=3pt,font=\scriptsize] {Signal perturbation $\varepsilon_g$: $R_{4,14} = \kappa^3/\delta^4$} (m1);
+
+  \node[bath] (b1) at (0.0, 2.35) {$\sigma_{\mathrm{bath}}$};
+  \node[bath] (b2) at (1.80, 2.35) {$\sigma_{\mathrm{bath}}$};
+  \node[bath] (b3) at (3.60, 2.35) {$\sigma_{\mathrm{bath}}$};
+  \node[bath] (b4) at (5.40, 2.35) {$\sigma_{\mathrm{bath}}$};
+
+  \draw[barr] (b1) -- node[left=1.5pt,font=\tiny] {$\delta^{-1}$} (m1);
+  \draw[barr] (b2) -- node[left=1.5pt,font=\tiny] {$\kappa\delta^{-2}$} (m2);
+  \draw[barr] (b3) -- node[left=1.5pt,font=\tiny] {$\kappa^2\delta^{-3}$} (m3);
+  \draw[barr] (b4) -- node[left=1.5pt,font=\tiny] {$\kappa^3\delta^{-4}$} (m4);
+
+  \node[draw=codeframe,fill=codebg,rounded corners=3pt,font=\scriptsize,align=center,inner sep=6pt] at (2.70, -1.68) {
+    \textbf{Unfolded $\mathrm{EP}_4$ Lau--Clerk Cancellation (\lid{L20002}):}\\[4pt]
+    $\mathrm{SNR} = \dfrac{\varepsilon_g^2 (\kappa^6/\delta^8)}{\sigma_{\mathrm{bath}}^2 (\delta^{-2} + \kappa^2\delta^{-4} + \kappa^4\delta^{-6} + \kappa^6\delta^{-8})} < \dfrac{\varepsilon_g^2}{\sigma_{\mathrm{bath}}^2}$
+  };
+\end{tikzpicture}%
+}
+\end{minipage}
+\caption{\textbf{Left:} Four-cavity Stasheff--Mac Lane pentagon (\lid{m185\ub{}hochschild\ub{}3cocycle\ub{}pentagon\ub{}four\ub{}cavity\ub{}coherence}): all five Catalan Redheffer parenthesizations share the invariant 4-body secular polynomial $\Omega_{1234}$ ($\delta\Omega = 1$). \textbf{Right:} Unfolded 4th-order Jordan block $N_4(\kappa)$ resolvent $R_4(\delta, N_4(\kappa))$ showing how the $\delta^{-8}$ corner signal power $(\varepsilon_g R_{4,14})^2$ is strictly dominated by the octupole row-1 bath-noise sum $(R_4 R_4^T)_{11}$, enforcing the parameter-free Lau--Clerk SNR ceiling.}
+\label{fig:pentagon_ep4}
+\end{figure*}
+
+\subsection{Redheffer Star-Product and Kron--Schur 2- and 3-Cocycles}
+
+In \lid{CasimirHochschildCocycles.lean}, a 2-port scattering operator $A : \text{\lid{m185\ub{}Scatter2Port}}\,K$ carries $(r_L, t_L, t_R, r_R)$ corresponding to $(s_{11}, s_{12}, s_{21}, s_{22})$. Gluing $A$ to $B$ defines the interface factor $\Omega(A,B) := 1 - A.r_R B.r_L$ (\lid{m185\ub{}casimirCocycleS}, line~173) and Redheffer star product $A \star B$ (\lid{m185\ub{}redhefferGlue}, line~179):
+\begin{equation}
+\begin{aligned}
+  (A \star B).r_L &= A.r_L + \frac{A.t_R\, B.r_L\, A.t_L}{\Omega(A,B)}, \\
+  (A \star B).r_R &= B.r_R + \frac{A.r_R\, B.t_R\, B.t_L}{\Omega(A,B)}, \\
+  (A \star B).t_L &= \frac{A.t_L\, B.t_L}{\Omega(A,B)}, \quad
+  (A \star B).t_R = \frac{A.t_R\, B.t_R}{\Omega(A,B)}.
+\end{aligned}
+\end{equation}
+Dually, two 2-port nodal DtN admittance blocks $Y_1, Y_2 : \text{\lid{m185\ub{}NodalDtN2Port}}\,K$ glue at a shared internal node via Kron--Schur elimination (\lid{m185\ub{}nodalDtNSchurGlue}, line~206) with interface pivot $\Sigma(Y_1,Y_2) := Y_1.y_{RR} + Y_2.y_{LL}$.
+
+\begin{theorem}[Redheffer--Schur Multiplicative 2-Cocycle, 3-Body Dual Force Reciprocity, and 4-Cavity Pentagon Coherence]
+\label{thm:redheffer_pentagon}
+Over any \NonOrderedField~$K$:
+\begin{enumerate}
+  \item \textbf{Redheffer \& Schur 2-Cocycle Laws} (\lid{m185\ub{}redheffer\ub{}and\ub{}schur\ub{}casimir\ub{}hochschild\ub{}2cocycle}, line~737): For any $M_1,M_2,M_3$ with $\Omega(M_1,M_2) \ne 0$ and $\Omega(M_2,M_3) \ne 0$,
+  \begin{equation}
+  \begin{aligned}
+    \Omega(M_1,M_2)\,\Omega(M_1\star M_2, M_3) &= \Omega_{123}, \\
+    \Omega(M_2,M_3)\,\Omega(M_1, M_2\star M_3) &= \Omega_{123},
+  \end{aligned}
+  \end{equation}
+  where $\Omega_{123} := \Omega(M_1,M_2)\Omega(M_2,M_3) - M_1.r_R M_2.t_R M_2.t_L M_3.r_L$ (factoring to $\Omega_{12}\Omega_{23}$ under opacity $M_2.t_R M_2.t_L = 0$); whenever $\Omega_{123} \ne 0$, $(M_1 \star M_2) \star M_3 = M_1 \star (M_2 \star M_3)$. Analogously, sequential Schur elimination satisfies $\Sigma(Y_1,Y_2)\,\Sigma(Y_1 \circ_{\mathrm{S}} Y_2, Y_3) = \Sigma_{123}$ and $\Sigma(Y_2,Y_3)\,\Sigma(Y_1, Y_2 \circ_{\mathrm{S}} Y_3) = \Sigma_{123}$ with $\Sigma_{123} := \Sigma(Y_1,Y_2)\Sigma(Y_2,Y_3) - Y_2.y_{LR} Y_2.y_{RL}$. Lifting $K$ to dual numbers $K[\varepsilon]/(\varepsilon^2)$ (\lid{m185\ub{}DualNum K}) converts multiplicative cocycle equality via $F(u) := -u_\varepsilon / u_0$ (\lid{m185\ub{}dualForce}) into calculus-free additive 3-body force reciprocity:
+  \begin{equation}
+    F(\Omega_{12}) + F(\Omega_{(12)3}) = F(\Omega_{23}) + F(\Omega_{1(23)}).
+  \end{equation}
+  \item \textbf{4-Cavity Stasheff--Mac Lane Pentagon Coherence} (\lid{m185\ub{}hochschild\ub{}3cocycle\ub{}pentagon\ub{}four\ub{}cavity\ub{}coherence}, line~1263): For four sequential 2-ports $M_1,M_2,M_3,M_4$ with non-zero 2- and 3-cavity sub-cocycles, all five Catalan cocycle products $P_1,\dots,P_5$ (Figure~\ref{fig:pentagon_ep4}, left) equal \lid{m185\ub{}hochschildMaster4}, satisfying $\delta\Omega = P_k / P_1 = 1$ and yielding identical glued 4-cavity scattering operators across all five parenthesizations whenever $\Omega_{1234} \ne 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+For~(1), expanding $(M_1 \star M_2).r_R$ inside $\Omega(M_1\star M_2, M_3)$ and clearing the nonzero denominator $\Omega(M_1,M_2)$ yields $\Omega_{12}\Omega_{23} - M_1.r_R M_2.t_R M_2.t_L M_3.r_L = \Omega_{123}$; clearing $\Omega(M_2,M_3)$ in the right-parenthesized gluing produces the identical polynomial. Comparing all four scattering entries over the common denominator $\Omega_{123} \ne 0$ proves $(M_1\star M_2)\star M_3 = M_1\star (M_2\star M_3)$, and Schur elimination follows by the dual pivot identity on $\Sigma_{123}$. Over $K[\varepsilon]/(\varepsilon^2)$, dual-number multiplication adds logarithmic derivatives $F(uv) = F(u) + F(v)$, turning the 2-cocycle equality into additive 3-body force reciprocity. For~(2), clearing interface denominators in all five Catalan products $P_1,\dots,P_5$ and grouping adjacent 3-body and end-to-end 4-body reflection terms reduces every $P_k$ identically to \lid{m185\ub{}hochschildMaster4}.
+\end{proof}
+
+\subsection{Mayer--Vietoris Cut-Vertex Decoupling and Non-Commutative Reciprocity}
+
+At the graph-theoretic and multi-channel matrix level, three structural theorems complement Theorem~\ref{thm:redheffer_pentagon}:
+\begin{itemize}
+  \item \textbf{Zobel Constant-Resistance Bulk Invariance} (\lid{m185\ub{}open\ub{}port\ub{}setoid\ub{}bulk\ub{}invariance\ub{}casimir\ub{}shielding}, line~885): In the symmetric monoidal open-port E-category \lid{m177\ub{}OpenPortECat (ComplexExt F)}, shunting $Z_{RL} = R_0 + j\omega L$ in parallel with $Z_{RC} = R_0 + (j\omega C)^{-1}$ at Zobel balance $L = R_0^2 C$ yields $Y_{RL} + Y_{RC} = \langle R_0^{-1}, 0\rangle$, $\Gamma = 0$, and $1 - r_{\mathrm{cav}}\Gamma = 1$ at every non-zero frequency $\omega \ne 0$, making any upstream $m \to 1$ cavity relation Setoid-equivalent to termination in a frequency-independent resistor.
+  \item \textbf{Mayer--Vietoris First-Betti Shift and Cut-Vertex Decoupling} (\lid{m185\ub{}mayer\ub{}vietoris\ub{}betti\ub{}cut\ub{}vertex\ub{}casimir\ub{}firewall}, line~1073): Gluing subgraphs $(V_L,E_L)$ and $(V_R,E_R)$ across $N$ shared boundary nodes shifts the cyclomatic number by $\Delta b_1 = N - 1$:
+  \begin{equation}
+  \begin{aligned}
+    &(E_L + E_R) - (V_L + V_R - N) + 1 \\
+    &\;= (E_L - V_L + 1) + (E_R - V_R + 1) + (N - 1).
+  \end{aligned}
+  \end{equation}
+  At a single datum cut-vertex ($N=1$, $\Delta b_1 = 0$), the block-diagonal nodal determinant factors as $\det\mathrm{diag}(Y_L, Y_R)/(Y_L Y_R) = 1$, whereas a 2-terminal port ($N=2$, $\Delta b_1 = 1$, gap admittance $y_{\mathrm{gap}}$) yields single-loop cocycle $\Omega_{\text{1-loop}} = 1 + y_{\mathrm{gap}}(Y_L^{-1} + Y_R^{-1})$.
+  \item \textbf{Non-Commutative Weinstein--Aronszajn--Sylvester Reciprocity} (\lid{m185\ub{}weinstein\ub{}aronszajn\ub{}sylvester\ub{}noncommutative\ub{}casimir\ub{}reciprocity}, \lid{Casimir\allowbreak Levitation\allowbreak AndEpSensors.lean:\allowbreak 701}): Over any \NonOrderedField~$K$, proves (a) $1 - u v = \det_2(I_2 - v u)$ for $1\times 2$ row $u$ and $2\times 1$ column $v$ with rank-1 outer product $\det_2(v u) = 0$, (b) $\det_2(I_2 - A B) = \det_2(I_2 - B A)$ alongside explicit non-commuting shear matrices $A B \ne B A$ over $K$, \GFFive, and \OrderedField~$F$, and (c) $\det_2(I_2 - A B) = \det_3(I_3 - B A)$ for arbitrary rectangular $2\times 3$ and $3\times 2$ multi-port operators via Cauchy--Binet minor expansion.
+\end{itemize}
+
+% =============================================================================
+\section{Discrete Euler--Maclaurin Poles, \texorpdfstring{{\normalfont\fontseries{b}\ttfamily GF5}}{GF5} NTT Rings, Smith Minima, and Chiral Transfers}
+\label{sec:arith_smith}
+
+\subsection{Discrete Euler--Maclaurin Telescoping and Clausen--von Staudt Poles}
+
+Regularized 1D, 3D, and 5D parallel-boundary mode sums are classically linked to Bernoulli numbers $B_2 = 1/6$, $B_4 = -1/30$, and $B_6 = +1/42$ ($\zeta(-1) = -1/12$, $\zeta(-3) = +1/120$, $\zeta(-5) = -1/252$). To investigate these 1D midpoint ($-\tfrac{1}{12}$), 3D trapezoidal ($B_4 = -\tfrac{1}{30}$), and 5D trapezoidal ($B_6 = +\tfrac{1}{42}$) coefficients purely algebraically across both characteristic~$0$ and prime characteristics without divergent infinite series, Theorems~185.7, 185.8, and~185.40 prove exact cleared-denominator discrete Euler--Maclaurin finite-$N$ telescoping polynomial identities over any \NonOrderedField~$K$:
+\begin{align}
+  \sum_{i=0}^{N-1} 3(2i+1)^2 - 4 N^3 &= -N, \label{eq:em2}\\
+  \sum_{i=0}^{N-1} 15(i^4 + (i+1)^4) - 6 N^5 - 10 N^3 &= -N, \label{eq:em4}\\
+  \sum_{i=0}^{N-1} 21(i^6 + (i+1)^6) - 6 N^7 - 21 N^5 + 7 N^3 &= +N. \label{eq:em6}
+\end{align}
+
+\begin{theorem}[Clausen--von Staudt Characteristic-5 Pole Formation, Healing, and Characteristic-7 Migration]
+\label{thm:bernoulli_poles}
+\leavevmode
+\begin{enumerate}
+  \item \textbf{Characteristic-5 Imaginary Base Change at $B_2$} (\lid{m185\ub{}discrete\ub{}euler\ub{}maclaurin\ub{}minus\ub{}one\ub{}twelfth\ub{}and\ub{}gf5\ub{}base\ub{}change}, \lid{CasimirHochschildCocycles.lean:3080}): Since $(5-1) \nmid 2$, $12 \equiv 2 \not\equiv 0 \pmod 5$; via the categorical prime embedding $\iota : \GFFive \to L$ (\lid{m177\ub{}gf5PrimeMap}), in every characteristic-5 field $L$ ($(5:L)=0$), $-(1:L)/(12:L) = \iota(\texttt{z2})$ satisfies $(-(1:L)/(12:L))^2 = -1$.
+  \item \textbf{Characteristic-5 Fermat Pole at $B_4$} (\lid{m185\ub{}euler\ub{}maclaurin\ub{}bernoulli\ub{}b4\ub{}3d\ub{}casimir\ub{}sign\ub{}flip\ub{}and\ub{}char5\ub{}pole}, line~3400): Over \OrderedField~$F$, $\zeta(-1) = -1/12 < 0 < +1/120 = \zeta(-3)$ and $-(7/8)B_4 = 7/240$. In \GFFive, $(5-1) \mid 4$ forces Fermat resonance $x^4 = 1$ for all $x \ne 0$ ($\sum_{x \in \mathbb{F}_5} x^4 = -1 \ne 0$), so in every characteristic-5 field $L$, $(30:L) = (120:L) = (240:L) = 0$ while $(7:L) \ne 0$ and $-(1:L) \ne 0$, proving $\neg\exists b_4 \in L,\; 30 b_4 = -1$.
+  \item \textbf{Characteristic-5 Healing \& Characteristic-7 Migration at $B_6$} (\lid{m185\ub{}bernoulli\ub{}b6\ub{}5d\ub{}casimir\ub{}sign\ub{}restoration\ub{}and\ub{}von\ub{}staudt\ub{}char7\ub{}jump}, \lid{CasimirLevitationAndEpSensors.lean:2538}): Over \OrderedField~$F$, $\zeta(-5) = -1/252 < 0$ restores the 1D sign ($B_2 B_4 < 0$, $B_4 B_6 < 0$, $B_2 B_6 > 0$). Because $4 \nmid 6$, the denominator heals in characteristic~$5$ ($42 = 252 = \iota(\texttt{z2}) \ne 0$, mapping $\zeta(-5) \mapsto \iota(\texttt{z2}) = \zeta(-1)$), whereas $(7-1)\mid 6$ migrates the pole to every characteristic-7 field $L_7$ ($(42:L_7) = (252:L_7) = (1344:L_7) = 0$, $-(31:L_7) \ne 0$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Equations~\eqref{eq:em2}--\eqref{eq:em6} follow by induction on $N$ via direct binomial expansion of the $(N+1)$-th term over \NonOrderedField~$K$. In~(1), the prime ring embedding $\iota : \GFFive \to L$ maps $(12:L) = \iota(\texttt{z2})$ with $\texttt{z2}^{-1} = -\texttt{z2}$ and $\texttt{z2}^2 = \texttt{z4} = -1$, so $-(1:L)/(12:L) = \iota(\texttt{z2})$ squares to $-1$. In~(2), Fermat's identity $x^4 = 1$ on $\mathbb{F}_5^\times$ forces $5 \mid 30$, collapsing $(30:L) = (120:L) = (240:L) = 0$ in characteristic~$5$ while $-(1:L) \ne 0$, precluding any solution to $30 b_4 = -1$. In~(3), $42 \equiv 2 \not\equiv 0 \pmod 5$ restores invertibility in characteristic~$5$, whereas $(7:L_7) = 0$ annihilates $42 = 6\cdot 7$, $252 = 36\cdot 7$, and $1344 = 192\cdot 7$ in characteristic~$7$ while leaving $-(31:L_7) = -(3:L_7) \ne 0$.
+\end{proof}
+
+Exploiting the same root $\omega = \texttt{GF5.z2}$ ($\omega^2 = \texttt{z4} = -1$, $\omega^4 = 1$, $4^{-1} = \texttt{z4}$), Theorem~185.41 (\lid{m185\ub{}gf5\ub{}four\ub{}point\ub{}ntt\ub{}circulant\ub{}4cavity\ub{}ring\ub{}exact\ub{}diagonalization}, \lid{CasimirLevitationAndEpSensors.lean:3796}) constructs the $4\times 4$ Vandermonde Number-Theoretic Transform $F_4(\omega)$ and its exact two-sided inverse $F_4^{-1}(\omega)$ uniformly over \GFFive, \ComplexExt~$F$ ($\omega = i$), and any \NonOrderedField~$K$ with $\omega^2 = -1$ and $(4:K)\ne 0$, diagonalizing every $4\times 4$ circulant 4-cavity ring $F_4^{-1} C(c_0,c_1,c_2,c_3) F_4 = \mathrm{diag}(\lambda_0,\lambda_1,\lambda_2,\lambda_3)$ and proving $\det_4(C) = \lambda_0\lambda_1\lambda_2\lambda_3$.
+
+\subsection{Completed-Square Smith-Chart Minima and Double-Well Bistability}
+
+For a single complex round-trip reflection product $P \in \ComplexExt~F$ ($P \ne 0$, $|P|^2 = \mathrm{normSq}(P) > 0$) attenuated by real gap-propagation factor $u \in F$, Theorem~\lid{T185.11} (\lid{m185\ub{}passive\ub{}smith\ub{}chart\ub{}quantum\ub{}levitation\ub{}completed\ub{}square\ub{}trap}, \lid{CasimirHochschildCocycles.lean:4888}) completes the square identically over any \OrderedField~$F$:
+\begin{equation}
+  |1 - u P|^2 = |P|^2 \left(u - \frac{\operatorname{Re} P}{|P|^2}\right)^2 + \frac{(\operatorname{Im} P)^2}{|P|^2},
+  \label{eq:smith_cs}
+\end{equation}
+attaining its unique global minimum $(\operatorname{Im} P)^2/|P|^2$ at $u_\star = \operatorname{Re} P / |P|^2$ with exact polynomial difference $\Omega(u+\delta) - \Omega(u) = 2(|P|^2 u - \operatorname{Re} P)\delta + |P|^2 \delta^2$. Three passive rational Smith-disk regimes ($\|z\|^2 \le 1$) are certified: (a) lossless Pythagorean twins $z = \langle 4/5, 3/5\rangle$ ($P = z^2 = \langle 7/25, 24/25\rangle$, interior minimum $u_\star = 7/25 \in (0,1)$ with $\Omega(u_\star) = 576/625$ and opposite restoring slopes $-4/25 < 0$ at $u=1/5$ and $+11/25 > 0$ at $u=1/2$), (b) strictly lossy passive twins $z = \langle 3/5, 2/5\rangle$ ($|z|^2 = 13/25 < 1$, interior minimum $u_\star = 125/169 \in (0,1)$), and (c) gyrator-dominant twins $z = \langle 3/5, 4/5\rangle$ ($u_\star = -7/25 < 0$, strictly increasing $\Omega(u) > 1$ across all $u > 0$).
+
+Cascading two dispersive passive reflection harmonics $(z_a, z_b)$ yields the quartic potential $\Omega_2(u) = |1 - u z_a|^2 |1 - u z_b|^2$. In Theorem~\lid{T185.43} (\lid{m185\ub{}bistable\ub{}double\ub{}well\ub{}dispersive\ub{}smith\ub{}casimir\ub{}memory\ub{}latch}, \lid{CasimirLevitationAndEpSensors.lean:5599}), whenever $h_a/|z_a|^2 = \delta^2 = h_b/|z_b|^2$ and $\Delta^2 - \delta^2 = s^2 > 0$ ($\bar{u} = (u_a+u_b)/2$, $\Delta = (u_a-u_b)/2$), $\Omega_2(u)$ factors as
+\begin{equation}
+  \Omega_2(u) = |z_a|^2 |z_b|^2 \bigl((u - u_{w1})(u - u_{w2})\bigr)^2 + 4 |z_a|^2 |z_b|^2 \Delta^2 \delta^2,
+\end{equation}
+exhibiting two degenerate global minima at $u_{w1} = \bar{u} - s$ and $u_{w2} = \bar{u} + s$ separated by an interior barrier at $\bar{u}$ of height $|z_a|^2|z_b|^2 s^4 > 0$, witnessed strictly inside the passive Smith disk by $z_a = \langle 29/73, 20/73\rangle$ ($|z_a|^2 = 17/73 < 1$) and $z_b = \langle -3/8, 5/8\rangle$ ($|z_b|^2 = 17/32 < 1$) with wells $u_{w1} = 4/17 < \bar{u} = 1/2 < u_{w2} = 13/17$ inside $(0,1)$ (Figure~\ref{fig:smith_hurwitz}, top).
+
+\subsection{Kenneth--Klich Reciprocal Symmetry vs.\ Chiral Circulators and \texorpdfstring{$\mathrm{SL}(2,K)$}{SL(2,K)}}
+
+To clarify why non-reciprocity or complex phase rotation is algebraically required to shift $\det(I - q^2 R^2)$ above~$1$ for mirror-symmetric passive plates, Theorem~\lid{T185.13} (\lid{m185\ub{}kenneth\ub{}klich\ub{}passive\ub{}reciprocal\ub{}mirror\ub{}attraction\ub{}vs\ub{}chiral\ub{}escape}, \lid{CasimirHochschildCocycles.lean:5652}) proves:
+\begin{itemize}
+  \item \textbf{Algebraic Kenneth--Klich Mirror Bound:} For every non-zero $2\times 2$ real symmetric matrix $R = \bigl(\begin{smallmatrix}a & b\\ b & c\end{smallmatrix}\bigr)$ satisfying passivity $\|R v\|_2^2 \le \|v\|_2^2$ and every $0 < q < 1$, $\operatorname{Tr}(R^2) = a^2 + 2b^2 + c^2 > 0$ and $0 < \det(I_2 - q^2 R^2) < 1$, strictly excluding both $\Omega > 1$ and $\Omega \le 0$.
+  \item \textbf{Chiral Skew-Gyrator Escape:} Adjoining a skew-symmetric gyrator $g J_2$ ($J_2 = \bigl(\begin{smallmatrix}0 & -1\\ 1 & 0\end{smallmatrix}\bigr)$) shifts $\operatorname{Tr}((R + g J_2)^2) = a^2 + 2b^2 + c^2 - 2g^2$, which becomes negative precisely when $a^2 + 2b^2 + c^2 < 2g^2$, yielding $\det(I_2 - q^2(R+g J_2)^2) > 1$ for all $q > 0$ (witnessed by lossless passive $\tfrac{3}{5}I_2 + \tfrac{4}{5}J_2$).
+\end{itemize}
+In three-port rings coupled via the cyclic circulator permutation $C_+$ ($C_+^3 = I_3$, $C_- = C_+^T$), Theorem~\lid{T185.14} (\lid{m185\ub{}three\ub{}port\ub{}circulator\ub{}unidirectional\ub{}casimir\ub{}whispering\ub{}gallery}, line~6628) proves that all 1-step $O(q)$ and 2-step $O(q^2)$ standing-wave traces vanish ($\operatorname{Tr}(D C_+) = \operatorname{Tr}((D C_+)^2) = 0$) while $\det(I_3 - q D C_+) = 1 - q^3 r_1 r_2 r_3$, splitting $+B$ versus $-B$ secular determinants across a local Hall junction by $2 q g(1 - q r_3)$ over both \ComplexExt~$F$ and \GFFive. Complementing scattering matrices, \lid{CasimirLevitationAndEpSensors.lean} (lines~20160--20435) formalizes the special linear group \lid{m185\ub{}VerifiedSL2 K} carrying the proof field \texttt{det\_one : a * d - b * c = 1}, proves groupoid closure (\lid{m185\ub{}VerifiedSL2ECat K}), and embeds lossless reciprocal 2-port ABCD matrices $\bigl(\begin{smallmatrix}1+ZY & Z\\ Y & 1\end{smallmatrix}\bigr)$ preserving $\det = 1$ (\lid{m185\ub{}verifiedSL2\ub{}twoPort\ub{}det\ub{}one}, line~20430).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.86]
+  % Top panel: Double-well Smith potential
+  \draw[->,thick] (0,0) -- (6.8,0) node[right,font=\scriptsize] {$u$};
+  \draw[->,thick] (0,0) -- (0,2.55) node[above,font=\scriptsize] {$\Omega_2(u)$};
+  \draw[gray!60,dashed] (0,2.05) -- (6.4,2.05);
+  \node[left,font=\tiny] at (0,2.05) {$1$};
+
+  \draw[accent,very thick,smooth,samples=80,domain=0:1.0]
+    plot ({\x*6.2}, {0.42 + 17.5*(\x - 0.2353)*(\x - 0.2353)*(\x - 0.7647)*(\x - 0.7647)});
+
+  \fill[subaccent] (0.2353*6.2, 0.42) circle (2.1pt);
+  \fill[subaccent] (0.7647*6.2, 0.42) circle (2.1pt);
+  \fill[red!75!black] (0.5*6.2, 0.506) circle (2.1pt);
+
+  \draw[dotted,gray] (0.2353*6.2, 0) -- (0.2353*6.2, 0.42);
+  \draw[dotted,gray] (0.5*6.2, 0) -- (0.5*6.2, 0.506);
+  \draw[dotted,gray] (0.7647*6.2, 0) -- (0.7647*6.2, 0.42);
+  \draw[dotted,gray] (6.2, 0) -- (6.2, 2.05);
+
+  \node[below,font=\tiny] at (0.2353*6.2, 0) {$\tfrac{4}{17}$};
+  \node[below,font=\tiny] at (0.5*6.2, 0) {$\tfrac{1}{2}$};
+  \node[below,font=\tiny] at (0.7647*6.2, 0) {$\tfrac{13}{17}$};
+  \node[below,font=\tiny] at (6.2, 0) {$1$};
+  \node[font=\scriptsize,accent,anchor=west] at (1.55, 1.72) {Passive double-well (\lid{T185.43})};
+
+  % Bottom panel: Hurwitz-Adams Skew-Operator Parity
+  \begin{scope}[yshift=-2.45cm]
+    \node[draw=red!70!black,fill=red!5,rounded corners=2pt,text width=2.75cm,font=\scriptsize,align=center,inner sep=2.6pt] (odd) at (1.45, 0.65) {
+      \textbf{Odd Dim.\ $2m+1$ ($3\mathrm{D}$)}\\[-1pt]
+      $\det G_{3\mathrm{D}} = 0$, $G_{3\mathrm{D}}\mathbf{g}=0$\\[-1pt]
+      Longitudinal $1 - q^2 r^2 < 1$
+    };
+    \node[draw=subaccent!85,fill=subaccent!10,rounded corners=2pt,text width=3.10cm,font=\scriptsize,align=center,inner sep=2.6pt] (even) at (5.35, 0.65) {
+      \textbf{Division/Sympl.\ $2,4,8,2m$}\\[-1pt]
+      $4\mathrm{D}$ $\mathbb{H}$: $\mathrm{Pf} = a^2 - b^2$\\[-1pt]
+      $8\mathrm{D}$ $\mathbb{O}$: $L_g^2 = -\|g\|_7^2 I_8$, $\Omega_8 = \Phi_2^4 > 1$
+    };
+    \draw[<->,thick,accent!80] (odd.east) -- (even.west);
+  \end{scope}
+\end{tikzpicture}
+\caption{\textbf{Top:} Certified passive two-harmonic Smith-disk quartic double-well potential $\Omega_2(u)$ (\lid{T185.43}) with degenerate minima at $u_{w1}=4/17$ and $u_{w2}=13/17$ and interior barrier at $\bar{u}=1/2$. \textbf{Bottom:} Hurwitz--Adams skew-symmetric parity contrast (\lid{T185.19}, \lid{T185.21}, \lid{T185.22}, \lid{T185.49}) between odd-dimensional dead-axis kernels and $4\mathrm{D}/8\mathrm{D}$ division-algebra non-singular skew operators.}
+\label{fig:smith_hurwitz}
+\end{figure}
+
+% =============================================================================
+\section{Hurwitz--Adams Division-Algebra Skew-Symmetric Parity}
+\label{sec:hurwitz}
+
+When multi-channel reflection operators take the form $R_D = r I_D + G_D$ with $G_D^T = -G_D$, dimensional parity and Hurwitz--Adams composition algebras ($\mathbb{R}, \mathbb{C}, \mathbb{H}, \mathbb{O}$ in dimensions $1,2,4,8$) dictate whether $G_D$ can eliminate attractive longitudinal null modes across all polarization axes simultaneously (Figure~\ref{fig:smith_hurwitz}, bottom):
+\begin{enumerate}
+  \item \textbf{3D Dead-Axis Kernel vs.\ 4D Tesseract Pfaffian} (\lid{T185.19}, \lid{Casimir\allowbreak Hochschild\allowbreak Cocycles.lean:\allowbreak 11018}): Every $3\times 3$ skew-symmetric matrix $G_{3\mathrm{D}}(g_1,g_2,g_3)$ with $\|g\|_2^2 := g_1^2 + g_2^2 + g_3^2$ has $\det_3(G_{3\mathrm{D}}) = 0$ and exact magnetic-axis null vector $G_{3\mathrm{D}}(g_1,g_2,g_3)^T = (0,0,0)^T$, forcing the 3-mode determinant to factor as
+  \begin{equation}
+  \begin{aligned}
+    &\det\nolimits_3(I_3 - q^2 R_{3\mathrm{D}}^2) \\
+    &\;= (1 - q^2 r^2)\Bigl(\bigl(1 + q^2(r^2 + \|g\|_2^2)\bigr)^2 - 4 q^2 r^2\Bigr),
+  \end{aligned}
+  \end{equation}
+  whose longitudinal eigenvalue satisfies $1 - q^2 r^2 < 1$ whenever $q,r \ne 0$ ($91/100 < 1$ at $r=3/5, q=1/2$). By contrast, on the explicit 16-vertex, 32-edge 4D hypercube graph \lid{m185\ub{}tesseractGraph} ($\chi = 16 - 32 + 24 - 8 = 0$), the dual-plane skew operator $G_{4\mathrm{D}}(g_{xy}, g_{zw}) = \mathrm{diag}(g_{xy} J_2, g_{zw} J_2)$ has non-zero Pfaffian $g_{xy} g_{zw}$, $\det_4(G_{4\mathrm{D}}) = (g_{xy} g_{zw})^2 > 0$, and $\det_4(I_4 - q^2 R_{4\mathrm{D}}^2) = (481/400)^2 = 231361/160000 > 1$.
+  \item \textbf{General $2m$ Symplectic Pfaffian vs.\ $(2m+1)$ Odd Parity} (\lid{T185.21}, line~11786): By induction on $m : \mathbb{N}$, whenever $r^2 < g_j^2$ for all $j \in \mathrm{Fin}\,m$ and $q > 0$, every 2-plane factor satisfies $\Phi(q,r,g_j) > 1$ and $\Omega_{2m} = \prod_{j=0}^{m-1} \Phi(q,r,g_j) > 1$ ($m > 0$), whereas adjoining an ungyrated $(2m+1)$-th longitudinal coordinate $e_{\mathrm{long}}$ creates $G_{2m+1}(e_{\mathrm{long}}) = 0$ and strictly degrades $\Omega_{2m+1} = (1 - q^2 r^2)\Omega_{2m} < \Omega_{2m}$ for $0 < (qr)^2 < 1$.
+  \item \textbf{Quaternionic Isoclinic $\mathfrak{su}(2)_L \oplus \mathfrak{su}(2)_R \cong \mathfrak{so}(4)$ Splitting} (\lid{T185.22}, line~12063): Left- and right-isoclinic $4\times 4$ quaternion multipliers $Q_L(a), Q_R(b)$ satisfy $Q_L(a)^2 = -a^2 I_4$, $Q_R(b)^2 = -b^2 I_4$, $[Q_L(a), Q_R(b)] = 0$, and opposite Pfaffians $+a^2$ and $-b^2$. Their sum $G_{\mathrm{iso}}(a,b) = Q_L(a) + Q_R(b)$ has Pfaffian $a^2 - b^2$ and splits 4D modes into $(a+b)$ and $(a-b)$ spinor doublets; tuning to the self-dual critical point $a = b$ collapses $\mathrm{Pf}(G_{\mathrm{iso}}(a,a)) = 0$, opening a selective 2D channel $(1 - q^2 r^2)^2 < 1$ while keeping the $2a$ doublet at $481/400 > 1$.
+  \item \textbf{8D Octonionic Pure-Imaginary $S^6$ Skew Operators} (\lid{T185.49}, \lid{CasimirLevitation\allowbreak AndEpSensors.lean}, line~12786): Even though octonion multiplication is genuinely non-associative---certified by $(e_1 e_2)e_4 = +e_7 \ne -e_7 = e_1(e_2 e_4)$---every pure-imaginary octonion $g_{\mathrm{oct}}$ ($\operatorname{Re}(g_{\mathrm{oct}}) = 0$ with 7 independent imaginary components) induces an $8\times 8$ left-multiplication matrix $L_{g_{\mathrm{oct}}}$ satisfying Clifford skew-orthogonality with \emph{zero} dead axis across all 8 dimensions:
+\end{enumerate}
+
+\begin{lstlisting}[float=t,caption={8D octonionic non-associativity, 8-square norm, and $S^6$ skew-operator identity (\lid{Casimir\allowbreak Levitation\allowbreak AndEpSensors.lean:\allowbreak 12786}).},label={lst:oct}]
+theorem m185_8d_octonionic_hurwitz_fourth_chern_omnidirectional_anti_stiction
+    {K : Type u} [NonOrderedField K] {F : Type v} [OrderedField F]
+    (x y g_oct : m185_m_Octonion K) (q r : K)
+    (g_F : m185_m_Octonion F) (q_F r_F : F) :
+    let Lg := m185_m_octLeftMat g_oct
+    let C8 := m185_m_octCasimirOp8D q r g_oct ...
+    (m185_m_octMul (m185_m_octMul m185_m_octE1 m185_m_octE2) m185_m_octE4 =
+       m185_m_octE7 ∧
+     m185_m_octMul m185_m_octE1 (m185_m_octMul m185_m_octE2 m185_m_octE4) =
+       m185_m_octNeg m185_m_octE7 ∧ ... ∧
+     m185_m_octNormSq8 (m185_m_octMul x y) =
+       m185_m_octNormSq8 x * m185_m_octNormSq8 y) ∧
+    ((m185_m_octRe g_oct = 0 →
+       m185_m_mat8Transpose Lg = m185_m_mat8Neg Lg ∧
+       m185_m_mat8Mul Lg Lg =
+         m185_m_mat8Scale (-(m185_m_octNormSq7 g_oct)) m185_m_mat8Id ∧
+       (∀ v : m185_m_Vec8 K,
+         m185_m_vec8Dot v (m185_m_mat8VecMul Lg v) = 0 ∧
+         m185_m_vec8NormSq (m185_m_mat8VecMul Lg v) =
+           m185_m_octNormSq7 g_oct * m185_m_vec8NormSq v)) ∧ ...) ∧
+    ((m185_m_octRe g_oct = 0 →
+       m185_m_mat8Mul (m185_m_mat8Transpose C8) C8 =
+         m185_m_mat8Scale
+           (m185_m_octCasimirOmega2D q r (m185_m_octNormSq7 g_oct))
+           m185_m_mat8Id ∧ ...) ∧ ...)
+\end{lstlisting}
+
+% =============================================================================
+\section{Exceptional-Point Jordan Resolvents, Petermann Bounds, and the Lau--Clerk Ceiling}
+\label{sec:ep_petermann}
+
+\subsection{Terminating Nilpotent Jordan Resolvents for \texorpdfstring{$\mathrm{EP}_2$, $\mathrm{EP}_3$, $\mathrm{EP}_4$, and $\mathrm{EP}_n$}{EP2, EP3, EP4, and EPn}}
+
+Over any \NonOrderedField~$K$ and nonzero detuning $\delta \ne 0$, an index-$n$ nilpotent operator $N_n$ ($N_n^n = 0$) admits an exact terminating-polynomial two-sided resolvent $(\delta I - N_n)^{-1} = \sum_{m=0}^{n-1} \delta^{-(m+1)} N_n^m$. In \lid{CasimirHochschild\allowbreak Cocycles.lean} (Theorem~185.23, \lid{m185\ub{}exceptional\ub{}point\ub{}jordan\ub{}nilpotent\ub{}casimir\ub{}hyper\ub{}divergence}, line~14057) and \lid{CasimirLevitation\allowbreak AndEpSensors.lean} (Theorem~185.53, \lid{m185\ub{}ep4\ub{}quartic\ub{}nilpotent\ub{}resolvent\ub{}thousandfold\ub{}casimir\ub{}hyper\ub{}sensor}, line~15313), we certify:
+\begin{itemize}
+  \item \textbf{Index-2, Index-3, and Index-4 Jordan Blocks:} Traceless $2\times 2$ nilpotents $N_2$ ($n_{11}^2 + n_{12}n_{21} = 0$, instantiated on the $\mathcal{PT}$-symmetric $\mathrm{EP}_2$ dimer $\bigl(\begin{smallmatrix}-iG & G\\ G & iG\end{smallmatrix}\bigr)$ over \ComplexExt~$F$), $3\times 3$ Jordan blocks $N_3(\kappa)$, and $4\times 4$ Jordan blocks $N_4(\kappa)$ ($N_4^4 = 0$, $N_4^3 \ne 0$ for $\kappa \ne 0$) satisfy exact two-sided resolvent inversion $(\delta I_n - N_n) R_n(\delta, N_n) = I_n = R_n(\delta, N_n)(\delta I_n - N_n)$, corner perturbation susceptibility traces $\operatorname{Tr}(R_n V_{n1}(\varepsilon_g)) = \varepsilon_g \kappa^{n-1}/\delta^n$, and $n$-th root secular polynomials $\det_3(\delta I_3 - (N_3 + E_{31}(\varepsilon_g))) = \delta^3 - \kappa^2\varepsilon_g$ and $\det_4(\delta I_4 - (N_4 + V_{41}(\varepsilon_g))) = \delta^4 - \kappa^3\varepsilon_g$.
+  \item \textbf{Arbitrary-Order Operator Identity \& Rational Hierarchy:} For any dimension $d$ and order $n : \mathbb{N}$, $(I_d - A)\sum_{m=0}^{n-1} A^m = I_d - A^n$ holds entrywise; over any \OrderedField~$F$ at $\delta = 1/10, \kappa = 1, \varepsilon_g = 1/100$, the $\mathrm{EP}_1 \dots \mathrm{EP}_4$ susceptibility traces evaluate strictly to $1/10 < 2 < 10 < 100$.
+\end{itemize}
+
+\subsection{General \texorpdfstring{$N$}{N}-Dimensional Real and Complex Lagrange--Petermann Bounds}
+
+To analyze how eigenvector non-orthogonality penalizes noise near an exceptional point, \lid{Casimir\allowbreak Levitation\allowbreak AndEpSensors.lean} formalizes recursive inner products and norms over both \OrderedField~$F$ (\lid{m185\ub{}finDot}, line~19763) and \ComplexExt~$F$ (\lid{m185\ub{}cfinSesq} $\langle u,v\rangle = \sum_{k=0}^{N-1} \overline{u_k} v_k$ and \lid{m185\ub{}cfinNormSq}, lines~20918--20926) for arbitrary dimension $N : \mathbb{N}$, proving the exact real and complex Lagrange identities by structural induction on $N$:
+\begin{equation}
+  \|L\|_2^2\,\|R\|_2^2 = |\langle L, R\rangle|^2 + \sum_{0 \le i < j < N} |L_i R_j - L_j R_i|^2.
+  \label{eq:complex_lagrange}
+\end{equation}
+
+\begin{lstlisting}[float=t,caption={General $N$-dimensional real and complex Lagrange identities and Petermann excess-noise lower bounds (\lid{Casimir\allowbreak Levitation\allowbreak AndEpSensors.lean:\allowbreak 19963,21002,21056}).},label={lst:petermann}]
+theorem m185_biorthogonal_petermann_factor_ge_one_and_nonnormal_strict
+    {F : Type u} [OrderedField F] (N : Nat) (L R : Fin N → F)
+    (hoverlap : m185_finDot N L R ≠ 0) :
+    (1 : F) ≤ m185_petermannFactor N L R ∧
+    ((∃ i j : Fin N, L i * R j ≠ L j * R i) →
+     (1 : F) < m185_petermannFactor N L R)
+
+theorem m185_complex_lagrange_identity {F : Type u} [OrderedField F] :
+    (N : Nat) → (L R : Fin N → ComplexExt F) →
+    m185_cfinNormSq N L * m185_cfinNormSq N R =
+    ComplexExt.normSq (m185_cfinSesq N L R) + m185_cfinLagrangeDefect N L R
+
+theorem m185_complex_biorthogonal_petermann_ge_one {F : Type u} [OrderedField F]
+    (N : Nat) (L R : Fin N → ComplexExt F)
+    (hden : (0 : F) < ComplexExt.normSq (m185_cfinSesq N L R)) :
+    (1 : F) ≤ m185_complexPetermannFactor N L R
+\end{lstlisting}
+
+Instantiating \lid{m185\ub{}complexPetermannFactor} on the $2\times 2$ non-Hermitian $\mathcal{PT}$-symmetric Hamiltonian $H(\gamma,\kappa) = \bigl(\begin{smallmatrix}i\gamma & \kappa\\ \kappa & -i\gamma\end{smallmatrix}\bigr)$ and its Hermitian adjoint $H(\gamma,\kappa)^\dagger = H(-\gamma,\kappa)$ in the unbroken $\mathcal{PT}$ regime $\omega^2 = \kappa^2 - \gamma^2 > 0$ ($\omega > 0$) yields the exact biorthogonal Petermann divergence theorem:
+\begin{lstlisting}[float=t,caption={Exact $2\times 2$ unbroken $\mathcal{PT}$-symmetric Hamiltonian eigenvectors and Petermann $\mathrm{EP}_2$ divergence (\lid{Casimir\allowbreak Levitation\allowbreak AndEpSensors.lean:\allowbreak 21088}).},label={lst:pt_ep}]
+theorem m185_pt_hamiltonian_petermann_ep_physics {F : Type u} [OrderedField F]
+    (γ κ ω : F) (hω_pos : (0 : F) < ω) (hω_sq : sq ω = sq κ - sq γ) :
+    let i0 : Fin 2 := ⟨0, Nat.zero_lt_succ 1⟩
+    let i1 : Fin 2 := ⟨1, Nat.succ_lt_succ (Nat.zero_lt_succ 0)⟩
+    let R : Fin 2 → ComplexExt F :=
+      fun i => match i.val with | 0 => ⟨κ, 0⟩ | _ + 1 => ⟨ω, -γ⟩
+    let L : Fin 2 → ComplexExt F :=
+      fun i => match i.val with | 0 => ⟨κ, 0⟩ | _ + 1 => ⟨ω, γ⟩
+    m185_ptHam2x2 γ κ (R i0) (R i1) = (⟨ω, 0⟩ * R i0, ⟨ω, 0⟩ * R i1) ∧
+    m185_ptHam2x2Adj γ κ (L i0) (L i1) = (⟨ω, 0⟩ * L i0, ⟨ω, 0⟩ * L i1) ∧
+    m185_complexPetermannFactor 2 L R = sq κ / (sq κ - sq γ) ∧
+    (γ ≠ 0 → (1 : F) < m185_complexPetermannFactor 2 L R) ∧
+    (∀ M : F, (sq κ - sq γ) * M < sq κ → M < m185_complexPetermannFactor 2 L R)
+\end{lstlisting}
+
+\subsection{Unfolded \texorpdfstring{$\mathrm{EP}_4$}{EP4} Jordan Resolvent and the Lau--Clerk Quantum SNR Ceiling}
+
+At the exact $\mathrm{EP}_4$ coalescence point where eigenvectors collapse completely ($|\langle L, R\rangle| \to 0$), noise performance is governed directly by the resolvent Green's matrix $R_4 = (\delta I_4 - N_4(\kappa))^{-1}$. First, theorem \lid{m185\ub{}ep4\ub{}petermann\ub{}noise\ub{}excess\ub{}and\ub{}snr\ub{}ceiling} (line~19689) bounds the squared corner signal entry $R_{4,14}^2 \le \|R_4\|_F^2$ and $(\varepsilon_g R_{4,14})^2 \le \varepsilon_g^2 \|R_4\|_F^2$. Next, theorem \lid{m185\ub{}ep4\ub{}unfolded\ub{}resolvent\ub{}quartic\ub{}gain\ub{}vs\ub{}octupole\ub{}bath\ub{}noise\ub{}ceiling} (line~20002) unfolds all four entries of row~1 of $R_4$ explicitly (Figure~\ref{fig:pentagon_ep4}, right) and mechanizes the Lau--Clerk quantum-sensing SNR ceiling~\cite{LauClerk2018}:
+
+\begin{lstlisting}[float=t,caption={Exact unfolded $\mathrm{EP}_4$ Jordan-resolvent pole scaling and Lau--Clerk SNR ceiling (\lid{Casimir\allowbreak Levitation\allowbreak AndEpSensors.lean:\allowbreak 20002}).},label={lst:lau_clerk}]
+theorem m185_ep4_unfolded_resolvent_quartic_gain_vs_octupole_bath_noise_ceiling
+    {F : Type u} [OrderedField F] (delta kappa eps_g sigma_bath : F)
+    (hdelta : delta ≠ 0) (heps : eps_g ≠ 0) (hsigma : sigma_bath ≠ 0) :
+    let R4 := m185_n_ep4Resolvent delta (m185_n_ep4Jordan kappa)
+    let sigSq := sq (eps_g * R4.a14)
+    let bathNoiseVar := sq sigma_bath * m185_n_ep4Row1NormSq R4
+    R4.a11 = (1 : F) / delta ∧
+    R4.a12 = kappa / (delta * delta) ∧
+    R4.a13 = (kappa * kappa) / m185_n_cube delta ∧
+    R4.a14 = m185_n_cube kappa / m185_n_quart delta ∧
+    m185_n_ep4Row1NormSq R4 =
+      sq ((1 : F) / delta) + sq (kappa / (delta * delta)) +
+      sq ((kappa * kappa) / m185_n_cube delta) +
+      sq (m185_n_cube kappa / m185_n_quart delta) ∧
+    sigSq / bathNoiseVar < sq eps_g / sq sigma_bath
+\end{lstlisting}
+
+\begin{theorem}[Fundamental Unfolded $\mathrm{EP}_4$ Signal-to-Noise Cancellation]
+\label{thm:lau_clerk}
+For any \OrderedField~$F$ and non-zero detuning $\delta \ne 0$, perturbation amplitude $\varepsilon_g \ne 0$, bath-noise floor $\sigma_{\mathrm{bath}} \ne 0$, and arbitrary inter-mode coupling $\kappa \in F$, let $R_4 := (\delta I_4 - N_4(\kappa))^{-1}$. Then:
+\begin{enumerate}
+  \item Row~1 of $R_4$ unfolds to $\bigl(\delta^{-1},\; \kappa\delta^{-2},\; \kappa^2\delta^{-3},\; \kappa^3\delta^{-4}\bigr)$, so output mode-1 signal power scales octupolarly in detuning as $\mathrm{sigSq} = \varepsilon_g^2 \kappa^6 / \delta^8$.
+  \item Uncorrelated white bath fluctuations of variance $\sigma_{\mathrm{bath}}^2$ entering all four modes propagate to output mode~1 with variance $\mathrm{bathNoiseVar} = \sigma_{\mathrm{bath}}^2 (R_4 R_4^T)_{11} = \sigma_{\mathrm{bath}}^2 (\delta^{-2} + \kappa^2\delta^{-4} + \kappa^4\delta^{-6} + \kappa^6\delta^{-8})$.
+  \item Because $\delta^{-2} > 0$ unconditionally for $\delta \ne 0$ (even at $\kappa = 0$), $R_{4,14}^2 < (R_4 R_4^T)_{11}$, cancelling the $\kappa^6/\delta^8$ pole gain identically and enforcing the strict bound
+  \begin{equation}
+  \begin{aligned}
+    \frac{\mathrm{sigSq}}{\mathrm{bathNoiseVar}}
+    &= \frac{\varepsilon_g^2}{\sigma_{\mathrm{bath}}^2}\,
+       \frac{\kappa^6 \delta^{-8}}{\delta^{-2} + \kappa^2\delta^{-4} + \kappa^4\delta^{-6} + \kappa^6\delta^{-8}} \\
+    &< \frac{\varepsilon_g^2}{\sigma_{\mathrm{bath}}^2}.
+  \end{aligned}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Because $N_4(\kappa)$ is strictly upper-triangular with superdiagonal $\kappa$, direct matrix multiplication gives $N_4(\kappa)^4 = 0$ and $(\delta I_4 - N_4(\kappa))\sum_{m=0}^3 \delta^{-(m+1)} N_4(\kappa)^m = I_4$, whose first row evaluates entrywise to $(\delta^{-1}, \kappa\delta^{-2}, \kappa^2\delta^{-3}, \kappa^3\delta^{-4})$. Hence $\mathrm{sigSq} = \varepsilon_g^2 R_{4,14}^2$ and $\mathrm{bathNoiseVar} = \sigma_{\mathrm{bath}}^2(R_{4,11}^2 + R_{4,12}^2 + R_{4,13}^2 + R_{4,14}^2)$. Since $\delta \ne 0$, the leading term $R_{4,11}^2 = \delta^{-2} > 0$ enforces $R_{4,14}^2 < (R_4 R_4^T)_{11}$ strictly over any \OrderedField~$F$; multiplying by $\varepsilon_g^2 > 0$ and dividing by $\mathrm{bathNoiseVar} > 0$ cancels the $\kappa^6\delta^{-8}$ pole gain identically and yields $\mathrm{sigSq}/\mathrm{bathNoiseVar} < \varepsilon_g^2/\sigma_{\mathrm{bath}}^2$.
+\end{proof}
+
+% =============================================================================
+\section{Kernel Verification, Pytest and SPICE Co-Simulation, and Comparative Evaluation}
+\label{sec:eval}
+
+\subsection{Zero-Axiom Kernel Reflection and Multi-Engine Co-Simulation}
+
+All $943$ theorems ($111$ public, $832$ private) and $984$ definitions across the three modules in Table~\ref{tab:inventory} compile under stock Lean 4.15.0 with \texttt{-DwarningAsError=true} and zero external dependencies beyond \texttt{Init}. Soundness and anti-smuggling hygiene are audited at two independent tiers:
+\begin{enumerate}
+  \item \textbf{Kernel Reflection at \texttt{trustLevel := 0} (\lid{FieldLean\slsh{}Audit\slsh{}DiscoveryCli.lean}):} Walks the compiled environment of \lid{FieldLean.All} ($113$ canonical files, $31{,}422$ deduplicated constants, $273{,}891$ edges) via \texttt{CollectAxioms.collect} and enforces all $15$ Pass-5 proof-term hygiene gates: $0$ kernel or custom axioms (\texttt{propext = Quot.sound = Classical.choice = sorryAx = 0}), $0$ \texttt{native\_decide}/\texttt{unsafe}, $0$ unused or echoed \texttt{Prop} binders, $0$ syntactic tautology conjuncts, $0$ duplicate theorem types under \lid{canonDefEqType}, and $387/387$ symbolically verified \texttt{OfNat} numeral instances (such as binary chains \lid{p185c\ub{}b0}/\lid{p185c\ub{}b1} for $25, 169, 625$), paired with \lid{verify\ub{}bottom\ub{}up\ub{}zero\ub{}postulation.py} ($260/260$ structures PASS).
+  \item \textbf{60-Test Multi-Engine \texttt{pytest} Oracle \& SPICE Pack~78 (\texttt{10/10} \texttt{PHYSICAL\_COTS}):} The companion test suite \lid{verification\slsh{}simulator\slsh{}checks\slsh{}check\ub{}categorical\ub{}casimir\ub{}cocycles.py} executes $60/60$ deterministic tests cross-checking \texttt{T185.1}--\texttt{T185.60} across exact Python \texttt{Fraction}, Gaussian rationals \texttt{ComplexExt(Fraction)}, \texttt{DualNumber}, exact \GFFive\ tables, symbolic Pfaffians, and \texttt{scipy.linalg} MNA matrices. Complementing symbolic checks, SPICE Pack~78 (\lid{verification\slsh{}spice\slsh{}netlists\slsh{}pack\ub{}78\ub{}categorical\ub{}casimir\ub{}cohomology\slsh{}p78\ub{}01..p78\ub{}10}) simulates $10/10$ \texttt{PHYSICAL\_COTS} \texttt{ngspice} netlists covering 3-cavity Zobel/cut-vertex cocycles (\lid{p78\ub{}01}), completed-square Smith traps (\lid{p78\ub{}02}), discrete $-1/12$ dispersion and BJT active-NIC poles (\lid{p78\ub{}03}), Kramers 4-wire, Friedrich--Wintgen BIC (\lid{T185.20}), and resistive Braess networks (\lid{p78\ub{}04}), 16-node 4D tesseract meshes and CRLH $\mathrm{SL}(2)$ cascades (\lid{p78\ub{}05}), BJT $\mathcal{PT}$-symmetric $\mathrm{EP}_2$ dimers (\lid{p78\ub{}06}), Weinstein--Aronszajn $2\times 3$ and Borromean 3-body cavities (\lid{p78\ub{}07}), double-well Smith bistability (\lid{p78\ub{}08}), SSH edge modes and 8D octonion 4-plane meshes (\lid{p78\ub{}09}), and 4-tank BJT $\mathrm{EP}_4$ quartic resolvent circuits (\lid{p78\ub{}10}).
+\end{enumerate}
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.13}
+\begin{tabularx}{\textwidth}{@{}l l Y Y Y l Y@{}}
+\toprule
+\textbf{Framework / Library} & \textbf{Engine} & \textbf{Foundational TCB} & \textbf{Refl.\ Poly.\ + $\mathbb{O}$} & \textbf{Hochschild / $\star$} & \textbf{Jordan $\mathrm{EP}_n$} & \textbf{Petermann \& SNR} \\
+\midrule
+Mathlib4~\cite{Mathlib2020} & Lean 4 & \texttt{propext}, \texttt{Quot}, \texttt{choice} & \texttt{ring} + $\mathbb{H}$ (no $\mathbb{O}$) & Group/Lie cohom. & Classical JNF & No \\
+MathComp / CoqEAL~\cite{Cohen2013} & Coq & CIC (constructive SSR) & \texttt{ring} + matrix det & Chain complexes & Smith--Frobenius & No \\
+Isabelle JNF~\cite{ThiemannYamada2016} & Isabelle & HOL + classical choice & Multivariate poly & No & Verified JNF ($\mathbb{C}$) & No \\
+HOL Light~\cite{Harrison2013} & HOL Light & HOL + choice + ext. & \texttt{REAL\_RING} + $\mathbb{H}$ & Simplicial homol. & Fixed-dim.\ mat. & No \\
+C-CoRN~\cite{CruzFilipe2004} & Coq & Constructive Setoid & Comm.\ ring refl. & No & No & No \\
+SCUFF-EM / TGTG~\cite{Reid2013,Rahi2009} & C++ / FP & Unverified IEEE-754 & Numerical float & Numerical $\star$ & Numerical SVD & Unverified float \\
+\midrule
+\textbf{FieldLean (\textup{\fontseries{b}\ttfamily v2.0.1})} & \textbf{Lean 4.15} & \textbf{Zero (\textup{\fontseries{b}\ttfamily Init}-only, \textup{\fontseries{b}\ttfamily 0} ax.)} & \textbf{Yes (\textup{\fontseries{b}\ttfamily NormPoly}, $\mathbb{H},\mathbb{O}$)} & \textbf{Yes ($d^3 d^2=0$, 2-/3-coc.)} & \textbf{Yes ($\mathrm{EP}_2$--$\mathrm{EP}_n$)} & \textbf{Yes ($K\ge 1$, $\mathrm{EP}_4$ SNR)} \\
+\bottomrule
+\end{tabularx}
+\caption{Comparison of \textsc{FieldLean}'s Redheffer--Hochschild cocycle and exceptional-point Petermann formalization against established theorem-prover algebra libraries and numerical scattering frameworks.}
+\label{tab:compare}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\columnwidth}{@{}Y r@{}}
+\toprule
+\textbf{Audit / Verification Metric (FieldLean \textup{\fontseries{b}\ttfamily v2.0.1})} & \textbf{Verified Result} \\
+\midrule
+Toolchain & Lean 4.15.0 (\texttt{Init}-only) \\
+Suite modules / total lines & 3 modules / 41{,}269 lines \\
+Suite theorems (public / private) & 111 / 832 (943 total) \\
+Suite definitions \& structures & 984 \\
+Kernel axioms (\texttt{trustLevel := 0}) & \textbf{0} (\texttt{propext}=\texttt{Quot}=\texttt{choice}=0) \\
+\texttt{simp} / \texttt{funext} / \texttt{native\_decide} & \textbf{0 / 0 / 0} \\
+Companion \texttt{pytest} oracle (\lid{check\ub{}categorical\ub{}*}) & 60 / 60 PASS \\
+Companion \texttt{ngspice} Pack~78 (\texttt{PHYSICAL\_COTS}) & 10 / 10 PASS \\
+\bottomrule
+\end{tabularx}
+\caption{Summary of verified Lean kernel and co-simulation metrics for the 3-module Redheffer--Hochschild and EP suite.}
+\label{tab:metrics}
+\end{table}
+
+Table~\ref{tab:compare} compares our suite against six representative theorem-prover libraries and numerical BEM/scattering tools, while Table~\ref{tab:metrics} summarizes the verified kernel and co-simulation metrics. To our knowledge, this work provides the first machine-checked formalization in any proof assistant of (i) Redheffer star-product and Kron--Schur 2- and 3-cocycle pentagon coherence, (ii) Hurwitz--Adams 8D octonionic skew-operator factorizations under zero axioms, and (iii) general-$N$ complex biorthogonal Petermann bounds paired with the unfolded $\mathrm{EP}_4$ Lau--Clerk SNR ceiling.
+
+% =============================================================================
+\section{Scope, Limitations, and Modeling Boundaries}
+\label{sec:limits}
+
+Rigorous formal-methods hygiene requires stating clearly what our theorems do and do not establish:
+\begin{enumerate}
+  \item \textbf{Finite-Dimensional Algebraic Scattering vs.\ Continuum 3D QED Lifshitz Integrals:} Although single-frequency TGTG determinant formulas $\det(I - R_1 e^{-2\kappa L} R_2)$ and discrete Euler--Maclaurin Bernoulli sums ($B_2, B_4, B_6$) mirror the integrand and Zeta-regularized mode-sum algebra of Casimir--Lifshitz physics~\cite{KennethKlich2006,Rahi2009}, our theorems operate strictly over finite-dimensional matrices and lumped multi-port admittances parameterized over \OrderedField~$F$, \NonOrderedField~$K$, \ComplexExt~$F$, and \GFFive. We do not formalize continuum 3D Maxwell PDEs, infinite-dimensional trace-class operator determinants, or improper Wick-rotated Matsubara contour integrals over $\xi \in [0,\infty)$.
+  \item \textbf{Linear-Response Resolvent Covariance vs.\ Full Quantum Master Equations:} Theorem~\ref{thm:lau_clerk} mechanizes the Lau--Clerk~\cite{LauClerk2018} linear-response input-output resolvent noise-to-signal ratio $(R_4 R_4^T)_{11}$ under stationary white bath fluctuations $\sigma_{\mathrm{bath}}^2$. It does not formalize infinite-dimensional bosonic Fock-space creation/annihilation operators, non-Markovian colored baths, or nonlinear saturation above the lasing threshold ($\delta \to 0$).
+  \item \textbf{Explicit Block Dimensions vs.\ Arbitrary-$N$ Spectral Jordan Decomposition:} While our real and complex Lagrange identities, Petermann bounds ($K \ge 1$), symplectic $2m$-plane products, and operator geometric sums $(I_d - A)\sum_{m=0}^{n-1} A^m = I_d - A^n$ are proved for \emph{arbitrary} dimension $N, d, m, n : \mathbb{N}$, our explicit determinant and explicit nilpotent Jordan block matrices are formalized at concrete dimensions ($2\times 2, 3\times 3, 4\times 4, 8\times 8$) rather than via an existential classical Jordan canonical form theorem~\cite{ThiemannYamada2016} (which is constructively unprovable in general without decidable eigenvalue splitting).
+  \item \textbf{Proof Verbosity without \texttt{simp} or \texttt{funext}:} Foregoing \texttt{propext}, \texttt{Quot.sound}, \texttt{simp}, and \texttt{funext} yields an \texttt{Init}-only TCB at the cost of explicit rewrite scripts ($41{,}269$ lines), mitigated for ring identities by \lid{poly\ub{}eq\ub{}of\ub{}norm\ub{}eq}.
+\end{enumerate}
+
+% =============================================================================
+\section{Related Work}
+\label{sec:related}
+
+Reflective ring normalizers in interactive theorem provers include Coq's commutative-ring reflection in C-CoRN~\cite{CruzFilipe2004} and CoqEAL~\cite{Cohen2013}, Harrison's \texttt{REAL\_RING} in HOL Light~\cite{Harrison2013}, and Mathlib's \texttt{ring} tactic in Lean~4~\cite{Mathlib2020}. Unlike tactic-generated proof terms that rely on Lean's \texttt{simp} infrastructure (and transitively \texttt{propext}), our \lid{MultivariatePolynomial.lean} normalizer runs inside stock \texttt{Init}-only Lean~4.15.0 via pure structural recursion and \texttt{rfl}, extending directly to Cayley--Dickson octonion norm multiplicativity~\cite{Baez2002}. Matrix determinants, Smith/Frobenius normal forms, and Jordan canonical forms have been extensively mechanized in Coq's Mathematical Components / CoqEAL~\cite{Cohen2013} and Isabelle/HOL~\cite{ThiemannYamada2016}; our development complements general spectral normal-form libraries by targeting non-Hermitian Petermann Cauchy--Schwarz defect theory~\cite{Petermann1979,Siegman1989,Berry2003}, $\mathrm{EP}_4$ Lau--Clerk noise-gain cancellation~\cite{LauClerk2018}, and Redheffer star-product~\cite{Redheffer1962} Hochschild 2-/3-cocycles~\cite{Hochschild1945,MacLane1963}. In mathematical physics, scattering-determinant reciprocity~\cite{Aronszajn1950,KennethKlich2006,Rahi2009} and exceptional-point sensing limits~\cite{Wiersig2014,Chen2017,Langbein2018,MiriAlu2019} have heretofore been studied analytically or numerically (e.g., BEM solvers~\cite{Reid2013}) without formal machine-checked proofs.
+
+% =============================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+We have presented a $41{,}269$-line, zero-axiom Lean~4.15.0 formalization uniting sparse reflective multivariate polynomial normalization, \texttt{funext}-free simplicial Hochschild cohomology of Redheffer and Kron--Schur multi-port gluing, Clausen--von Staudt Bernoulli characteristic pole shifts, Hurwitz--Adams $4\mathrm{D}/8\mathrm{D}$ division-algebra skew-operator factorizations, general-$N$ real and complex biorthogonal Petermann excess-noise bounds, and the unfolded $\mathrm{EP}_4$ Lau--Clerk quantum SNR ceiling. Working strictly over minimal algebraic rings and fields in Lean's \texttt{Init} prelude yields machine-checked mathematical-physics certificates whose exact modeling scope and axiomatic footprint are completely transparent.
+
+% =============================================================================
+\section*{Statements and Declarations}
+
+\paragraph{Data and Artifact Availability.}
+All Lean~4.15.0 formalizations, companion verification scripts, and SPICE benchmark netlists are publicly archived under the Apache-2.0 license at \url{https://github.com/ai-personas/field-lean} (Release \texttt{v2.0.1}; Zenodo Release DOI: \href{https://doi.org/10.5281/zenodo.25673432}{10.5281/zenodo.25673432}; Concept DOI: \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}; Software Heritage snapshot \texttt{swh:1:snp:\allowbreak 947491c85374440bd9f76d3946fb6290e1b499f9}). All formal theorems and zero-axiom checks are deterministically reproducible via \texttt{lake build \&\& bash verification\slsh{}scripts\slsh{}verify\ub{}zero\ub{}axioms.sh --unified --strict-audit}.
+
+\paragraph{Funding and Competing Interests.}
+This research received no external funding. The author declares no competing financial or non-financial interests.
+
+\paragraph{Acknowledgments and AI Assistance Disclosure.}
+Proof engineering, software tooling, and manuscript drafting were assisted by Google Gemini. All formal theorems were independently checked from first principles by stock Lean~4.15.0 (\texttt{trustLevel := 0}, zero axioms), and the author verified every mathematical claim and assumes sole scholarly responsibility.
+
+% =============================================================================
+\begin{thebibliography}{25}\footnotesize\setlength{\itemsep}{0.6pt}
+\bibitem{Aronszajn1950}
+N.~Aronszajn, ``Theory of reproducing kernels,'' \emph{Trans.\ Amer.\ Math.\ Soc.}, vol.~68, no.~3, pp.~337--404, 1950.
+\bibitem{Baez2002}
+J.~C.~Baez, ``The octonions,'' \emph{Bull.\ Amer.\ Math.\ Soc.}, vol.~39, no.~2, pp.~145--205, 2002.
+\bibitem{Berry2003}
+M.~V.~Berry, ``Mode degeneracies and the Petermann excess-noise factor for unstable lasers,'' \emph{J.\ Mod.\ Opt.}, vol.~50, no.~1, pp.~63--81, 2003.
+\bibitem{Chen2017}
+W.~Chen, \c{S}.~K.~\"Ozdemir, G.~Zhao, J.~Wiersig, and L.~Yang, ``Exceptional points enhance sensing in an optical microcavity,'' \emph{Nature}, vol.~548, pp.~192--196, 2017.
+\bibitem{Cohen2013}
+C.~Cohen, M.~D\'en\`es, and A.~M\"ortberg, ``Refinements for free!'' in \emph{Proc.\ CPP (LNCS 8307)}, Springer, 2013, pp.~147--162.
+\bibitem{CruzFilipe2004}
+L.~Cruz-Filipe, H.~Geuvers, and F.~Wiedijk, ``C-CoRN, the Constructive Coq Repository at Nijmegen,'' in \emph{Proc.\ MKM (LNCS 3119)}, Springer, 2004, pp.~88--103.
+\bibitem{deMoura2021}
+L.~de~Moura and S.~Ullrich, ``The Lean 4 theorem prover and programming language,'' in \emph{Proc.\ CADE-28 (LNAI 12699)}, Springer, 2021, pp.~625--635.
+\bibitem{FieldLean2026}
+R.~Ganesan, ``FieldLean (\texttt{v2.0.1}): Constructive Zero-Axiom Lean~4 Multiphysics \& Circuit Theory,'' GitHub \& Zenodo, \url{https://github.com/ai-personas/field-lean}, Release DOI: \href{https://doi.org/10.5281/zenodo.25673432}{10.5281/zenodo.25673432}, Concept DOI: \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}, 2026.
+\bibitem{Harrison2013}
+J.~Harrison, ``The HOL Light theory of Euclidean space,'' \emph{J.\ Autom.\ Reasoning}, vol.~50, no.~2, pp.~173--190, 2013.
+\bibitem{Hochschild1945}
+G.~Hochschild, ``On the cohomology groups of an associative algebra,'' \emph{Ann.\ of Math.}, vol.~46, no.~1, pp.~58--67, 1945.
+\bibitem{Kato1995}
+T.~Kato, \emph{Perturbation Theory for Linear Operators}. Berlin: Springer, 1995.
+\bibitem{KennethKlich2006}
+O.~Kenneth and I.~Klich, ``Opposites attract: a theorem about the Casimir force,'' \emph{Phys.\ Rev.\ Lett.}, vol.~97, no.~16, p.~160401, 2006.
+\bibitem{Kron1939}
+G.~Kron, \emph{Tensor Analysis of Networks}. New York: Wiley, 1939.
+\bibitem{Langbein2018}
+W.~Langbein, ``No exceptional precision of exceptional-point sensors,'' \emph{Phys.\ Rev.\ A}, vol.~98, no.~2, p.~023805, 2018.
+\bibitem{LauClerk2018}
+H.-K.~Lau and A.~A.~Clerk, ``Fundamental limits and non-reciprocal approaches in non-Hermitian quantum sensing,'' \emph{Nat.\ Commun.}, vol.~9, p.~4320, 2018.
+\bibitem{MacLane1963}
+S.~Mac~Lane, ``Natural associativity and commutativity,'' \emph{Rice Univ.\ Stud.}, vol.~49, no.~4, pp.~28--46, 1963.
+\bibitem{Mathlib2020}
+The mathlib Community, ``The Lean mathematical library,'' in \emph{Proc.\ CPP}, ACM, 2020, pp.~367--381.
+\bibitem{MiriAlu2019}
+M.-A.~Miri and A.~Al\`u, ``Exceptional points in optics and photonics,'' \emph{Science}, vol.~363, no.~6422, p.~eaar7709, 2019.
+\bibitem{Petermann1979}
+K.~Petermann, ``Calculated spontaneous emission factor for double-heterostructure injection lasers with gain-induced waveguiding,'' \emph{IEEE J.\ Quantum Electron.}, vol.~15, no.~7, pp.~566--570, 1979.
+\bibitem{Rahi2009}
+S.~J.~Rahi, T.~Emig, N.~Graham, R.~L.~Jaffe, and M.~Kardar, ``Scattering theory approach to electrodynamic Casimir forces,'' \emph{Phys.\ Rev.\ D}, vol.~80, no.~8, p.~085021, 2009.
+\bibitem{Redheffer1962}
+R.~Redheffer, ``On the relation of transmission-line theory to scattering and transfer,'' \emph{J.\ Math.\ Phys.}, vol.~41, no.~1--4, pp.~1--41, 1962.
+\bibitem{Reid2013}
+M.~T.~H.~Reid, J.~White, and S.~G.~Johnson, ``Fluctuating surface currents: an algorithm for efficient prediction of Casimir interactions among arbitrary materials in arbitrary geometries,'' \emph{Phys.\ Rev.\ A}, vol.~88, no.~2, p.~022514, 2013.
+\bibitem{Siegman1989}
+A.~E.~Siegman, ``Excess spontaneous emission in non-Hermitian optical systems. I. Laser amplifiers,'' \emph{Phys.\ Rev.\ A}, vol.~39, no.~3, pp.~1253--1263, 1989.
+\bibitem{ThiemannYamada2016}
+R.~Thiemann and A.~Yamada, ``Formalizing Jordan normal forms in Isabelle/HOL,'' in \emph{Proc.\ CPP}, ACM, 2016, pp.~88--99.
+\bibitem{Wiersig2014}
+J.~Wiersig, ``Enhancing the sensitivity of frequency and energy splitting detection by using exceptional points,'' \emph{Phys.\ Rev.\ Lett.}, vol.~112, no.~20, p.~203901, 2014.
+\end{thebibliography}
+\end{document}

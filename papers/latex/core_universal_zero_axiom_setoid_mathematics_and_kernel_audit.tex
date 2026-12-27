@@ -12,6 +12,7 @@
 \usepackage{microtype}
 \usepackage{enumitem}
 \usepackage{fancyhdr}
+\usepackage{flushend}
 \usepackage{hyperref}
 \hypersetup{
   colorlinks=true,
@@ -84,7 +85,7 @@
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\footnotesize\itshape FieldLean (\texttt{v2.0.1}): Universal Zero-Axiom Setoid Core \& 15-Gate Kernel Audit}
-\fancyhead[R]{\footnotesize\itshape CPP / ITP / LICS / JAR Technical Manuscript}
+\fancyhead[R]{\footnotesize\itshape Journal Manuscript (Preprint)}
 \fancyfoot[C]{\footnotesize\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 
@@ -113,7 +114,7 @@
 \large Constructive Structure Identity, Five-Rule Functorial Transfer, Stratified System-Generating Towers, and Repository-Wide Deduplication}
 
 \author{\textbf{Ramesh Ganesan}\\
-\footnotesize \textsc{FieldLean} Formalization Project (\texttt{v2.0.1}) $\cdot$ \url{https://github.com/ai-personas/field-lean}\\
+\footnotesize Independent Researcher $\cdot$ \textsc{FieldLean} Formalization Project (\texttt{v2.0.1}) $\cdot$ \url{https://github.com/ai-personas/field-lean}\\
 \footnotesize Stock \texttt{Init}-Only Lean 4.15.0 (\texttt{trustLevel := 0}, \texttt{0 propext}, \texttt{0 Quot.sound}, \texttt{0 Classical.choice}, \texttt{0 sorryAx})}
 \date{\vspace{-0.8em}\footnotesize December 26, 2026}
 
@@ -125,7 +126,10 @@
 Large mechanized libraries face two persistent hazards: axiom leakage (\texttt{propext}, \texttt{Quot.sound}, \texttt{Classical.choice}) through quotients, tactics such as \texttt{simp}, and classical typeclasses, which blocks witness extraction and enlarges the trusted base; and silent formalization pathologies---cloned carriers, \texttt{abbrev}-masked theorem clones, vacuous \texttt{OfNat} coercions, shadowed field instances, unused or echoed \texttt{Prop} binders, unbridged symbolic constants, and dead imports---that pass typechecking unnoticed.
 
 We present \textsc{FieldLean} (\texttt{v2.0.1}): $113$ canonical \texttt{.lean} files ($584{,}005$ lines, $10$ Lake libraries) built strictly over \texttt{Init}-only Lean 4.15.0 with $0$ axioms, $0$ \texttt{simp}, and $0$ \texttt{funext}. Its $11$-module Universal Core and Bridge ($9{,}743$ lines, $171$ public + $41$ private theorems, $461$ definitions) establish a choice-free Setoid Structure Identity Principle (\lid{SetoidCarrier}, \lid{SetoidIso}, \lid{PartialSetoidOp}), a Five-Rule Transfer Calculus, a $12$-level Partial-Horn Setoid lattice (\lid{USetoidCommMonoid} to \lid{UCauchyCompleteField}), four functor towers (Grothendieck integers and Ore localization; quotients, Bézout prime fields, and Galois quadratic extensions; Cayley--Dickson $\mathbb{C},\mathbb{H},\mathbb{O}$ plus order-$k$ Weil jets $R[\varepsilon]/(\varepsilon^{k+1})$; tropical semirings plus projective-limit $p$-adic Newton--Hensel local rings $\mathbb{Z}_p,\mathbb{Q}_p$), $O(|p|+|q|)$ linear-merge polynomial normalizers, Dirac--Sheaf duality, dyadic reals isomorphic to \lid{CauchyReal}, and uniform $O(\varepsilon\ln 2)$ continuum Maslov dequantization. Paired with our \texttt{trustLevel := 0} kernel auditor (\lid{DiscoveryCli.lean}, $1{,}729$ lines, $15$ Pass-5 gates), a $12$-gate static/semantic verifier ($260/260$ law structures), and $391$ \texttt{\#print axioms} checks, this pipeline drove a \texttt{v1.94.0} $\to$ \texttt{v2.0.0} deduplication unifying $116$ \lid{GF5} defs, removing $21$ local helper groups and $1{,}181$ theorem-clone groups, trimming $31{,}212$ net lines despite adding $9{,}743$ lines of Core and Bridge, and reducing audited constants ($37{,}518 \to 31{,}422$ lib; $21{,}379 \to 18{,}134$ specs) while growing public theorems ($7{,}759 \to 8{,}417$).
+
+\vspace{4pt}\noindent\textbf{Keywords:} Interactive theorem proving, Lean~4, constructive setoids, structure identity principle, functorial semantics, polynomial normalization, kernel auditing.
 \end{abstract}
+\vspace{0pt plus 1fil}
 
 % =============================================================================
 \section{Introduction}
@@ -298,8 +302,17 @@ Four foundational mechanisms eliminate classical axioms from the ground up:
   \item \textbf{In-Place Quotient Coarsening (\texttt{0 Quot.sound}):} Any discrete type embeds transparently via \lid{abbrev} \lid{DiscreteSetoid} (\lid{SetoidSIP.lean:31}). Given any coarser equivalence relation \texttt{rel} on \texttt{A.Carrier}, \lid{QuotientSetoid} (\lid{SetoidSIP.lean:48}) replaces \texttt{A.equiv} by \texttt{rel} on the \emph{exact same} carrier type, and \lid{SetoidMap.liftQuot} (\lid{SetoidSIP.lean:88}) proves the universal quotient factor property in two lines without \texttt{Quot.sound}.
   \item \textbf{Witness-Carrying First Isomorphism (\texttt{0 Classical.choice}):} For every \lid{SetoidMap} $f : A \to B$, \lid{KerSetoid} (\lid{SetoidSIP.lean:205}) coarsens $A$ by $f(x) \approx_B f(y)$, while \lid{ImSetoid} (\lid{SetoidSIP.lean:214}) pairs elements in a \texttt{Sigma} witness $\Sigma a : A, \{ b : B // f(a) \approx_B b \}$ equated by their $B$-component. Because the preimage $a$ lives in \texttt{Type} rather than \texttt{Prop}, \lid{first\ub{}isomorphism\ub{}setoid\ub{}iso} (\lid{SetoidSIP.lean:225}) constructs a bidirectional \lid{SetoidIso} $\mathrm{Ker}(f) \cong \mathrm{Im}(f)$ with zero choice.
   \item \textbf{Cartesian Closure without \texttt{funext}:} Products (\lid{SetoidProd}, line~102), coproducts (\lid{SetoidSum}, line~110), dependent products (\lid{SetoidPi}, line~135), and exponentials (\lid{SetoidFun}, line~143) use explicit pointwise equivalence, witnessing currying via \lid{SetoidIso.curryIso} (\lid{SetoidSIP.lean:184}) with zero \texttt{funext}.
-  \item \textbf{Constructive Structure Identity Transport (Rule 5):} Congruent \lid{SetoidMap} (\lid{SetoidSIP.lean:59}) and \lid{ExtPred} (\lid{SetoidSIP.lean:238}, closed under connectives and bounded quantifiers \lid{ExtPred.forallSnd}/\lid{ExtPred.existsSnd}, lines~292--308) transport universal, existential, and alternating formulas bidirectionally via \lid{transport\ub{}forall\ub{}iff}, \lid{transport\ub{}exists\ub{}iff}, and \lid{transport\ub{}forall\ub{}exists\ub{}iff} (\lid{SetoidSIP.lean:310,317,339}). For partial operations, \lid{PartialSetoidOp} (\lid{SetoidSIP.lean:359}) pairs a \texttt{Type}-valued domain family \texttt{Dom} with congruent evaluation, transported computably by \lid{PartialSetoidOp.transport} and \lid{partialSetoidOp\ub{}transport\ub{}spec} (\lid{SetoidSIP.lean:367,379}). Finally, \lid{uIte\ub{}pos}/\lid{uIte\ub{}neg} (\lid{SetoidSIP.lean:391,398}) reduce \texttt{if-then-else} via \texttt{Decidable P} without Lean's \texttt{propext}-backed \texttt{if\_pos}.
+  \item \textbf{Constructive Structure Identity Transport (Rule 5):} Congruent \lid{SetoidMap} (\lid{SetoidSIP.lean:59}) and \lid{ExtPred} (\lid{SetoidSIP.lean:238}, closed under connectives and bounded quantifiers \lid{ExtPred.forallSnd}/\lid{ExtPred.existsSnd}, lines~292--308) support bidirectional quantifier transport alongside \texttt{Type}-valued partial operations \lid{PartialSetoidOp} (\lid{SetoidSIP.lean:359}) and \texttt{propext}-free branching \lid{uIte\ub{}pos}/\lid{uIte\ub{}neg} (\lid{SetoidSIP.lean:391,398}).
 \end{enumerate}
+
+\begin{theorem}[Choice-Free Setoid SIP Transport; \lid{SetoidSIP.lean:310,317,339,379}]
+\label{thm:sip_transport}
+For any \lid{SetoidIso} $e_A : A_1 \cong A_2$ and $e_B : B_1 \cong B_2$, every $P : \lid{ExtPred}\,A_1$ and $R : \lid{ExtPred}\,(A_1 \times B_1)$ transport bidirectionally across $\forall$, $\exists$, and $\forall\exists$ formulas (\lid{transport\ub{}forall\ub{}iff}, \lid{transport\ub{}exists\ub{}iff}, \lid{transport\ub{}forall\ub{}exists\ub{}iff}), and every \texttt{Type}-guarded \lid{PartialSetoidOp} $\mathrm{op}$ transports computably to $\mathrm{op}' := \mathrm{op}.\text{\lid{transport}}\,e_A\,e_B$ (\lid{SetoidSIP.lean:367}) satisfying $\mathrm{op}'.\text{eval}(e_A.\text{fwd}(a_1), h_2) \approx_{B_2} e_B.\text{fwd}(\mathrm{op}.\text{eval}(a_1, h_1))$ (\lid{partialSetoidOp\ub{}transport\ub{}spec}).
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Pushforward defines $(P.\text{push}\,e_A)(y) := P(e_A.\text{bwd}(y))$. Given $\forall x, P(x)$, evaluating at $e_A.\text{bwd}(y)$ gives the forward $\forall$-direction; conversely, extensionality $P.\text{resp}$ along $e_A.\text{left\_inv}(x)$ pulls $P(e_A.\text{bwd}(e_A.\text{fwd}(x)))$ back to $P(x)$. Existential and $\forall\exists$ cases similarly witness $e_B.\text{fwd}(b)$ and $e_B.\text{bwd}(b')$ via the product isomorphism \lid{SetoidIso.prod} without \texttt{Classical.choice}. Setting $\mathrm{op}'.\text{Dom}(a_2) := \mathrm{op}.\text{Dom}(e_A.\text{bwd}(a_2))$ preserves \texttt{Type}-level computability, and coherence follows directly by applying $e_B.\text{fwd}.\text{congr}$ to $\mathrm{op}.\text{eval\_congr}$ on $e_A.\text{left\_inv}(a_1)$.
+\end{proof}
 
 \paragraph{Contrast with Univalence and Quotients.}
 In Homotopy Type Theory~\cite{HoTT2013} and Cubical Agda~\cite{VezzosiMortbergAbel2019}, the Structure Identity Principle identifies isomorphic structures via the Univalence Axiom or cubical glue types, enabling arbitrary predicate transport at the cost of an extra axiom or a cubical kernel. In Mathlib~\cite{Mathlib2020}, \texttt{Quot.sound} permits native \texttt{Eq.subst} rewriting at the cost of non-canonical computation on lifted proofs and axiomatic dependency. Our Setoid SIP trades built-in \texttt{Eq.subst} ergonomics for strict zero-axiom portability inside stock Lean 4's CIC kernel: every transport step computes by unfolding \lid{SetoidIso.fwd}/\lid{SetoidIso.bwd}, keeping every \texttt{Type}-level partial-operation witness intact.
@@ -438,6 +451,15 @@ Proving high-arity polynomial identities manually over Setoid rings (such as 16-
 
 A structural lookup \lid{uListEnv} (line~374) binds variables without \texttt{dite} or \texttt{instDecidableEqNat}. Once an identity is reified into \lid{URingExpr} (line~625), Lean's kernel checks \texttt{uNormRing e1 = uNormRing e2} by definitional \texttt{rfl}, transferring the Setoid identity automatically to every ring and field in the library.
 
+\begin{theorem}[Soundness of Rule-1 Linear-Merge Normalization; \lid{Normalizers.lean:334,380,653,702}]
+\label{thm:norm_sound}
+For every \lid{UCommSemiring} (resp.\ \lid{USetoidCommRing}) $R$ on $S$, environment $\rho : \mathbb{N} \to S$, and ASTs $e_1, e_2$, canonical sparse evaluation preserves semantics (\lid{evalUPosPoly\ub{}uNormSemiring}, \lid{evalUSignedPoly\ub{}uNormRing}). Hence definitional equality $\text{\lid{uNormSemiring}}\,e_1 = \text{\lid{uNormSemiring}}\,e_2$ (resp.\ \lid{uNormRing}) implies $S.\text{equiv}(\text{eval}_\rho\,e_1,\text{eval}_\rho\,e_2)$ (\lid{uCommSemiringNorm\ub{}decide}, \lid{uCommRingNorm\ub{}decide}).
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Each merge helper (\lid{uMergePosStep}, \lid{uMergeSigStep}) fixes the head of $p$ and recurses structurally on $q$, taking the tail-adder for $p$ as a curried argument so termination holds without \texttt{WellFounded.fix}. Addition soundness (\lid{evalUPosPoly\ub{}add}, \lid{evalUSignedPoly\ub{}add}) proceeds by outer recursion on $p$ and inner induction on $q$, casing on \lid{uMonomCmp}: the \texttt{.lt}/\texttt{.gt} branches reassociate via \texttt{add\_assoc}/\texttt{add\_comm}, while \texttt{.eq} combines like monomials via \texttt{right\_distrib} and \lid{uCommMonoid\ub{}add4\ub{}swap} (dropping canceling signed pairs via \lid{uAddSignedCoeff\ub{}sound} and \texttt{zero\_mul}). Structural induction on $e$ lifts addition, negation, scaling, and multiplication into Rule~1's \lid{FreeTheoryAlgebra}, whose \lid{universal\ub{}open\ub{}equation\ub{}transfer} discharges the decision rule directly.
+\end{proof}
+
 \subsection{Universal Matrices, Cochain Homology, and Dirac--Sheaf Duality (\texorpdfstring{\lid{DiracSheafTheory.lean}}{DiracSheafTheory.lean})}
 
 \lid{FieldLean/Core/DiracSheafTheory.lean} ($653$ lines) lifts linear algebra, cochain cohomology, and port-Hamiltonian conservation~\cite{Tellegen1952,ItohAbe1988,vanDerSchaftJeltsema2014} directly onto the universal core:
@@ -458,12 +480,25 @@ A structural lookup \lid{uListEnv} (line~374) binds variables without \texttt{di
 \begin{enumerate}
   \item \textbf{Legacy Class and Rule-5 \lid{SetoidIso} Unification:} Bidirectional adapters lift \lid{UnivSemiringCore}, \lid{m177\ub{}CommRingCore}, \lid{NonOrderedField}, \lid{OrderedField}, and \lid{m177\ub{}ECategory} into \texttt{FieldLeanCore} (lines~51--334), while explicit Rule-5 \lid{SetoidIso}s certify \lid{UGrothIntSetoid} $\cong$ \lid{uZPairSetoid} (\lid{uGrothIntIsoZPair}, line~346), \lid{UTropSetoid} \texttt{Nat} $\cong$ \lid{TropNat} (\lid{uTropNatIsoTropNat}, line~375), \lid{UZModSetoid} $5 \cong$ \lid{GF5} (\lid{uZMod5IsoGF5}, line~442), and \lid{UComplexSetoid} $F \cong$ \lid{ComplexExt} $F$ (\lid{uComplexIsoComplexExt}, line~478).
   \item \textbf{Bishop--Bridges \lid{CauchyReal}, Continuum $\mathbb{C}$, and Radical Embeddings:} \texttt{Type 0} cotransitivity \lid{uRealLt\ub{}cotrans\ub{}type} (line~517), order duality \lid{uRealLe\ub{}iff\ub{}not\ub{}lt} (line~655), and tightness \lid{uRealApart\ub{}tight} (line~739) instantiate \lid{CauchyReal} as \lid{uCauchyRealHeytingField} (line~786), \lid{uCauchyRealOrderedField} (line~824), and \lid{uCauchyRealCompleteField} (line~958). Applying \lid{UComplexHeytingField} yields the zero-axiom continuum complex field \lid{uContinuumComplexField} ($\mathbb{C} = \mathrm{UComplex}\,\mathbb{R}$, line~1072) with faithful $\mathbb{R} \hookrightarrow \mathbb{C}$ (\lid{uRealToContinuumComplexFieldHom}, line~1076) and complex Weil jets $\mathbb{C}[\varepsilon]/(\varepsilon^{k+1})$ (\lid{uContinuumComplexWeilJetLocalRing}, line~1098). Dense completion is witnessed by \lid{uRatToCauchyRealCompletionBridge} (line~1104), while \lid{uQuadExtRatToCauchyRealOrderedFieldHom} (line~2019) embeds $\mathbb{Q}(\sqrt{2}), \mathbb{Q}(\sqrt{3}), \mathbb{Q}(\sqrt{5}) \hookrightarrow \mathbb{R}$ (lines~2064--2076).
-  \item \textbf{Fast Dyadic Reals (\lid{UDyadicReal} $\cong$ \lid{CauchyReal}):} \lid{UDyadicReal} (line~1214) builds exponential-rate ($2^{-k}$) Cauchy sequences of \lid{UDyadicFrac} ($\mathbb{Z}[1/2]$). Proving binary truncation error \lid{uRatTruncDyadic\ub{}error} ($|\mathrm{trunc}(q,e) - q| \le 2^{-e}$, line~1302) and equivalence \lid{uDyadicReal\ub{}equiv\ub{}iff} (line~1632) yields \lid{uDyadicRealIsoCauchyReal} (line~1639), transporting 100\% of extensional theorems between unary rational reals and binary dyadic reals via Rule~5.
-  \item \textbf{Constructive Continuum Maslov Dequantization:} Equipping \lid{CauchyReal} with \lid{ccRealMin} yields the continuum tropical semiring \lid{uTropicalCauchyRealSemiring} ($(\mathbb{R}\cup\{\infty\}, \min, +)$, line~1709). For any $\varepsilon > 0$ (\lid{RealPos}), \lid{uMaslovAdd} (line~1736) defines the Log-Sum-Exp deformation $a \oplus_\varepsilon b := -\varepsilon \ln(e^{-a/\varepsilon} + e^{-b/\varepsilon})$. \lid{uMaslovAdd\ub{}semiring\ub{}laws} (line~1799) proves congruence, commutativity, associativity, and $+$-distributivity, while \lid{uMaslovAdd\ub{}dequantization\ub{}sandwich} (line~1893, Listing~\ref{lst:maslov}) proves uniform trichotomy-free convergence as $\varepsilon \to 0^+$~\cite{Litvinov2007}:
+  \item \textbf{Fast Dyadic Reals (\lid{UDyadicReal} $\cong$ \lid{CauchyReal}):} \lid{UDyadicReal} (line~1214) builds exponential-rate ($2^{-k}$) Cauchy sequences of \lid{UDyadicFrac} ($\mathbb{Z}[1/2]$), linked to rational \lid{CauchyReal} via binary truncation error \lid{uRatTruncDyadic\ub{}error} ($|\mathrm{trunc}(q,e) - q| \le 2^{-e}$, line~1302) and \lid{uDyadicReal\ub{}equiv\ub{}iff} (line~1632).
+  \item \textbf{Constructive Continuum Maslov Dequantization:} Equipping \lid{CauchyReal} with \lid{ccRealMin} yields the continuum tropical semiring \lid{uTropicalCauchyRealSemiring} ($(\mathbb{R}\cup\{\infty\}, \min, +)$, line~1709). For any $\varepsilon > 0$ (\lid{RealPos}), \lid{uMaslovAdd} (line~1736) defines the Log-Sum-Exp deformation $a \oplus_\varepsilon b := -\varepsilon \ln(e^{-a/\varepsilon} + e^{-b/\varepsilon})$~\cite{Litvinov2007} (Listing~\ref{lst:maslov}).
+\end{enumerate}
+
+\begin{theorem}[Dyadic-Real Equivalence and Uniform Maslov Dequantization; \lid{UniversalCoreBridge.lean:1639,1799,1893}]
+\label{thm:dyadic_maslov}
+\leavevmode
+\begin{enumerate}
+  \item \lid{uDyadicRealIsoCauchyReal} constructs a choice-free Rule-5 \lid{SetoidIso} between \lid{UDyadicReal} and \lid{CauchyReal}, transporting all extensional $\forall/\exists$ theorems bidirectionally.
+  \item For every $\varepsilon > 0$ (\lid{RealPos}~$\varepsilon$) and all $a, b \in \text{\lid{CauchyReal}}$, $a \oplus_\varepsilon b$ satisfies Setoid semiring congruence, commutativity, associativity, and $+$-distributivity (\lid{uMaslovAdd\ub{}semiring\ub{}laws}) together with the uniform trichotomy-free convergence sandwich (\lid{uMaslovAdd\ub{}dequantization\ub{}sandwich}):
   \begin{equation}
     \min(a,b) - \varepsilon \ln 2 \;\rle\; a \oplus_\varepsilon b \;\rle\; \min(a,b).
   \end{equation}
 \end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+For~(1), converting $x : \text{\lid{CauchyReal}}$ to \lid{UDyadicReal} truncates $x.\text{seq}(i_x)$ ($i_x := x.\text{mod}(2^{n+2})$) to $2^{-(n+2)}$ precision via \lid{uRatTruncDyadic\ub{}error}; setting $j = 3k+2$ and splitting $|d_n - x_n|$ across $x.\text{seq}(i_x)$ and $x.\text{seq}(\max(i_x, n))$ bounds each of the three pieces by $(3k+3)^{-1}$, summing to $(k+1)^{-1}$ for \lid{uDyadicReal\ub{}right\ub{}inv}. For~(2), writing $u_x := -x/\varepsilon$, nonnegativity $0 \rle e^{u_y}$ gives $e^{u_x} \rle e^{u_a} + e^{u_b}$; applying monotonicity \lid{uRealLnPos\ub{}mono} (proved via Gibbs's $1 - u/v \rle \ln(v/u)$) and scaling by $-\varepsilon$ yields $a \oplus_\varepsilon b \rle a, b$, hence $\rle \min(a,b)$ without order trichotomy. Dually, $u_a, u_b \rle -m/\varepsilon$ ($m := \min(a,b)$) implies $e^{u_a} + e^{u_b} \rle 2e^{-m/\varepsilon}$; applying \lid{uRealLnPos\ub{}mono}, \lid{realLnPos\ub{}mul}, and Rule-1 \lid{uCommRingNorm\ub{}decide} yields $m - \varepsilon\ln 2 \rle a \oplus_\varepsilon b$.
+\end{proof}
 
 At the root of the $113$-file DAG, \lid{field\ub{}lean\ub{}universal\ub{}zero\ub{}axiom\ub{}math\ub{}core\ub{}synthesis} (\lid{FieldLean/All.lean:1247}) composes the Setoid SIP, Five-Rule Transfer Calculus, functor towers, linear-merge normalizers, cochain cohomology, dyadic reals, and Maslov dequantization into a single zero-axiom root synthesis witness.
 
@@ -664,6 +699,18 @@ Rigorous formal-methods engineering requires stating boundaries explicitly:
 \label{sec:conclusion}
 
 Universal constructive algebra and repository-scale formal hygiene auditing reinforce each other directly inside stock \texttt{Init}-only Lean 4.15.0. Pairing a choice-free Setoid Structure Identity Principle, Five-Rule Transfer Calculus, 12-level Partial-Horn theory lattice, four system-generating functor towers, certified linear-merge normalizers, and Dirac--Sheaf/Maslov bridges with a \texttt{trustLevel := 0} $15$-gate kernel reflection auditor and $12$-gate static verifier enables \textsc{FieldLean} (\texttt{v2.0.1}) to sustain $113$ files ($584{,}005$ lines, $8{,}417$ deduplicated public theorems) at strictly zero axioms and zero hygiene findings---while shrinking its net footprint by $31{,}212$ lines and raising internal graph density.
+
+% =============================================================================
+\section*{Statements and Declarations}
+
+\paragraph{Data and Artifact Availability.}
+All Lean 4.15.0 sources ($113$ files, Apache-2.0 license), kernel audit tools, and verification suites are publicly archived at GitHub (\url{https://github.com/ai-personas/field-lean}), Zenodo (Release DOI: \href{https://doi.org/10.5281/zenodo.25673432}{10.5281/zenodo.25673432}, Concept DOI: \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}), and Software Heritage (\texttt{\footnotesize swh:1:snp:\allowbreak{}947491c85374440b\allowbreak{}d9f76d3946fb6290\allowbreak{}e1b499f9}), reproducible via \texttt{\footnotesize lake build \&\& bash verification/\allowbreak{}scripts/\allowbreak{}verify\ub{}zero\ub{}axioms.sh --unified --strict-audit}.
+
+\paragraph{Funding and Competing Interests.}
+This research received no external funding. The author declares no competing financial or non-financial interests.
+
+\paragraph{Acknowledgments and AI Assistance Disclosure.}
+Proof engineering, software tooling, and manuscript drafting were assisted by Google Gemini. All formal theorems were independently checked from first principles by stock Lean 4.15.0 (\texttt{trustLevel := 0}, zero axioms), and the author verified every mathematical claim and assumes sole scholarly responsibility for the manuscript.
 
 % =============================================================================
 {\emergencystretch=2.2em

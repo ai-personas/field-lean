@@ -1,0 +1,753 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.72in,top=0.82in,bottom=0.82in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,tabularx,array,multirow}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[raggedright]{titlesec}
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black,
+  pdftitle={Monoidal COTS-Stock One-Shot Circuit Synthesis and Zero-DRC Guard-Band PCB/RS-274X Gerber Compilation in Zero-Axiom Lean 4.15.0},
+  pdfauthor={Ramesh Ganesan}
+}
+
+\definecolor{accent}{RGB}{18,64,118}
+\definecolor{subaccent}{RGB}{32,110,82}
+\definecolor{viacolor}{RGB}{180,90,20}
+\definecolor{codebg}{RGB}{246,248,251}
+\definecolor{codeframe}{RGB}{204,214,226}
+\definecolor{kwcolor}{RGB}{18,64,118}
+\definecolor{cmtcolor}{RGB}{85,105,120}
+
+\lstdefinelanguage{Lean4}{
+  morekeywords={structure,inductive,mutual,end,abbrev,def,theorem,lemma,where,by,intro,have,exact,let,in,fun,match,with,if,then,else,forall,Prop,Type,Nat,Int,Fin,Bool,List,Option,String,Char,UInt8,deriving},
+  sensitive=true, morecomment=[l]{--}, morecomment=[s]{/-}{-/}, morestring=[b]"
+}
+\lstset{
+  language=Lean4,
+  basicstyle=\ttfamily\scriptsize\upshape,
+  keywordstyle=\color{kwcolor}\fontseries{b}\selectfont,
+  commentstyle=\color{cmtcolor}\itshape,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  framesep=4pt,
+  aboveskip=4pt,
+  belowskip=4pt,
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  literate=
+    {_}{{\textunderscore\allowbreak}}1
+    {→}{{$\to$}}1
+    {←}{{$\leftarrow$}}1
+    {∀}{{$\forall$}}1
+    {∃}{{$\exists$}}1
+    {≤}{{$\le$}}1
+    {≥}{{$\ge$}}1
+    {≠}{{$\ne$}}1
+    {∧}{{$\land$}}1
+    {∨}{{$\lor$}}1
+    {↔}{{$\leftrightarrow$}}1
+    {∈}{{$\in$}}1
+    {×}{{$\times$}}1
+    {⟨}{{$\langle$}}1
+    {⟩}{{$\rangle$}}1
+    {·}{{$\cdot$}}1
+    {α}{{$\alpha$}}1
+    {β}{{$\beta$}}1
+    {δ}{{$\delta$}}1
+    {η}{{$\eta$}}1
+    {ω}{{$\omega$}}1
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\itshape FieldLean (\texttt{v2.0.1}): Monoidal COTS-Stock \& Zero-DRC PCB Compiler}
+\fancyhead[R]{\footnotesize\itshape Journal Manuscript (Preprint)}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\newcommand{\ub}{\_\allowbreak}
+\newcommand{\slsh}{/\allowbreak}
+\newcommand{\dt}{.\allowbreak}
+\newcommand{\lid}[1]{\texttt{\footnotesize #1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlist[itemize]{leftmargin=1.25em,itemsep=2pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=1.35em,itemsep=2pt,topsep=3pt}
+\setlength{\columnsep}{0.24in}
+\emergencystretch=2.2em
+
+\title{\vspace{-1.1em}\textbf{\Large Monoidal COTS-Stock One-Shot Circuit Synthesis and Zero-DRC Guard-Band PCB/RS-274X Gerber Compilation in Zero-Axiom Lean 4.15.0}\\[0.25em]
+\large Matched Redheffer/Zobel Catalog Functors, Weil 2-Jet $84\times$ Tolerance Shielding, Kron Clique-to-Star BOM Compression, and Pass-1 Guard-Band Copper Tiles Across Power, RF, and 1M-Parameter Analog
+AI Boards}
+
+\author{\textbf{Ramesh Ganesan}\\
+\footnotesize Independent Researcher $\cdot$ \textsc{FieldLean} Formalization Project (\texttt{v2.0.1})\\
+\footnotesize \url{https://github.com/ai-personas/field-lean} $\cdot$ Stock \texttt{Init}-Only Lean 4.15.0 (\texttt{trustLevel := 0}, \texttt{0} Axioms)}
+\date{\footnotesize December 26, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Board-level analog, power-electronic, and mixed-signal hardware compilation faces two chronic iteration loops: (1) electrical synthesis relies on SPICE-in-the-loop numerical optimization to fight
+inter-stage impedance loading, discrete commercial-off-the-shelf (COTS) stock quantization, inductor/capacitor ESR/DCR losses, and component tolerances; and (2) programmatic PCB generators (such as JITX,
+atopile, tscircuit, and SKiDL) emit unverified netlists or layouts that depend on post-hoc Design-Rule Checking (DRC), manual rip-up-and-reroute, and floating-point Gerber exporters vulnerable to rounding
+slivers and copper trace IR-drop respins. We eliminate both iteration loops by formalizing a zero-axiom, Mathlib-free COTS-stock circuit synthesis and pass-1 zero-DRC PCB/RS-274X Gerber foundry compiler
+inside \textsc{FieldLean} (\texttt{v2.0.1}) in stock \texttt{Init}-only Lean 4.15.0 ($31{,}794$ lines across $7$ canonical files: $2$ core compiler modules and $5$ formal PCB requirement specifications;
+$173$ public and $273$ private deduplicated theorems totaling $446$ theorems, $610$ definitions/structures, $0$ axioms, $0$ \texttt{simp}, $0$ \texttt{funext}).
+
+First, in \lid{CotsCatalogMonoidal\dt{}lean}, we embed discrete COTS catalogs functorially into multi-port open relations (\lid{m186a\ub{}StockPortECat}), prove that restricting the 2-port Redheffer star
+product to image-matched ($s_{11}=s_{22}=0$) Zobel bridged-T and Bartlett lattice cells yields an exact zero-backaction monoid homomorphism, verify Euclidean continued-fraction and Stern--Brocot single-SKU
+Cauer synthesis plus 3-part Vernier stock cells, prove all-frequency exact Zobel tank pre-absorption of lossy-LC winding DCR and capacitor ESR
+(\lid{m186\ub{}lossy\ub{}lc\ub{}esr\ub{}preabsorption\ub{}all\ub{}frequency\ub{}exact\ub{}zobel\ub{}tank}), establish Weil 2-jet stationary-point sensitivity vanishing and a non-asymptotic $84\times$
+cheap-stock quadratic power-shielding bound ($\pm 5\%$ parts achieving $1/1681$ power error, outperforming unshielded $0.1\%$ parts), and certify tropical $(\min,+)$ BOM optimality, Kron clique-to-star
+$O(N^2)\to O(N)$ BOM compression, Antoniou gyrators, Wilson mirror quadratic $\beta$-error suppression, and Moore--Shannon $2\times 2$ quad-stock single-open/short fault survival. Second, in
+\lid{PcbTileGuardBandDrc\dt{}lean} and $5$ PCB specification modules, we construct a Setoid-enriched 2D multi-layer copper tile category with $d_{\min}/2$ perimeter guard bands proved globally DRC-clean on
+Pass~1 under arbitrary horizontal/vertical monoidal abutment without post-layout rip-up (\lid{m187\ub{}drc\ub{}clean\ub{}by\ub{}construction\ub{}monoidal\ub{}guard\ub{}band\ub{}theorem}), pre-absorb trace
+sheet resistance, return-plane loop inductance, and pad capacitance, certify IPC-7351B footprints, Excellon annular-ring/aspect-ratio DFM, IEC 60664-1 HV creepage trenches, \texttt{[[A,B],[B,A]]}
+common-centroid thermal-gradient annihilation, a $1\,\mathrm{kW}$ ($>96\%$) and $3.2\,\mathrm{kW}$ ($800\,\mathrm{V}$ EV) ZVS LLC converter suite, wire-IR-drop pre-warped $1{,}048{,}576$-parameter analog
+crossbar MVM, and integer-grid sliver-free RS-274X Gerber round-trips (\lid{m187\ub{}gerber\ub{}rs274x\ub{}xy\ub{}cmd\ub{}roundtrip}), cross-checked by $100$ \texttt{pytest} checks and $20/20$
+\texttt{ngspice-39} COTS netlists.
+\end{abstract}
+
+\vspace{4pt}\noindent\textbf{Keywords:} COTS Circuit Synthesis; Monoidal Categories; Redheffer Star Product; Weil 2-Jet Sensitivity; Zero-DRC PCB Compilation; RS-274X Gerber; Formal Verification in Lean~4.
+
+% =============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Printed-circuit-board (PCB) systems built from discrete commercial-off-the-shelf (COTS) components---spanning isolated kilowatts-class switched-mode power supplies (SMPS), precision RF/sensor analog
+front-ends (AFEs), and board-level analog matrix-vector accelerators---remain surprisingly resistant to correct-by-construction compilation. In contrast to digital RTL flows, board-level engineering
+suffers from two coupled sources of design respins:
+\begin{enumerate}
+  \item \textbf{The COTS Catalog, Parasitic ESR \& Tolerance Iteration Loop:} Classical network synthesis assumes ideal, continuous-valued reactive elements and unloaded port cascades. When realized with
+  real COTS stock reels (e.g., $\pm 5\%$ IEC E12/E24 resistors, finite-DCR inductors, finite-ESR MLCCs, and finite-$\beta$ BJTs), naive stage cascading introduces nonlinear inter-stage loading;
+  inductor/capacitor ESR destroys resonant notch and impedance-matching flatness; and tight performance targets seemingly demand expensive $0.1\%$ precision SKUs or expensive SPICE-in-the-loop
+  Bayesian/evolutionary sizing~\cite{Settaluri2020,Crossley2013}.
+  \item \textbf{The Programmatic PCB DRC, Copper PEX \& Gerber Sliver Gap:} Modern hardware-as-code PCB frameworks---including JITX~\cite{Bachrach2016}, atopile, tscircuit, and SKiDL---greatly improve
+  schematic productivity over manual GUI capture (e.g., KiCad or Altium), yet provide \emph{no machine-checked formal proofs} of electrical or geometric correctness. Placed subcircuits still require global
+  post-layout DRC and iterative rip-up-and-reroute when tile seams collide; copper trace sheet resistance ($R_{\mathrm{Cu}}$), microstrip loop inductance, and pad capacitance corrupt calibrated
+  analog/crossbar weights; and floating-point Gerber exporters risk unclosed board contours or sub-mil solder-mask web slivers that bridge during reflow.
+\end{enumerate}
+
+\paragraph{Positioning Within the \textsc{FieldLean} Hardware Verification Suite.}
+This paper is one of three complementary manuscripts documenting the \textsc{FieldLean} (\texttt{v2.0.1})~\cite{FieldLean2026} zero-axiom hardware verification stack in stock \texttt{Init}-only Lean
+4.15.0: (i) our silicon layout and processor manuscript~\cite{GanesanSky130Rv32i2026} formalizes net-tagged Left-Edge channel routing, $140\,\mathrm{nm}$ SKY130 BEOL spacing DRC, tag-blind geometric LVS,
+byte-exact \texttt{List UInt8} Calma GDSII v6.0 serialization (\lid{Sky130GdsiiCompiler\dt{}lean}), and a sharp $n \le 3k$ non-livelock 40-instruction RV32I 5-stage pipeline
+(\lid{Rv32iFiveStagePipeline\dt{}lean}); (ii) our coalgebraic RTL, DAG STA/Elmore DME CTS, and \texttt{FreeTracedSMC} mixed-signal SoC manuscript~\cite{GanesanRtlStaSoc2026} covers
+\lid{SynchronousStreamCoalgebra\dt{}lean} and \lid{TracedMonoidalRtlRouter\dt{}lean}; and (iii) the present manuscript formalizes \emph{one-shot discrete COTS-stock circuit synthesis and pass-1 zero-DRC
+guard-band multi-layer PCB/RS-274X Gerber compilation} across \lid{CotsCatalogMonoidal\dt{}lean}, \lid{PcbTileGuardBandDrc\dt{}lean}, and five formal PCB requirement specifications.
+
+\paragraph{Contributions.}
+All $7$ canonical Lean modules ($31{,}794$ lines, $173$ public and $273$ private theorems, $610$ definitions/structures; Table~\ref{tab:pcb_modules}) compile under \texttt{-DwarningAsError=true} in stock
+\texttt{Init}-only Lean 4.15.0~\cite{deMoura2021} and pass \texttt{trustLevel := 0} kernel reflection with \emph{zero axioms} (\texttt{propext = Quot.sound = Classical.choice = sorryAx = 0}, \texttt{0
+simp}, \texttt{0 funext}). Our primary contributions are:
+\begin{enumerate}
+  \item \textbf{Categorical COTS-Stock One-Shot Synthesis, ESR Pre-Absorption \& $84\times$ Weil 2-Jet Shielding (\S\ref{sec:cots}):} Faithful monoidal catalog realization functor, image-matched Redheffer
+  star zero-backaction monoid homomorphism, Zobel bridged-T and Bartlett lattice synthesis, Euclidean/Stern--Brocot single-SKU Cauer ladders, all-frequency exact Zobel tank pre-absorption of lossy-LC
+  ESR/DCR, Darlington uniform dissipation compensation, Weil 2-jet stationary sensitivity vanishing with a non-asymptotic $84\times$ cheap-stock quadratic power-shielding theorem, tropical BOM optimality,
+  Kron clique-to-star $O(N^2)\to O(N)$ BOM compression, Antoniou gyrators, Wilson mirrors, and Moore--Shannon $2\times 2$ quad-stock fault survival.
+  \item \textbf{Pass-1 Zero-DRC Guard-Band PCB Tiles, Copper PEX Pre-Absorption \& Sliver-Free RS-274X Gerber (\S\ref{sec:pcb}):} Declarative requirement DSL (\lid{FormalHardwareSpec}), Setoid-enriched 2D
+  multi-layer copper tiles with $d_{\min}/2$ perimeter guard bands proved DRC-clean under arbitrary series/parallel abutment without rip-up, IPC-7351B courtyard/centroid invariance, Excellon drill
+  annular-ring/aspect-ratio DFM, copper trace $R/L/C$ pre-absorption, IEC 60664-1 HV galvanic creepage trenches, \texttt{[[A,B],[B,A]]} common-centroid thermal-gradient cancellation, and integer-grid
+  sliver-free RS-274X Gerber coordinate round-trips.
+  \item \textbf{Multi-Domain Power, RF \& 1M-Parameter Analog AI Board Certificates (\S\ref{sec:apps}):} Verified $1\,\mathrm{kW}$ ($400\,\mathrm{V}\to 48\,\mathrm{V}$, $>96\%$ Pass-1 efficiency) and
+  $3.2\,\mathrm{kW}$ ($800\,\mathrm{V}$ EV) interleaved PFC / ZVS LLC planar converters, closed-form scalar and $N\times N$ Neumann-operator wire-IR-drop pre-warping for a $1{,}048{,}576$-parameter
+  ($16\times 256\times 256$) analog crossbar MVM with finite-$A_{\mathrm{ol}}$ precompensation and driven guard rings, and a $100\,\Omega$ ESR/copper-preabsorbed Zobel RF/sensor AFE.
+  \item \textbf{Companion COTS SPICE/Pytest Validation \& System Comparison (\S\ref{sec:eval}--\S\ref{sec:limits}):} Empirical alignment with companion Python compilers, $100$ \texttt{pytest} checks,
+  $20/20$ \texttt{ngspice-39} COTS netlists (SPICE Packs 79--80), comparison against $8$ PCB/analog/formal tools, and candid scope boundaries.
+\end{enumerate}
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}l Y r r r r@{}}
+\toprule
+\textbf{Canonical Lean 4.15.0 Module (\lid{FieldLean/})} & \textbf{Verified COTS-Stock Synthesis, Zero-DRC PCB Tile \& RS-274X Gerber Scope (\texttt{0} Axioms)} & \textbf{Pub} & \textbf{Priv} & \textbf{Defs} & \textbf{Lines} \\
+\midrule
+\lid{Hardware/CotsCatalogMonoidal.lean} & Monoidal COTS catalog functor, matched Redheffer/Zobel/Bartlett synthesis, Euclidean/Stern--Brocot Cauer, lossy-LC ESR pre-absorption, Weil 2-jet $84\times$ shielding, Kron $O(N)$ BOM, gyrator/Wilson/Moore--Shannon & 80 & 127 & 241 & 14{,}077 \\
+\lid{Hardware/PcbTileGuardBandDrc.lean} & Monoidal $d_{\min}/2$ guard-band zero-DRC 2D PCB tiles, IPC-7351B/Excellon DFM, copper $R/L/C$ pre-absorption, IEC 60664-1 HV trench, $1\,\mathrm{kW}$ ZVS LLC $>96\%$, IR-prewarped crossbar MVM, RS-274X Gerber codec & 64 & 145 & 332 & 16{,}119 \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Formal PCB Foundry Requirement Specifications (\lid{Hardware/Specs/} --- 5 files, constructive rational \& polymorphic signoff):}} \\
+\lid{Hardware/Specs/PcbTileIrBase.lean} & Shared formal hardware specification DSL (\lid{FormalHardwareSpec}, \lid{FabRuleSpec}, \lid{PowerTarget}, \lid{AnalogAiTarget}, \lid{AfeTarget}) & 5 & 0 & 19 & 367 \\
+\lid{Hardware/Specs/Smps1Kw400vTo48v.lean} & $1\,\mathrm{kW}$ ($230\,\mathrm{V}_{\mathrm{AC}}\to 400\,\mathrm{V}_{\mathrm{DC}}\to 48\,\mathrm{V}/20.83\,\mathrm{A}$) 2-phase PFC + $100\,\mathrm{kHz}$ ZVS LLC (\texttt{PQ3535}, $2\,\mathrm{oz}$ Cu, $6400\,\mu\mathrm{m}$ trench, $>96\%$) & 5 & 0 & 4 & 310 \\
+\lid{Hardware/Specs/AnalogAiAccelerator1M.lean} & $1{,}048{,}576$-param ($16\times 256\times 256$) differential MDAC-TIA crossbar card ($50\,\Omega$ 4-layer FR-4, IR-drop prewarp, driven guard ring, $\ge 12$-bit ENOB) & 8 & 0 & 6 & 342 \\
+\lid{Hardware/Specs/EvZvsLlc3Kw2.lean} & $3.2\,\mathrm{kW}$ ($800\,\mathrm{V}$ EV bus $\to 48\,\mathrm{V}/66.67\,\mathrm{A}$) $200\,\mathrm{kHz}$ CoolSiC ZVS LLC ($25{:}3$ planar, $3\,\mathrm{oz}$ $105\,\mu\mathrm{m}$ Cu, $8000\,\mu\mathrm{m}$ trench, $\ge 97\%$) & 6 & 0 & 5 & 337 \\
+\lid{Hardware/Specs/ZobelRfAfe.lean} & $100\,\Omega$ ESR/copper-preabsorbed Zobel bridged-T + $15{,}915\,\mathrm{Hz}$ ($>80\,\mathrm{dB}$) single-SKU Twin-T notch + \texttt{[[A,B],[B,A]]} quad RF/sensor AFE & 5 & 1 & 3 & 242 \\
+\midrule
+\textbf{Total Verified COTS + PCB Stack (\texttt{7} files)} & \textbf{Audited at \texttt{trustLevel := 0} ($446$ total theorems, \texttt{0} axioms, \texttt{0 simp}, \texttt{0 funext})} & \textbf{173} & \textbf{273} & \textbf{610} & \textbf{31{,}794} \\
+\bottomrule
+\end{tabularx}
+\caption{Exact on-disk module inventory for \textsc{FieldLean}'s monoidal COTS-stock circuit synthesis and zero-DRC guard-band PCB/RS-274X Gerber foundry compiler (\texttt{v2.0.1}, stock \texttt{Init}-only Lean 4.15.0).}
+\label{tab:pcb_modules}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  cstage/.style={draw=accent!85,fill=blue!5,rounded corners=2.5pt,minimum width=2.76cm,minimum height=0.92cm,font=\scriptsize,align=center,inner sep=2pt},
+  pstage/.style={draw=subaccent!85,fill=green!6,rounded corners=2.5pt,minimum width=2.76cm,minimum height=0.92cm,font=\scriptsize,align=center,inner sep=2pt},
+  arr/.style={-{Stealth[length=1.9mm]},thick,accent!85},
+  parr/.style={-{Stealth[length=1.9mm]},thick,subaccent!85}
+]
+  % Stage A: COTS One-Shot Synthesis
+  \node[font=\scriptsize\bfseries,anchor=west,text=accent] at (-0.10,1.98) {Stage A (\lid{CotsCatalogMonoidal.lean}): One-Shot COTS-Stock Synthesis \& Tolerance/BOM Optimization};
+  \node[cstage] (c1) at (1.36,1.24) {\textbf{Declarative Spec}\\\texttt{FormalHardwareSpec}\\Port $R_0$, Gain, Budget};
+  \node[cstage,right=0.20cm of c1] (c2) {\textbf{Matched Monoid}\\Redheffer $s_{11}{=}s_{22}{=}0$\\Zobel \& Bartlett Cells};
+  \node[cstage,right=0.20cm of c2] (c3) {\textbf{Single-SKU \& Vernier}\\Euclidean/Stern--Brocot\\Cauer \& Twin-T Notch};
+  \node[cstage,right=0.20cm of c3] (c4) {\textbf{ESR Pre-Absorption}\\$R_{\mathrm{pad},L}{=}R_0{-}r_L$, $R_{\mathrm{pad},C}$\\Exact $Z_{\mathrm{in}}(\omega) \equiv R_0$};
+  \node[cstage,right=0.20cm of c4] (c5) {\textbf{Weil $84{\times}$ \& Kron BOM}\\2-Jet $d_1{=}0$ Shielding\\Clique $\to$ Star $O(N)$};
+  \draw[arr] (c1) -- (c2);
+  \draw[arr] (c2) -- (c3);
+  \draw[arr] (c3) -- (c4);
+  \draw[arr] (c4) -- (c5);
+
+  % Stage B: Zero-DRC PCB & Gerber Lowering
+  \node[font=\scriptsize\bfseries,anchor=west,text=subaccent] at (0.18,0.06) {Stage B (\lid{PcbTileGuardBandDrc.lean} + 5 Specs): $d_{\min}/2$ Guard-Band Tiles \& RS-274X Gerber};
+  \node[pstage] (p1) at (1.36,-0.68) {\textbf{Copper PEX Pre-Warp}\\Sheet $R_{\mathrm{Cu}}$, Loop $L$, Pad $C$\\Crossbar $(I{-}Z_w G)^{-1}$};
+  \node[pstage,right=0.20cm of p1] (p2) {\textbf{$d_{\min}/2$ Guard Tiles}\\\texttt{m187a\_PcbTile} Gluing\\Pass-1 Zero-Rip-Up DRC};
+  \node[pstage,right=0.20cm of p2] (p3) {\textbf{HV, Thermal \& DFM}\\IEC 60664-1 Trench\\IPC-7351B \& \texttt{[[A,B],[B,A]]}};
+  \node[pstage,right=0.20cm of p3] (p4) {\textbf{Power \& AI Signoff}\\$1/3.2\,\mathrm{kW}$ ZVS LLC $>96\%$\\$1\mathrm{M}$-Param Crossbar MVM};
+  \node[pstage,right=0.20cm of p4] (p5) {\textbf{RS-274X \& Excellon}\\Integer Grid Closure\\No-Sliver Mask Web};
+  \draw[parr] (p1) -- (p2);
+  \draw[parr] (p2) -- (p3);
+  \draw[parr] (p3) -- (p4);
+  \draw[parr] (p4) -- (p5);
+  \draw[-{Stealth[length=1.9mm]},thick,viacolor!90!black,dashed] (c5.south) -- ++(0,-0.32) -| ([xshift=-0.24cm]p1.west) -- (p1.west);
+\end{tikzpicture}
+\caption{End-to-end zero-iteration compilation pipeline from formal Lean 4 hardware specifications through COTS-stock algebraic synthesis, parasitic ESR/copper pre-absorption, Weil 2-jet $84\times$ tolerance shielding, and pass-1 zero-DRC $d_{\min}/2$ guard-band PCB tile gluing to sliver-free integer-grid RS-274X Gerber and Excellon manufacturing bundles.}
+\label{fig:pipeline}
+\end{figure*}
+
+% =============================================================================
+\section{Categorical COTS-Stock One-Shot Circuit Synthesis}
+\label{sec:cots}
+
+Figure~\ref{fig:pipeline} summarizes our two-stage hardware compilation architecture. In \lid{CotsCatalogMonoidal\dt{}lean}, circuits are constructed strictly from finite discrete stock catalogs rather
+than arbitrary real numbers.
+
+\subsection{Discrete Catalog Functor and Matched Redheffer/Zobel Monoid}
+
+A discrete COTS catalog \lid{m186a\ub{}StockCatalog K} indexes $S$ physical component SKUs with impedances $\mathrm{val} : \mathrm{Fin}\,S \to K$ and per-part costs $\mathrm{unitBomCost} : \mathrm{Fin}\,S
+\to \mathbb{N}$. Multi-port stock expressions (\lid{m186a\ub{}StockPortExpr}, line 183) are generated inductively from ideal wires, \lid{seriesStock}, \lid{shuntStock}, sequential \lid{cascade}, and
+\lid{parallelTensor}:
+\begin{lstlisting}[caption={Discrete COTS stock catalog and multi-port stock expression AST (\lid{CotsCatalogMonoidal.lean:174,183}).},label={lst:stockast}]
+structure m186a_StockCatalog (K : Type u) where
+  S : Nat
+  val : Fin S → K
+  unitBomCost : Fin S → Nat := fun _ => 1
+
+inductive m186a_StockPortExpr {K : Type u}
+    (cat : m186a_StockCatalog K) : Nat → Nat → Type where
+  | wire (n : Nat) : m186a_StockPortExpr cat n n
+  | seriesStock (idx : Fin cat.S) : m186a_StockPortExpr cat 1 1
+  | shuntStock (idx : Fin cat.S) : m186a_StockPortExpr cat 1 1
+  | cascade {a b c : Nat} :
+      m186a_StockPortExpr cat a b →
+      m186a_StockPortExpr cat b c → m186a_StockPortExpr cat a c
+  | parallelTensor {m1 n1 m2 n2 : Nat} :
+      m186a_StockPortExpr cat m1 n1 →
+      m186a_StockPortExpr cat m2 n2 →
+      m186a_StockPortExpr cat (m1 + m2) (n1 + n2)
+\end{lstlisting}
+Crucially, \lid{m186a\ub{}shuntImpedanceOpenPort} formulates shunt Ohm's law multiplicatively as $Z \cdot (i_{\mathrm{in}} - i_{\mathrm{out}}) = v_{\mathrm{in}}$, handling both finite stock impedances and
+$0\,\Omega$ jumpers without division by zero. Theorem~186.1 (\lid{m186\ub{}cots\ub{}stock\ub{}catalog\ub{}monoidal\ub{}embedding\ub{}functor}, line 445) proves that \lid{m186a\ub{}stockRealizationFunctor}
+faithfully embeds \lid{m186a\ub{}StockPortECat cat} into \lid{m177\ub{}OpenPortECat K} with exact additive BOM part counts and series/parallel impedance combination laws.
+
+To synthesize multi-stage filters and attenuators in \emph{one shot} without iterative loading re-optimization, we formalize the 2-port Redheffer star product~\cite{Redheffer1962} $S_1 \star S_2$
+(\lid{m186a\ub{}redhefferStar}, line 513) with inter-stage reflection denominator $\Delta = 1 - s_{22}^{(1)} s_{11}^{(2)}$. Restricting to the image-matched subcategory (\lid{m186a\ub{}isImageMatched}:
+$s_{11} = 0 \land s_{22} = 0$) collapses $\Delta \equiv 1$ identically:
+\begin{theorem}[Image-Matched Redheffer Zero-Backaction Monoid \& Zobel Synthesis]
+\label{thm:redheffer}
+Over any non-ordered field $K$ (Theorems~186.2--186.5, lines 597--1521):
+\begin{enumerate}
+  \item For any $N$-stage cascade of image-matched 2-ports, \lid{m186a\ub{}cascadeScatteringN} remains strictly reflectionless ($s_{11} = s_{22} = 0$) and factors total forward/reverse
+  transmission into the exact single-stage product $\prod_{k < N} s_{21}^{(k)}$ with zero backaction;
+  \item Any Zobel constant-resistance bridged-T cell~\cite{Zobel1928} with dual stock branches $Z_1 Z_2 = R_0^2$ achieves exact input impedance $Z_{\mathrm{in}} = R_0$ and one-shot transfer $H =
+  \frac{R_0}{R_0 + Z_1}$ (and Bartlett symmetric lattices with $Z_a Z_b = R_0^2$ realize exact constant-resistance all-pass phase shifters $\frac{R_0 - Z_a}{R_0 + Z_a}$), whereas naive unmatched
+  voltage-divider cascades incur a strictly nonzero loading perturbation witness (Theorem~186.5).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Under image matching ($s_{11}^{(k)} = s_{22}^{(k)} = 0$), the Redheffer loop denominator collapses identically to $\Delta = 1 - s_{22}^{(1)} s_{11}^{(2)} = 1$, giving $(S_1 \star S_2)_{11} = (S_1 \star S_2)_{22} = 0$, $(S_1 \star S_2)_{21} = s_{21}^{(2)} s_{21}^{(1)}$, and $(S_1 \star S_2)_{12} = s_{12}^{(1)} s_{12}^{(2)}$. Unit and associativity laws follow by scattering-record extensionality and field multiplication laws, and induction over $N$ yields exact product factorization for \lid{m186a\ub{}cascadeScatteringN}. For a Zobel bridged-T cell terminated in $R_0$, substituting the duality relation $Z_1 Z_2 = R_0^2$ into the KCL nodal equations cancels the center-stem terms, forcing $v_{\mathrm{in}} = R_0 i_{\mathrm{in}}$ and $v_{\mathrm{out}} = \frac{R_0}{R_0 + Z_1} v_{\mathrm{in}}$ (and symmetrically for Bartlett lattices), whereas subtracting loaded from unloaded resistive-divider gain leaves the strictly positive loading error $R_1 R_2^2 / ((R_1+R_2)(R_1 R_2 + R_1 R_{\mathrm{load}} + R_2 R_{\mathrm{load}})) > 0$.
+\end{proof}
+
+For arbitrary target ratios from a \emph{single} bulk-reel SKU $R_u$, Theorems~186.6--186.10 (lines 1951--3067) certify Euclidean continued-fraction Cauer ladders~\cite{Cauer1958}, Stern--Brocot mediant
+unimodularity ($p_2 q_1 - p_1 q_2 = 1$), 3-part Vernier stock cells $R_{\mathrm{main}} + (R_{\mathrm{trim}} \parallel R_{\mathrm{shunt}})$ with suppressed trimmer sensitivity, capacitor-inductor dual Cauer
+isomorphism, and single-ratio $R$-$2R$ binary DAC superposition.
+
+\subsection{All-Frequency Lossy-LC ESR Pre-Absorption}
+
+Real COTS inductors $(L, r_L)$ and capacitors $(C, r_C)$ carry parasitic winding DCR $r_L$ and dielectric/electrode ESR $r_C$ that detune ideal LC tanks. Rather than iterating numerical optimizers,
+Theorem~186.11 absorbs both parasitics algebraically across \emph{every} nonzero frequency $\omega$ in one closed-form step:
+\begin{lstlisting}[caption={All-frequency exact Zobel tank pre-absorption of lossy inductor DCR and capacitor ESR (\lid{CotsCatalogMonoidal.lean:3211}).},label={lst:zobel_esr}]
+theorem m186_lossy_lc_esr_preabsorption_all_frequency_exact_zobel_tank
+    {F : Type u} [OrderedField F]
+    (R0 L C rL rC ω : F)
+    (hR0 : (0 : F) < R0) (hC : (0 : F) < C)
+    (hω : ω ≠ 0) (hL : L = sq R0 * C) :
+    let RpadL : F := R0 - rL
+    let RpadC : F := R0 - rC
+    let ZL : ComplexExt F :=
+      ComplexExt.ofReal (rL + RpadL) +
+        ComplexExt.I * ComplexExt.ofReal (ω * L)
+    let ZC : ComplexExt F :=
+      ComplexExt.ofReal (rC + RpadC) -
+        ComplexExt.I * ComplexExt.ofReal ((1 : F) / (ω * C))
+    ZL + ZC ≠ ComplexExt.zero ∧
+    ZL * ZC = ComplexExt.ofReal R0 * (ZL + ZC) ∧
+    (ZL * ZC) / (ZL + ZC) = ComplexExt.ofReal R0 ∧
+    (((ZL * ZC) / (ZL + ZC)).re = R0 ∧
+     ((ZL * ZC) / (ZL + ZC)).im = 0) ∧
+    ((rL ≤ R0 → (0 : F) ≤ RpadL) ∧
+     (rC ≤ R0 → (0 : F) ≤ RpadC))
+\end{lstlisting}
+Whenever $r_L, r_C \le R_0$ and $L = R_0^2 C$, padding with passive stock resistors $R_{\mathrm{pad},L} = R_0 - r_L$ and $R_{\mathrm{pad},C} = R_0 - r_C$ forces $(Z_L \parallel Z_C)(\omega) = R_0 + j\cdot
+0$ identically for all $\omega \ne 0$ with zero resonant impedance spike. Theorems~186.12--186.15 extend pre-absorption to Darlington~\cite{Darlington1939} uniform-dissipation $s \mapsto s + d$ pole-shift
+pre-warping, RC-compensated broadband attenuator probes, and 4-wire Kelvin contact-resistance annihilation.
+
+\subsection{Weil 2-Jet \texorpdfstring{$84\times$}{84x} Tolerance Shielding, Kron BOM Compression, and Fault Survival}
+
+Why can well-synthesized circuits built from cheap $\pm 5\%$ COTS parts outperform unshielded $0.1\%$ precision parts? We formalize second-order Weil jet rings $J^2(K) = K[\varepsilon]/(\varepsilon^3)$
+(\lid{m186d\ub{}Jet2 K}) constructively without limits or calculus axioms. Theorem~186.16
+(\lid{m186\ub{}weil\ub{}2jet\ub{}ring\ub{}homomorphism\ub{}and\ub{}stationary\ub{}point\ub{}zero\ub{}first\ub{}order\ub{}sensitivity}, line 4771) proves that evaluating normalized power transfer $f(u) =
+\frac{4u}{(1+u)^2}$ on the perturbed match 2-jet $u = 1 + \varepsilon = \langle 1, 1, 0\rangle$ yields $\langle 1, 0, -\frac{1}{4}\rangle$: exact first-order tolerance derivative $d_1 = 0$. Theorem~186.17
+then proves a sharp, non-asymptotic finite-tolerance guarantee:
+\begin{lstlisting}[float=t,caption={Non-asymptotic $84\times$ cheap-stock quadratic power-shielding theorem (\lid{CotsCatalogMonoidal.lean:5089}).},label={lst:weil84}]
+theorem m186_finite_tolerance_quadratic_power_shielding_84x_cheap_stock_theorem
+    {F : Type u} [OrderedField F] :
+    (∀ (Vs Rs δ : F), (0 : F) < Rs → (0 : F) < (1 : F) + δ →
+      (0 : F) < (2 : F) + δ ∧
+      m186d_deliveredPower Vs Rs (Rs * ((1 : F) + δ)) =
+        m186d_matchedMaxPower Vs Rs * m186d_normPowerTransfer δ ∧
+      m186d_normPowerTransfer δ =
+        (1 : F) - sq δ / sq ((2 : F) + δ) ∧
+      m186d_normPowerTransfer δ ≤ 1 ∧
+      (m186d_normPowerTransfer δ = 1 ↔ δ = 0)) ∧
+    ((1 : F) - m186d_normPowerTransfer ((1 : F) / m186d_twenty) =
+        (1 : F) / m186d_c1681 ∧
+      (1 : F) / (m186d_c1681 (F := F)) < (1 : F) / m186d_c1000 ∧
+      ((1 : F) / m186d_twenty) / ((1 : F) / m186d_c1681) >
+        m186d_eightyFour) ∧
+    ((1 : F) - m186d_normPowerTransfer ((1 : F) / m186d_ten) =
+        (1 : F) / m186d_c441 ∧
+      (1 : F) / (m186d_c441 (F := F)) < (1 : F) / m186d_c400 ∧
+      ((1 : F) / m186d_ten) / ((1 : F) / m186d_c441) >
+        m186d_fortyFour)
+\end{lstlisting}
+At $\pm 5\%$ cheap stock tolerance ($\delta = 1/20$), exact relative power loss is $\frac{\delta^2}{(2+\delta)^2} = \frac{1}{41^2} = \frac{1}{1681} \approx 0.0595\% < \frac{1}{1000}$, yielding $> 84\times$
+error suppression ($41^2/20 = 84.05\times$) and beating unshielded $0.1\%$ precision resistors out of the box (and $\frac{1}{441}$, $>44\times$ suppression at $\pm 10\%$). Theorem~186.18 (line 5383) adds
+exact global thermal and wafer-lot drift invariance for homogeneous ratio-stock dividers $R_i(T) = \lambda(T) R_{i,0}$.
+
+For Bill-of-Materials (BOM) and active/fault-tolerant COTS synthesis:
+\begin{itemize}
+  \item \textbf{Tropical BOM Optimality \& Kron $O(N^2)\to O(N)$ Compression:} Theorems~186.21--186.22 (lines 6062, 6266) establish cost-graded Bellman dynamic programming optimality over the $(\min, +)$
+  tropical semiring. Theorem~186.23 (\lid{m186\ub{}kron\ub{}clique\ub{}to\ub{}star\ub{}quadratic\ub{}to\ub{}linear\ub{}bom\ub{}cost\ub{}compression}, line 6579) proves via Schur/Kron interior-hub KCL
+  elimination~\cite{Kron1939} $v_{\mathrm{hub}} = (\sum_a g_a v_a)/G_{\Sigma}$ that an $N$-resistor star network reproduces the \emph{exact} exterior pin currents and Dirichlet dissipation of an
+  $N(N-1)/2$-resistor all-pairs clique mesh ($15 \to 6$ parts at $N=6$, $45 \to 10$ parts at $N=10$, saving $(N-1)/2\times$ BOM cost).
+  \item \textbf{Gyrators, Wilson Mirrors \& Moore--Shannon Quad Survival:} Theorems~186.26--186.27 (lines 7321, 7512) prove active BJT+MLCC and Antoniou~\cite{Antoniou1969} op-amp gyrator synthesis of
+  bulky inductors ($Z_{\mathrm{in}} = s R_1 R_3 R_4 C / R_2$); Theorem~186.30 (line 8107) proves that a 3-BJT Wilson current mirror suppresses finite base-current error from $O(1/\beta)$ to quadratic
+  $\frac{2}{\beta^2 + 2\beta + 2}$; and Theorem~186.36 (\lid{m186\ub{}moore\ub{}shannon\ub{}quad\ub{}stock\ub{}exact\ub{}value\ub{}4x\ub{}power\ub{}derating\ub{}and\ub{}open\ub{}short\ub{}survival}, line
+  9895) proves that a $2\times 2$ Moore--Shannon~\cite{MooreShannon1956} quad of identical stock resistors $R_s$ preserves nominal resistance $R_s$, derates per-part power $4\times$ to $V^2/(4R_s)$, and
+  survives \emph{any} single dead-short fault ($R_{\mathrm{eff}} = R_s/2 > 0$) or burn-open fault ($R_{\mathrm{eff}} = \frac{3}{2}R_s > 0$).
+\end{itemize}
+
+% =============================================================================
+\section{Zero-DRC Guard-Band PCB Tiles and RS-274X Gerber Compilation}
+\label{sec:pcb}
+
+Synthesizing an exact schematic still fails on Pass~1 if physical PCB placement triggers DRC violations, copper parasitics shift component values, or Gerber rounding corrupts apertures.
+\lid{PcbTileGuardBandDrc\dt{}lean} solves all three constructively.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.82]
+  % Tile 1 [0, W1] x [0, H]
+  \fill[blue!4,draw=accent,thick] (0,0) rectangle (3.5,2.7);
+  \fill[orange!18] (0,0) rectangle (0.35,2.7);
+  \fill[orange!18] (3.15,0) rectangle (3.5,2.7);
+  \draw[viacolor,dashed,thin] (0.35,0) -- (0.35,2.7);
+  \draw[viacolor,dashed,thin] (3.15,0) -- (3.15,2.7);
+
+  % Tile 2 [W1, W1+W2] x [0, H]
+  \fill[green!4,draw=subaccent,thick] (3.5,0) rectangle (7.0,2.7);
+  \fill[orange!18] (3.5,0) rectangle (3.85,2.7);
+  \fill[orange!18] (6.65,0) rectangle (7.0,2.7);
+  \draw[viacolor,dashed,thin] (3.85,0) -- (3.85,2.7);
+  \draw[viacolor,dashed,thin] (6.65,0) -- (6.65,2.7);
+
+  % Seam line at x = W1
+  \draw[red!75!black,very thick] (3.5,-0.15) -- (3.5,3.22) node[above,font=\tiny\bfseries] {Seam $x = W_1$};
+
+  % Copper features inside Tile 1 ([[A,B],[B,A]] quad)
+  \filldraw[fill=accent!22,draw=accent,thick] (0.65,1.55) rectangle (1.65,2.25) node[midway,font=\tiny\bfseries,text=black] {$A_1$};
+  \filldraw[fill=subaccent!22,draw=subaccent,thick] (1.95,1.55) rectangle (2.95,2.25) node[midway,font=\tiny\bfseries,text=black] {$B_1$};
+  \filldraw[fill=subaccent!22,draw=subaccent,thick] (0.65,0.45) rectangle (1.65,1.15) node[midway,font=\tiny\bfseries,text=black] {$B_2$};
+  \filldraw[fill=accent!22,draw=accent,thick] (1.95,0.45) rectangle (2.95,1.15) node[midway,font=\tiny\bfseries,text=black] {$A_2$};
+
+  % Copper features inside Tile 2
+  \filldraw[fill=accent!22,draw=accent,thick] (4.05,1.50) rectangle (6.35,2.25) node[midway,font=\tiny\bfseries,text=black,align=center] {2\,oz Cu\\Pour / Pad};
+  \filldraw[fill=subaccent!22,draw=subaccent,thick] (4.05,0.45) rectangle (6.35,1.15) node[midway,font=\tiny\bfseries,text=black] {Kelvin Return};
+
+  % Guard band annotation
+  \draw[<->,red!75!black,thick] (3.15,1.35) -- (3.85,1.35);
+  \node[font=\tiny\bfseries,fill=white,inner sep=1pt,text=red!75!black] at (3.5,1.35) {$\ge d_{\min}$};
+  \node[font=\tiny,text=accent!90!black] at (1.75,-0.25) {Tile $T_1$ (\texttt{[[A,B],[B,A]]} Quad)};
+  \node[font=\tiny,text=subaccent!90!black] at (5.25,-0.25) {Tile $T_2$ (Shifted $+W_1$)};
+  \node[font=\tiny,text=viacolor!90!black] at (1.60,2.96) {$d_{\min}/2$ perimeter margins};
+\end{tikzpicture}
+\caption{Monoidal PCB copper tile cascade abutment (\lid{m187a\ub{}tileCascade}): enforcing $d_{\min}/2$ perimeter guard bands inside each tile guarantees cross-seam separation $x_{\mathrm{Hi},1} + d_{\min} \le W_1 + x_{\mathrm{Lo},2}$ on Pass~1 with zero rip-up-and-reroute, while preserving outer $d_{\min}/2$ guard bands for inductive $N$-tile chaining.}
+\label{fig:pcb_tile}
+\end{figure}
+
+\subsection{Monoidal \texorpdfstring{$d_{\min}/2$}{d\_min/2} Guard-Band Copper Tiles}
+
+A multi-layer PCB tile \lid{m187a\ub{}PcbTile F nLeft nRight} (line 958) encapsulates board dimensions $W, H > 0$, copper layer count $L$, a continuous reference ground plane $\mathrm{refGndLayer} < L$,
+aligned boundary port coordinates, and axis-aligned copper bounding boxes \lid{m187a\ub{}CopperBBox F} contained in $[0, W]\times [0, H]$. Theorem~187.2
+(\lid{m187\ub{}monoidal\ub{}pcb\ub{}tile\ub{}ecategory\ub{}and\ub{}abutment\ub{}gluing\ub{}laws}, line 1334) establishes associative Setoid-enriched horizontal abutment (\lid{m187a\ub{}tileCascade}) and
+vertical stacking (\lid{m187a\ub{}tileTensor}) with seam port continuity.
+
+To eliminate post-layout DRC loops, each tile maintains a half-clearance perimeter inset $d_{\min}/2$ on its abutting edges (Figure~\ref{fig:pcb_tile}):
+\begin{lstlisting}[float=t,caption={Zero-DRC monoidal guard-band gluing theorem (\lid{PcbTileGuardBandDrc.lean:1494}).},label={lst:guardband}]
+theorem m187_drc_clean_by_construction_monoidal_guard_band_theorem
+    {F : Type u} [OrderedField F] :
+    (∀ {a b c : Nat} (T1 : m187a_PcbTile F a b)
+       (T2 : m187a_PcbTile F b c) (hH : T1.height = T2.height)
+       (hL : T1.layerCount = T2.layerCount) (dMin : F),
+      m187a_tileInternalDrcClean T1 dMin →
+      m187a_tileInternalDrcClean T2 dMin →
+      m187a_hasRightGuardBand T1 dMin →
+      m187a_hasLeftGuardBand T2 dMin →
+      (∀ (i : Fin T1.numFeatures) (j : Fin T2.numFeatures),
+        (T1.features i).xHi + dMin ≤
+          T1.width + (T2.features j).xLo) ∧
+      m187a_tileInternalDrcClean
+        (m187a_tileCascade T1 T2 hH hL) dMin ∧
+      (m187a_hasLeftGuardBand T1 dMin →
+        m187a_hasRightGuardBand T2 dMin →
+        m187a_hasLeftGuardBand
+          (m187a_tileCascade T1 T2 hH hL) dMin ∧
+        m187a_hasRightGuardBand
+          (m187a_tileCascade T1 T2 hH hL) dMin)) ∧
+    (∀ {a1 b1 a2 b2 : Nat} (T1 : m187a_PcbTile F a1 b1)
+       (T2 : m187a_PcbTile F a2 b2) (hW : T1.width = T2.width)
+       (hL : T1.layerCount = T2.layerCount) (dMin : F),
+      m187a_tileInternalDrcClean T1 dMin →
+      m187a_tileInternalDrcClean T2 dMin →
+      m187a_hasTopGuardBand T1 dMin →
+      m187a_hasBottomGuardBand T2 dMin →
+      (∀ (i : Fin T1.numFeatures) (j : Fin T2.numFeatures),
+        (T1.features i).yHi + dMin ≤
+          T1.height + (T2.features j).yLo) ∧
+      m187a_tileInternalDrcClean
+        (m187a_tileTensor T1 T2 hW hL) dMin)
+\end{lstlisting}
+
+\begin{theorem}[Pass-1 Global DRC Closure Under Monoidal Tile Abutment]
+\label{thm:zero_drc}
+Whenever internally DRC-clean tiles $T_1, T_2$ carry $d_{\min}/2$ seam guard bands ($x_{\mathrm{Hi},1} \le W_1 - d_{\min}/2$ and $d_{\min}/2 \le x_{\mathrm{Lo},2}$), every cross-seam feature pair satisfies
+$x_{\mathrm{Hi},1} + d_{\min} \le W_1 + x_{\mathrm{Lo},2}$, rendering \lid{tileCascade T1 T2} (and dually \lid{tileTensor T1 T2}) globally DRC-clean across all $N_1 + N_2$ features on Pass~1 while
+preserving outer perimeter guard bands for inductive $K$-tile composition.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Adding the right guard-band bound $x_{\mathrm{Hi},1} \le W_1 - d_{\min}/2$ of $T_1$ to the left guard-band bound $d_{\min}/2 \le x_{\mathrm{Lo},2}$ of $T_2$ cancels $d_{\min}/2$ directly, yielding $x_{\mathrm{Hi},1} + d_{\min} \le W_1 + x_{\mathrm{Lo},2}$ for every cross-seam pair $(i, j)$. Case-splitting any same-layer distinct-net feature pair $(u, v)$ in \lid{tileCascade T1 T2} across the disjoint index sum $\mathrm{Fin}\,N_1 + \mathrm{Fin}\,N_2$ then resolves intra-$T_1$ pairs by internal cleanliness of $T_1$, intra-$T_2$ pairs by horizontal $+W_1$ translation invariance of 2D box separation, and cross-seam pairs by the seam inequality above. Outer perimeter guard bands propagate via $W_1, W_2 > 0$, and vertical stacking \lid{tileTensor} follows symmetrically along the $y$-axis.
+\end{proof}
+
+\subsection{DFM, Copper PEX Pre-Absorption, HV Creepage, and RS-274X Gerber}
+
+Surrounding the monoidal tile engine, \lid{PcbTileGuardBandDrc\dt{}lean} certifies physical board DFM, parasitic pre-absorption, and binary/ASCII manufacturing codecs:
+\begin{enumerate}
+  \item \textbf{IPC-7351B Footprints \& Excellon Via DFM:} Theorem~187.4 (line 1871) proves IPC-7351B symmetric SMD courtyard containment and pick-and-place centroid invariance under 2D
+  translation/mirroring; Theorem~187.5 (line 2049) certifies Excellon drill annular-ring ($a_{\min} \le (d_{\mathrm{pad}} - d_{\mathrm{drill}})/2 \leftrightarrow d_{\mathrm{drill}} + 2a_{\min} \le
+  d_{\mathrm{pad}}$) and plating aspect-ratio ($t_{\mathrm{PCB}}/d_{\mathrm{drill}} \le \alpha_{\max}$) compliance.
+  \item \textbf{Copper Trace $R/L/C$ Pre-Absorption, HV Creepage \& Thermal Quads:} Theorem~187.6 (line 2256) pre-absorbs copper trace sheet drop $R_{\mathrm{Cu}} =
+  (\rho_{\mathrm{Cu}}/t_{\mathrm{Cu}})(\ell/w)$ and component ESR into series padding $R_{\mathrm{pad}} = R_0 - r_{\mathrm{esr}} - (R_{\mathrm{Cu,in}} + R_{\mathrm{Cu,out}}) > 0$; Theorem~187.7 (line 2420)
+  proves microstrip return-plane mutual-inductance loop cancellation $L_{\mathrm{loop}} = L_s + L_g - 2M$; and Theorem~187.8 (line 2583) pre-warps reactive capacitance $C_{\mathrm{stock}} =
+  C_{\mathrm{target}} - C_{\mathrm{pad}}$. Theorem~187.9 (line 2759) certifies IEC 60664-1 high-voltage galvanic isolation slots ($w_{\mathrm{trench}} \le x_s - x_p$ and $w_{\mathrm{trench}}^2 \le
+  \mathrm{dist}_2^2(p,s)$, plus milled creepage-rib path elongation $+2h_{\mathrm{rib}}$); Theorem~187.10 (line 2915) proves that a 2D \texttt{[[A,B],[B,A]]} common-centroid quad
+  (Figure~\ref{fig:pcb_tile}) annihilates arbitrary 2D linear board temperature gradients $T(x,y) = T_0 + g_x x + g_y y$, holding divider ratio $R_A / (R_A + R_B) = 1/2$ invariant across all TCRs
+  $\alpha_{\mathrm{TCR}}$; and Theorems~187.11--187.15 certify IPC Joule ampacity, parallel polygon pour current sharing, thermal via arrays, and Kelvin gate-drive common-source inductance decoupling.
+  \item \textbf{Integer-Grid Watertight \& Sliver-Free RS-274X Gerber Codec:} To eliminate floating-point rounding slivers in CAM export, we formalize signed fixed-point integer RS-274X
+  (\texttt{FSLAX46Y46}) coordinate serialization and parsing:
+  \begin{lstlisting}[caption={Exact RS-274X Gerber \texttt{X...Y...D0n*} command round-trip (\lid{PcbTileGuardBandDrc.lean:\allowbreak{}12601,\allowbreak{}12618}).},label={lst:gerber}]
+def m187i_emitGerberXYCmd (ix iy : Int) (op : Nat) :
+    List Char :=
+  'X' :: (m187i_intToChars ix ++
+    ('Y' :: (m187i_intToChars iy ++
+      ['D', '0', m187i_digitChar op, '*'])))
+
+theorem m187_gerber_rs274x_xy_cmd_roundtrip
+    (ix iy : Int) (op : Nat) (hop : op < 10) :
+    m187i_parseGerberXYCmd (m187i_emitGerberXYCmd ix iy op) =
+      some (ix, iy, op)
+  \end{lstlisting}
+  Paired with \lid{m187\ub{}gerber\ub{}signed\ub{}coord\ub{}roundtrip\ub{}and\ub{}aperture\ub{}pad\ub{}containment} (line 16095), Theorem~187.41
+  (\lid{m187\ub{}gerber\ub{}rs274x\ub{}integer\ub{}coordinate\ub{}grid\ub{}exact\ub{}closure\ub{}and\ub{}no\ub{}sliver\ub{}rounding}, line 12700) proves that quantized \texttt{Edge.Cuts} / \texttt{G36/G37}
+  polygon contours sum to zero displacement iff integer endpoints close ($ix_N = ix_0 \land iy_N = iy_0$), and proves that remaining solder-mask dam width $d_{\mathrm{Cu}} - 2e_{\mathrm{mask}} =
+  (n_{\mathrm{Cu}} - 2n_{\mathrm{exp}})q \ge w_{\mathrm{web,min}} > 0$ is an exact integer multiple of grid quantum $q$, strictly ruling out negative/sub-quantum mask slivers.
+\end{enumerate}
+
+% =============================================================================
+\section{Verified Power, RF, and 1M-Parameter Analog AI Boards}
+\label{sec:apps}
+
+We exercise the COTS-to-Gerber compiler across five formal specification modules under \lid{FieldLean\slsh{}Hardware\slsh{}Specs\slsh{}} (Table~\ref{tab:pcb_modules}) built over
+\lid{PcbTileIrBase\dt{}lean}:
+
+\subsection{\texorpdfstring{1\,kW and 3.2\,kW}{1 kW and 3.2 kW} Isolated ZVS LLC Power Converters}
+
+Theorems~187.16--187.25 (lines 4553--7811) formalize high-density switched-mode power conversion: 2-phase $180^\circ$-interleaved totem-pole boost PFC input-ripple cancellation (exact zero net ripple at $D
+= 1/2$), LLC series-parallel $(L_r, C_r, L_m)$ resonant tank load-independent unity gain at $\omega_r = 1/\sqrt{L_r C_r}$, half-bridge Zero-Voltage Switching (ZVS) dead-time magnetizing-charge inequality
+$I_{\mathrm{mag}} t_{\mathrm{dead}} \ge 2 Q_{\mathrm{oss}}$, Faraday planar-transformer flux-saturation avoidance, Type-II/III loop compensators, damped EMI $\Pi$-filters, synchronous-rectifier savings,
+and holdup sizing. Theorem~187.20 (\lid{m187\ub{}one\ub{}kilowatt\ub{}smps\ub{}efficiency\ub{}loss\ub{}budget\ub{}and\ub{}pass1\ub{}compliance\ub{}certificate}, line 5501) certifies that our
+$1\,\mathrm{kW}$ ($400\,\mathrm{V}\to 48\,\mathrm{V}$) COTS benchmark budget dissipates $P_{\mathrm{loss}} = 32\,\mathrm{W}$ across PFC, primary ZVS switches, planar transformer, synchronous rectifiers,
+and $2\,\mathrm{oz}$ copper busbars, delivering Pass-1 efficiency $\eta = 1000/1032 = 96.899\% > 24/25 = 96\%$. \lid{Smps1Kw400vTo48v\dt{}lean} couples this certificate to $4$-layer $2\,\mathrm{oz}$
+($70\,\mu\mathrm{m}$) DFM rules and a $6400\,\mu\mathrm{m}$ IEC 60664-1 creepage trench (\lid{spec\ub{}1kw\ub{}smps\ub{}m187\ub{}foundry\ub{}signoff}), while \lid{EvZvsLlc3Kw2\dt{}lean} scales signoff to a
+$3.2\,\mathrm{kW}$ ($800\,\mathrm{V}$ EV traction bus $\to 48\,\mathrm{V} @ 66.67\,\mathrm{A}$) $200\,\mathrm{kHz}$ CoolSiC ZVS LLC converter on $3\,\mathrm{oz}$ ($105\,\mu\mathrm{m}$) copper with an
+$8000\,\mu\mathrm{m}$ reinforced trench and $\ge 97\%$ efficiency target.
+
+\subsection{Wire-IR-Drop Pre-Warped 1,048,576-Parameter Analog AI Crossbar and Zobel AFE}
+
+Board-level analog in-memory matrix-vector multiplication (MVM) suffers severely from interconnect trace resistance $r_w$ and finite op-amp open-loop gain $A_{\mathrm{ol}}$. Theorem~187.26 (line 8137)
+proves exact Kirchhoff--Ohm virtual-ground MVM $v_{\mathrm{out},i} = -R_f \sum_j G_{ij} v_{\mathrm{in},j}$ and two-stage sign-cancelling matrix-matrix multiplication $(R_{f2} R_{f1})(G_2 G_1
+v_{\mathrm{in}})$. To defeat copper wire IR-drop without iterative calibration, Theorem~187.27 proves closed-form scalar and full $N\times N$ coupled operator pre-warping:
+\begin{lstlisting}[float=t,caption={Exact scalar and $N\times N$ matrix wire-resistance IR-drop conductance pre-warping (\lid{PcbTileGuardBandDrc.lean:8265}).},label={lst:crossbar}]
+theorem m187_crossbar_wire_resistance_ir_drop_exact_prewarped_conductance_inversion :
+    (∀ {K : Type u} [NonOrderedField K] (r_w G_target : K),
+      1 - r_w * G_target ≠ 0 →
+      let G_phys := m187f_prewarpConductance r_w G_target
+      1 + r_w * G_phys = 1 / (1 - r_w * G_target) ∧
+      1 + r_w * G_phys ≠ 0 ∧
+      m187f_seriesCorruptedConductance r_w G_phys = G_target) ∧
+    -- OrderedField positivity & N x N matrix pre-warping:
+    (∀ {K : Type u} [NonOrderedField K] (N : Nat)
+       (G_target Z_wire B : Fin N → Fin N → K),
+      (∀ i j : Fin N,
+        m187f_matMul (m187f_matSub (m187f_matId N)
+          (m187f_matMul Z_wire G_target)) B i j =
+        m187f_matId N i j) →
+      (∀ i j : Fin N,
+        m187f_matMul B (m187f_matSub (m187f_matId N)
+          (m187f_matMul Z_wire G_target)) i j =
+        m187f_matId N i j) →
+      let G_phys := m187f_matMul G_target B
+      (∀ (v_in i_col : Fin N → K),
+        (∀ i : Fin N, i_col i = m187f_matVec G_phys
+          (fun j => v_in j - m187f_matVec Z_wire i_col j) i) ↔
+        (∀ i : Fin N, i_col i = m187f_matVec G_target v_in i)))
+\end{lstlisting}
+Setting $G_{\mathrm{phys}} = G_{\mathrm{target}}(I - Z_{\mathrm{wire}} G_{\mathrm{target}})^{-1}$ causes the wire-corrupted KCL fixed point $i_{\mathrm{col}} = G_{\mathrm{phys}}(v_{\mathrm{in}} -
+Z_{\mathrm{wire}} i_{\mathrm{col}})$ to collapse \emph{identically} to $i_{\mathrm{col}} = G_{\mathrm{target}} v_{\mathrm{in}}$ on Pass~1. Paired with differential $G^+ - G^-$ signed weights
+(Theorem~187.28), block-tiled $1\mathrm{M}$-parameter partitioning (Theorem~187.29), Walsh--Hadamard MDAC orthogonality (Theorem~187.30), TIA summing-capacitance lead compensation (Theorem~187.31),
+finite-$A_{\mathrm{ol}}$ feedback trimming $R_{f,\mathrm{comp}} = R_f(1 + \frac{1 + R_f G_{\Sigma}}{A_{\mathrm{ol}}})$ (Theorem~187.32), ENOB error budgeting (Theorem~187.33), driven virtual-ground
+guard-ring leakage annihilation (Theorem~187.34), and multi-decade MLCC PDN ESR antiresonance damping (Theorem~187.38), \lid{AnalogAiAccelerator1M\dt{}lean} certifies a $1{,}048{,}576$-parameter ($16\times
+256\times 256$) $50\,\Omega$ 4-layer FR-4 accelerator card (\lid{spec\ub{}1m\ub{}param\ub{}analog\ub{}ai\ub{}m187\ub{}foundry\ub{}signoff}). Finally, \lid{ZobelRfAfe\dt{}lean} certifies a $100\,\Omega$
+ESR/copper-preabsorbed Zobel bridged-T + $15{,}915\,\mathrm{Hz}$ ($>80\,\mathrm{dB}$) single-SKU Twin-T notch + \texttt{[[A,B],[B,A]]} thermal-quad + Moore--Shannon termination RF/sensor AFE.
+
+% =============================================================================
+\section{Verification Audit, Companion Cross-Checks, and Comparison}
+\label{sec:eval}
+
+\subsection{Zero-Axiom Kernel Audit and Companion SPICE/Pytest Validation}
+
+All $7$ canonical files ($31{,}794$ lines, $446$ theorems, $610$ definitions; Table~\ref{tab:pcb_modules}) are verified at \texttt{trustLevel := 0} by
+\lid{FieldLean\slsh{}Audit\slsh{}DiscoveryCli\dt{}lean} to depend on \textbf{zero axioms} (\texttt{propext = Quot.sound = Classical.choice = sorryAx = 0}) with zero findings across all $15$ Pass-5
+anti-smuggling gates. Polymorphic theorems over \lid{[OrderedField F]} and \lid{[NonOrderedField K]} lift across \lid{FieldLeanRat}, \lid{ComplexExt F}, and \lid{GF5} via universal base-change
+Theorems~186.49 and 187.49.
+
+Externally (outside the Lean TCB), two companion Python compilers and $20$ transistor/COTS SPICE benchmarks empirically validate physical synthesis and CAM outputs:
+\begin{itemize}
+  \item \textbf{Companion Python Compilers \& 100 \texttt{pytest} Checks:} \lid{cots\ub{}catalog\ub{}oneshot\ub{}compiler.py} and \lid{pcb\ub{}tile\ub{}gerber\ub{}foundry\ub{}compiler.py}
+  (\lid{GerberWriter}) are tested by \lid{check\ub{}cots\ub{}catalog\ub{}oneshot\ub{}synthesis.py} ($50/50$ passed) and \lid{check\ub{}pcb\ub{}tile\ub{}gerber\ub{}foundry\ub{}compiler.py} ($50/50$ passed),
+  plus \lid{check\ub{}gdsii\ub{}gerber\ub{}roundtrip.py} and \lid{check\ub{}lean\ub{}gds\ub{}gerber\ub{}roundtrip.py} within the repository's $533/533$ passing \texttt{pytest} checks.
+  \item \textbf{20/20 \texttt{ngspice-39} \texttt{PHYSICAL\ub{}COTS} Netlists (Packs 79--80):} SPICE Pack~79 (\lid{p79\ub{}01}--\lid{p79\ub{}10}) validates 4-stage Zobel zero-loading cascades, Euclidean
+  single-SKU Cauer \& E12 Vernier DACs, all-frequency lossy-LC ESR pre-absorbed Zobel tanks, Weil 2-jet $84\times$ $\pm 5\%$ tolerance shielding, Kron $15\to 6$ BOM compression, BJT+MLCC gyrators \& Wilson
+  mirrors, Brune critical damping \& adiabatic precharge, Moore--Shannon quad open/short survival, $60\,\mathrm{dB}$ single-SKU Twin-T notches, and an end-to-end stock transceiver. SPICE Pack~80
+  (\lid{p80\ub{}01}--\lid{p80\ub{}10}) validates copper-trace RC pre-absorbed Zobel tiles, HV creepage + \texttt{[[A,B],[B,A]]} thermal bridges, $2\,\mathrm{oz}$ busbars + Kelvin gates, $1\,\mathrm{kW}$
+  2-phase interleaved boost PFC, $1\,\mathrm{kW}$ $400\,\mathrm{V}\to 48\,\mathrm{V}$ ZVS LLC resonant converters, Middlebrook damped EMI filters, wire-IR-drop pre-warped analog AI crossbar MVM, TIA $C_f$
+  lead + finite-$A_{\mathrm{ol}}$ precompensation + driven guard rings, differential microstrip + MLCC PDN damping, and the post-layout $1\,\mathrm{kW}$ SMPS powering the analog AI tile ($20/20$ passing).
+\end{itemize}
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\textwidth}{@{}l c c Y Y Y Y@{}}
+\toprule
+\textbf{System / Methodology} & \textbf{Host / Kernel} & \textbf{Axioms} & \textbf{COTS \& Parasitic Synthesis} & \textbf{Tolerance / BOM Proofs} & \textbf{PCB DRC Guarantee} & \textbf{Gerber / CAM Codec} \\
+\midrule
+JITX~\cite{Bachrach2016} & Stanza (unver.) & Unverified & Parametric code generators & Heuristic BOM pickers & Post-place DRC / routing & Unverified exporter \\
+atopile & Python (unver.) & Unverified & Constraint\slsh{}assertion checks & None & Defers to KiCad DRC & Via KiCad PCBnew \\
+tscircuit & TypeScript (unver.) & Unverified & React-style component DSL & None & Heuristic autorouter\slsh{}DRC & Unverified JSON\slsh{}Gerber \\
+SKiDL & Python (unver.) & Unverified & Programmatic netlist only & None & None (no physical layout) & None (netlist output) \\
+KiCad PCBnew / DRC & C++ (unver.) & Unverified & Manual schematic capture & None & Post-layout polygon DRC & Float-to-int C++ plotter \\
+AutoCkt / BAG~\cite{Settaluri2020,Crossley2013} & Python + SPICE & Unverified & Iterative RL/BO SPICE loop & Empirical Monte Carlo & Foundry script templates & IC layout (no PCB) \\
+Kami / K\^oika~\cite{Choi2017,Bourgeat2020} & Coq & Classical/Stdlib & Digital RTL only & None & None (stops at Verilog) & None \\
+\midrule
+\textbf{FieldLean (\textup{\fontseries{b}\ttfamily v2.0.1}, This Work)} & \textbf{Lean 4.15.0} & \textbf{Zero (\textup{\fontseries{b}\ttfamily Init})} & \textbf{1-Shot Zobel, Lossy-LC \& Cu Pre-Warp} & \textbf{Weil $84\times$ \& Kron $O(N)$ BOM} & \textbf{Pass-1 $d_{\min}/2$ Guard-Band} & \textbf{Sliver-Free RS-274X Round-Trip} \\
+\bottomrule
+\end{tabularx}
+\caption{Comparison of \textsc{FieldLean}'s zero-axiom COTS-stock and guard-band PCB/Gerber compiler against programmatic PCB DSLs, GUI EDA tools, SPICE-in-the-loop analog sizers, and formal digital RTL compilers.}
+\label{tab:pcb_compare}
+\end{table*}
+
+Table~\ref{tab:pcb_compare} compares \textsc{FieldLean} against programmatic PCB DSLs, KiCad, SPICE-in-the-loop analog sizers, and formal RTL frameworks. Whereas JITX, atopile, tscircuit, and KiCad offer
+rich vendor library ecosystems and interactive routing for arbitrary irregular board shapes without formal proofs, \textsc{FieldLean} provides the first zero-axiom proof-kernel certification of one-shot
+COTS parasitic pre-absorption, finite-tolerance quadratic shielding, pass-1 guard-band tile DRC closure, and RS-274X coordinate round-trips.
+
+% =============================================================================
+\section{Scope, Limitations, and Threats to Validity}
+\label{sec:limits}
+
+To keep claims rigorous and actionable, we highlight four scope limitations:
+\begin{enumerate}
+  \item \textbf{2D Axis-Aligned Monoidal Tiles vs.\ Arbitrary BGA Maze Routing:} Theorem~\ref{thm:zero_drc} achieves pass-1 zero-DRC composition by structuring boards as series/parallel abutments of
+  rectangular multi-layer tiles (\lid{m187a\ub{}PcbTile}) with aligned seam ports and $d_{\min}/2$ perimeter guard bands. Dense non-planar BGA escape breakouts, $45^\circ$/any-angle serpentine routing
+  around irregular mechanical cutouts, and non-axis-aligned polygon pours are not covered by rectangular bounding-box gluing.
+  \item \textbf{Analytical Lumped/TEM Parasitic Models vs.\ 3D Full-Wave EM:} Our pre-absorption theorems cancel DC/low-frequency trace sheet resistance, partial mutual loop inductance,
+  parallel-plate/fringe pad capacitance, and Heaviside matched transmission-line losses. Above multi-GHz frequencies---where via-stub resonances, skin effect ($\propto \sqrt{f}$), FR-4 fiber-weave
+  dispersion, and radiative coupling dominate---3D FEM/MoM electromagnetic field solvers remain indispensable.
+  \item \textbf{Discrete Catalog Rounding After Continuous Pre-Absorption:} When pre-warped padding values such as $R_{\mathrm{pad},L} = R_0 - r_L$ or $G_{\mathrm{phys}} = G_{\mathrm{target}}/(1 - r_w
+  G_{\mathrm{target}})$ do not fall on a single standard E12/E24 catalog value, realizing them requires either a multi-part Euclidean Cauer / 3-part Vernier subcell (Theorems~186.6, 186.8) or incurs
+  residual stock-grid quantization bounded by our out-of-the-box error budget composition theorem (Theorem~186.48, line 12945).
+  \item \textbf{In-Kernel Command Codecs vs.\ Companion Python File Emitters:} Lean 4.15.0 verifies RS-274X \texttt{X...Y...D0n*} coordinate formatting/parsing
+  (\lid{m187\ub{}gerber\ub{}rs274x\ub{}xy\ub{}cmd\ub{}roundtrip}), integer contour closure, and solder-mask dam width algebraically inside the kernel, whereas full multi-file \texttt{.gbr}/\texttt{.drl}
+  zip archives and \texttt{.cir} SPICE decks on disk are emitted by our companion Python scripts (\lid{pcb\ub{}tile\ub{}gerber\ub{}foundry\ub{}compiler.py}), which sit outside the zero-axiom Lean TCB.
+\end{enumerate}
+
+% =============================================================================
+\section{Related Work and Conclusion}
+\label{sec:related}
+
+\paragraph{Related Work.}
+Classical passive network synthesis traces to Zobel's constant-resistance wave filters~\cite{Zobel1928}, Darlington's insertion-loss pre-distortion~\cite{Darlington1939}, Brune's positive-real
+synthesis~\cite{Brune1931}, Cauer's continued-fraction ladders~\cite{Cauer1958}, Kron's diakoptics and network tearing~\cite{Kron1939}, Moore and Shannon's reliable relay quads~\cite{MooreShannon1956},
+Redheffer's scattering star product~\cite{Redheffer1962}, and Antoniou's op-amp gyrator~\cite{Antoniou1969}. Categorically, Baez and Fong~\cite{BaezFong2018} formalized passive linear networks as
+props/cospans; we replace continuous existential real syntheses with constructive discrete-catalog functors, Weil 2-jet rings~\cite{Weil1953}, and tropical $(\min,+)$ BOM optimization~\cite{Pin1998} in
+zero-axiom Lean 4. In analog and board-level EDA, BAG~\cite{Crossley2013} and AutoCkt~\cite{Settaluri2020} automate IC generator sizing via simulation loops, while JITX~\cite{Bachrach2016}, atopile, tscircuit,
+and SKiDL pioneer programmatic PCB design, and IPC-7351B~\cite{IPC7351B}, IPC-2152~\cite{IPC2152}, IEC~60664-1~\cite{IEC60664}, and Ucamco RS-274X~\cite{UcamcoGerber2023} define industrial board DFM,
+ampacity, HV creepage, and Gerber standards. Formal hardware frameworks such as Kami~\cite{Choi2017} and K\^oika~\cite{Bourgeat2020} verify digital RTL in Coq, whereas our sibling \textsc{FieldLean}
+works~\cite{GanesanSky130Rv32i2026,GanesanRtlStaSoc2026} cover SKY130 GDSII/RV32I and synchronous RTL/STA/CTS.
+
+\paragraph{Conclusion.}
+We have presented a $31{,}794$-line, $446$-theorem zero-axiom COTS-stock circuit synthesis and pass-1 zero-DRC PCB/RS-274X Gerber foundry compiler in stock \texttt{Init}-only Lean 4.15.0. By combining
+image-matched Redheffer/Zobel monoids, all-frequency lossy-LC ESR and copper-trace/crossbar IR-drop pre-absorption, Weil 2-jet $84\times$ cheap-stock tolerance shielding, Kron $O(N)$ BOM compression,
+$d_{\min}/2$ guard-band copper tile abutment, and integer-grid sliver-free RS-274X Gerber codecs across $1\,\mathrm{kW}$/$3.2\,\mathrm{kW}$ ZVS LLC converters, RF AFEs, and a $1{,}048{,}576$-parameter
+analog AI accelerator, \textsc{FieldLean} demonstrates that board-level analog and power hardware compilation can be certified mathematically on Pass~1 inside a minimal theorem-proving kernel.
+
+% =============================================================================
+\section*{Statements and Declarations}
+
+\paragraph{Data and Artifact Availability.}
+All Lean 4.15.0 formalizations, zero-axiom kernel audit scripts, Python verification oracles, and \texttt{ngspice} benchmarks for \textsc{FieldLean} (\texttt{v2.0.1}) are publicly archived under the Apache-2.0 license at \url{https://github.com/ai-personas/field-lean}, Zenodo Release DOI \href{https://doi.org/10.5281/zenodo.25673432}{10.5281/zenodo.25673432} (Concept DOI \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}), and Software Heritage \texttt{\footnotesize swh:1:snp:947491c853\allowbreak{}74440bd9f7\allowbreak{}6d3946fb62\allowbreak{}90e1b499f9}. All theorems and zero-axiom audit gates are reproducible via \texttt{\footnotesize lake build \&\& bash verification/\allowbreak{}scripts/\allowbreak{}verify\ub{}zero\ub{}axioms.sh --unified --specs --strict-audit}.
+
+\paragraph{Funding and Competing Interests.}
+This work received no external funding. The author declares no competing financial or non-financial interests.
+
+\paragraph{Acknowledgments and AI Assistance Disclosure.}
+Proof engineering, software tooling, and manuscript drafting were assisted by Google Gemini. All formal theorems were independently checked from first principles by stock Lean 4.15.0 (\texttt{trustLevel := 0}, zero axioms), and the author verified every mathematical claim and assumes sole scholarly responsibility.
+
+% =============================================================================
+\begin{thebibliography}{24}\small\setlength{\itemsep}{1.3pt}
+\bibitem{Antoniou1969}
+A.~Antoniou, ``Realisation of gyrators using operational amplifiers, and their use in RC-active-network synthesis,'' \emph{Proc.\ IEE}, vol.~116, no.~11, pp.~1838--1850, 1969.
+
+\bibitem{Bachrach2016}
+J.~Bachrach, D.~Biancolin, A.~Buchan, D.~W.~Haldane, and R.~Lin, ``JITPCB,'' in \emph{Proc.\ IEEE/RSJ Int.\ Conf.\ Intelligent Robots and Systems (IROS)}, 2016, pp.~2230--2237.
+
+\bibitem{BaezFong2018}
+J.~C.~Baez and B.~Fong, ``A compositional framework for passive linear networks,'' \emph{Theory Appl.\ Categ.}, vol.~33, no.~38, pp.~1158--1222, 2018.
+
+\bibitem{Bourgeat2020}
+T.~Bourgeat, C.~Pit-Claudel, A.~Chlipala, and Arvind, ``The essence of Bluespec: a core language for rule-based hardware design,'' in \emph{Proc.\ 41st ACM SIGPLAN PLDI}, 2020, pp.~243--257.
+
+\bibitem{Brune1931}
+O.~Brune, ``Synthesis of a finite two-terminal network whose driving-point impedance is a prescribed function of frequency,'' \emph{J.\ Math.\ Phys.}, vol.~10, no.~1--4, pp.~191--236, 1931.
+
+\bibitem{Cauer1958}
+W.~Cauer, \emph{Synthesis of Linear Communication Networks}, McGraw-Hill, New York, 1958.
+
+\bibitem{Choi2017}
+J.~Choi, M.~Vijayaraghavan, B.~Sherman, A.~Chlipala, and Arvind, ``Kami: a platform for high-level parametric hardware specification and its modular verification,'' \emph{Proc.\ ACM Program.\ Lang.\
+(ICFP)}, vol.~1, art.~24, pp.~1--30, 2017.
+
+\bibitem{Crossley2013}
+J.~Crossley \emph{et al.}, ``BAG: A designer-oriented integrated framework for the development of AMS circuit generators,'' in \emph{Proc.\ IEEE/ACM ICCAD}, 2013, pp.~74--81.
+
+\bibitem{Darlington1939}
+S.~Darlington, ``Synthesis of reactance 4-poles which produce prescribed insertion loss characteristics,'' \emph{J.\ Math.\ Phys.}, vol.~18, no.~1--4, pp.~257--353, 1939.
+
+\bibitem{deMoura2021}
+L.~de~Moura and S.~Ullrich, ``The Lean 4 theorem prover and programming language,'' in \emph{Proc.\ CADE-28 (LNAI 12699)}, Springer, 2021, pp.~625--635.
+
+\bibitem{FieldLean2026}
+R.~Ganesan, ``FieldLean (\texttt{v2.0.1}): Constructive Zero-Axiom Lean~4 Multiphysics \& Circuit Theory,'' GitHub \& Zenodo, \url{https://github.com/ai-personas/field-lean}, Release DOI:
+\href{https://doi.org/10.5281/zenodo.25673432}{10.5281/zenodo.25673432}, Concept DOI: \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}, 2026.
+
+\bibitem{GanesanSky130Rv32i2026}
+R.~Ganesan, ``Verified silicon layout compilation and non-livelock RISC-V pipelines in zero-axiom Lean 4.15.0,'' \textsc{FieldLean} Technical Manuscript (\texttt{v2.0.1}), Dec.\ 2026.
+
+\bibitem{GanesanRtlStaSoc2026}
+R.~Ganesan, ``Coalgebraic synchronous RTL synthesis, verified static timing and Elmore clock-tree closure, and traced mixed-signal SoC compilation in zero-axiom Lean 4.15.0,'' \textsc{FieldLean} Technical
+Manuscript (\texttt{v2.0.1}), Dec.\ 2026.
+
+\bibitem{IEC60664}
+International Electrotechnical Commission, \emph{IEC 60664-1: Insulation Coordination for Equipment Within Low-Voltage Supply Systems}, 2020.
+
+\bibitem{IPC2152}
+IPC, \emph{IPC-2152: Standard for Determining Current Carrying Capacity in Printed Board Design}, Bannockburn, IL, 2009.
+
+\bibitem{IPC7351B}
+IPC, \emph{IPC-7351B: Generic Requirements for Surface Mount Design and Land Pattern Standard}, Bannockburn, IL, 2010.
+
+\bibitem{Kron1939}
+G.~Kron, \emph{Tensor Analysis of Networks}, John Wiley \& Sons, New York, 1939.
+
+\bibitem{MooreShannon1956}
+E.~F.~Moore and C.~E.~Shannon, ``Reliable circuits using less reliable relays,'' \emph{J.\ Franklin Inst.}, vol.~262, no.~3, pp.~191--208, 1956.
+
+\bibitem{Pin1998}
+J.-E.~Pin, ``Tropical semirings,'' in \emph{Idempotency}, Cambridge Univ.\ Press, 1998, pp.~50--69.
+
+\bibitem{Redheffer1962}
+R.~Redheffer, ``On the relation of transmission-line theory to scattering and transfer,'' \emph{J.\ Math.\ Phys.}, vol.~41, no.~1--4, pp.~1--41, 1962, doi:\,\href{https://doi.org/10.1002/sapm19624111}{10.1002/sapm19624111}.
+
+\bibitem{Settaluri2020}
+K.~Settaluri, A.~Haj-Ali, Q.~Huang, K.~Hakhamaneshi, and B.~Nikoli\'c, ``AutoCkt: deep reinforcement learning of analog circuit designs,'' in \emph{Proc.\ DATE}, IEEE, 2020, pp.~490--495.
+
+\bibitem{UcamcoGerber2023}
+Ucamco NV, \emph{The Gerber Layer Format Specification (RS-274X / Gerber X2)}, Revision 2023.08, Gent, Belgium, 2023.
+
+\bibitem{Weil1953}
+A.~Weil, ``Th\'eorie des points proches sur les vari\'et\'es diff\'erentiables,'' in \emph{Colloque Int.\ CNRS G\'eom\'etrie Diff\'erentielle}, Strasbourg, 1953, pp.~111--117.
+
+\bibitem{Zobel1928}
+O.~J.~Zobel, ``Distortion correction in electrical circuits with constant resistance recurrent networks,'' \emph{Bell Syst.\ Tech.\ J.}, vol.~7, no.~3, pp.~438--534, 1928.
+\end{thebibliography}
+\end{document}

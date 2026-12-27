@@ -12,6 +12,7 @@
 \usepackage{microtype}
 \usepackage{enumitem}
 \usepackage{fancyhdr}
+\usepackage{flushend}
 \usepackage{hyperref}
 \hypersetup{
   colorlinks=true,
@@ -75,7 +76,7 @@
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\footnotesize\itshape FieldLean (\texttt{v2.0.1}): Kirchhoff Matrix-Tree, CW Homotopy \& Lattices}
-\fancyhead[R]{\footnotesize\itshape CPP / ITP / JAR Technical Manuscript}
+\fancyhead[R]{\footnotesize\itshape Journal Manuscript (Preprint)}
 \fancyfoot[C]{\footnotesize\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 
@@ -98,7 +99,7 @@
 \large Permutation-Free Laplace Determinants, Quotient-Free Integral $\RPtwo$ Torsion, Hyperbolic Expansion, and Higher-Dimensional Topological Lattices}
 
 \author{\textbf{Ramesh Ganesan}\\
-\footnotesize \textsc{FieldLean} Formalization Project (\texttt{v2.0.1}) $\cdot$ \url{https://github.com/ai-personas/field-lean}\\
+\footnotesize Independent Researcher $\cdot$ \textsc{FieldLean} Formalization Project (\texttt{v2.0.1}) $\cdot$ \url{https://github.com/ai-personas/field-lean}\\
 \footnotesize Stock \texttt{Init}-Only Lean 4.15.0 (\texttt{trustLevel := 0}, \texttt{0 propext}, \texttt{0 Quot.sound}, \texttt{0 Classical.choice}, \texttt{0 sorryAx})}
 \date{\footnotesize December 26, 2026}
 
@@ -110,6 +111,8 @@
 Formalizing algebraic topology and spectral graph theory inside interactive theorem provers traditionally depends on classical foundational axioms: quotient soundness (\texttt{Quot.sound}) to form homology groups $H_k = \ker \partial_k / \operatorname{im} \partial_{k+1}$, propositional extensionality (\texttt{propext}) and choice (\texttt{Classical.choice}) for permutation-sign determinants over finite sets, and non-computational linear algebra for Laplacian solvers and quantum stabilizer codes. Eliminating these axioms while proving general theorems---not merely fixed finite instances---requires rethinking determinants, chain-homotopy equivalence, and multi-dimensional lattice algebra from first principles.
 
 We present \lid{FieldLean/Topology/} (\texttt{v2.0.1}), a self-contained, Mathlib-free algebraic topology, spectral graph, and topological-lattice stack built strictly inside stock Lean 4.15.0's \texttt{Init} prelude across $3$ canonical modules ($42{,}064$ lines, $996$ public and $578$ private deduplicated theorems, $1{,}267$ definitions/structures, $0$ kernel or custom axioms, $0$ \texttt{simp}, $0$ \texttt{funext}). First, we develop a permutation-free recursive Laplace minor determinant \lid{detMat}, prove row/column operations, Cramer's rule, and Schur-complement positive-definiteness, construct an inductive SPD Kron/Schur solver \lid{kronSolve}, establish unique weighted orthogonal cut/cycle Hodge decomposition on arbitrary connected multigraphs, and prove the general-$(n,E)$ Kirchhoff Matrix-Tree Theorem ($\det L_{\mathrm{gnd}} = \mathcal{T}_G(g)$), Two-Tree effective-resistance ratio, Thomson--Rayleigh monotonicity, and an exact $8$-tree Wheatstone witness. Second, we formalize quotient-free Setoid CW chain-homotopy towers over any commutative ring \lid{m177\ub{}CommRingCore}, certifying integer order-$2$ torsion $H_1(\RPtwo;\mathbb{Z}) \cong \mathbb{Z}/2\mathbb{Z}$ across both a $2$-step cellular tower and a $15$-edge simplicial triangulation. Third, we verify $14$-vertex $3$-regular $\{7,3\}$ hyperbolic Cheeger expansion versus Euclidean $\{4,4\}$ vanishing, Borromean/Brunnian higher-order unlink invariants, regular $4$-polytopes and the unimodular $E_8$ Cartan lattice over $\mathbb{Q}/\mathbb{C}/\mathbb{F}_5$, finite projective geometries $\mathrm{PG}(2,2)$ and $\mathrm{PG}(2,3)$, and Prouhet--Thue--Morse multipole cancellation. Fourth, we prove arbitrary-torus $(L_x,L_y,L_z)$ symplectic commutativity, translation equivariance, universal single-site weight-$4$ syndromes, weight-$1$/adjacent weight-$2$ error exclusion ($L \ge 3$), an explicit $L=2$ logical qubit pair, and Type-II fracton/lineon immobility for Haah's 3D cubic stabilizer code. Every constant is verified at \texttt{trustLevel := 0} by a $15$-gate Pass-5 kernel audit and a $12$-gate static/semantic verifier.
+
+\vspace{4pt}\noindent\textbf{Keywords:} Kirchhoff matrix-tree theorem, discrete Hodge decomposition, CW chain homotopy, integral torsion, Haah cubic code, Lean~4, zero-axiom formalization.
 \end{abstract}
 
 % =============================================================================
@@ -336,8 +339,9 @@ Over any \lid{OrderedField F} and for every multigraph $G : \lid{CircuitGraph (n
 \end{enumerate}
 \end{theorem}
 
-\paragraph{Proof Structure.}
-\lid{kirchhoff\ub{}matrix\ub{}tree\ub{}det\ub{}groundedLaplacian} proceeds by simultaneous structural induction on $(E,n)$ without Cauchy--Binet or permutations. Base cases $n=0$ and $E=0$ reduce directly. In the inductive step $(E+1, m+1)$, if \lid{lastFin E} is a self-loop, both the grounded Laplacian and spanning-tree polynomial are invariant under \lid{deleteLastEdge}. Otherwise, let $e_{\mathrm{last}}$ join $p_{\mathrm{drop}}$ (non-ground) and $p_{\mathrm{keep}}$. If $p_{\mathrm{keep}}$ is ground, $e_{\mathrm{last}}$ adds a pure diagonal rank-1 term $w\,e_p e_p^\top$ to $L_{\mathrm{del}}$, so \lid{detMat\ub{}add\ub{}diag\ub{}at} matches deletion--contraction directly. If $p_{\mathrm{keep}} = q$ is also non-ground, adding row $p$ to row $q$ and column $p$ to column $q$ (\lid{detMat\ub{}addRowToRow}, \lid{detMat\ub{}addColToCol}) preserves $\det$ while transforming the rank-1 update $w(\delta_p - \delta_q)(\delta_p - \delta_q)^\top$ into a pure diagonal term $w\,e_p e_p^\top$ whose $(p,p)$-minor equals $L_{\mathrm{gnd}}(G / e_{\mathrm{last}}, g_{\mathrm{init}})$ entrywise! Combining this with \lid{detMat\ub{}cramer\ub{}col} and \lid{detMat\ub{}pos\ub{}of\ub{}isSymPosDef} immediately yields the Two-Tree formula.
+\begin{proof}[Proof sketch]
+We induct simultaneously on $(E,n)$ without Cauchy--Binet or permutations. Base cases $n=0$ and $E=0$ reduce directly. In the inductive step $(E{+}1, m{+}1)$, if \lid{lastFin E} is a self-loop, both $L_{\mathrm{gnd}}$ and $\mathcal{T}$ are invariant under \lid{deleteLastEdge}. Otherwise, let $e_{\mathrm{last}}$ join $p_{\mathrm{drop}}$ (non-ground) and $p_{\mathrm{keep}}$. If $p_{\mathrm{keep}}$ is ground, $e_{\mathrm{last}}$ adds a diagonal rank-$1$ term $w\,e_p e_p^\top$ to $L_{\mathrm{del}}$, so \lid{detMat\ub{}add\ub{}diag\ub{}at} matches \lid{kirchhoff\ub{}graphTreePoly\ub{}deletion\ub{}contraction} directly. If $p_{\mathrm{keep}} = q$ is also non-ground, adding row $p$ to row $q$ and column $p$ to column $q$ (\lid{detMat\ub{}addRowToRow}, \lid{detMat\ub{}addColToCol}) preserves $\det$ while reducing $w(\delta_p - \delta_q)(\delta_p - \delta_q)^\top$ to $w\,e_p e_p^\top$, whose $(p,p)$-minor equals $L_{\mathrm{gnd}}(\text{\lid{contractLastEdge}}\,G, g_{\mathrm{init}})$ entrywise. Combining this identity with \lid{detMat\ub{}cramer\ub{}col} and \lid{detMat\ub{}pos\ub{}of\ub{}isSymPosDef} yields the Two-Tree formula.
+\end{proof}
 
 \paragraph{Arbitrary Two-Terminal Resistance, Thomson--Rayleigh, and Wheatstone Witness.}
 Generalizing beyond ground-referenced terminals, \lid{twoTerminalEffectiveResistance G g u v} (\lid{L4207}) solves $L_{\mathrm{gnd}} x = e_u - e_v$ and proves $R_{\mathrm{eff}}(u,u)=0$ (\lid{twoTerminalEffectiveResistance\ub{}self}, \lid{L4215}), symmetry $R_{\mathrm{eff}}(u,v) = R_{\mathrm{eff}}(v,u)$ (\lid{twoTerminalEffectiveResistance\ub{}symm}, \lid{L4222}), and agreement with grounded $R_{\mathrm{eff}}$ (\lid{twoTerminalEffectiveResistance\ub{}ground\ub{}eq}, \lid{L4257}). On arbitrary connected multigraphs, \lid{effectiveResistance\ub{}kcl\ub{}and\ub{}thomson} (\lid{L1600}) and \lid{kirchhoff\ub{}universal\ub{}effective\ub{}resistance\ub{}and\ub{}thomson\ub{}rayleigh} (\lid{L1804}) establish KCL unit-flow optimality, the Dirichlet dual potential variational principle ($1/R_{\mathrm{eff}} \le \|d^0\psi\|_g^2$), Thomson's minimum-energy law ($R_{\mathrm{eff}} \le \sum_e g_e^{-1} j_e^2$ with equality iff $j = i^\star$), and Rayleigh monotonicity ($g \le g' \implies R_{\mathrm{eff}}(G,g',s) \le R_{\mathrm{eff}}(G,g,s)$)~\cite{Rayleigh1870,DoyleSnell1984}. Finally, on the $4$-node, $5$-edge Wheatstone bridge \lid{wheatstoneGraph} (\lid{L1961}, Fig.~\ref{fig:kirchhoff_hodge}), \lid{wheatstoneGraph\ub{}isGraphSpanningTree\ub{}eq} (\lid{L3972}) and \lid{wheatstone\ub{}matrix\ub{}tree\ub{}exact\ub{}reff\ub{}and\ub{}rayleigh} (\lid{L4368}) certify inside Lean's kernel over \lid{FieldLeanRat} that $\det L = \mathcal{T}_G(\mathbf{1}) = 8$, $R_{\mathrm{eff}} = 1$, and doubling $g(e_0)$ from $1$ to $2$ monotonically lowers $R_{\mathrm{eff}}$.
@@ -397,6 +401,10 @@ For every commutative ring \lid{CR : m177\ub{}CommRingCore R} and every single e
 \end{enumerate}
 \end{theorem}
 
+\begin{proof}[Proof sketch]
+For a single equivalence $e = (f,g,s_L,s_R)$, chain-map commutativity $d \circ f = f \circ d$ preserves cycles and sends boundaries $d(b)$ to $d(f(b))$, preserving Setoid homology in all degrees. On any $(k{+}1)$-cycle $z$ ($d_k z = 0$), the homotopy law $g_{k+1}(f_{k+1}(z)) - z = d_{k+1}(s_{k+1}(z)) + s_k(d_k z)$ collapses via $s_k(0) = 0$ to $d_{k+1}(s_{k+1}(z))$, directly providing the bounding witness without quotients. For a finite tower $T$, structural induction on \lid{RingChainEquivTower} composes cycle preservation and chains round-trip homotopies via transitivity of \lid{RingHomologous0} and \lid{RingHomologousSucc}.
+\end{proof}
+
 \subsection{Integer \texorpdfstring{$\RPtwo$}{RP2} Order-2 Torsion Tower, 15-Edge Simplicial \texorpdfstring{$\RPtwo$}{RP2}, and Edge-Subdivision \texorpdfstring{$H_1$}{H1}}
 
 Over \lid{FieldLeanRat}, \lid{rp2SubdividedTower\ub{}rat\ub{}homology\ub{}verified} (\lid{KirchhoffMatrixTreeHomology.lean:769}) confirms that the minimal CW complex $C(\RPtwo;\mathbb{Q})$ ($\partial_1=0$, $\partial_2(f_0)=2e_0$) collapses to $H_1(\RPtwo;\mathbb{Q}) = H_2(\RPtwo;\mathbb{Q}) = 0$ via the half-$2$-cell witness $b = z/2$. To exhibit genuine integral torsion where $2$ is \emph{not} invertible, we instantiate \lid{cwIntCommRingCore} (\lid{L2632}) on \texttt{Int} and construct the $2$-step round-trip subdivision-and-collapse tower \lid{rp2IntRoundTripTower} (\lid{L2956}, Fig.~\ref{fig:cw_haah} left):
@@ -415,6 +423,10 @@ Over \lid{cwIntCommRingCore}, let $C = \lid{rp2RingCwChainComplex}$, $D = \lid{r
   \item \lid{rp2IntRoundTripTower} preserves homology classes across all degrees.
 \end{enumerate}
 \end{theorem}
+
+\begin{proof}[Proof sketch]
+In $D = C(\widetilde{\RPtwo};\mathbb{Z})$, $\partial_1(b_0,b_1) = (b_1-b_0, b_0-b_1)$, so summing coordinates cancels $b$ and yields $z_1 \sim_0 z_2 \iff \sum z_1 = \sum z_2$ (with witness $(0, z_1(0)-z_2(0))$), ruling out $(1,0) \sim_0 0$. In $C$, $\partial_2(f_0) = 2e_0$ witnesses $2\gamma \sim_1 0$ via $b = 1$, whereas $\gamma \sim_1 0$ would force $1 = 2b_0$ in \texttt{Int} (contradicting \lid{int\ub{}ne\ub{}two\ub{}mul}); pushing $\iota\gamma$ along the collapse map $\pi$ preserves \lid{RingHomologousSucc} and rules out $\iota\gamma \sim_1 0$. Finally, $\partial_2(z) = 0$ forces $2z_0 = 0$ hence $z = 0$ in \texttt{Int}, while Theorem~\ref{thm:cw_tower} yields all-degree preservation for \lid{rp2IntRoundTripTower}.
+\end{proof}
 
 Complementing the cellular $2$-cell model, \lid{HigherDimLinksSheavesFractons.lean} mechanizes the explicit minimal $6$-vertex, $15$-edge, $10$-triangle simplicial triangulation of $\RPtwo$ (antipodal quotient of the icosahedron). Using a mod-$2$ intersection cocycle \lid{rp2H1Mod2Class} and constructive spanning-tree face reduction \lid{rp2ReduceTo3Cycle}, we prove \lid{rp2\ub{}equatorial\ub{}not\ub{}boundary} (\lid{L14874}) and construct a zero-axiom Setoid group isomorphism \lid{rp2SimplicialH1\ub{}iso\ub{}ZMod2} (\lid{L15107}) on \lid{rp2SimplicialH1Setoid} (\lid{L15071}) certifying $H_1(\RPtwo;\mathbb{Z}) \cong \mathbb{Z}/2\mathbb{Z}$ with explicit forward/backward maps to \texttt{Bool}/\texttt{xor}. Furthermore, \lid{m191\ub{}edge\ub{}subdivision\ub{}H1\ub{}iso} (\lid{L15629}) proves general $H_1$ Setoid bijection invariance under subdividing any edge $e_0=(u,w)$ into $(u,v_{\mathrm{new}}),(v_{\mathrm{new}},w)$ over an arbitrary additive group structure \lid{m191\ub{}EdgeSubdivData} (\lid{L15459}) with \lid{m191\ub{}H1Setoid0} (\lid{L15567}) and \lid{m191\ub{}H1Setoid1} (\lid{L15588}).
 
@@ -596,10 +608,14 @@ For Haah's cubic code on periodic $3$-tori:
   \item \textbf{All-$(L_x,L_y,L_z)$ Symplectic Commutativity} (\lid{haah\ub{}torus\ub{}commutativity\ub{}all\ub{}L} \lid{L18260}, \lid{haah\ub{}syndromeZ\ub{}of\ub{}SX\ub{}zero} \lid{L18275}): Both $S_X \circ S_Z^\dagger = 0$ and $S_Z \circ S_X^\dagger = 0$ preserve arbitrary $(L_x,L_y,L_z)$-periodicity and vanish identically.
   \item \textbf{Universal Weight-$4$ Single-Site Syndrome ($d \ge 2$ for all $L \ge 2$)} (\lid{haah\ub{}single\ub{}site\ub{}error\ub{}nonzero\ub{}syndrome\ub{}weight}, \lid{L18362}): On finite modular tori $(\mathbb{Z}/L\mathbb{Z})^3$ ($L \ge 2$), every non-identity single-site Pauli $(e_{X1}, e_{X2}, e_{Z1}, e_{Z2})$ excites at least $4$ pairwise-distinct stabilizer checks in \lid{finSyndromeZ} or \lid{finSyndromeX} (matching box check \lid{haah\ub{}1local\ub{}Z1\ub{}weight\ub{}4}, \lid{L18302}).
   \item \textbf{Translation Equivariance for All $L > 0$} (\lid{m192\ub{}haah\ub{}syndrome\ub{}translation\ub{}equivariant}, \lid{L19217}): Shifting both error site $q$ and anchor $p$ by any $t \in (\mathbb{Z}/L\mathbb{Z})^3$ leaves \lid{m192\ub{}haahSynA} (\lid{L18990}) and \lid{m192\ub{}haahSynB} (\lid{L19008}) invariant.
-  \item \textbf{No Weight-$1$ or Adjacent/Diagonal Weight-$2$ Undetectable Errors for All $L \ge 3$} (\lid{haah\ub{}torus\ub{}no\ub{}weight1\ub{}or\ub{}adjacent\ub{}weight2\ub{}undetectable\ub{}error}, \lid{L19245}): For every $L \ge 3$, every nonzero single-site error $e$ at $q$ triggers anchor $p = q$, and every pair of nonzero errors $(e_1,e_2)$ at sites $q_1,q_2$ separated by $(1,0,0)$, $(0,1,0)$, $(0,0,1)$, or $(1,1,1)$ triggers anchor $p = q_2$---because $q_1 - q_2$ has at least one coordinate equal to $L - 1 \notin \{0,1\}$, so $e_1$ contributes \texttt{false} at $q_2$ while $e_2$ excites $s_A(q_2)$ or $s_B(q_2)$.
+  \item \textbf{No Weight-$1$ or Adjacent/Diagonal Weight-$2$ Undetectable Errors for All $L \ge 3$} (\lid{haah\ub{}torus\ub{}no\ub{}weight1\ub{}or\ub{}adjacent\ub{}weight2\ub{}undetectable\ub{}error}, \lid{L19245}): For every $L \ge 3$, every nonzero single-site error $e$ at $q$ triggers anchor $p = q$, and every pair of nonzero errors $(e_1,e_2)$ at sites $q_1,q_2$ separated by $(1,0,0)$, $(0,1,0)$, $(0,0,1)$, or $(1,1,1)$ triggers anchor $p = q_2$.
   \item \textbf{Concrete $L=2$ Non-Trivial Logical Qubit Pair} (\lid{haah\ub{}L2\ub{}nontrivial\ub{}logical\ub{}qubit\ub{}pair}, \lid{L18667}): On the $16$-qubit $(\mathbb{Z}/2\mathbb{Z})^3$ torus, $X_L = 1 + yz$ and $Z_L = 1 + x + y + z$ on qubit $1$ commute with every stabilizer yet anti-commute with each other (\lid{finSymplecticInner haahL2\ub{}XL haahL2\ub{}ZL = true}), certifying $k(2) \ge 1$ inside the kernel.
 \end{enumerate}
 \end{theorem}
+
+\begin{proof}[Proof sketch]
+For~(1), sparse XOR-shift convolution commutes on arbitrary fields (\lid{actPoly\ub{}comm}), so $f(g(s)) \oplus g(f(s)) = 0$ identically (\lid{haah\ub{}symplectic\ub{}commutativity\ub{}laurent}), and \lid{actPoly\ub{}isPeriodic} preserves $(L_x,L_y,L_z)$-periodicity (dually for antipodes $\bar{f},\bar{g}$). For~(2), case analysis on non-identity $(e_{X1}, e_{X2}, e_{Z1}, e_{Z2})$ exhibits four pairwise-distinct triggered anchors in $\{0, 1, L-1\}^3$ (using $0 \neq L-1$ for $L \ge 2$). For~(3), modular subtraction cancels common shift $t$. For~(4), single-site errors satisfy $q - q = (0,0,0)$ and trigger $p = q$; for adjacent or body-diagonal pairs $(q_1, q_2)$ with $L \ge 3$, evaluating at anchor $p = q_2$ forces at least one coordinate of $q_1 - q_2 \pmod L$ to equal $L - 1 \notin \{0,1\}$, so $e_1$ contributes \texttt{false} to both $s_A(q_2)$ and $s_B(q_2)$ while $e_2$ excites $q_2$. Item~(5) is certified directly by kernel evaluation on the $16$-qubit $(\mathbb{Z}/2\mathbb{Z})^3$ torus.
+\end{proof}
 
 % =============================================================================
 \section{Evaluation, Zero-Axiom Kernel Audit \& Comparative Analysis}
@@ -701,6 +717,18 @@ On the higher-dimensional geometry and quantum-code side, classical foundations 
 \label{sec:conclusion}
 
 We have presented \lid{FieldLean/Topology/} (\texttt{v2.0.1}), a $42{,}064$-line, $1{,}574$-theorem zero-axiom formalization in stock \texttt{Init}-only Lean 4.15.0 unifying spectral graph theory, cellular algebraic topology, higher-dimensional geometric lattices, and $3$D fracton quantum stabilizer codes. By replacing permutation-sum determinants with recursive Laplace minors, quotient homology with ring-polymorphic Setoid CW homotopy towers, and fixed-size stabilizer checks with sparse Laurent convolution over $\mathbb{F}_2[x^{\pm 1},y^{\pm 1},z^{\pm 1}]$, we establish general-$(n,E)$ Kirchhoff Matrix-Tree and Two-Tree effective-resistance laws, integral $\RPtwo$ order-$2$ torsion invariance, $3$-regular hyperbolic expansion, unimodular $E_8$ and projective-plane invariants, and arbitrary-$L$ Haah cubic-code theorems under a \texttt{trustLevel := 0} zero-axiom audit.
+
+% =============================================================================
+\section*{Statements and Declarations}
+
+\paragraph{Data and Artifact Availability.}
+All Lean 4.15.0 sources ($113$ files, Apache-2.0 license), kernel audit tools, and verification suites are publicly archived at GitHub (\url{https://github.com/ai-personas/field-lean}), Zenodo (Release DOI: \href{https://doi.org/10.5281/zenodo.25673432}{10.5281/zenodo.25673432}, Concept DOI: \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}), and Software Heritage (\texttt{\footnotesize swh:1:snp:\allowbreak{}947491c85374440b\allowbreak{}d9f76d3946fb6290\allowbreak{}e1b499f9}), reproducible via \texttt{\footnotesize lake build \&\& bash verification/\allowbreak{}scripts/\allowbreak{}verify\ub{}zero\ub{}axioms.sh --unified --strict-audit}.
+
+\paragraph{Funding and Competing Interests.}
+This research received no external funding. The author declares no competing financial or non-financial interests.
+
+\paragraph{Acknowledgments and AI Assistance Disclosure.}
+Proof engineering, software tooling, and manuscript drafting were assisted by Google Gemini. All formal theorems were independently checked from first principles by stock Lean 4.15.0 (\texttt{trustLevel := 0}, zero axioms), and the author verified every mathematical claim and assumes sole scholarly responsibility for the manuscript.
 
 % =============================================================================
 \begin{thebibliography}{28}\footnotesize\setlength{\itemsep}{0.9pt}

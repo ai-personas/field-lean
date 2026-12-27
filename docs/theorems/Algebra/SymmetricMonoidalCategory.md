@@ -2,7 +2,7 @@
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Algebra/SymmetricMonoidalCategory.lean`](../../../FieldLean/Algebra/SymmetricMonoidalCategory.lean)
 - **Verified Metrics:** `23,482` lines · `206` public theorems · `198` private theorems · `230` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
-- **Companion Artifacts:** [Pytest Oracle](../../../verification/simulator/checks/check_categorical_open_port_foundation.py)
+- **Companion Artifacts:** [Conference Manuscript](../../../papers/latex/algebra_setoid_monoidal_categories_and_hochschild_cohomology.tex) · [Pytest Oracle](../../../verification/simulator/checks/check_categorical_open_port_foundation.py)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
 ## Module Overview

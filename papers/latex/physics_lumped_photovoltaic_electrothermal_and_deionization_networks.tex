@@ -1,0 +1,762 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.72in,top=0.82in,bottom=0.82in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,tabularx,array,multirow}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black,
+  pdftitle={Zero-Axiom Lumped Multi-Port Photovoltaic, Electrothermal, and Capacitive-Deionization Networks with Constructive Continuum Gibbs--Carnot Bounds in Lean 4.15.0},
+  pdfauthor={Ramesh Ganesan}
+}
+
+\definecolor{accent}{RGB}{18,64,118}
+\definecolor{subaccent}{RGB}{32,110,82}
+\definecolor{codebg}{RGB}{246,248,251}
+\definecolor{codeframe}{RGB}{204,214,226}
+\definecolor{kwcolor}{RGB}{18,64,118}
+\definecolor{cmtcolor}{RGB}{85,105,120}
+
+\lstdefinelanguage{Lean4}{
+  morekeywords={structure,def,abbrev,theorem,lemma,where,by,intro,have,exact,let,in,fun,match,with,if,then,else,forall,Prop,Type,Nat,Int,Fin,Bool,inductive,section,end,namespace,Nonempty},
+  alsoother={_},
+  sensitive=true,
+  morecomment=[l]{--},
+  morecomment=[s]{/-}{-/},
+  morestring=[b]"
+}
+\lstset{
+  language=Lean4,
+  basicstyle=\ttfamily\scriptsize\upshape,
+  keywordstyle=\color{kwcolor}\fontseries{b}\selectfont,
+  commentstyle=\color{cmtcolor}\itshape,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  framesep=3pt,
+  xleftmargin=3pt,
+  xrightmargin=3pt,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  literate=
+    {→}{{$\to$}}1
+    {↔}{{$\leftrightarrow$}}1
+    {←}{{$\leftarrow$}}1
+    {∀}{{$\forall$}}1
+    {∃}{{$\exists$}}1
+    {¬}{{$\neg$}}1
+    {≤}{{$\le$}}1
+    {≥}{{$\ge$}}1
+    {≠}{{$\ne$}}1
+    {∧}{{$\land$}}1
+    {∨}{{$\lor$}}1
+    {≈}{{$\approx$}}1
+    {ᵣ}{{$_{\mathrm{r}}$}}1
+    {⟨}{{$\langle$}}1
+    {⟩}{{$\rangle$}}1
+    {×}{{$\times$}}1
+    {∑}{{$\sum$}}1
+    {∏}{{$\prod$}}1
+    {Δ}{{$\Delta$}}1
+    {Φ}{{$\Phi$}}1
+    {Π}{{$\Pi$}}1
+    {α}{{$\alpha$}}1
+    {β}{{$\beta$}}1
+    {γ}{{$\gamma$}}1
+    {δ}{{$\delta$}}1
+    {ε}{{$\varepsilon$}}1
+    {η}{{$\eta$}}1
+    {λ}{{$\lambda$}}1
+    {σ}{{$\sigma$}}1
+    {φ}{{$\varphi$}}1
+    {ω}{{$\omega$}}1
+    {–}{{--}}1
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\itshape FieldLean (\texttt{v2.0.1}): Lumped PV, Electrothermal \& Deionization Networks}
+\fancyhead[R]{\footnotesize\itshape Journal Manuscript (Preprint)}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\ub}{\_\allowbreak}
+\newcommand{\slsh}{/\allowbreak}
+\newcommand{\lid}[1]{\texttt{\footnotesize #1}}
+\newcommand{\OrderedField}{\texttt{OrderedField}}
+\newcommand{\NonOrderedField}{\texttt{NonOrderedField}}
+\newcommand{\ComplexExt}{\texttt{ComplexExt}}
+\newcommand{\GFFive}{\texttt{GF5}}
+\newcommand{\CommRingCore}{\texttt{m177\ub{}CommRingCore}}
+\newcommand{\CauchyReal}{\texttt{CauchyReal}}
+\newcommand{\RealPos}{\texttt{RealPos}}
+\newcommand{\req}{\approx_{\mathrm{r}}}
+\newcommand{\rle}{\le_{\mathrm{r}}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlist[itemize]{leftmargin=1.25em,itemsep=1.2pt,topsep=2.2pt}
+\setlist[enumerate]{leftmargin=1.35em,itemsep=1.2pt,topsep=2.2pt}
+\setlength{\columnsep}{0.24in}
+\setlength{\textfloatsep}{9pt plus 2pt minus 2pt}
+\setlength{\floatsep}{7pt plus 2pt minus 2pt}
+\emergencystretch=1.6em
+
+\title{\vspace{-1.1em}\textbf{\Large Zero-Axiom Lumped Multi-Port Photovoltaic, Electrothermal, and Capacitive-Deionization Networks with Constructive Continuum Gibbs--Carnot Bounds in Lean 4.15.0}\\[0.25em]
+\large Cayley Chiral Circulators, Skewed-Wheatstone Duplexers, Kuratowski Cauer Equalizers, Conductance-Laplacian Mpemba \& Cochain Braess Shifts, and Polyphase \texttt{GF5} / \texttt{CauchyReal} Separation Floors}
+
+\author{\textbf{Ramesh Ganesan}\\
+\footnotesize Independent Researcher $\cdot$ \textsc{FieldLean} Formalization Project (\texttt{v2.0.1}) $\cdot$ \url{https://github.com/ai-personas/field-lean}\\
+\footnotesize Stock \texttt{Init}-Only Lean 4.15.0 (\texttt{trustLevel := 0}, \texttt{0 propext}, \texttt{0 Quot.sound}, \texttt{0 Classical.choice}, \texttt{0 sorryAx})}
+\date{\footnotesize December 26, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Multi-port energy-conversion, thermal-management, and electrochemical-separation networks exhibit striking structural trade-offs when scalar one-port or series-connected topologies are generalized to non-reciprocal, non-planar, multi-mode, or polyphase lumped circuits. Reciprocal two-port photovoltaic (PV) splitters suffer Kirchhoff radiative re-emission losses that skew-symmetric 3-port Cayley circulators avoid; symmetric Wheatstone electrical-balance duplexers sacrifice $50\%$ of PV power to dummy loads whereas skewed ratio bridges approach $100\%$ power routing at zero self-interference; one-mode Fourier RC networks obey strict trajectory non-crossing and parallel conductance monotonicity whereas two-mode conductance Laplacians and asymmetric four-node cochain diamonds admit Mpemba preheating crossovers and resistive Braess link-cutting boosts; and single-bed capacitive deionization (CDI) dumps stored $C V^2/2$ electrical energy each half-cycle whereas staggered Boucherot--Cayley carousels and 5-phase \texttt{GF5} quadrature schedules conserve total capacitor bank energy while remaining strictly lower-bounded by continuum Gibbs mixing work. Despite extensive numerical simulation in SPICE and Modelica, machine-checked formal proofs uniting algebraic multi-port circuit synthesis with constructive continuum thermodynamic bounds remain absent from interactive theorem provers.
+
+We present a zero-axiom formalization of lumped multi-port photovoltaic, electrothermal/radiative, and capacitive-deionization networks paired directly with constructive continuum thermodynamic floors in \textsc{FieldLean} (\texttt{v2.0.1}), built strictly on stock Lean 4.15.0's \texttt{Init} prelude across 9 canonical modules ($36{,}207$ lines, $376$ public and $276$ private theorems, $494$ definitions/structures, $0$ kernel or custom axioms, $0$ \texttt{simp}, $0$ \texttt{funext}). Across \CommRingCore~$R$, \NonOrderedField~$K$ (\GFFive, \ComplexExt~$F$), and \OrderedField~$F$, we certify: (1) 70 multi-port PV and power-stage theorem suites including 3-port Cayley circulators with Clausius entropy positivity, skewed-bridge Li-Fi + PV Pareto full-duplexers, Kuratowski $K_{3,3}/K_5$ Cauer ideal-transformer shade equalizers, Sierpi\'nski $(5/3)^n$ decimation, Foster mesh effective-resistance redundancy, transformerless Bott--Duffin positive-real matching, and cubic Shockley $Y$--$\Delta$ micro-crack tomography; (2) lumped multi-mode electrothermal and daytime sky-window radiative networks including 2-cell conductance-Laplacian Mpemba crossovers, overdamped thermal Zeno versus $\mathrm{EP}_2$ critical damping, cochain-pullback thermal Braess paradoxes, 2-DOF Cayley energy dissipation, and derived Fourier/radiative Clausius--Carnot active heat-pump bounds; and (3) Donnan Schur-complement dissipation, $(M+1)$-bed Boucherot--Cayley carousels, 2-step Gaussian-rational $90^\circ$ swaps, and \GFFive / $\mathbb{P}^1(\mathbb{F}_5)$ polyphase commutation paired with zero-axiom \CauchyReal\ proofs of logarithmic Gibbs/Kullback--Leibler separation work, Boltzmann--Donnan ion exclusion, Shockley rectification, and cyclic Carnot/Landauer limits.
+\end{abstract}
+
+\vspace{4pt}\noindent\textbf{Keywords:} multi-port circuit synthesis; photovoltaic circulators; electrothermal Mpemba crossover; thermal Braess paradox; capacitive deionization; constructive Cauchy reals; Lean~4 formalization.
+
+% =============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Lumped multi-port network theory provides a unified mathematical language connecting electrical power routing, conductive-radiative heat transfer, and capacitive ion-separation cascades~\cite{Tellegen1952,Cauer1958,Onsager1931}. Across all three domains, classical intuition derived from scalar, reciprocal, or single-time-constant circuits breaks down as soon as network topology introduces skew-symmetric gyrators, non-planar transformer couplings, multi-eigenmode graph Laplacians, or polyphase commutation schedules:
+\begin{itemize}
+  \item In \emph{photovoltaic and power-routing networks}, detailed-balance radiative reciprocity~\cite{ShockleyQueisser1961,Ross1967} penalizes reciprocal optical splitters, series-connected strings collapse to their weakest shaded cell, Brune Darlington matching transformers~\cite{Brune1931} saturate under DC solar photocurrent, and linear star-delta ($Y$--$\Delta$) equivalence hides internal cell micro-cracks from external small-signal terminals.
+  \item In \emph{multi-mode electrothermal and radiative networks}, scalar Fourier relaxation forbids trajectory crossing and guarantees monotone cooling with added parallel conductance, yet a symmetric two-cell RC conductance Laplacian exhibits exact Mpemba preheating crossover~\cite{LuRaz2017}, adding a passive bridge across an asymmetric Peltier-biased diamond triggers a thermal Braess paradox~\cite{CohenHorowitz1991}, and daytime radiative sky-window emitters~\cite{Raman2014} require active Carnot work once cold-plate demand drops below stagnation.
+  \item In \emph{capacitive-deionization (CDI) cascades}~\cite{Biesheuvel2010,Porada2013}, dissipating double-layer capacitive energy $C V^2 / 2$ through dump resistors dominates specific energy consumption unless recovered via resonant $(M+1)$-bed Boucherot--Cayley carousels or constant-envelope polyphase commutation---yet no switching or finite-field commutation topology can ever violate the continuum logarithmic Gibbs free energy of mixing.
+\end{itemize}
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}l Y r r r r@{}}
+\toprule
+\textbf{Canonical Lean 4.15.0 Module (\lid{FieldLean/})} & \textbf{Lumped Multi-Port Network \& Constructive Continuum Thermodynamic Scope (\texttt{Init}-Only, \texttt{0} Axioms)} & \textbf{Pub} & \textbf{Priv} & \textbf{Defs} & \textbf{Lines} \\
+\midrule
+\lid{Physics/PhotovoltaicMultisystem.lean} & 70 PV \& power-routing suites: 3-port Cayley circulators, skewed-Wheatstone Li-Fi/PV duplexers, $K_{3,3}/K_5$ Cauer equalizers, Sierpi\'nski $(5/3)^n$ \& Foster meshes, Bott--Duffin matching, cubic $Y$--$\Delta$ tomography, Auger/Bode/GaN/$\mathrm{SO}(3)$ models & 243 & 107 & 282 & 19{,}242 \\
+\lid{Physics/NonEquilibriumManleyRoweCooling.lean} & 2-cell RC conductance-Laplacian Mpemba crossover, thermal Zeno vs.\ $\mathrm{EP}_2$ coalescence, cochain-pullback thermal Braess link-cutting boost, 2-DOF Cayley electrothermal step, Manley--Rowe 3-wave balances & 21 & 79 & 39 & 5{,}125 \\
+\lid{Physics/RadiativeSkyWindowCooling.lean} & Daytime atmospheric sky-window radiative flux ($T^4 - T_{\mathrm{sky}}^4$), solar-margin stagnation criterion, derived Fourier/radiative entropy production ($S_{\mathrm{gen}} \ge 0$), active Clausius--Carnot work vs.\ emitter area & 15 & 43 & 50 & 3{,}665 \\
+\lid{Physics/SymplecticCapacitiveDesalination.lean} & Donnan Schur-complement dissipation, non-electrolysis gyrator clamp, 2-step Gaussian $90^\circ$ charge swap, $(M+1)$-bed Boucherot--Cayley carousel, plus \CauchyReal\ Gibbs KL mixing, Boltzmann--Donnan \& Shockley theorems & 36 & 0 & 24 & 1{,}837 \\
+\lid{Physics/SubDebyeSeawaterIntercalation.lean} & Open-chain $\mathbb{F}_5^\times$ Wronskian endpoint accumulation, Bikerman quadratic salinity penalty, Nernst-capacitor carousel recovery, \CauchyReal\ Gouy--Chapman \lid{realTanh} saturation \& Pad\'e $[1/2]$ error bound & 14 & 11 & 21 & 1{,}755 \\
+\lid{Physics/ThreeStageSolidStatePurifier.lean} & Algebraic 3-stage open-port cascade model: $z^2$ valence weight, 5-phase \GFFive\ commutation, multiplicative transmission bounds, symmetric monoidal passivity \& gyrator fault quarantine & 10 & 5 & 29 & 1{,}148 \\
+\lid{Physics/ProjectiveHoneycombDesalination.lean} & Punctured $\mathbb{F}_5^\times$ zero-divergence no-go vs.\ projective $\mathbb{P}^1(\mathbb{F}_5)$ dual $0\,\mathrm{V}$ fixed points, crystallographic hexagon classification, Eisenstein $\mathbb{Z}[\omega]$ $100\%$ shared-wall honeycomb duality & 9 & 4 & 29 & 938 \\
+\lid{Physics/GaloisVortexWaterFilter.lean} & $\mathbb{F}_3$ chiral-pumping no-go ($-1 \notin (\mathbb{F}_3^\times)^2$) vs.\ \GFFive\ ($3^2 \equiv -1 \pmod 5$) 5-phase zero-DC orthogonal constant-envelope quadrature \& uniform discrete Wronskians & 6 & 1 & 9 & 407 \\
+\lid{Analysis/ThermodynamicBounds.lean} & Bottom-up discrete reversible dynamics plus \CauchyReal\ Gibbs KL divergence, Landauer $k_B T \ln 2$ lower bound, logarithmic binary mixing entropy, cyclic Clausius--Carnot efficiency, doubly stochastic Second Law & 22 & 26 & 11 & 2{,}090 \\
+\midrule
+\textbf{Total Lumped Multiphysics \& Thermo Suite} & \textbf{Audited in \lid{FieldLean/All.lean} \& \lid{FieldLean/Audit/DiscoveryCli.lean} (\texttt{0} axioms, \texttt{0} \texttt{simp}, \texttt{0} \texttt{funext})} & \textbf{376} & \textbf{276} & \textbf{494} & \textbf{36{,}207} \\
+\bottomrule
+\end{tabularx}
+\caption{Exact on-disk canonical module inventory and kernel-verified metrics for the lumped multi-port photovoltaic, electrothermal, capacitive-deionization, and continuum thermodynamic suite in \textsc{FieldLean} (\texttt{v2.0.1}).}
+\label{tab:inventory}
+\end{table*}
+
+\paragraph{Modeling Scope and Formalization Hygiene.}
+In strict accordance with the top-level Scope Notes of \lid{FieldLean\slsh{}Physics\slsh{}*.lean} in \textsc{FieldLean} (\texttt{v2.0.1})~\cite{FieldLean2026}, we maintain a rigorous distinction throughout this paper between \emph{certified lumped multi-port circuit / continuum thermodynamic theorems} and \emph{unformalized three-dimensional continuum partial differential equations}. Theorems parameterized over \CommRingCore~$R$, \NonOrderedField~$K$ (\GFFive, \ComplexExt~$F$), and \OrderedField~$F$ establish exact finite-dimensional scattering, Tellegen/cochain, discrete Laplacian, and lumped multi-port network identities. Where transcendental constitutive laws or thermodynamic work floors are required, they are proved without axioms over constructive Cauchy reals (\CauchyReal~\cite{BishopBridges1985}) using range-reduced \lid{realExp}, \lid{realSinh}, \lid{realTanh}, and clamped-integral \lid{realLnPos}. Spatially distributed 3D semiconductor drift-diffusion/Maxwell PDEs, spectral atmospheric radiative-transfer PDEs, and continuum Navier--Stokes--Nernst--Planck electrokinetic PDEs lie outside our lumped-network formalization scope (\S\ref{sec:limits}).
+
+\paragraph{Contributions.}
+Table~\ref{tab:inventory} details the 9 canonical modules ($36{,}207$ lines, $652$ total theorems, $494$ definitions/structures) built solely on stock Lean~4.15.0's \texttt{Init} prelude~\cite{deMoura2021} and verified at \texttt{trustLevel := 0} to depend on zero axioms (\texttt{propext = Quot.sound = Classical.choice = sorryAx = 0}). Our contributions span four areas:
+\begin{enumerate}
+  \item \textbf{Multi-Port Photovoltaic \& Power-Routing Synthesis (\S\ref{sec:pv}):} Constructive pairs of physical no-go theorems and topology-enabled escapes across \CommRingCore, \NonOrderedField, \GFFive, \ComplexExt~$F$, and \OrderedField~$F$, covering 3-port Cayley chiral circulators with Clausius positivity, skewed-Wheatstone Li-Fi + PV Pareto duplexers, non-planar $K_{3,3}/K_5$ Cauer shade equalizers, Sierpi\'nski $(5/3)^n$ and Foster effective-resistance meshes, transformerless Bott--Duffin matching, and cubic Shockley $Y$--$\Delta$ micro-crack discriminators.
+  \item \textbf{Multi-Mode Electrothermal \& Daytime Radiative Port Networks (\S\ref{sec:thermal}):} First-principles derivations of 2-cell RC conductance-Laplacian Mpemba crossovers, overdamped thermal Zeno slowdown versus $\mathrm{EP}_2$ critical coalescence, cochain-pullback thermal Braess link-cutting sign reversals, 2-DOF Cayley electrothermal Lyapunov dissipation and overshoot, daytime sky-window solar-margin criteria, and hypothesis-smuggling-free Fourier/radiative Clausius--Carnot active work bounds.
+  \item \textbf{Lumped Capacitive-Deionization Cascades \& Constructive Continuum Gibbs--Carnot Floors (\S\ref{sec:cdi_thermo}):} Algebraic Donnan Schur-complement dissipation, 2-step Gaussian-rational $90^\circ$ swaps, $(M+1)$-bed Boucherot--Cayley carousels, and \GFFive / $\mathbb{P}^1(\mathbb{F}_5)$ Eisenstein shared-wall commutation schedules paired directly with zero-axiom \CauchyReal\ proofs of logarithmic Gibbs/Kullback--Leibler two-stream separation work, Boltzmann--Donnan ion exclusion, Shockley diode passivity/rectification, and cyclic Carnot/Landauer bounds.
+  \item \textbf{Kernel Reflection \& Multi-Domain Co-Simulation (\S\ref{sec:eval}):} Independent audit via Lean kernel reflection ($15$ Pass-5 gates), $138/138$ \texttt{pytest} checks across 8 check suites, and $45/45$ \texttt{ngspice} netlists across SPICE Packs~83, 72--73, and 67--71.
+\end{enumerate}
+
+% =============================================================================
+\section{Multi-Port Photovoltaic and Power-Routing Network Theory}
+\label{sec:pv}
+
+Module \lid{FieldLean\slsh{}Physics\slsh{}PhotovoltaicMultisystem.lean} ($19{,}242$ lines, $243$ public and $107$ private theorems, $282$ definitions) formalizes 70 lumped-network theorem suites organized as contrast pairs: each suite first proves an algebraic no-go ceiling for a conventional reciprocal, symmetric, series, planar, or linear topology and then certifies the multi-port topology that overcomes it while respecting Tellegen conservation and Second-Law entropy positivity.
+
+\subsection{Reciprocal Kirchhoff Re-Emission No-Go vs.\ 3-Port Cayley Chiral Circulator}
+
+For any drift-diffusion PV diode law $i_D : F \to F$ (\lid{IsDriftDiffusionDiode i\ub{}D}) operating at $0 < v_1 < V_{\mathrm{oc}}$, Theorem \lid{m190\ub{}s01\ub{}reciprocal\ub{}kirchhoff\ub{}reemission\ub{}nogo} (line~135) proves that any reciprocal optical coupler returning front-port radiative emission $J_{\mathrm{emit,back}} = (1 - t_r)\eta_{\mathrm{rad}} i_D(v_1) > 0$ back toward the source enforces $I_{\mathrm{net,recip}} < I_{\mathrm{net,isolated}}$.
+
+To route re-emitted radiative flux unidirectionally to a secondary cell without violating time-reversal unitarity or Second-Law thermodynamics, Theorem \lid{m190\ub{}s01\ub{}cayley\ub{}chiral\ub{}circulator\ub{}exact\ub{}ring} (line~206) constructs the 3-port skew-symmetric admittance kernel $A = -A^T$ over \emph{any} commutative ring core \CommRingCore~$R$ (instantiated over \GFFive\ in \lid{m190\ub{}s01\ub{}gf5\ub{}chiral\ub{}cayley\ub{}circulator\ub{}witness}, line~366) whose cleared-denominator Cayley relation $(I_3 + A) S_{\mathrm{chiral}} = I_3 - A$ yields the exact cyclic permutation $1 \to 2 \to 3 \to 1$ preserving $\ell_2$ port power $u_3^2 + u_1^2 + u_2^2 = u_1^2 + u_2^2 + u_3^2$ (Figure~\ref{fig:pv_thermal}, left). Coupling $S_{\mathrm{chiral}}$ with insertion loss $\varepsilon_{\mathrm{ins}}$ to a three-reservoir thermodynamic balance $(T_{\mathrm{sky}}, T_{\mathrm{cell}}, T_{\mathrm{sun}})$ yields:
+
+\begin{lstlisting}[float=t,caption={3-port Cayley chiral circulator over any \CommRingCore~$R$ and Clausius-compliant PV gain (\lid{Photovoltaic\allowbreak Multisystem.lean:\allowbreak 206,237}).},label={lst:chiral}]
+theorem m190_s01_cayley_chiral_circulator_exact_ring
+    {R : Type u} (C : m177_CommRingCore R) :
+    (∀ i j : m190_s01_Port3,
+      m190_s01_mat3Mul C (m190_s01_cayleyIPlusA C)
+        (m190_s01_chiralCirculatorS C) i j =
+      m190_s01_cayleyIMinusA C i j) ∧
+    (m190_s01_chiralCirculatorS C .p2 .p1 = C.one) ∧
+    (m190_s01_chiralCirculatorS C .p1 .p2 = C.zero) ∧
+    (m190_s01_chiralCirculatorS C .p3 .p2 = C.one) ∧
+    (m190_s01_chiralCirculatorS C .p1 .p3 = C.one) ∧
+    (∀ u1 u2 u3 : R,
+      C.add (C.add (C.mul u3 u3) (C.mul u1 u1)) (C.mul u2 u2) =
+      C.add (C.add (C.mul u1 u1) (C.mul u2 u2)) (C.mul u3 u3))
+
+theorem m190_s01_chiral_circulator_beats_reciprocal_with_clausius_positivity
+    {F : Type u} [OrderedField F]
+    {P1_base v2 J_rad1 iD2 ε_ins t_r : F}
+    {W_tot Q_sun Q_cell Q_sky T_sky T_cell T_sun : F}
+    (hv2 : (0 : F) < v2) (hJ1 : (0 : F) < J_rad1)
+    (hε_thresh : ε_ins < (1 : F) - t_r)
+    (hTsky : (0 : F) < T_sky) (hTcell : (0 : F) < T_cell)
+    (hTsun : (0 : F) < T_sun)
+    (hPortBalance : Q_sun = W_tot + Q_cell + Q_sky)
+    (hWorkBound : W_tot ≤ ((T_sun - T_cell) / T_sun) * Q_sun +
+                          ((T_cell - T_sky) / T_sky) * Q_sky) :
+    let P_chiral := P1_base + v2 * (((1 : F) - ε_ins) * J_rad1 - iD2)
+    let P_recip  := P1_base + v2 * (t_r * J_rad1 - iD2)
+    let dS_tot   := Q_cell / T_cell + Q_sky / T_sky - Q_sun / T_sun
+    (P_chiral - P_recip = v2 * ((((1 : F) - ε_ins) - t_r) * J_rad1)) ∧
+    (P_recip < P_chiral) ∧ ((0 : F) ≤ dS_tot)
+\end{lstlisting}
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}[c]{0.485\textwidth}
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  pbox/.style={draw=accent!85,fill=blue!4,rounded corners=2.5pt,font=\scriptsize,inner sep=3.2pt,align=center},
+  cbox/.style={circle,draw=subaccent!85,fill=subaccent!10,minimum size=0.90cm,font=\scriptsize\bfseries,inner sep=1pt},
+  arr/.style={-{Stealth[length=1.9mm]},thick,accent!85},
+  garr/.style={-{Stealth[length=1.9mm]},thick,subaccent!85}
+]
+  % Left sub-diagram: 3-port Cayley Circulator
+  \node[cbox] (circ) at (-2.45, 0.78) {$S_{\mathrm{ch}}$};
+  \node[pbox] (p1) at (-2.45, 2.15) {Port 1: Cell 1 ($J_{\mathrm{rad1}}$)};
+  \node[pbox] (p2) at (-3.85, -0.52) {Port 2: Cell 2\\[-1pt]\tiny $(1-\varepsilon_{\mathrm{ins}})J_{\mathrm{rad1}}$};
+  \node[pbox] (p3) at (-1.05, -0.52) {Port 3: Sky\\[-1pt]\tiny $T_{\mathrm{sky}}, \Delta S_{\mathrm{tot}}\ge 0$};
+  \draw[garr] (p1) -- (circ);
+  \draw[garr] (circ) -- (p2);
+  \draw[garr] (p2) -- (p3);
+  \draw[garr,dashed] (p3) -- (circ);
+
+  % Right sub-diagram: Skewed Wheatstone Li-Fi + PV Duplexer
+  \node[pbox] (tx) at (2.25, 2.15) {Li-Fi TX Drive $V_{\mathrm{tx}}$};
+  \node[pbox] (arm1) at (1.05, 0.95) {$R_{\mathrm{pv}}, Z_{\mathrm{pv}}$};
+  \node[pbox] (arm2) at (3.45, 0.95) {$k_{\mathrm{skew}} R_{\mathrm{pv}}, k_{\mathrm{skew}} Z_{\mathrm{pv}}$};
+  \node[draw=subaccent!85,fill=subaccent!10,rounded corners=2.5pt,font=\scriptsize,inner sep=3.8pt,align=center] (rx) at (2.25, -0.45) {
+    Diff.\ RX Null: $v_{\mathrm{rx,diff}} = 0$\\[1pt]
+    $\eta_{\mathrm{skew}} = \dfrac{k_{\mathrm{skew}}}{1+k_{\mathrm{skew}}} > \dfrac{1}{2}$
+  };
+  \draw[arr] (tx) -- (arm1);
+  \draw[arr] (tx) -- (arm2);
+  \draw[garr] (arm1) -- (rx);
+  \draw[garr] (arm2) -- (rx);
+\end{tikzpicture}%
+}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.495\textwidth}
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  nbox/.style={circle,draw=accent!85,fill=blue!5,minimum size=0.64cm,font=\scriptsize\bfseries,inner sep=1pt},
+  arr/.style={-{Stealth[length=1.8mm]},thick,accent!85},
+  cutarr/.style={-{Stealth[length=1.8mm]},very thick,red!75!black,dashed}
+]
+  % Left sub-diagram: Thermal Braess Diamond
+  \node[nbox] (vC) at (-2.25, 2.15) {$T_C$};
+  \node[nbox] (vA) at (-3.85, 0.78) {$A$};
+  \node[nbox] (vB) at (-0.65, 0.78) {$B$};
+  \node[nbox] (vH) at (-2.25, -0.58) {$T_H$};
+
+  \draw[arr] (vC) -- node[above left=1pt,font=\tiny] {$G_{\mathrm{hi}}=10, \Pi_p$} (vA);
+  \draw[arr] (vC) -- node[above right=1pt,font=\tiny] {$G_{\mathrm{lo}}=1$} (vB);
+  \draw[arr] (vA) -- node[below left=1pt,font=\tiny] {$G_{\mathrm{lo}}=1$} (vH);
+  \draw[arr] (vB) -- node[below right=1pt,font=\tiny] {$G_{\mathrm{hi}}=10, \Pi_p$} (vH);
+  \draw[cutarr] (vA) -- node[midway,fill=white,inner sep=1.2pt,font=\tiny,text=red!75!black] {cut $G_{\mathrm{bridge}}\!:\!11{\to}0$} (vB);
+  \node[font=\tiny,align=center] at (-2.25, -1.22) {$J_{\mathrm{cool}}(11)=-\tfrac{34}{11} < 0 \;\mapsto\; J_{\mathrm{cool}}(0)=+\tfrac{140}{11} > 0$};
+
+  % Right sub-diagram: 2-cell Conductance-Laplacian Mpemba Crossover
+  \begin{scope}[xshift=0.95cm,yshift=-0.62cm]
+    \draw[->,thick] (0,0) -- (3.45,0) node[right,font=\scriptsize] {$k$};
+    \draw[->,thick] (0,0) -- (0,2.65) node[above,font=\scriptsize] {$E_{\mathrm{th}}(k)$};
+    \draw[accent,very thick,smooth,domain=0:3.05] plot (\x, {1.45*exp(-0.32*\x)});
+    \draw[subaccent,very thick,dashed,smooth,domain=0:3.05] plot (\x, {2.35*exp(-1.15*\x)});
+    \node[font=\tiny,accent,anchor=west] at (1.95, 0.98) {warm $(w,w)$};
+    \node[font=\tiny,subaccent,anchor=west] at (1.85, 0.38) {hot $(h,-h)$};
+    \fill[red!75!black] (0.58, 1.21) circle (2.0pt);
+    \node[font=\tiny,red!75!black,anchor=south west] at (0.65, 1.28) {$k_{\mathrm{cross}}$ (\lid{L4895})};
+  \end{scope}
+\end{tikzpicture}%
+}
+\end{minipage}
+\caption{\textbf{Left:} Non-reciprocal 3-port Cayley chiral PV circulator $(I_3+A)S_{\mathrm{ch}} = I_3-A$ (\lid{m190\ub{}s01\ub{}cayley\ub{}chiral\ub{}circulator\ub{}exact\ub{}ring}) and skewed-Wheatstone electrical-balance Li-Fi + PV full-duplexer (\lid{m190\ub{}s01\ub{}skewed\ub{}ebd\ub{}lifi\ub{}photovoltaic\ub{}pareto\ub{}duplexer}). \textbf{Right:} Four-node cochain-pullback thermal Braess diamond (\lid{T184.8}) where severing a passive Fourier conductor flips cold-plate heating ($-34/11$) into net cooling ($+140/11$), alongside the 2-cell RC conductance-Laplacian Mpemba energy crossover (\lid{m184\ub{}physical\ub{}conductance\ub{}laplacian\ub{}mpemba\ub{}preheat\ub{}derivation}).}
+\label{fig:pv_thermal}
+\end{figure*}
+
+\subsection{Skewed-Wheatstone Electrical-Balance Li-Fi + PV Pareto Full-Duplexer}
+
+Simultaneous optical wireless communication (Li-Fi) and photovoltaic harvesting on a shared solar aperture requires isolating the optical/RF receiver from local transmitter self-interference. In a symmetric $1{:}1$ Wheatstone electrical-balance duplexer (EBD), Theorem \lid{m190\ub{}s01\ub{}symmetric\ub{}bridge\ub{}half\ub{}power\ub{}lifi\ub{}pv\ub{}loss\ub{}nogo} (line~983) proves $\eta_{\mathrm{sym}} = 1/(1+1) = 1/2$, wasting $50\%$ of power in the balancing arm. Scaling the dummy arm impedance by ratio $k_{\mathrm{skew}} > 1$ (\lid{m190\ub{}s01\ub{}skewed\ub{}ebd\ub{}lifi\ub{}photovoltaic\ub{}pareto\ub{}duplexer}, line~1021) breaks the $50\%$ ceiling while maintaining \emph{exact} differential TX-to-RX nulling (lifted order-free to any \NonOrderedField~$K$ and \GFFive\ at lines~1134 and~1203):
+
+\begin{lstlisting}[float=t,caption={Skewed-Wheatstone Li-Fi + PV Pareto full-duplexer overcoming the $50\%$ symmetric bridge ceiling (\lid{Photovoltaic\allowbreak Multisystem.lean:\allowbreak 1021}).},label={lst:ebd}]
+theorem m190_s01_skewed_ebd_lifi_photovoltaic_pareto_duplexer
+    {F : Type u} [OrderedField F] {k_skew R_pv Z_pv : F}
+    (hk_gt1 : (1 : F) < k_skew) (hsum_ne : R_pv + Z_pv ≠ (0 : F)) :
+    let eta_sym := (1 : F) / ((1 : F) + 1)
+    let eta_skew := k_skew / ((1 : F) + k_skew)
+    let eta_bal := (1 : F) / ((1 : F) + k_skew)
+    let v_rx_diff := Z_pv / (R_pv + Z_pv) -
+                     (k_skew * Z_pv) / (k_skew * R_pv + k_skew * Z_pv)
+    (v_rx_diff = (0 : F)) ∧ (eta_sym < eta_skew) ∧
+    (eta_skew < (1 : F)) ∧ (eta_skew + eta_bal = (1 : F))
+\end{lstlisting}
+
+\begin{theorem}[Chiral Circulator Clausius Positivity \& Skewed-Wheatstone Pareto Escape]
+\label{thm:pv_pillar}
+The 3-port skew-symmetric Cayley circulator (\lid{L206, L237}) satisfies $(I_3 + A) S_{\mathrm{chiral}} = I_3 - A$ with exact $\ell_2$ power preservation over any \CommRingCore~$R$, outperforms reciprocal radiative transfer ($P_{\mathrm{chiral}} > P_{\mathrm{recip}}$) with $\Delta S_{\mathrm{tot}} \ge 0$ whenever $\varepsilon_{\mathrm{ins}} < 1 - t_r$, and the skewed-ratio Wheatstone duplexer (\lid{L1021}) maintains exact TX-to-RX nulling ($v_{\mathrm{rx,diff}} = 0$) while breaking the $50\%$ symmetric ceiling ($\tfrac{1}{2} < \eta_{\mathrm{skew}} = \frac{k_{\mathrm{skew}}}{1+k_{\mathrm{skew}}} < 1$) for every $k_{\mathrm{skew}} > 1$.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Entrywise expansion of $(I_3 + A) S_{\mathrm{chiral}} = I_3 - A$ for the skew-symmetric $3\times 3$ gyrator kernel $A = -A^T$ verifies cyclic routing $1 \to 2 \to 3 \to 1$ and $\ell_2$ norm conservation purely by ring associativity and commutativity over \CommRingCore~$R$. Substituting the three-reservoir balance $Q_{\mathrm{sun}} = W_{\mathrm{tot}} + Q_{\mathrm{cell}} + Q_{\mathrm{sky}}$ into the Carnot work ceiling isolates $Q_{\mathrm{cell}}/T_{\mathrm{cell}} + Q_{\mathrm{sky}}/T_{\mathrm{sky}} - Q_{\mathrm{sun}}/T_{\mathrm{sun}} \ge 0$, while $P_{\mathrm{chiral}} - P_{\mathrm{recip}} = v_2((1 - \varepsilon_{\mathrm{ins}}) - t_r)J_{\mathrm{rad1}} > 0$. For the skewed duplexer, factoring $k_{\mathrm{skew}} > 1$ from the dummy-arm divider $k_{\mathrm{skew}} Z_{\mathrm{pv}} / (k_{\mathrm{skew}} R_{\mathrm{pv}} + k_{\mathrm{skew}} Z_{\mathrm{pv}})$ cancels identically against $Z_{\mathrm{pv}} / (R_{\mathrm{pv}} + Z_{\mathrm{pv}})$, enforcing $v_{\mathrm{rx,diff}} = 0$, while $\eta_{\mathrm{skew}} - \tfrac{1}{2} = (k_{\mathrm{skew}} - 1)/(2(1+k_{\mathrm{skew}})) > 0$ and $\eta_{\mathrm{skew}} + \eta_{\mathrm{bal}} = 1$.
+\end{proof}
+
+\subsection{Kuratowski \texorpdfstring{$K_{3,3}/K_5$}{K3,3 / K5} Cauer Shade Equalizers, Sierpi\'nski Decimation, and Foster Meshes}
+
+Partial shading across a series PV string forces string current below the minimum cell photocurrent $I_{\mathrm{str}} \le I_{\mathrm{ph}}(k_0) < I_{\mathrm{ph}}(k_1)$ and dissipates $V_{\mathrm{bypass}}(I_{\mathrm{ph}}(k_1) - I_{\mathrm{ph}}(k_0)) > 0$ in bypass diodes (\lid{m190\ub{}s02\ub{}series\ub{}string\ub{}weakest\ub{}cell\ub{}bottleneck\ub{}nogo}, line~1772). Moreover, planar graph duality breaks on non-planar module interconnections containing Kuratowski's $K_{3,3}$ (\lid{m190\ub{}s02\ub{}k33Graph : CircuitGraph 6 9}) or $K_5$ (\lid{m190\ub{}s02\ub{}k5Graph : CircuitGraph 5 10}). Over \emph{any} \CommRingCore~$R$ and arbitrary directed graph \lid{CircuitGraph V E}, we formalize a Cauer ideal-transformer differential equalizer~\cite{Cauer1958} (\lid{m190\ub{}s02\ub{}CauerShadeEqualizer}, line~1836) satisfying $\langle v_{\mathrm{eq}}, i_{\mathrm{eq}}\rangle = 0$ and $i_{\mathrm{mpp},e} = i_{\mathrm{str}} + i_{\mathrm{eq},e}$, proving exact sum-of-MPPs power delivery $\sum_{e=0}^{E-1} v_{\mathrm{mpp},e} i_{\mathrm{mpp},e} = \sum_{e=0}^{E-1} v_{\mathrm{mpp},e} i_{\mathrm{str}}$ with zero equalizer dissipation (\lid{m190\ub{}s02\ub{}cauer\ub{}transformer\ub{}shade\ub{}equalization\ub{}ring}, line~1856) and instantiating it with Tellegen coboundary-divergence orthogonality on $K_{3,3}$ and $K_5$ (\lid{m190\ub{}s02\ub{}nonplanar\ub{}k33\ub{}k5\ub{}cauer\ub{}transformer\ub{}shade\ub{}equalization}, line~1878).
+
+At the front-electrode grid level, we contrast uniform busbar shading/sheet-resistance trade-offs (\lid{L1947}) and tree-busbar single-cut vulnerability ($G_e R_{\mathrm{eff}} = 1 \implies G_{\mathrm{bypass}} = 0$, \lid{L2140}) against two graph-theoretic theorems:
+\begin{itemize}
+  \item \textbf{Sierpi\'nski Triangle $(5/3)^n$ RG Electrode Decimation} (\lid{m190\ub{}s02\ub{}sierpinski\ub{}fractal\ub{}rg\ub{}solar\ub{}electrode\ub{}decimation}, line~2051): Exact $\Delta$--$Y$ decimation scales resistance as $R_{\mathrm{eff}}(n+1) = \tfrac{5}{3} R_{\mathrm{eff}}(n)$ and conductance as $G_{\mathrm{eff}}(n+1) = \tfrac{3}{5} G_{\mathrm{eff}}(n)$, preserving $R_{\mathrm{eff}}(n) G_{\mathrm{eff}}(n) = R_0 G_0$ with positive optical aperture $(3/4)^n > 0$, sub-quadratic sheet scaling $R_{\mathrm{eff}}(n+1) < R_0 \cdot 4^{n+1}$, and characteristic-5 percolation collapse $(1+1+1+1+1 : \GFFive) = \texttt{GF5.z0}$.
+  \item \textbf{Foster Effective-Resistance Mesh Redundancy} (\lid{m190\ub{}s02\ub{}foster\ub{}effective\ub{}resistance\ub{}solar\ub{}mesh\ub{}redundancy}, line~2165): Applying Foster's identity~\cite{Foster1949} $\sum_{e \in E} G_e R_{\mathrm{eff}}(e) = V - 1$ on 2-edge-connected cyclic grids ($E_F > V - 1$) proves strict parallel-bypass positivity $G_{\mathrm{bypass}} = G_e(1 - G_e R_{\mathrm{eff}}) / (G_e R_{\mathrm{eff}}) > 0$ and $\sum_{e \in K_3} G_e R_{\mathrm{eff}}(e) = 2$.
+\end{itemize}
+
+\subsection{Bott--Duffin PV Matching and Nonlinear \texorpdfstring{$Y$--$\Delta$}{Y-Delta} Micro-Crack Tomography}
+
+Classical Brune impedance synthesis~\cite{Brune1931} requires tightly coupled mutual-inductance transformers whose DC solar bias $I_{\mathrm{dc}} > \Phi_{\mathrm{sat}}/N_{\mathrm{turns}}$ drives magnetic core saturation (\lid{m190\ub{}s02\ub{}brune\ub{}transformer\ub{}dc\ub{}solar\ub{}core\ub{}saturation\ub{}nogo}, line~2250). Theorem \lid{m190\ub{}s02\ub{}bott\ub{}duffin\ub{}transformerless\ub{}positive\ub{}real\ub{}pv\ub{}match} (line~2281) formalizes Bott and Duffin's transformerless positive-real synthesis~\cite{BottDuffin1949} over any \NonOrderedField~$K$:
+\begin{equation}
+\begin{aligned}
+  \frac{1}{Z_A^{-1} + Z_B^{-1}} &= R_0\,\frac{w + u}{1 + w u}, \\
+  Z_A &= R_0(w+u), \quad Z_B = R_0(w^{-1} + u^{-1}),
+\end{aligned}
+\end{equation}
+collapsing identically to $R_0$ at Richards fixed point $w = 1$ with zero magnetic transformers.
+
+Finally, for diagnostic electroluminescence and terminal impedance tomography of encapsulated PV sub-modules, Theorem \lid{m190\ub{}s02\ub{}linear\ub{}ydelta\ub{}external\ub{}terminal\ub{}indistinguishability\ub{}nogo} (line~2382) proves that a linear star ($Y$) network with $G_Y = 3 G_0$ and floating center $v_c = (v_1+v_2+v_3)/3$ produces terminal currents \emph{identically equal} to a delta ($\Delta$) network with $G_\Delta = G_0$ across all $(v_1,v_2,v_3) \in K^3$. Theorem \lid{m190\ub{}s02\ub{}nonlinear\ub{}ydelta\ub{}cubic\ub{}intermodulation\ub{}crack\ub{}discriminator} (line~2491) breaks this cloaking via cubic Shockley intermodulation $i(v) = G v + \gamma v^3$:
+
+\begin{lstlisting}[float=t,caption={Order-free Bott--Duffin transformerless PV matching and cubic $Y$--$\Delta$ micro-crack discriminator (\lid{Photovoltaic\allowbreak Multisystem.lean:\allowbreak 2281,2491}).},label={lst:bott_ydelta}]
+theorem m190_s02_bott_duffin_transformerless_positive_real_pv_match
+    {K : Type u} [NonOrderedField K] (R_0 w u : K)
+    (hR0 : R_0 ≠ 0) (hw : w ≠ 0) (hu : u ≠ 0)
+    (hwu : w + u ≠ 0) (hden : (1 : K) + w * u ≠ 0) :
+    let Z_A := R_0 * (w + u)
+    let Z_B := R_0 * ((1 : K) / w + (1 : K) / u)
+    (1 : K) / ((1 : K) / Z_A + (1 : K) / Z_B) =
+      R_0 * ((w + u) / ((1 : K) + w * u)) ∧
+    ((1 : K) + (1 : K) * u ≠ 0 →
+      R_0 * (((1 : K) + u) / ((1 : K) + (1 : K) * u)) = R_0)
+
+theorem m190_s02_nonlinear_ydelta_cubic_intermodulation_crack_discriminator
+    {K : Type u} [NonOrderedField K] (G_0 γ V : K)
+    (hγ : γ ≠ 0) (hV : V ≠ 0)
+    (h6 : (1 : K) + 1 + 1 + 1 + 1 + 1 ≠ 0)
+    (h8 : (1 : K) + 1 + 1 + 1 + 1 + 1 + 1 + 1 ≠ 0) :
+    let two : K := (1 : K) + 1; let three : K := two + 1
+    let six : K := three + three; let eight : K := (two + two) + (two + two)
+    let G_Y : K := three * G_0; let V3 : K := V * V * V
+    let i_Y := fun v => G_Y * v + γ * (v * v * v)
+    let i_D := fun v => G_0 * v + γ * (v * v * v)
+    let I_1_Y : K := i_Y V; let I_1_D : K := i_D (two * V) + i_D V
+    (i_Y V + i_Y (-V) + i_Y 0 = 0) ∧
+    (I_1_D - I_1_Y = eight * γ * V3) ∧ (I_1_D - I_1_Y ≠ 0) ∧
+    (i_Y (two * V) + i_Y (-V) + i_Y (-V) = six * γ * V3) ∧
+    (i_Y (two * V) + i_Y (-V) + i_Y (-V) ≠ 0)
+\end{lstlisting}
+Notably, even if an adversary rescales $\gamma_Y = 9\gamma_\Delta$ to spoof the antisymmetric probe $(V,-V,0)$, the asymmetric zero-sum probe $(2V,-V,-V)$ forces a non-zero star-center KCL residual $6\gamma_Y V^3 \ne 0$ over every field of characteristic $\ne 2,3$ (including \GFFive!). Downstream tracks in \lid{PhotovoltaicMultisystem.lean} extend these methods to \CauchyReal\ Boltzmann Auger tandem suppression ($2\exp(3u/2) < \exp(3u)$ for $u \ge \ln 2$, \lid{L18316}), complex Bode lead-lag negative group delay versus high-frequency noise gain (\lid{L18454}), nonlinear GaN $C_{\mathrm{oss}}(v)$ charge-equivalent zero-voltage-switching dead-time integrals (\lid{L18781}), and Hamilton quaternion $\mathrm{SO}(3)$ sun-tracking actions (\lid{L19100}).
+
+% =============================================================================
+\section{Lumped Multi-Mode Electrothermal and Radiative Port Networks}
+\label{sec:thermal}
+
+\subsection{Conductance-Laplacian Mpemba Crossovers and Thermal Zeno vs.\ \texorpdfstring{$\mathrm{EP}_2$}{EP2} Damping}
+
+In a scalar 1-mode Fourier RC node $T_{k+1} = (1 - \alpha) T_k$ ($0 < \alpha < 1$), Theorem \lid{m184\ub{}single\ub{}mode\ub{}fourier\ub{}monotone\ub{}no\ub{}crossing\ub{}nogo} (\lid{NonEquilibrium\allowbreak ManleyRowe\allowbreak Cooling.lean:\allowbreak 753}) proves that $T_0^{(B)} < T_0^{(A)}$ implies $T_k^{(B)} < T_k^{(A)}$ for all $k \in \mathbb{N}$: a hotter initial state can never overtake a cooler one.
+
+In two coupled thermal RC cells ($C_{\mathrm{th}} > 0$, bath conductance $g_b > 0$, inter-cell coupling $g_c > 0$), however, Theorem \lid{m184\ub{}physical\ub{}conductance\ub{}laplacian\ub{}mpemba\ub{}preheat\ub{}derivation} (line~4895) derives the Mpemba crossover~\cite{LuRaz2017} directly from the physical conductance Laplacian $L_{\mathrm{th}}(x_1,x_2) = ((g_b+g_c)x_1 - g_c x_2,\; -g_c x_1 + (g_b+g_c)x_2)$ without pre-diagonalized coordinate smuggling (Figure~\ref{fig:pv_thermal}, right):
+
+\begin{lstlisting}[float=t,caption={First-principles 2-cell RC conductance-Laplacian Mpemba preheating crossover (\lid{NonEquilibrium\allowbreak ManleyRowe\allowbreak Cooling.lean:\allowbreak 4895}).},label={lst:mpemba}]
+theorem m184_physical_conductance_laplacian_mpemba_preheat_derivation
+    {F : Type u} [OrderedField F]
+    (C_th g_b g_c dt w h_amp : F) (k_cross : Nat)
+    (hC : (0 : F) < C_th) (hgb : (0 : F) < g_b) (hgc : (0 : F) < g_c)
+    (hdt : (0 : F) < dt) (h_cfl : dt * ((g_b + 2 * g_c) / C_th) < 1)
+    (hw : (0 : F) < w) (hhw : w < h_amp)
+    (h_cross : m184_powF (1 - dt * ((g_b + 2 * g_c) / C_th)) k_cross * h_amp <
+               m184_powF (1 - dt * (g_b / C_th)) k_cross * w) :
+    let L_th : F × F → F × F := fun s =>
+      ((g_b + g_c) * s.1 - g_c * s.2, -g_c * s.1 + (g_b + g_c) * s.2)
+    let lam_slow := g_b / C_th; let lam_fast := (g_b + 2 * g_c) / C_th
+    let r_slow := 1 - dt * lam_slow; let r_fast := 1 - dt * lam_fast
+    let step : F × F → F × F := fun s =>
+      (s.1 - (dt / C_th) * (L_th s).1, s.2 - (dt / C_th) * (L_th s).2)
+    let iter : Nat → F × F → F × F := Nat.rec (fun s => s) (fun _ f s => f (step s))
+    let E_th : F × F → F := fun s => (C_th * (sq s.1 + sq s.2)) / 2
+    let x_warm0 : F × F := (w, w); let x_hot0 : F × F := (h_amp, -h_amp)
+    (L_th (1, 1) = (g_b * 1, g_b * 1) ∧
+     L_th (1, -1) = ((g_b + 2 * g_c) * 1, (g_b + 2 * g_c) * (-1)) ∧
+     (1 : F) * 1 + (1 : F) * (-1) = 0 ∧
+     (0 : F) < lam_slow ∧ lam_slow < lam_fast) ∧
+    (x_hot0.1 * 1 + x_hot0.2 * 1 = 0 ∧ E_th x_warm0 < E_th x_hot0) ∧
+    (∀ k : Nat,
+      iter k x_warm0 = (m184_powF r_slow k * w, m184_powF r_slow k * w) ∧
+      iter k x_hot0 = (m184_powF r_fast k * h_amp,
+                      -(m184_powF r_fast k * h_amp))) ∧
+    (∀ k : Nat, k_cross ≤ k → E_th (iter k x_hot0) < E_th (iter k x_warm0))
+\end{lstlisting}
+
+\begin{theorem}[Conductance-Laplacian Mpemba Preheating Crossover; \lid{L4895}]
+\label{thm:mpemba}
+Under the CFL bound $\Delta t\,(g_b + 2g_c)/C_{\mathrm{th}} < 1$ with $0 < w < h_{\mathrm{amp}}$, the initially hotter antisymmetric state $x_{\mathrm{hot0}} = (h_{\mathrm{amp}}, -h_{\mathrm{amp}})$ ($E_{\mathrm{th}}(x_{\mathrm{warm0}}) < E_{\mathrm{th}}(x_{\mathrm{hot0}})$) overtakes the symmetric state $x_{\mathrm{warm0}} = (w, w)$ in quadratic thermal energy for every step $k \ge k_{\mathrm{cross}}$ once $r_{\mathrm{fast}}^{k_{\mathrm{cross}}} h_{\mathrm{amp}} < r_{\mathrm{slow}}^{k_{\mathrm{cross}}} w$.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Evaluating the physical conductance Laplacian directly on $(1,1)$ and $(1,-1)$ yields orthogonal eigenmodes with eigenvalues $\lambda_{\mathrm{slow}} = g_b/C_{\mathrm{th}} < (g_b + 2g_c)/C_{\mathrm{th}} = \lambda_{\mathrm{fast}}$ and CFL-positive step multipliers $0 < r_{\mathrm{fast}} < r_{\mathrm{slow}} < 1$. Structural induction on $k \in \mathbb{N}$ establishes $\mathrm{iter}\,k\,x_{\mathrm{warm0}} = r_{\mathrm{slow}}^k(w,w)$ and $\mathrm{iter}\,k\,x_{\mathrm{hot0}} = r_{\mathrm{fast}}^k(h_{\mathrm{amp}}, -h_{\mathrm{amp}})$, so $x_{\mathrm{hot0}}$ remains strictly orthogonal to the slow mode. Repeatedly multiplying the crossover condition at $k_{\mathrm{cross}}$ by $r_{\mathrm{fast}} < r_{\mathrm{slow}}$ preserves $r_{\mathrm{fast}}^k h_{\mathrm{amp}} < r_{\mathrm{slow}}^k w$ for all $k \ge k_{\mathrm{cross}}$; squaring both sides and scaling by $C_{\mathrm{th}} > 0$ proves $E_{\mathrm{th}}(\mathrm{iter}\,k\,x_{\mathrm{hot0}}) < E_{\mathrm{th}}(\mathrm{iter}\,k\,x_{\mathrm{warm0}})$.
+\end{proof}
+Companion theorem \lid{m184\ub{}passive\ub{}two\ub{}mode\ub{}mpemba\ub{}preheating\ub{}crossover} (line~796) certifies an explicit positive-quadrant rational witness $A_0 = (13,1)$ versus $B_0 = (4,8)$ ($H(A_0) = 14 > 12 = H(B_0)$ at $G_1 = 3, G_{12} = 2, \Delta t = 1/8$) whose total enthalpy crosses in one step ($73/8 < 84/8$) and whose node temperatures both become strictly colder from step~$2$ onward. Similarly, for a gyrator-coupled 2-mode core--buffer system $s^2 + \gamma s + g^2 = 0$, Theorem~\lid{T184.5} (\lid{L1167}) proves the \emph{overdamped thermal Zeno slowdown} ($\gamma_Z(g,r) = g(r + r^{-1})$ for $r > 1$ forces bottleneck decay rate $g/r$ to decrease strictly as sink damping $r$ increases), whereas Theorem~\lid{T184.6} (\lid{L1277}) proves over \ComplexExt~$F$ that the non-Hermitian $\mathrm{EP}_2$ critical point $\gamma_{\mathrm{EP}} = 2g$ uniquely maximizes the guaranteed decay rate at $g$.
+
+\subsection{Cochain-Pullback Thermal Braess Paradox and 2-DOF Cayley Overshoot}
+
+While parallel 2-terminal passive Fourier networks obey monotone conductance addition (\lid{T184.7}, \lid{L1482}), embedding a passive bridge $G_{\mathrm{bridge}} \ge 0$ across an asymmetric 4-node Wheatstone thermal diamond (\lid{m184\ub{}braessLinkedGraph}, $0 < G_{\mathrm{lo}} < G_{\mathrm{hi}}$) driven by active Peltier transport $\Pi_p > 0$ triggers a rigorous \emph{thermal Braess paradox} (\lid{m184\ub{}cochain\ub{}pullback\ub{}thermal\ub{}braess\ub{}paradox\ub{}link\ub{}cutting\ub{}boost}, line~2213):
+\begin{enumerate}
+  \item Graph inclusion $\iota : \mathcal{G}_{\mathrm{cut}} \hookrightarrow \mathcal{G}_{\mathrm{linked}}$ satisfies natural 0-/1-cochain coboundary commutation $d_{\mathrm{cut}}(\iota^* \phi) = \iota^*(d_{\mathrm{linked}}\phi)$.
+  \item Unique interior KCL potentials $\phi(A) = \bar{T} + \delta$, $\phi(B) = \bar{T} - \delta$ ($\delta > 0$) enforce strict Second-Law passive heat flow across the bridge ($G_{\mathrm{bridge}} > 0 \implies J_{AB}(\phi(A)-\phi(B)) > 0$).
+  \item Yet severing $G_{\mathrm{bridge}} > 0 \to 0$ strictly increases cold-plate heat extraction $J_{\mathrm{cool}}(G_{\mathrm{bridge}}) < J_{\mathrm{cool}}(0)$; at $(G_{\mathrm{hi}}, G_{\mathrm{lo}}, \Pi_p, \Delta T) = (10, 1, 11, 4)$, cutting $G_{\mathrm{bridge}} = 11 \to 0$ reverses net cold-plate heating $J_{\mathrm{cool}}(11) = -34/11 < 0$ into net sub-ambient cooling $J_{\mathrm{cool}}(0) = +140/11 > 0$.
+\end{enumerate}
+In the time domain, coupling a thermal capacitance $C_{\mathrm{th}}$ with parasitic bath leak $G_{\mathrm{leak}} \ge 0$ to an electrocaloric/inductive branch $(L_e, R_p \ge 0)$ via implicit midpoint (Cayley) discretization (\lid{m184\ub{}damped\ub{}electrothermal\ub{}cayley\ub{}step\ub{}lyapunov\ub{}and\ub{}overshoot}, line~4500) yields exact discrete Lyapunov dissipation
+\begin{equation}
+  E(dT_1, i_1) - E(dT_0, i_0) = -\Delta t \bigl(G_{\mathrm{leak}}\, dT_{\mathrm{mid}}^2 + R_p\, i_{\mathrm{mid}}^2\bigr) \le 0,
+\end{equation}
+while achieving transient sub-bath overshoot $dT_1 < 0$ from $dT_0 > 0, i_0 = 0$ whenever $(L_e + h R_p)(C_{\mathrm{th}} - h G_{\mathrm{leak}}) < h^2$ ($h = \Delta t / 2$), with strict parasitic degradation $dT_1(R_{p1}) < dT_1(R_{p2})$ for $R_{p1} < R_{p2}$.
+
+\subsection{Daytime Sky-Window Radiative Margin and Derived Clausius--Carnot Bounds}
+
+In \lid{RadiativeSkyWindowCooling.lean} ($3{,}665$ lines), a selective daytime sky-window emitter~\cite{Raman2014} (\lid{m183\ub{}DaytimeSkyEmitter F}) balances $8$--$13\,\mu\mathrm{m}$ atmospheric-window radiation $\varepsilon_{\mathrm{win}}\sigma_{\mathrm{sb}}(T_e^4 - T_{\mathrm{sky}}^4)$ against solar absorption $\alpha_{\mathrm{sol}} I_{\mathrm{solar}}$, out-of-band radiation $\varepsilon_{\mathrm{out}}\sigma_{\mathrm{sb}}(T_{\mathrm{amb}}^4 - T_e^4)$, and parasitic convection $h_{\mathrm{conv}}(T_{\mathrm{amb}} - T_e)$. Theorem \lid{m183\ub{}subambient\ub{}daytime\ub{}cooling\ub{}iff\ub{}solar\ub{}below\ub{}window\ub{}margin} (line~3322) proves that net cooling at $T_e = T_{\mathrm{amb}}$ is strictly positive if and only if $\alpha_{\mathrm{sol}} I_{\mathrm{solar}} < \varepsilon_{\mathrm{win}}\sigma_{\mathrm{sb}}(T_{\mathrm{amb}}^4 - T_{\mathrm{sky}}^4)$, and establishes strict monotonicity of net cooling flux for $T_e > 0$ (guaranteeing stagnation-temperature uniqueness).
+
+When an active heat pump lifts cold-plate load $Q_{\mathrm{cold}} > 0$ from $T_{\mathrm{cold}}$ to a radiative emitter at $T_{\mathrm{emit}} > T_{\mathrm{cold}} > T_{\mathrm{sky}} > 0$, Theorem \lid{m183\ub{}derived\ub{}fourier\ub{}entropy\ub{}production\ub{}and\ub{}active\ub{}carnot\ub{}work} (line~3617) avoids raw hypothesis smuggling of $S_{\mathrm{gen}} \ge 0$ by deriving irreversible entropy generation directly from parasitic Fourier leak $G_{\mathrm{par}} \ge 0$ and internal dissipation $\sigma_{\mathrm{internal}} \ge 0$:
+
+\begin{lstlisting}[float=t,caption={Derived Fourier/radiative entropy production and active Clausius--Carnot emitter-area trade-off (\lid{Radiative\allowbreak SkyWindow\allowbreak Cooling.lean:\allowbreak 3617}).},label={lst:sky_carnot}]
+theorem m183_derived_fourier_entropy_production_and_active_carnot_work
+    {F : Type u} [OrderedField F]
+    (eps_win sigma_sb T_sky T_cold T_emit T_amb Q_cold W_elec
+     G_par sigma_internal : F)
+    (h_eps : (0 : F) < eps_win) (h_sigma : (0 : F) < sigma_sb)
+    (h_Tsky_pos : (0 : F) < T_sky) (h_Tsky_lt_cold : T_sky < T_cold)
+    (h_Tcold_lt_emit : T_cold < T_emit) (h_Tamb_pos : (0 : F) < T_amb)
+    (h_Qcold_pos : (0 : F) < Q_cold) (hG_par_nn : (0 : F) ≤ G_par)
+    (h_sigma_int_nn : (0 : F) ≤ sigma_internal)
+    (h_ent_bal : (W_elec + Q_cold) / T_emit = Q_cold / T_cold +
+      (G_par * sq (T_amb - T_cold) / (T_amb * T_cold) + sigma_internal)) :
+    let S_gen := G_par * sq (T_amb - T_cold) / (T_amb * T_cold) +
+                 sigma_internal
+    let Q_rad := W_elec + Q_cold
+    let W_carnot := Q_cold * (T_emit - T_cold) / T_cold
+    let flux := fun T => eps_win * sigma_sb * (m183_pow4 T - m183_pow4 T_sky)
+    let A_req := fun Q_r T => Q_r / flux T
+    (0 : F) ≤ S_gen ∧ W_carnot ≤ W_elec ∧ (0 : F) < W_elec ∧
+    (Q_rad / T_emit - Q_cold / T_cold = 0 ↔ W_elec = W_carnot) ∧
+    (0 : F) < A_req Q_rad T_emit ∧
+    (∀ T1 T2 : F, T_cold < T1 → T1 < T2 →
+      Q_cold * (T1 - T_cold) / T_cold < Q_cold * (T2 - T_cold) / T_cold ∧
+      flux T1 < flux T2 ∧
+      (∀ Q_r : F, (0 : F) < Q_r → A_req Q_r T2 < A_req Q_r T1))
+\end{lstlisting}
+
+% =============================================================================
+\section{Capacitive-Deionization Cascades, \texorpdfstring{{\normalfont\fontseries{b}\ttfamily GF5}}{GF5} Commutation, and Continuum \texorpdfstring{{\normalfont\fontseries{b}\ttfamily CauchyReal}\ }{CauchyReal }Bounds}
+\label{sec:cdi_thermo}
+
+\subsection{Donnan Schur Complements, Gaussian \texorpdfstring{$90^\circ$}{90-deg} Swaps, and Boucherot--Cayley Carousels}
+
+Modules~178--182 (\lid{SymplecticCapacitiveDesalination.lean} through \lid{SubDebyeSeawaterIntercalation.lean}, $6{,}085$ combined lines) model lumped multi-bed capacitive-deionization (CDI) and electrokinetic separation circuits~\cite{Biesheuvel2010,Porada2013}:
+\begin{itemize}
+  \item \textbf{Donnan Schur-Complement Dissipation \& Non-Electrolysis Clamp} (\lid{SymplecticCapacitiveDesalination.lean:48,134}): Eliminating interior Donnan potential in a series Stern--Donnan double layer produces effective inverse capacitance $S_C = C_{\mathrm{St}}^{-1} + C_{\mathrm{Do}}^{-1}$, while resonant tank clamping bounds electrode voltage at $V_{\mathrm{safe}} = 6/5 < 123/100\,\mathrm{V}$, below the equilibrium water-splitting threshold.
+  \item \textbf{Dual-Bed Cayley Shuttle, 2-Step Gaussian $90^\circ$ Swap, and $(M+1)$-Bed Carousel} (lines~419, 526, 574): Over \ComplexExt~$F$, lossless LC zero-current-switching (ZCS) transfer between twin beds acts as a norm-preserving Cayley rotor; two rational half-turns factor universal $90^\circ$ charge transfer via $\langle p_1, q_1\rangle \langle p_1+q_1, p_1-q_1\rangle = \langle p_1^2+q_1^2, p_1^2+q_1^2\rangle$ (witnessed by $\langle 2,-1\rangle\langle 3,-1\rangle = \langle 5,-5\rangle$); and staggering $M+1$ beds across a voltage ladder yields the exact energy-recovery polynomial $(2M + \gamma)^2 - 4M\gamma = 4M^2 + \gamma^2$, attenuating irreversible capacitive swing loss by $\gamma / (2M + \gamma) < 1$ (e.g., $98.36\%$ capacitive recovery for $M=3$ at loss factor $\gamma = 1/20$, extended to Nernst-intercalation beds $V(q) = E_{\mathrm{Nernst}} + q/C_{\mathrm{int}}$ in \lid{SubDebyeSeawaterIntercalation.lean:778}).
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.86]
+  % Top panel: Projective P1(F5) Hexagon
+  \begin{scope}[yshift=3.30cm]
+    \node[circle,draw=subaccent!90,fill=subaccent!12,minimum size=0.60cm,font=\scriptsize\bfseries,inner sep=1pt] (n0) at (3.2, 1.55) {$0$};
+    \node[circle,draw=accent!85,fill=blue!5,minimum size=0.56cm,font=\scriptsize,inner sep=1pt] (n1) at (1.55, 1.05) {$1$};
+    \node[circle,draw=accent!85,fill=blue!5,minimum size=0.56cm,font=\scriptsize,inner sep=1pt] (n2) at (1.55, 0.05) {$2$};
+    \node[circle,draw=red!75!black,fill=red!6,minimum size=0.60cm,font=\scriptsize\bfseries,inner sep=1pt] (ninf) at (3.2, -0.42) {$\infty$};
+    \node[circle,draw=accent!85,fill=blue!5,minimum size=0.56cm,font=\scriptsize,inner sep=1pt] (n3) at (4.85, 0.05) {$3$};
+    \node[circle,draw=accent!85,fill=blue!5,minimum size=0.56cm,font=\scriptsize,inner sep=1pt] (n4) at (4.85, 1.05) {$4$};
+
+    \draw[-{Stealth[length=1.7mm]},thick,accent!85] (n0) -- (n1);
+    \draw[-{Stealth[length=1.7mm]},very thick,subaccent!85] (n1) -- node[left,font=\tiny] {$W=+8$} (n2);
+    \draw[-{Stealth[length=1.7mm]},thick,red!75!black] (n2) -- (ninf);
+    \draw[-{Stealth[length=1.7mm]},thick,accent!85] (n0) -- (n4);
+    \draw[-{Stealth[length=1.7mm]},very thick,subaccent!85] (n4) -- node[right,font=\tiny] {$W=+8$} (n3);
+    \draw[-{Stealth[length=1.7mm]},thick,red!75!black] (n3) -- (ninf);
+
+    \node[right,font=\tiny,subaccent!90] at (3.58, 1.58) {$0\,\mathrm{V}$ clean crown};
+    \node[right,font=\tiny,red!75!black] at (3.58, -0.45) {$0\,\mathrm{V}$ brine sump};
+  \end{scope}
+
+  % Bottom panel: Continuum CauchyReal Gibbs KL Curve u ln u - u + 1
+  \draw[->,thick] (0.3,0) -- (6.6,0) node[right,font=\scriptsize] {$u = c/c_0$};
+  \draw[->,thick] (0.3,0) -- (0.3,2.05) node[above,font=\scriptsize,anchor=south west,xshift=-6pt] {$g(u) = u\ln u - u + 1$};
+
+  \draw[accent,very thick,smooth,samples=70,domain=0.06:2.65]
+    plot ({0.3 + \x*2.2}, {(\x*ln(\x) - \x + 1)*1.35});
+
+  \fill[subaccent] ({0.3 + 1.0*2.2}, 0) circle (2.2pt);
+  \fill[red!75!black] ({0.3 + 2.0*2.2}, {(2*0.69315 - 1)*1.35}) circle (2.2pt);
+  \draw[dotted,gray] ({0.3 + 2.0*2.2}, 0) -- ({0.3 + 2.0*2.2}, {(2*0.69315 - 1)*1.35});
+
+  \node[font=\tiny,accent] (perm) at (1.82, 0.98) {permeate ($u<1$)};
+  \draw[-{Stealth[length=1.4mm]},thin,accent!75] (1.60, 0.82) -- (1.22, 0.36);
+  \node[below,font=\tiny] at ({0.3 + 1.0*2.2}, -0.04) {$u=1$ ($g=0$)};
+  \node[below,font=\tiny] at ({0.3 + 2.0*2.2}, -0.04) {$u=2$};
+  \node[anchor=west,font=\tiny,red!75!black] (brine) at (4.98, 0.38) {$2\ln 2 - 1 > 0$};
+  \draw[-{Stealth[length=1.4mm]},thin,red!75!black] (4.96, 0.42) -- (4.75, 0.51);
+\end{tikzpicture}
+\caption{\textbf{Top:} Projective hexagon $\mathbb{P}^1(\mathbb{F}_5) = [0,1,2,\infty,3,4]$ (\lid{m181\ub{}projective\ub{}p1\ub{}f5\ub{}dual\ub{}fixed\ub{}point\ub{}short\ub{}circuit\ub{}elimination}) eliminating the affine $2 \leftrightarrow 3$ antipodal short-circuit via dual $0\,\mathrm{V}$ fixed points ($0, \infty$) with bilateral $W = +8$ Wronskian conveyors. \textbf{Bottom:} Constructive \CauchyReal\ dimensionless Gibbs--Kullback--Leibler separation curve $g(u) = u \ln u - u + 1 \ge 0$ (\lid{m178\ub{}continuum\ub{}logarithmic\ub{}gibbs\ub{}mixing\ub{}pos}).}
+\label{fig:p1f5_gibbs}
+\end{figure}
+
+\subsection{\texorpdfstring{{\normalfont\fontseries{b}\ttfamily GF5}}{GF5} Quadrature, \texorpdfstring{$\mathbb{P}^1(\mathbb{F}_5)$}{P1(F5)} Compactification, and Open-Port Fault Quarantine}
+
+To synthesize zero-DC, constant-instantaneous-power polyphase AC electrode commutation using rational integer transformer taps without $\sqrt{5}$ irrationals, \lid{GaloisVortexWaterFilter.lean} first proves an $\mathbb{F}_3$ chiral-pumping no-go (\lid{m179\ub{}f3\ub{}no\ub{}galois\ub{}chiral\ub{}pumping\ub{}nogo}, line~80: $-1 \notin (\mathbb{F}_3^\times)^2$ forces identically zero 2-mode Wronskian determinants), and then exploits $3^2 = 4 \equiv -1 \pmod 5$ in \GFFive\ (\lid{m179\ub{}gf5\ub{}galois\ub{}quadrature\ub{}orthogonality\ub{}and\ub{}zero\ub{}dump\ub{}isoenergy}, line~108): lifting \GFFive\ to balanced taps $C = [0,1,2,-2,-1]$ and $S(x) = C(3x \bmod 5) = [0,-2,1,-1,2]$ over any \OrderedField~$F$ yields exact electroneutrality $\sum_x C(x) = \sum_x S(x) = 0$, integer orthogonality $\langle C, S\rangle_5 = 0$, equal norm $\langle C, C\rangle_5 = \langle S, S\rangle_5 = 10$, and constant instantaneous bank energy $\sum_x (u C(x) + w S(x))^2 = 10 V_0^2$ across every rotor angle $u^2 + w^2 = V_0^2$.
+
+When arranged on a closed punctured ring $\mathbb{F}_5^\times = [1,2,4,3]$, discrete Wronskian flux is divergence-free ($\operatorname{div}_\theta W = 8 - 8 = 0$, \lid{ProjectiveHoneycombDesalination.lean:214}), stalling radial accumulation. Compactifying $\mathbb{F}_5$ to the 6-element projective line $\mathbb{P}^1(\mathbb{F}_5) = [0,1,2,\infty,3,4]$ (\lid{m181\ub{}projective\ub{}p1\ub{}f5\ub{}dual\ub{}fixed\ub{}point\ub{}short\ub{}circuit\ub{}elimination}, line~371; Figure~\ref{fig:p1f5_gibbs}, top) creates \emph{two} exact $0\,\mathrm{V}$ M\"obius fixed points ($3\cdot 0 = 0$, $3\cdot\infty = \infty$), cuts bottom Ohmic link loss in half ($2(u+w)^2 < 4(u+w)^2$), matches the unique crystallographic hexagon order $N = 6$ ($2\cos(2\pi/6) = 1 \in \mathbb{Z}$, line~470), and embeds into the Eisenstein lattice $\mathbb{Z}[\omega]$ with $100\%$ shared-wall hexagonal edge duality ($6N/2 = 3N$, line~556; unrolled to open planar $[1,2,4,3]^M$ sheets in \lid{SubDebyeSeawaterIntercalation.lean:222}). Across multi-stage cascades, \lid{ThreeStageSolidStatePurifier.lean} (\lid{m180\ub{}categorical\ub{}hybrid\ub{}cascade\ub{}passivity\ub{}and\ub{}fault\ub{}quarantine}, line~826) composes three stages in the symmetric monoidal open-port category \lid{m177\ub{}OpenPortECat}, proving cumulative dissipation additivity and Boucherot gyrator short-circuit fault quarantine ($I_{\mathrm{src}} = V_{\mathrm{bus}}/R_{\mathrm{bal}}$ when load $R_{\mathrm{fault}} = 0$).
+
+\subsection{Zero-Axiom \texorpdfstring{{\normalfont\fontseries{b}\ttfamily CauchyReal}}{CauchyReal} Continuum Gibbs--Kullback--Leibler and Carnot Bounds}
+
+As emphasized in the Scope Notes of Modules~178--182, finite-field commutation and resonant charge recovery reduce \emph{capacitive and parasitic Ohmic overheads} ($C V^2 / 2$), not the reversible thermodynamic free energy of separating ions from feed water. To ground our lumped-circuit theorems in exact continuum statistical mechanics without quadratic Taylor approximations or classical axioms, \lid{SymplecticCapacitiveDesalination.lean}, \lid{SubDebyeSeawaterIntercalation.lean}, and \lid{Analysis\slsh{}ThermodynamicBounds.lean} prove nine constructive \CauchyReal\ continuum theorems:
+\begin{enumerate}
+  \item \textbf{Dimensionless \& Two-Stream Logarithmic Gibbs Separation Work} (\lid{m178\ub{}continuum\ub{}logarithmic\ub{}gibbs\ub{}mixing\ub{}pos} at line~1050, \lid{m178\ub{}continuum\ub{}desal\ub{}separation\ub{}work\ub{}nonneg} at line~1742): Using the clamped-integral logarithm \lid{realLnPos} and its FTC-derived bound $\ln u \ge 1 - u^{-1}$ (\lid{realLnPos\ub{}ge\ub{}one\ub{}sub\ub{}inv}), proves $0 \rle u\ln u - u + 1$ for every $u > 0$ (vanishing at $u=1$ and strictly positive $2\ln 2 - 1 > 0$ at $u=2$; Figure~\ref{fig:p1f5_gibbs}, bottom), and proves non-negativity of the exact two-stream ideal-solution separation work under mass conservation $y_p c_p + (1 - y_p) c_b \req c_0$:
+  \begin{equation}
+  \begin{aligned}
+    W_{\mathrm{sep}} &= R T \Bigl(y_p c_p \ln\frac{c_p}{c_0} + (1 - y_p) c_b \ln\frac{c_b}{c_0}\Bigr) \\
+    &\ge_{\mathrm{r}} R T \bigl(y_p(c_p - c_0) + (1 - y_p)(c_b - c_0)\bigr) \req 0.
+  \end{aligned}
+  \end{equation}
+  \item \textbf{Boltzmann--Donnan Ion Exclusion, Shockley Rectification, and Gouy--Chapman Saturation:} Theorem \lid{m178\ub{}continuum\ub{}boltzmann\ub{}donnan\ub{}exclusion} (line~1659) proves $c_+ c_- \req c_{\mathrm{bulk}}^2$ and $c_+ - c_- \req 2 c_{\mathrm{bulk}}\sinh(\phi_D) > 0$ for $c_\pm = c_{\mathrm{bulk}}\exp(\pm\phi_D)$; \lid{m178\ub{}continuum\ub{}shockley\ub{}passivity\ub{}and\ub{}equilibrium} (line~1508) and \lid{m178\ub{}continuum\ub{}shockley\ub{}rectification\ub{}asymmetry} (line~1573) prove $v \cdot I_s(\exp(v/V_T)-1) \ge_{\mathrm{r}} 0$ and $|I(-v)| < I(v)$ for $v > 0$; and \lid{SubDebyeSeawaterIntercalation.lean} proves bounded Gouy--Chapman saturation $|\tanh x| < 1$ (\lid{L1387}) and the explicit $[1/2]$ Pad\'e error bound $0 \rle \tfrac{x}{1 + x^2/3} - \tanh x \rle \tfrac{2}{3} x^5$ (\lid{m182\ub{}realTanh\ub{}pade\ub{}error\ub{}bound}, \lid{L1556}).
+  \item \textbf{Bottom-Up Gibbs KL Divergence, Landauer $\ln 2$, and Cyclic Carnot Limits} (\lid{ThermodynamicBounds.lean:1520,1628,1725,1889}): Proves finite-distribution Kullback--Leibler non-negativity $0 \rle \sum_{i=0}^{M-1} p_i (-\ln(q_i/p_i))$, 1-bit Shannon--Landauer erasure floor $\tfrac{1}{2} \rle \ln 2$~\cite{Landauer1961}, binary mixing entropy positivity $S_{\mathrm{mix}}(x) \ge_{\mathrm{r}} 0$, cyclic Clausius--Carnot efficiency $W_{\mathrm{net}}/Q_{\mathrm{hot}} \le (T_{\mathrm{hot}} - T_{\mathrm{cold}})/T_{\mathrm{hot}}$ with reversible equality iff $\sigma_{\mathrm{gen}} = 0$, and doubly stochastic Markov entropy non-decrease.
+\end{enumerate}
+
+\begin{theorem}[Constructive \CauchyReal\ Gibbs--KL Separation Non-Negativity; \lid{L1050, L1742}]
+\label{thm:gibbs_kl}
+For every positive \CauchyReal~$u >_{\mathrm{r}} 0$, $0 \rle u\ln u - u + 1$ (vanishing at $u=1$ and strictly positive at $u=2$); consequently, for any $RT \ge_{\mathrm{r}} 0$, recovery $0 \rle y_p \rle 1$, and mass-conserving positive streams $y_p c_p + (1-y_p) c_b \req c_0$, the two-stream separation work satisfies $W_{\mathrm{sep}} \ge_{\mathrm{r}} 0$.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Using the clamped-integral logarithm $\ln u := \int_1^u t^{-1}\,dt$ (\lid{realLnPos}), monotonicity of $t \mapsto t^{-1}$ on $[1,v]$ (and $[v,1]$) yields the FTC upper tangent $\ln v \rle v - 1$ (\lid{realLnPos\ub{}le\ub{}sub\ub{}one}). Applying this bound to $v = u^{-1}$ with $\ln(u^{-1}) \req -\ln u$ gives $\ln u \ge_{\mathrm{r}} 1 - u^{-1}$ (\lid{realLnPos\ub{}ge\ub{}one\ub{}sub\ub{}inv}). Multiplying by $u >_{\mathrm{r}} 0$ yields $u\ln u - u + 1 \ge_{\mathrm{r}} 0$, which vanishes at $u = 1$ and satisfies $2\ln 2 - 1 >_{\mathrm{r}} 0$ via $\ln 2 >_{\mathrm{r}} 1/2$. Setting $u = c/c_0$ gives $c\ln(c/c_0) \ge_{\mathrm{r}} c - c_0$ per stream; forming the $y_p, (1-y_p)$-weighted sum reduces the lower bound to $RT\bigl(y_p c_p + (1-y_p)c_b - c_0\bigr) \req 0$ by mass conservation.
+\end{proof}
+
+\begin{lstlisting}[float=t,caption={Zero-axiom \CauchyReal\ Boltzmann--Donnan exclusion and two-stream logarithmic Gibbs separation work (\lid{Symplectic\allowbreak Capacitive\allowbreak Desalination.lean:\allowbreak 1659,1742}).},label={lst:cauchy_desal}]
+theorem m178_continuum_boltzmann_donnan_exclusion
+    (c_bulk phi_D : CauchyReal) (hc : RealPos c_bulk) (hphi : RealPos phi_D) :
+    let c_in_plus := realMul c_bulk (realExp phi_D)
+    let c_in_minus := realMul c_bulk (realExp (realNeg phi_D))
+    (realMul c_in_plus c_in_minus ≈ᵣ realMul c_bulk c_bulk) ∧
+    (realSub c_in_plus c_in_minus ≈ᵣ
+      realMul (realMul m178_realTwo c_bulk) (realSinh phi_D)) ∧
+    Nonempty (RealPos (realSub c_in_plus c_in_minus))
+
+theorem m178_continuum_desal_separation_work_nonneg
+    (RT y_p c_p c_b c_0 : CauchyReal)
+    (hc0 : RealPos c_0) (hcp : RealPos c_p) (hcb : RealPos c_b)
+    (hRT : realZero ≤ᵣ RT) (hyp0 : realZero ≤ᵣ y_p) (hyp1 : y_p ≤ᵣ realOne)
+    (hmass : realAdd (realMul y_p c_p)
+                     (realMul (realSub realOne y_p) c_b) ≈ᵣ c_0) :
+    realZero ≤ᵣ m178_continuumDesalSeparationWork RT y_p c_p c_b c_0 hc0 hcp hcb
+\end{lstlisting}
+
+% =============================================================================
+\section{Kernel Verification, Pytest and SPICE Co-Simulation, and Comparative Evaluation}
+\label{sec:eval}
+
+\subsection{Zero-Axiom Kernel Audit and 138-Test / 45-Netlist Co-Simulation}
+
+All $652$ theorems ($376$ public, $276$ private) and $494$ definitions across the 9 modules in Table~\ref{tab:inventory} compile on stock Lean~4.15.0 with \texttt{-DwarningAsError=true} and zero imports outside \texttt{Init}:
+\begin{enumerate}
+  \item \textbf{Kernel Reflection at \texttt{trustLevel := 0} (\lid{FieldLean\slsh{}Audit\slsh{}DiscoveryCli.lean}):} Verifies via \texttt{CollectAxioms.collect} across the entire compiled environment that every constant in all 9 modules depends on \textbf{zero} axioms (\texttt{propext = Quot.sound = Classical.choice = sorryAx = 0}), zero \texttt{native\_decide}/\texttt{unsafe}, zero unused or echoed \texttt{Prop} hypotheses, zero tautological conjuncts, and $100\%$ constructively verified \texttt{OfNat} numeral instances, cross-checked by the 12-gate anti-smuggling audit \lid{verify\ub{}bottom\ub{}up\ub{}zero\ub{}postulation.py}.
+  \item \textbf{138-Test \texttt{pytest} Oracle \& 45 \texttt{ngspice} Netlists:} Eight companion Python test suites under \lid{verification\slsh{}simulator\slsh{}checks\slsh{}} execute $138/138$ deterministic numerical and rational-arithmetic checks: \lid{check\ub{}photovoltaic\ub{}multisystem\ub{}theorems.py} ($72$ tests covering all 70 \texttt{M190} suites plus cross-suite audits), \lid{check\ub{}non\ub{}equilibrium\ub{}manley\ub{}rowe\ub{}cooling.py} ($14$ tests), \lid{check\ub{}radiative\ub{}sky\ub{}window\ub{}cooler.py} ($12$ tests), and five CDI/polyphase check suites ($5 \times 8 = 40$ tests across \texttt{M178}--\texttt{M182}). At the transistor and passive-component circuit level, \texttt{ngspice} batch simulation verifies $45/45$ netlists across 8 SPICE packs: SPICE Pack~83 (\lid{p83\ub{}01}--\lid{p83\ub{}17}, $17/17$ PASS covering chiral PV circulators, skewed-bridge Li-Fi/PV duplexers, Cauer shade equalizers, Bott--Duffin matching, cubic $Y$--$\Delta$ intermodulation, and GaN ZVS dead-time stages), SPICE Packs~72--73 (\lid{p72\ub{}01}--\lid{p73\ub{}04}, $8/8$ \texttt{PHYSICAL\_COTS} PASS covering sky-window stagnation, Carnot heat-pump buffers, Mpemba RC crossovers, $\mathrm{EP}_2$ damping, and resistive Braess diamonds), and SPICE Packs~67--71 (\lid{p67\ub{}01}--\lid{p71\ub{}04}, $20/20$ \texttt{PHYSICAL\_COTS} PASS covering ZCS Boucherot--Cayley CDI carousels, 5-phase \GFFive\ tap transformers, and $\mathbb{P}^1(\mathbb{F}_5)$ hexagonal balun lattices).
+\end{enumerate}
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.13}
+\begin{tabularx}{\textwidth}{@{}l l Y Y Y Y Y@{}}
+\toprule
+\textbf{Framework / Library} & \textbf{Engine} & \textbf{Foundational TCB} & \textbf{Multi-Port PV / Cauer / Bott--Duffin} & \textbf{Multi-Mode Thermal (Mpemba / Braess)} & \textbf{CDI Carousels \& \texttt{GF5} Polyphase} & \textbf{Constructive \texttt{CauchyReal} Gibbs--Carnot} \\
+\midrule
+Mathlib4~\cite{Mathlib2020} & Lean 4 & \texttt{propext}, \texttt{Quot}, \texttt{choice} & Graph theory only & Matrix/Laplacian (no circuits) & $\mathbb{Z}/n\mathbb{Z}$ algebra only & Classical convex KL (non-constr.) \\
+Coquelicot~\cite{Boldo2015} & Coq & Classical \texttt{R} axioms & No & 1D heat/calculus ex. & No & Classical real integrals \\
+Isabelle ODE~\cite{Immler2018} & Isabelle & HOL + classical choice & No & Verified ODE enclosures & No & No \\
+C-CoRN~\cite{CruzFilipe2004} & Coq & Constructive Setoid & No & No & Comm.\ ring algebra & Constructive $\exp/\ln$ (no thermo) \\
+Modelica~\cite{Fritzson2014} & DAE / FP & Unverified IEEE-754 & Numerical PV/power libs & Acausal thermal RC & Custom DAE blocks & Numerical float checks \\
+SPICE / \texttt{ngspice}~\cite{Nagel1975} & C / MNA & Unverified IEEE-754 & Transistor/diode MNA & Equivalent RC netlists & Switched-cap netlists & No formal bounds \\
+\midrule
+\textbf{FieldLean (\textup{\fontseries{b}\ttfamily v2.0.1})} & \textbf{Lean 4.15} & \textbf{Zero (\textup{\fontseries{b}\ttfamily Init}-only, \textup{\fontseries{b}\ttfamily 0} ax.)} & \textbf{Yes (70 suites, $K_{3,3}/K_5$, $Y$--$\Delta$)} & \textbf{Yes (Laplacian Mpemba, Braess, $\mathrm{EP}_2$)} & \textbf{Yes ($(M{+}1)$-bed, $\mathbb{P}^1(\mathbb{F}_5)$)} & \textbf{Yes (Gibbs KL, Donnan, Shockley, Carnot)} \\
+\bottomrule
+\end{tabularx}
+\caption{Comparison of \textsc{FieldLean}'s lumped multi-port photovoltaic, electrothermal, capacitive-deionization, and constructive thermodynamic suite against interactive theorem-prover libraries and industrial circuit/multiphysics simulators.}
+\label{tab:compare}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\columnwidth}{@{}Y r@{}}
+\toprule
+\textbf{Audit / Verification Metric (FieldLean \textup{\fontseries{b}\ttfamily v2.0.1})} & \textbf{Verified Result} \\
+\midrule
+Toolchain & Lean 4.15.0 (\texttt{Init}-only) \\
+Suite modules / total lines & 9 modules / 36{,}207 lines \\
+Suite theorems (public / private) & 376 / 276 (652 total) \\
+Suite definitions \& structures & 494 \\
+Kernel axioms (\texttt{trustLevel := 0}) & \textbf{0} (\texttt{propext}=\texttt{Quot}=\texttt{choice}=0) \\
+\texttt{simp} / \texttt{funext} / \texttt{native\_decide} & \textbf{0 / 0 / 0} \\
+Companion \texttt{pytest} checks (8 suites) & 138 / 138 PASS \\
+Companion \texttt{ngspice} Packs 83, 72--73, 67--71 & 45 / 45 PASS \\
+\bottomrule
+\end{tabularx}
+\caption{Summary of verified Lean kernel and co-simulation metrics for the 9-module lumped multiphysics and thermodynamic suite.}
+\label{tab:metrics}
+\end{table}
+
+Table~\ref{tab:compare} compares our formalization against four theorem-prover libraries and two engineering simulation environments, and Table~\ref{tab:metrics} summarizes the audited metrics. Existing formal real-analysis libraries~\cite{CruzFilipe2004,Boldo2015,Immler2018,Mathlib2020} provide general calculus or classical convexity primitives without multi-port circuit synthesis, whereas acausal multiphysics and MNA simulators~\cite{Fritzson2014,Nagel1975} simulate concrete parameter points in IEEE-754 floating-point arithmetic without symbolic proof certificates or universal thermodynamic lower bounds.
+
+% =============================================================================
+\section{Scope, Limitations, and Modeling Boundaries}
+\label{sec:limits}
+
+To ensure transparent scientific interpretation of our machine-checked theorems, we record four explicit modeling boundaries:
+\begin{enumerate}
+  \item \textbf{Lumped Multi-Port Semiconductor Models vs.\ 3D Drift-Diffusion and Maxwell PDEs:} The 70 theorem suites in \lid{PhotovoltaicMultisystem.lean} formalize lumped equivalent-circuit port laws (monotone drift-diffusion and Shockley diodes, cubic intermodulation polynomials, Cayley scattering matrices, graph coboundaries, Cauer ideal transformers, and Bott--Duffin rational immittances). They do not formalize spatially continuous 3D Poisson--drift-diffusion carrier transport PDEs, full-wave photonic crystal Maxwell solvers, or solar spectrum radiative-transfer integrals.
+  \item \textbf{Grey-Band Lumped Radiative-Thermal Balances vs.\ Spectral Atmospheric Radiative Transfer:} In \lid{RadiativeSkyWindowCooling.lean} and \lid{NonEquilibriumManleyRoweCooling.lean}, radiative emission is modeled via lumped $T^4 - T_{\mathrm{sky}}^4$ Stefan--Boltzmann window/out-of-band ports and conductive heat flow via finite-dimensional RC conductance Laplacians and cochain networks. Wavelength-by-wavelength HITRAN atmospheric transmittance integrals and turbulent convective Navier--Stokes boundary layers are represented only through lumped parameters $(\varepsilon_{\mathrm{win}}, \varepsilon_{\mathrm{out}}, \alpha_{\mathrm{sol}}, h_{\mathrm{conv}})$.
+  \item \textbf{Lumped Capacitive-Deionization \& Polyphase Commutation vs.\ Continuum Electrokinetic PDEs:} Modules~178--182 certify lumped Stern--Donnan capacitor networks, $(M+1)$-bed Boucherot--Cayley charge-recovery ratios, \GFFive / $\mathbb{P}^1(\mathbb{F}_5)$ polyphase voltage schedules, and equilibrium \CauchyReal\ Boltzmann--Donnan / Gouy--Chapman / Gibbs separation laws. They do not solve coupled transient 3D Navier--Stokes--Nernst--Planck--Poisson PDEs, membrane fouling kinetics, or Faradaic side-reaction kinetics beyond voltage-clamp inequalities ($V_{\mathrm{safe}} < 1.23\,\mathrm{V}$).
+  \item \textbf{Proof Length under \texttt{Init}-Only Hygiene:} Working without \texttt{propext}, \texttt{Quot.sound}, \texttt{Classical.choice}, \texttt{simp}, or \texttt{funext} eliminates classical axioms from the TCB, at the expense of explicit equational and Setoid-congruence proof scripts ($36{,}207$ lines across 9 files).
+\end{enumerate}
+
+% =============================================================================
+\section{Related Work}
+\label{sec:related}
+
+Classical multi-port circuit synthesis---spanning Tellegen's theorem~\cite{Tellegen1952}, Foster's resistance identities~\cite{Foster1949}, Brune's positive-real synthesis~\cite{Brune1931}, Bott and Duffin's transformerless realization~\cite{BottDuffin1949}, Cauer's canonical transformer networks~\cite{Cauer1958}, and Manley--Rowe frequency-power relations~\cite{ManleyRowe1956}---forms the algebraic backbone of electrical engineering, yet has seen almost no mechanization in modern proof assistants. Similarly, photovoltaic thermodynamic ceilings~\cite{ShockleyQueisser1961,Ross1967}, daytime radiative cooling~\cite{Raman2014}, Markovian/thermal Mpemba crossovers~\cite{LuRaz2017}, thermal/mechanical Braess paradoxes~\cite{CohenHorowitz1991}, and membrane/porous-electrode capacitive deionization~\cite{Biesheuvel2010,Porada2013,Onsager1931} have traditionally been analyzed via pen-and-paper derivations or floating-point DAE/SPICE simulations~\cite{Nagel1975,Fritzson2014}. On the formal-methods side, constructive real analysis in Coq's C-CoRN~\cite{CruzFilipe2004} following Bishop and Bridges~\cite{BishopBridges1985}, classical analysis in Coquelicot~\cite{Boldo2015}, Isabelle/HOL's verified ODE library~\cite{Immler2018}, and Lean~4's Mathlib~\cite{Mathlib2020} establish general analytical infrastructure; \textsc{FieldLean} bridges these worlds by coupling order-free and ordered-field multi-port circuit algebra directly to zero-axiom \CauchyReal\ transcendental device and Gibbs--Carnot--Landauer~\cite{Landauer1961} bounds inside Lean~4.15.0's \texttt{Init} kernel.
+
+% =============================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+We have presented a $36{,}207$-line, zero-axiom Lean~4.15.0 formalization unifying lumped multi-port photovoltaic power routing, multi-mode electrothermal and daytime sky-window radiative networks, and polyphase/resonant capacitive-deionization cascades with constructive \CauchyReal\ Gibbs, Boltzmann--Donnan, Shockley, Landauer, and Clausius--Carnot bounds. Pairing algebraic no-go theorems with topology-enabled multi-port escapes, and anchoring every lumped network model to constructive continuum Second-Law floors and transistor-level \texttt{ngspice} co-simulation, demonstrates that stock \texttt{Init}-only Lean~4 can serve as a rigorous, axiom-free verification engine for multi-domain engineering physics.
+
+% =============================================================================
+\section*{Statements and Declarations}
+
+\paragraph{Data and Artifact Availability.}
+All Lean~4.15.0 formalizations, companion verification scripts, and SPICE benchmark netlists are publicly archived under the Apache-2.0 license at \url{https://github.com/ai-personas/field-lean} (Release \texttt{v2.0.1}; Zenodo Release DOI: \href{https://doi.org/10.5281/zenodo.25673432}{10.5281/zenodo.25673432}; Concept DOI: \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}; Software Heritage snapshot \texttt{swh:1:snp:\allowbreak 947491c85374440bd9f76d3946fb6290e1b499f9}). All formal theorems and zero-axiom checks are deterministically reproducible via \texttt{lake build \&\& bash verification\slsh{}scripts\slsh{}verify\ub{}zero\ub{}axioms.sh --unified --strict-audit}.
+
+\paragraph{Funding and Competing Interests.}
+This research received no external funding. The author declares no competing financial or non-financial interests.
+
+\paragraph{Acknowledgments and AI Assistance Disclosure.}
+Proof engineering, software tooling, and manuscript drafting were assisted by Google Gemini. All formal theorems were independently checked from first principles by stock Lean~4.15.0 (\texttt{trustLevel := 0}, zero axioms), and the author verified every mathematical claim and assumes sole scholarly responsibility.
+
+% =============================================================================
+\begin{thebibliography}{24}\footnotesize\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{Biesheuvel2010}
+P.~M.~Biesheuvel and A.~van~der~Wal, ``Membrane capacitive deionization,'' \emph{J.\ Membr.\ Sci.}, vol.~346, no.~2, pp.~256--262, 2010.
+
+\bibitem{BishopBridges1985}
+E.~Bishop and D.~Bridges, \emph{Constructive Analysis}, Grundlehren der mathematischen Wissenschaften, vol.~279. Berlin: Springer, 1985.
+
+\bibitem{Boldo2015}
+S.~Boldo, C.~Lelay, and G.~Melquiond, ``Coquelicot: A user-friendly library of real analysis for Coq,'' \emph{Math.\ Comput.\ Sci.}, vol.~9, no.~1, pp.~41--62, 2015.
+
+\bibitem{BottDuffin1949}
+R.~Bott and R.~J.~Duffin, ``Impedance synthesis without use of transformers,'' \emph{J.\ Appl.\ Phys.}, vol.~20, no.~8, p.~816, 1949.
+
+\bibitem{Brune1931}
+O.~Brune, ``Synthesis of a finite two-terminal network whose driving-point impedance is a prescribed function of frequency,'' \emph{J.\ Math.\ Phys.}, vol.~10, no.~1--4, pp.~191--236, 1931.
+
+\bibitem{Cauer1958}
+W.~Cauer, \emph{Synthesis of Linear Communication Networks}. New York: McGraw-Hill, 1958.
+
+\bibitem{CohenHorowitz1991}
+J.~E.~Cohen and P.~Horowitz, ``Paradoxical behaviour of mechanical and electrical networks,'' \emph{Nature}, vol.~352, pp.~699--701, 1991.
+
+\bibitem{CruzFilipe2004}
+L.~Cruz-Filipe, H.~Geuvers, and F.~Wiedijk, ``C-CoRN, the Constructive Coq Repository at Nijmegen,'' in \emph{Proc.\ MKM (LNCS 3119)}, Springer, 2004, pp.~88--103.
+
+\bibitem{deMoura2021}
+L.~de~Moura and S.~Ullrich, ``The Lean 4 theorem prover and programming language,'' in \emph{Proc.\ CADE-28 (LNAI 12699)}, Springer, 2021, pp.~625--635.
+
+\bibitem{FieldLean2026}
+R.~Ganesan, ``FieldLean (\texttt{v2.0.1}): Constructive Zero-Axiom Lean~4 Multiphysics \& Circuit Theory,'' GitHub \& Zenodo, \url{https://github.com/ai-personas/field-lean}, Release DOI: \href{https://doi.org/10.5281/zenodo.25673432}{10.5281/zenodo.25673432}, Concept DOI: \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}, 2026.
+
+\bibitem{Foster1949}
+R.~M.~Foster, ``The average impedance of an electrical network,'' in \emph{Contributions to Applied Mechanics (Reissner Anniversary Volume)}, Ann Arbor, MI: Edwards, 1949, pp.~333--340.
+
+\bibitem{Fritzson2014}
+P.~Fritzson, \emph{Principles of Object-Oriented Modeling and Simulation with Modelica 3.3}, 2nd ed. Piscataway, NJ: Wiley-IEEE Press, 2014.
+
+\bibitem{Immler2018}
+F.~Immler, ``A verified ODE solver and the Lorenz attractor,'' \emph{J.\ Autom.\ Reasoning}, vol.~61, no.~1, pp.~73--111, 2018.
+
+\bibitem{Landauer1961}
+R.~Landauer, ``Irreversibility and heat generation in the computing process,'' \emph{IBM J.\ Res.\ Dev.}, vol.~5, no.~3, pp.~183--191, 1961.
+
+\bibitem{LuRaz2017}
+Z.~Lu and O.~Raz, ``Nonequilibrium thermodynamics of the Markovian Mpemba effect and its inverse,'' \emph{Proc.\ Natl.\ Acad.\ Sci.\ USA}, vol.~114, no.~20, pp.~5083--5088, 2017.
+
+\bibitem{ManleyRowe1956}
+J.~M.~Manley and H.~E.~Rowe, ``Some general properties of nonlinear elements---Part I. General energy relations,'' \emph{Proc.\ IRE}, vol.~44, no.~7, pp.~904--913, 1956.
+
+\bibitem{Mathlib2020}
+The mathlib Community, ``The Lean mathematical library,'' in \emph{Proc.\ CPP}, ACM, 2020, pp.~367--381.
+
+\bibitem{Nagel1975}
+L.~W.~Nagel, ``SPICE2: A computer program to simulate semiconductor circuits,'' Univ.\ California, Berkeley, Tech.\ Rep.\ UCB/ERL M520, 1975.
+
+\bibitem{Onsager1931}
+L.~Onsager, ``Reciprocal relations in irreversible processes.\ I,'' \emph{Phys.\ Rev.}, vol.~37, no.~4, pp.~405--426, 1931.
+
+\bibitem{Porada2013}
+S.~Porada, R.~Zhao, A.~van~der~Wal, V.~Presser, and P.~M.~Biesheuvel, ``Review on the science and technology of water desalination by capacitive deionization,'' \emph{Prog.\ Mater.\ Sci.}, vol.~58, no.~8, pp.~1388--1442, 2013.
+
+\bibitem{Raman2014}
+A.~P.~Raman, M.~A.~Anoma, L.~Zhu, E.~Rephaeli, and S.~Fan, ``Passive radiative cooling below ambient air temperature under direct sunlight,'' \emph{Nature}, vol.~515, pp.~540--544, 2014.
+
+\bibitem{Ross1967}
+R.~T.~Ross, ``Some thermodynamics of photochemical systems,'' \emph{J.\ Chem.\ Phys.}, vol.~46, no.~12, pp.~4590--4593, 1967.
+
+\bibitem{ShockleyQueisser1961}
+W.~Shockley and H.~J.~Queisser, ``Detailed balance limit of efficiency of $p$-$n$ junction solar cells,'' \emph{J.\ Appl.\ Phys.}, vol.~32, no.~3, pp.~510--519, 1961.
+
+\bibitem{Tellegen1952}
+B.~D.~H.~Tellegen, ``A general network theorem, with applications,'' \emph{Philips Res.\ Rep.}, vol.~7, pp.~259--269, 1952.
+\end{thebibliography}
+\end{document}

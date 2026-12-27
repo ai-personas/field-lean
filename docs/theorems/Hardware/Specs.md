@@ -1,6 +1,6 @@
 # Formal Hardware & SoC Specifications (`FieldLean/Hardware/Specs/`)
 
-Three shared IR bases (`PcbTileIrBase`, `TracedRtlIrBase`, `SyncStreamIrBase`) and `15` formal mixed-signal, power, RF, RV32I, and 3D-IC SoC specifications (`18,134` audited constants, `114,402` edges, `0` axioms).
+Three shared IR bases (`PcbTileIrBase`, `TracedRtlIrBase`, `SyncStreamIrBase`) and `15` formal mixed-signal, power, RF, RV32I, and 3D-IC SoC specifications (`18,134` audited constants, `114,402` edges, `0` axioms; [RTL/STA/SoC Manuscript](../../../papers/latex/hardware_coalgebraic_rtl_sta_cts_and_traced_mixed_signal_socs.tex) · [COTS/PCB Manuscript](../../../papers/latex/hardware_monoidal_cots_stock_and_zero_drc_pcb_gerber_compiler.tex) · [3D-IC Manuscript](../../../papers/latex/synthesis_3dic_thue_morse_tsv_and_topological_foundry_bridge.tex)).
 
 - **Aggregate Metrics (`18` Lean files):** `16,480` lines · `260` public theorems · `111` private theorems · `586` definitions/structures · **`0` axioms**
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)

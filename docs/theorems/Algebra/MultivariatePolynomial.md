@@ -2,6 +2,7 @@
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Algebra/MultivariatePolynomial.lean`](../../../FieldLean/Algebra/MultivariatePolynomial.lean)
 - **Verified Metrics:** `908` lines · `12` public theorems · `35` private theorems · `61` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
+- **Companion Artifacts:** [Conference Manuscript](../../../papers/latex/physics_redheffer_hochschild_cocycles_and_ep_petermann_bounds.tex)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
 ## Module Overview

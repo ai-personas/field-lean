@@ -1,6 +1,6 @@
 # Second-Order Weil Jet Prolongations (`FieldLean/WeilJets/`)
 
-Deduplicated second-order Weil jet (`k[ε]/(ε³)`) prolongations, local-ring units, multi-system base change, and topological jet crossings.
+Deduplicated second-order Weil jet (`k[ε]/(ε³)`) prolongations, local-ring units, multi-system base change, and topological jet crossings ([Conference Manuscript](../../../papers/latex/weiljets_second_order_jet_autodiff_and_topological_sensitivity.tex)).
 
 - **Aggregate Metrics (`23` Lean files):** `22,482` lines · `307` public theorems · `77` private theorems · `363` definitions/structures · **`0` axioms**
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)

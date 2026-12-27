@@ -2,6 +2,7 @@
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Synthesis/MonoidalCoherenceCohomology.lean`](../../../FieldLean/Synthesis/MonoidalCoherenceCohomology.lean)
 - **Verified Metrics:** `456` lines · `8` public theorems · `0` private theorems · `21` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
+- **Companion Artifacts:** [Conference Manuscript](../../../papers/latex/algebra_setoid_monoidal_categories_and_hochschild_cohomology.tex)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
 ## Module Overview

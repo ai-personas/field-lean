@@ -2,6 +2,7 @@
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Physics/SymplecticCapacitiveDesalination.lean`](../../../FieldLean/Physics/SymplecticCapacitiveDesalination.lean)
 - **Verified Metrics:** `1,837` lines · `36` public theorems · `0` private theorems · `24` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
+- **Companion Artifacts:** [Conference Manuscript](../../../papers/latex/physics_lumped_photovoltaic_electrothermal_and_deionization_networks.tex) · [SPICE Pack 67](../../../verification/spice/netlists/pack_67_capacitive_desalination)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
 ## Module Overview

@@ -2,6 +2,7 @@
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Synthesis/ThreeDicFoundryTopology.lean`](../../../FieldLean/Synthesis/ThreeDicFoundryTopology.lean)
 - **Verified Metrics:** `6,348` lines · `166` public theorems · `65` private theorems · `187` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
+- **Companion Artifacts:** [Conference Manuscript](../../../papers/latex/synthesis_3dic_thue_morse_tsv_and_topological_foundry_bridge.tex)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
 ## Module Overview

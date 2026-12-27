@@ -1,0 +1,828 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.65in,top=0.70in,bottom=0.70in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,tabularx,array,multirow}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{flushend}
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black,
+  pdftitle={Setoid-Enriched Dagger and Traced Symmetric Monoidal Categories, Mac Lane Coherence, and R-Linear Hochschild Cohomology of Open Port Networks in Zero-Axiom Lean 4.15.0},
+  pdfauthor={Ramesh Ganesan}
+}
+
+\definecolor{accent}{RGB}{18,64,118}
+\definecolor{subaccent}{RGB}{32,110,82}
+\definecolor{warnaccent}{RGB}{165,70,22}
+\definecolor{codebg}{RGB}{246,248,251}
+\definecolor{codeframe}{RGB}{204,214,226}
+\definecolor{kwcolor}{RGB}{18,64,118}
+\definecolor{cmtcolor}{RGB}{85,105,120}
+
+\lstdefinelanguage{Lean4}{
+  morekeywords={structure,def,theorem,lemma,inductive,abbrev,where,by,intro,have,exact,let,in,fun,match,with,if,then,else,forall,Prop,Type,Nat,Int,Fin,Bool,List,Option,Sum,Empty,Setoid,extends,namespace,end,export,private,section,universe},
+  sensitive=true,
+  morecomment=[l]{--},
+  morecomment=[s]{/-}{-/},
+  morestring=[b]"
+}
+\lstset{
+  language=Lean4,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{kwcolor}\bfseries,
+  commentstyle=\color{cmtcolor}\itshape,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  framesep=3pt,
+  aboveskip=4pt,
+  belowskip=3pt,
+  xleftmargin=3pt,
+  xrightmargin=3pt,
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  keepspaces=true,
+  literate=
+    {→}{{$\to$}}1
+    {∀}{{$\forall$}}1
+    {∃}{{$\exists$}}1
+    {≤}{{$\le$}}1
+    {≥}{{$\ge$}}1
+    {≠}{{$\ne$}}1
+    {∧}{{$\land$}}1
+    {∨}{{$\lor$}}1
+    {↔}{{$\leftrightarrow$}}1
+    {¬}{{$\neg$}}1
+    {≈}{{$\approx$}}1
+    {≃}{{$\simeq$}}1
+    {≅}{{$\cong$}}1
+    {ᵣ}{{$_{\mathrm{r}}$}}1
+    {₀}{{$_0$}}1
+    {₁}{{$_1$}}1
+    {₂}{{$_2$}}1
+    {₃}{{$_3$}}1
+    {×}{{$\times$}}1
+    {⟨}{{$\langle$}}1
+    {⟩}{{$\rangle$}}1
+    {λ}{{$\lambda$}}1
+    {η}{{$\eta$}}1
+    {ρ}{{$\rho$}}1
+    {φ}{{$\varphi$}}1
+    {ψ}{{$\psi$}}1
+    {ε}{{$\varepsilon$}}1
+    {α}{{$\alpha$}}1
+    {β}{{$\beta$}}1
+    {γ}{{$\gamma$}}1
+    {δ}{{$\delta$}}1
+    {ζ}{{$\zeta$}}1
+    {σ}{{$\sigma$}}1
+    {ω}{{$\omega$}}1
+    {χ}{{$\chi$}}1
+    {ι}{{$\iota$}}1
+    {Φ}{{$\Phi$}}1
+    {·}{{$\cdot$}}1
+    {•}{{$\bullet$}}1
+    {⊕}{{$\oplus$}}1
+    {⊗}{{$\otimes$}}1
+    {∘}{{$\circ$}}1
+    {≫}{{$\gg$}}1
+    {⥤}{{$\Rightarrow$}}1
+    {⟹}{{$\Longrightarrow$}}1
+    {⊣}{{$\dashv$}}1
+    {†}{{$\dagger$}}1
+    {▸}{{$\triangleright$}}1
+    {ℚ}{{$\mathbb{Q}$}}1
+    {ℤ}{{$\mathbb{Z}$}}1
+    {ℕ}{{$\mathbb{N}$}}1
+    {²}{{$^2$}}1
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\itshape FieldLean (\texttt{v2.0.1}): Setoid Monoidal Categories \& Hochschild Cohomology}
+\fancyhead[R]{\footnotesize\itshape Journal Manuscript (Preprint)}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\ub}{\_\allowbreak}
+\newcommand{\lid}[1]{\texttt{\footnotesize #1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlist[itemize]{leftmargin=1.15em,itemsep=0.45pt,topsep=1.2pt}
+\setlist[enumerate]{leftmargin=1.25em,itemsep=0.45pt,topsep=1.2pt}
+\setlength{\columnsep}{0.22in}
+\setlength{\textfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{0.5pt}
+\emergencystretch=1.8em
+
+\title{\vspace{-1.7em}\textbf{\Large Setoid-Enriched Dagger and Traced Symmetric Monoidal Categories, Mac Lane Coherence, and R-Linear Hochschild Cohomology of Open Port Networks in Zero-Axiom Lean 4.15.0}\\[0.20em]
+\large Constructive 2-Categories, Faithful Algebraic Towers, Joyal--Street--Verity Feedback Traces, Six-System Base Change, and One-Dimensional Dual-Number Cohomology}
+
+\author{\textbf{Ramesh Ganesan}\\
+\footnotesize Independent Researcher $\cdot$ \textsc{FieldLean} Formalization Project (\texttt{v2.0.1}) $\cdot$ \url{https://github.com/ai-personas/field-lean}\\
+\footnotesize Stock \texttt{Init}-Only Lean 4.15.0 (\texttt{trustLevel := 0}, \texttt{0 propext}, \texttt{0 Quot.sound}, \texttt{0 Classical.choice}, \texttt{0 sorryAx})}
+\date{\vspace{-0.8em}\footnotesize December 26, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Mechanizing monoidal category theory, open relational networks, and homological algebra in intensional dependent type theory faces two foundational obstacles: ``transport hell'' across propositional object equalities $(A \otimes B) \otimes C = A \otimes (B \otimes C)$ when hom-types depend on objects, and hidden reliance on classical axioms (\texttt{propext}, \texttt{Quot.sound}, \texttt{Classical.choice}, \texttt{funext}) when forming relational composites, feedback traces, and cohomology quotients.
+
+We present the categorical and cohomological algebra suite of \textsc{FieldLean} (\texttt{v2.0.1}): four canonical \texttt{Init}-only Lean~4.15.0 modules ($27{,}010$ lines, $347$ public + $211$ private $= 558$ theorems, $326$ definitions and structures) verified at \texttt{trustLevel := 0} with strictly zero axioms. First, we formalize Setoid-enriched E-categories (\lid{m177\ub{}ECategory}), 2-categorical Godement interchange, automatic inverse naturality, and Hom-Setoid adjunctions, supporting a faithful forgetful tower $\mathsf{OrdFld} \Rightarrow \mathsf{NonOrdFld} \Rightarrow \mathsf{CommRing}$, constructive field-homomorphism injectivity and positive-cone reflection, the initial $(F, j^2+1=0)$-algebra universal property of \lid{ComplexExt} $F$, and model-theoretic categoricity of $\mathbb{F}_5$ (\lid{GF5}). Second, we mechanize Kelly's unit-coherence theorem ($\lambda_I \approx \rho_I$) and a recursive Mac Lane expression-normalization bridge (\lid{mac\ub{}lane\ub{}monoidal\ub{}expr\ub{}norm\ub{}iso}) together with pentagon, triangle, and braided-hexagon path coherence. Third, we construct Dagger (\lid{UnivDaggerECat}) and Joyal--Street--Verity Traced Symmetric Monoidal E-categories (\lid{UnivTracedMonoidalECat}), proving yanking, sliding, conjugation invariance, compositional passivity and losslessness closure, Kron Dirichlet power invariance, Redheffer star Lorentz-disk feedback, and the odd $C_3$ circulator versus even $C_4$ bipartite Pfaffian parity dichotomy. Fourth, we establish covariant open-relation base change across six mathematical systems (\lid{Bool}, \lid{TropNat}, \lid{ZPair}, \lid{GF5}, \lid{OrderedField} $F$, \lid{ComplexExt} $F$), universal commutative-ring Green--Gauss/Tellegen duality, and a quotient-free $R$-linear Hochschild $H^2$ Setoid (\lid{RLinearHochschildH2Setoid}) yielding the complete classification $H^2_{\mathbb{Q}}(\mathbb{Q}[\varepsilon]/(\varepsilon^2), \mathbb{Q}_{\mathrm{aug}}) \cong \mathbb{Q}$. All theorems are cross-checked by $136$ \texttt{pytest} checks and $16/16$ \texttt{PHYSICAL\_COTS} \texttt{ngspice} netlists.
+\end{abstract}
+
+\vspace{4pt}\noindent\textbf{Keywords:} Setoid-enriched categories, traced symmetric monoidal categories, Mac Lane coherence, Hochschild cohomology, open port networks, constructive type theory, Lean~4.
+
+% =============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Compositional theories of open physical systems---spanning electrical multi-ports~\cite{Tellegen1952,Belevitch1968}, signal-flow graphs~\cite{BaezErbele2015,BonchiSobocinskiZanasi2017}, passive network synthesis~\cite{BaezFong2018}, and decorated or structured cospans~\cite{Fong2015,BaezCourser2020}---rest on dagger, compact-closed, and Joyal--Street--Verity (JSV) traced symmetric monoidal categories~\cite{JoyalStreetVerity1996,Selinger2007}. Yet mechanizing these structures inside intensional type theories such as Lean~4's Calculus of Inductive Constructions (CIC)~\cite{deMoura2021} exposes two acute friction points:
+\begin{enumerate}
+  \item \textbf{Dependent Transport Hell vs.\ Axiomatic Quotients:} In strict or semi-strict monoidal formalizations where associativity is stated as an object equality $(A \otimes B) \otimes D = A \otimes (B \otimes D)$, morphisms $f : \mathrm{Hom}(X, Y)$ must be cast along \texttt{Eq.rec} or heterogeneous equality (\texttt{HEq}), cluttering proofs with coherence transports that rely on Uniqueness of Identity Proofs (UIP). Conversely, standard relational categories---where composition $(R; S)(x, z) := \exists y,\, R(x, y) \land S(y, z)$ and JSV feedback trace $\mathrm{Tr}^U(R)(x, y) := \exists u,\, R((x, u), (y, u))$ are defined via propositional predicates---typically rely on propositional extensionality (\texttt{propext}) and functional extensionality (\texttt{funext}) to equate equivalent morphisms, and on \texttt{Quot.sound} to form cohomology groups $H^n = Z^n / B^n$.
+  \item \textbf{Single-Field Lock-In:} Formal circuit and physics developments frequently hard-code real numbers $\mathbb{R}$ (importing classical Cauchy or Dedekind axioms), preventing the exact same compositional laws---Kirchhoff/Tellegen duality, Schur-complement Kron reduction, or feedback trace conservation---from instantiating simultaneously over Boolean reachability, tropical timing $(\mathbb{N}\cup\{\infty\},\min,+)$, finite Galois fields $\mathbb{F}_5$, constructive rationals $\mathbb{Q}$, and complex phasor extensions $F[i]$.
+\end{enumerate}
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.06}
+\begin{tabularx}{\textwidth}{@{}l Y r r r r@{}}
+\toprule
+\textbf{Canonical Lean 4.15.0 Module (\lid{FieldLean/})} & \textbf{Verified Categorical, Multi-System \& Cohomological Scope (\texttt{Init}-Only, \texttt{0} Axioms)} & \textbf{Pub} & \textbf{Priv} & \textbf{Defs} & \textbf{Lines} \\
+\midrule
+\lid{Algebra/SymmetricMonoidalCategory.lean} & \lid{m177\ub{}ECategory}, 2-cat Godement interchange, \lid{m177\ub{}EAdjunction}, Yoneda/Kleisli, $\mathsf{OrdFld}\!\Rightarrow\!\mathsf{NonOrdFld}\!\Rightarrow\!\mathsf{CommRing}$, initial \lid{ComplexExt} $F$, \lid{GF5} categoricity, \lid{m177\ub{}OpenPortECat}, Kron Dirichlet, Redheffer star, $C_3$/$C_4$ Pfaffian parity, Kelly coherence, \lid{RLinearHochschildH2Setoid} & 206 & 198 & 230 & 23{,}482 \\
+\lid{Algebra/HochschildAndMultiSystem.lean} & \lid{UnivBraidedMonoidalECat}, \lid{UnivDaggerECat}, \lid{UnivTracedMonoidalECat}, \lid{UnivOpenRelECat} (\texttt{Sum} tensor, JSV trace, Mac Lane coherent instance), base change, 6-system unification (\lid{Bool}, \lid{TropNat}, \lid{ZPair}, \lid{GF5}, $F$, \lid{ComplexExt} $F$), universal ring Green--Gauss/Tellegen & 93 & 13 & 58 & 1{,}928 \\
+\lid{Synthesis/MonoidalCoherenceCohomology.lean} & Recursive Mac Lane expression normalizer (\lid{MonoidalObjExpr}, \lid{b08\ub{}monoidalNormIso}, \lid{mac\ub{}lane\ub{}canonical\ub{}coherence\ub{}bridge}), pentagon/triangle/hexagon path coherence, \lid{FieldLean.Core.UIso} lift, Mayer--Vietoris \& Clausen--von Staudt $\mathbb{F}_5$ bridge & 8 & 0 & 21 & 456 \\
+\lid{Synthesis/CategoricalStockSynthesis.lean} & Faithful COTS stock monoidal functor (\lid{b11\ub{}cots\ub{}stock\ub{}faithful\ub{}embedding}), non-trivial truncated cubic 2-cocycle (\lid{truncCubic\ub{}not\ub{}2coboundary}), complete classification $H^2_{\mathbb{Q}}(\mathbb{Q}[\varepsilon]/(\varepsilon^2), \mathbb{Q}_{\mathrm{aug}}) \cong \mathbb{Q}$ (\lid{b11\ub{}rlinear\ub{}hochschild\ub{}H2\ub{}dualRat\ub{}one\ub{}dimensional}) & 40 & 0 & 17 & 1{,}144 \\
+\midrule
+\textbf{Total Canonical Suite (4 files)} & \textbf{Audited inside \lid{FieldLean/All.lean} at \texttt{trustLevel := 0} (\texttt{0} axioms, \texttt{0} Pass-5 hygiene findings)} & \textbf{347} & \textbf{211} & \textbf{326} & \textbf{27{,}010} \\
+\bottomrule
+\end{tabularx}
+\caption{Exact on-disk module inventory of the Setoid-enriched monoidal category and Hochschild cohomology suite in \textsc{FieldLean} (\texttt{v2.0.1}). Counts reflect public theorems (\textbf{Pub}), private lemmas (\textbf{Priv}), total non-theorem declarations (\textbf{Defs}: \texttt{def}, \texttt{abbrev}, \texttt{structure}, \texttt{inductive}), and source lines.}
+\label{tab:cat_inventory}
+\end{table*}
+
+\paragraph{Contributions.}
+This paper presents \textsc{FieldLean}'s Setoid-enriched categorical and cohomological foundation~\cite{FieldLean2026}, comprising four canonical Lean~4.15.0 modules ($27{,}010$ lines, $558$ theorems, Table~\ref{tab:cat_inventory}) built strictly over Lean's \texttt{Init} prelude with \emph{zero axioms} (\texttt{propext = Quot.sound = Classical.choice = sorryAx = 0}):
+\begin{enumerate}
+  \item \textbf{Setoid E-Categories, 2-Category Calculus, and Faithful Algebraic Towers (\S\ref{sec:ecat_towers}):} \lid{m177\ub{}ECategory}, \lid{m177\ub{}EIso}, \lid{m177\ub{}ENatTrans} (vertical/horizontal Godement interchange and automatic inverse naturality), \lid{m177\ub{}EAdjunction} (Hom-Setoid bijection), Yoneda, and Kleisli categories, supporting the strictly faithful tower $\mathsf{OrdFld} \Rightarrow \mathsf{NonOrdFld} \Rightarrow \mathsf{CommRing}$, choice-free field-homomorphism injectivity and positive-cone reflection, initiality of \lid{ComplexExt} $F$, and categoricity of \lid{GF5}.
+  \item \textbf{Mac Lane Expression Normalization and Kelly Unit Coherence (\S\ref{sec:maclane}):} \lid{CoherentSymMonoidalECat} with derived Kelly unit coherence ($\lambda_I \approx \rho_I$), syntactic object-tree reflection (\lid{MonoidalObjExpr}), canonical right-associated list normalization (\lid{mac\ub{}lane\ub{}monoidal\ub{}expr\ub{}norm\ub{}iso}), pentagon/triangle/hexagon path coherence, and direct lifting to \lid{FieldLean.Core.UIso}.
+  \item \textbf{Dagger and Traced Symmetric Monoidal Open-Port Networks (\S\ref{sec:dagger_traced}):} Carrier-free \lid{UnivBraidedMonoidalECat}, \lid{UnivDaggerECat}, and \lid{UnivTracedMonoidalECat} instantiated on \lid{UnivOpenRelECat} $S$ and \lid{m177\ub{}OpenPortECat} $K$, proving yanking, sliding, conjugation invariance, compositional losslessness and Brune passivity closure, Kron Dirichlet power invariance, Redheffer star feedback, and the odd $C_3$ circulator vs.\ even $C_4$ bipartite Pfaffian dichotomy.
+  \item \textbf{Six-System Base Change and Universal Ring Tellegen Duality (\S\ref{sec:multisystem}):} Covariant open-relation pushforward commuting with composition, dagger, and JSV trace for injective embeddings across \lid{Bool}, \lid{TropNat}, \lid{ZPair}, \lid{GF5}, \lid{OrderedField} $F$, and \lid{ComplexExt} $F$, paired with division- and order-free discrete Green--Gauss/Tellegen duality over any \lid{m177\ub{}CommRingCore}.
+  \item \textbf{Quotient-Free $R$-Linear Hochschild $H^2$ and Dual-Number Classification (\S\ref{sec:hochschild}--\S\ref{sec:related}):} Gerstenhaber square-zero deformation theory, \lid{RLinearHochschildH2Setoid}, explicit 1-dimensional classification $H^2_{\mathbb{Q}}(\mathbb{Q}[\varepsilon]/(\varepsilon^2), \mathbb{Q}_{\mathrm{aug}}) \cong \mathbb{Q}$, multi-engine \texttt{pytest}/\texttt{ngspice} validation, and ecosystem comparison.
+\end{enumerate}
+
+Figure~\ref{fig:cat_arch} depicts the end-to-end dependency graph across the four modules and companion hardware benchmarks.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  base/.style={draw=accent!90,fill=blue!6,rounded corners=2.5pt,minimum height=0.84cm,font=\scriptsize,align=center,inner sep=2.5pt},
+  coh/.style={draw=accent!80!subaccent,fill=teal!6,rounded corners=2.5pt,minimum height=0.84cm,font=\scriptsize,align=center,inner sep=2.5pt},
+  port/.style={draw=subaccent!90,fill=green!6,rounded corners=2.5pt,minimum height=0.90cm,font=\scriptsize,align=center,inner sep=2.5pt},
+  hoch/.style={draw=warnaccent!90,fill=orange!7,rounded corners=2.5pt,minimum height=0.86cm,font=\scriptsize,align=center,inner sep=2.5pt},
+  arr/.style={-{Stealth[length=2.0mm]},thick,accent!80}
+]
+  % Row 1: E-Category & 2-Category Foundation
+  \node[base,text width=5.35cm] (e1) at (2.75, 3.60) {\textbf{Setoid E-2-Category Base}\\\lid{m177\ub{}ECategory}, \lid{m177\ub{}EIso}, \lid{m177\ub{}ENatTrans}\\Godement interchange, \lid{m177\ub{}EAdjunction}, Yoneda};
+  \node[base,text width=5.45cm] (e2) at (8.60, 3.60) {\textbf{Faithful Algebraic Tower}\\\lid{OrdFld} $\Rightarrow$ \lid{NonOrdFld} $\Rightarrow$ \lid{CommRing}\\Initial \lid{ComplexExt} $F$ $\cdot$ Categorical \lid{GF5}};
+  \node[coh,text width=5.35cm] (e3) at (14.45, 3.60) {\textbf{Mac Lane \& Kelly Coherence}\\\lid{CoherentSymMonoidalECat}, $\lambda_I \approx \rho_I$\\\lid{MonoidalObjExpr} normalizer $\to$ \lid{Core.UIso}};
+
+  % Row 2: Braided / Dagger / Traced & Multi-System Open Relations
+  \node[port,text width=5.35cm] (p1) at (2.75, 1.90) {\textbf{Dagger \& JSV Traced E-Cats}\\\lid{UnivBraidedMonoidalECat}, \lid{UnivDaggerECat}\\\lid{UnivTracedMonoidalECat} (yanking, sliding)};
+  \node[port,text width=5.45cm] (p2) at (8.60, 1.90) {\textbf{Multi-Port Relational Networks}\\\lid{m177\ub{}OpenPortECat} $K$ $\hookrightarrow$ \lid{UnivOpenRelECat} $S$\\Lossless \& Brune passivity trace closure};
+  \node[port,text width=5.35cm] (p3) at (14.45, 1.90) {\textbf{Six-System Base Change \& Duality}\\\lid{Bool} $\leftrightarrows$ \lid{TropNat}, \lid{ZPair}, \lid{GF5}, $F \hookrightarrow F[i]$\\Ring Green--Gauss / Tellegen $\langle\delta\varphi,J\rangle+\langle\varphi,\partial J\rangle=0$};
+
+  % Row 3: Cohomology & Physical Realizations
+  \node[hoch,text width=5.35cm] (h1) at (2.75, 0.20) {\textbf{Open-Port Network Theorems}\\$N$-port Boucherot firewall, Kron Dirichlet,\\Redheffer star, $C_3$ circulator vs.\ $C_4$ Pfaffian};
+  \node[hoch,text width=5.45cm] (h2) at (8.60, 0.20) {\textbf{$R$-Linear Hochschild Cohomology}\\\lid{AssocAlgOver}, $d^2\circ d^1=0$, deformations\\\lid{RLinearHochschildH2Setoid}: $H^2_{\mathbb{Q}}(\mathbb{Q}[\varepsilon]/(\varepsilon^2),\mathbb{Q})\cong\mathbb{Q}$};
+  \node[hoch,text width=5.35cm] (h3) at (14.45, 0.20) {\textbf{Kernel \& COTS Hardware Audit}\\\texttt{trustLevel := 0} (\textbf{0} axioms) $\cdot$ $136$ \texttt{pytest}\\Packs 74--77 (\textbf{16/16} \texttt{PHYSICAL\_COTS} \texttt{ngspice})};
+
+  \draw[arr] (e1) -- (e2);
+  \draw[arr] (e1.north) -- ++(0,0.28) -| (e3.north);
+  \draw[arr] (e1) -- (p1);
+  \draw[arr] (e2) -- (p2);
+  \draw[arr] (e2) -- (p3);
+  \draw[arr] (e3) -- (p2);
+  \draw[arr] (p1) -- (p2);
+  \draw[arr] (p2) -- (p3);
+  \draw[arr] (p2) -- (h1);
+  \draw[arr] (e2.south) -- (h2.north);
+  \draw[arr] (p3) -- (h2);
+  \draw[arr] (h1.south) -- ++(0,-0.26) -| (h3.south);
+  \draw[arr] (h2) -- (h3);
+\end{tikzpicture}
+\caption{Architecture of \textsc{FieldLean}'s zero-axiom Setoid-enriched monoidal category, six-system base-change, and $R$-linear Hochschild cohomology engine across \lid{SymmetricMonoidalCategory.lean}, \lid{HochschildAndMultiSystem.lean}, \lid{MonoidalCoherenceCohomology.lean}, and \lid{CategoricalStockSynthesis.lean}.}
+\label{fig:cat_arch}
+\end{figure*}
+
+% =============================================================================
+\section{Setoid E-Categories, 2-Category Calculus, and Faithful Algebraic Towers}
+\label{sec:ecat_towers}
+
+\subsection{Avoiding Transport Hell via Setoid Enrichment}
+
+Following the constructive E-category tradition of Aczel, Barthe--Capretta--Pons, and Hu--Carette~\cite{BartheCaprettaPons2003,HuCarette2021}, \lid{SymmetricMonoidalCategory.lean} defines a category over an object type \texttt{Obj : Type u} by equipping each hom-type \texttt{Hom A B : Type v} with a custom equivalence relation \texttt{equiv} rather than relying on Lean's propositional equality \texttt{Eq} (Listing~\ref{lst:ecat}).
+
+\begin{lstlisting}[float=t,caption={Setoid E-categories, natural transformations, and E-adjunctions in \lid{SymmetricMonoidalCategory.lean:162,178,191,1898}.},label={lst:ecat}]
+structure m177_ECategory (Obj : Type u) where
+  Hom : Obj → Obj → Type v
+  equiv : {A B : Obj} → Hom A B → Hom A B → Prop
+  id : (A : Obj) → Hom A A
+  comp : {A B C : Obj} → Hom A B → Hom B C → Hom A C
+  equiv_refl : {A B : Obj} → ∀ f : Hom A B, equiv f f
+  equiv_symm : {A B : Obj} → ∀ {f g : Hom A B}, equiv f g → equiv g f
+  equiv_trans : {A B : Obj} → ∀ {f g h : Hom A B},
+    equiv f g → equiv g h → equiv f h
+  comp_congr : {A B C : Obj} → ∀ {f1 f2 : Hom A B} {g1 g2 : Hom B C},
+    equiv f1 f2 → equiv g1 g2 → equiv (comp f1 g1) (comp f2 g2)
+  id_comp : {A B : Obj} → ∀ f : Hom A B, equiv (comp (id A) f) f
+  comp_id : {A B : Obj} → ∀ f : Hom A B, equiv (comp f (id B)) f
+  assoc : {A B C D : Obj} → ∀ (f : Hom A B) (g : Hom B C) (h : Hom C D),
+    equiv (comp (comp f g) h) (comp f (comp g h))
+
+structure m177_EIso {Obj : Type u} (C : m177_ECategory.{u, v} Obj) (A B : Obj) where
+  hom : C.Hom A B
+  inv : C.Hom B A
+  hom_inv_id : C.equiv (C.comp hom inv) (C.id A)
+  inv_hom_id : C.equiv (C.comp inv hom) (C.id B)
+
+structure m177_ENatTrans {ObjC : Type u1} {ObjD : Type u2}
+    {C : m177_ECategory.{u1, v1} ObjC} {D : m177_ECategory.{u2, v2} ObjD}
+    (F G : m177_EFunctor C D) where
+  app : (A : ObjC) → D.Hom (F.obj A) (G.obj A)
+  naturality : {A B : ObjC} → ∀ f : C.Hom A B,
+    D.equiv (D.comp (F.map f) (app B)) (D.comp (app A) (G.map f))
+
+structure m177_EAdjunction {ObjC : Type u1} {ObjD : Type u2}
+    {C : m177_ECategory.{u1, v1} ObjC} {D : m177_ECategory.{u2, v2} ObjD}
+    (F : m177_EFunctor C D) (G : m177_EFunctor D C) where
+  unit : m177_ENatTrans (m177_idEFunctor C) (m177_compEFunctor F G)
+  counit : m177_ENatTrans (m177_compEFunctor G F) (m177_idEFunctor D)
+  left_triangle : ∀ A : ObjC,
+    D.equiv (D.comp (F.map (unit.app A)) (counit.app (F.obj A))) (D.id (F.obj A))
+  right_triangle : ∀ B : ObjD,
+    C.equiv (C.comp (unit.app (G.obj B)) (G.map (counit.app B))) (C.id (G.obj B))
+\end{lstlisting}
+
+Note that \lid{m177\ub{}ECategory.comp} uses diagram-order sequential composition $f \gg g : A \to C$ for $f : A \to B$ and $g : B \to C$. This design yields three decisive proof-engineering advantages:
+\begin{enumerate}
+  \item \textbf{Zero \texttt{funext} and Zero \texttt{propext}:} Morphisms between bundled algebraic objects (ring, field, or graph homomorphisms) equate via pointwise equality $\forall x,\, f(x) = g(x)$, while relational multi-port morphisms equate via pointwise bi-implication $\forall x\, y,\, R(x,y) \leftrightarrow S(x,y)$. Neither \texttt{funext} nor \texttt{propext} is ever invoked.
+  \item \textbf{Zero \texttt{Eq.rec} / UIP Transport Hell:} Structural re-associations $(A \otimes B) \otimes D \cong A \otimes (B \otimes D)$ are witnessed by explicit first-class \lid{m177\ub{}EIso} morphisms rather than object-level propositional equalities. Consequently, hom-types never undergo dependent casts, eliminating heterogeneous equality goals.
+  \item \textbf{Choice-Free 2-Category, Adjunction, and Yoneda Calculus:} On top of \lid{m177\ub{}ECategory}, \lid{SymmetricMonoidalCategory.lean} builds the complete 2-categorical spine:
+  \begin{itemize}
+    \item \emph{Groupoid and Cancellation (\lid{m177\ub{}eiso\ub{}groupoid\ub{}and\ub{}cancellation\ub{}laws}, line~1700):} proves uniqueness of inverses up to \texttt{C.equiv} (\lid{m177\ub{}eiso\ub{}unique\ub{}inverse}, line~270), involution, unit, associativity, and universal left/right morphism cancellation across any \lid{m177\ub{}EIso}.
+    \item \emph{Godement Interchange (\lid{m177\ub{}enatTrans\ub{}vertical\ub{}horizontal\ub{}godement\ub{}interchange}, line~1782):} constructs left/right whiskering (\lid{m177\ub{}whiskerLeft}, \lid{m177\ub{}whiskerRight}), vertical composition $\beta \bullet \alpha$, and horizontal composition $\gamma * \alpha$, proving $(\delta \bullet \gamma) * (\beta \bullet \alpha) \approx (\delta * \beta) \bullet (\gamma * \alpha)$.
+    \item \emph{Automatic Inverse Naturality (\lid{m177\ub{}enatIso\ub{}from\ub{}pointwise\ub{}eiso\ub{}and\ub{}automatic\ub{}inverse\ub{}naturality}, line~1883):} lifts any pointwise inverse family \texttt{invApp} of a natural transformation $\alpha : F \Longrightarrow G$ to a verified \lid{m177\ub{}ENatIso} with zero \texttt{Classical.choice}.
+    \item \emph{Hom-Setoid Adjunctions, Yoneda, and Kleisli Categories:} \lid{m177\ub{}eadjunction\ub{}hom\ub{}setoid\ub{}bijection\ub{}and\ub{}naturality} (line~1933) establishes the natural Setoid bijection $\mathrm{Hom}_D(FA, B) \simeq \mathrm{Hom}_C(A, GB)$ via \lid{m177\ub{}adjRightMate} and \lid{m177\ub{}adjLeftMate}; \lid{m177\ub{}eyoneda\ub{}covariant\ub{}contravariant\ub{}fully\ub{}faithful\ub{}lemma} (line~10682) proves covariant and contravariant Setoid Yoneda embeddings fully faithful; and \lid{m177\ub{}eadjunction\ub{}composition\ub{}and\ub{}emonad\ub{}kleisli\ub{}category} (line~11054) composes adjunctions and constructs the induced E-monad and Kleisli E-category.
+  \end{itemize}
+\end{enumerate}
+
+\subsection{Faithful Algebraic Tower, Initial \texorpdfstring{\lid{ComplexExt}}{ComplexExt}, and \texorpdfstring{$\mathbb{F}_5$}{GF5} Categoricity}
+
+Rather than scattering disconnected algebraic typeclasses, \lid{SymmetricMonoidalCategory.lean} organizes commutative rings (\lid{m177\ub{}CommRingECat}), non-ordered fields (\lid{m177\ub{}NonOrdFieldECat}), and ordered fields (\lid{m177\ub{}OrdFieldECat}) into a hierarchy of Setoid E-categories connected by forgetful E-functors $U_1 : \mathsf{OrdFld} \Rightarrow \mathsf{NonOrdFld}$ (\lid{m177\ub{}forgetOrdToNonOrdFunctor}, line~657) and $U_2 : \mathsf{NonOrdFld} \Rightarrow \mathsf{CommRing}$ (\lid{m177\ub{}forgetNonOrdToCommRingFunctor}, line~673). Five structural theorems govern this tower (Listing~\ref{lst:tower}):
+\begin{enumerate}
+  \item \textbf{Strict Faithfulness (\lid{m177\ub{}forgetful\ub{}tower\ub{}faithful\ub{}and\ub{}composable}, line~691):} Both $U_1$ and $U_2$ reflect morphism equivalence iff-wise, and $U_2 \circ U_1$ projects every ordered field directly onto its root \lid{m177\ub{}CommRingCore}.
+  \item \textbf{Constructive Injectivity and Positive-Cone Rigidity (\lid{m177\ub{}fieldHom\ub{}from\ub{}ordered\ub{}field\ub{}injective}, line~755; \lid{m177\ub{}ordFieldHom\ub{}reflects\ub{}order\ub{}and\ub{}pos\ub{}cone\ub{}rigidity}, line~2292):} Every unital field homomorphism $f : F \to K$ from an \lid{OrderedField} $F$ into \emph{any} \lid{NonOrderedField} $K$ automatically preserves negation, subtraction, non-zero elements, reciprocals, finite sums, and inner products (\lid{m177\ub{}fieldHom\ub{}preserves\ub{}neg\ub{}sub\ub{}nonzero\ub{}and\ub{}inv}, line~711; \lid{m177\ub{}fieldHom\ub{}preserves\ub{}div\ub{}sq\ub{}finSum\ub{}and\ub{}dot}, line~2248), and is constructively injective without \texttt{Classical.choice}. Between ordered fields, every $\varphi : F_1 \to F_2$ strictly reflects $<$, $\le$, $0 < x$, and $=$.
+  \item \textbf{Initial $(F, j^2 + 1 = 0)$-Algebra (\lid{m177\ub{}complexExt\ub{}universal\ub{}property}, line~913):} The quadratic functor \lid{m177\ub{}ComplexExtFunctor} $: \mathsf{OrdFld} \Rightarrow \mathsf{NonOrdFld}$ (line~805), equipped with Galois conjugation \lid{m177\ub{}conjNatIso} (line~836) and canonical embedding \lid{m177\ub{}ofRealNatTrans} $: U_1 \Longrightarrow \mathrm{ComplexExt}$ (line~844), satisfies the exact initial-algebra universal property: for any \lid{NonOrderedField} $K$, morphism $\varphi : F \to K$, and root $j \in K$ with $j^2 = -1$, \lid{m177\ub{}complexUniversalLift} $\varphi\, j\, h_j$ ($a + b i \mapsto \varphi(a) + \varphi(b) j$) is the \emph{unique} field homomorphism extending $\varphi$ along $I \mapsto j$.
+  \item \textbf{Model-Theoretic Categoricity of $\mathbb{F}_5$ (\lid{m177\ub{}gf5\ub{}model\ub{}theoretic\ub{}categoricity}, line~957):} Into any characteristic-$5$ \lid{NonOrderedField} $K$ ($1+1+1+1+1 = 0$), \lid{m177\ub{}gf5PrimeMap} ($\mathtt{.z0}\mapsto 0, \dots, \mathtt{.z4}\mapsto 4_K$) is an injective unital field homomorphism and is the \emph{unique} field homomorphism $\mathrm{GF5} \to K$.
+  \item \textbf{Cross-Category Obstruction Dichotomy (\lid{m177\ub{}ordered\ub{}field\ub{}char5\ub{}and\ub{}complexExt\ub{}impossibility\ub{}dichotomy}, line~2351):} Proves constructively that no field homomorphism exists in either direction between any \lid{OrderedField} $F$ and any characteristic-$5$ field $K$, nor from $\mathrm{ComplexExt}\, F_1$ into any \lid{OrderedField} $F_2$---formally justifying why \lid{m177\ub{}CommRingCore} and \lid{NonOrderedField} are essential for multi-system unification.
+\end{enumerate}
+
+\begin{lstlisting}[float=t,caption={Universal property of \lid{ComplexExt} $F$ and categoricity of \lid{GF5} in \lid{SymmetricMonoidalCategory.lean:913,957}.},label={lst:tower}]
+theorem m177_complexExt_universal_property
+    {F : Type u} [OrderedField F] {K : Type u} [NonOrderedField K]
+    (φ : m177_FieldHom F K) (j : K) (hj : j * j = -(1 : K)) :
+    let ψ := m177_complexUniversalLift φ j hj
+    (∀ x : F, ψ.toFun (ComplexExt.ofReal x) = φ.toFun x) ∧
+    ψ.toFun ComplexExt.I = j ∧
+    (∀ ψ' : m177_FieldHom (ComplexExt F) K,
+      (∀ x : F, ψ'.toFun (ComplexExt.ofReal x) = φ.toFun x) →
+      ψ'.toFun ComplexExt.I = j →
+      ∀ z : ComplexExt F, ψ'.toFun z = ψ.toFun z)
+
+theorem m177_gf5_model_theoretic_categoricity
+    {K : Type u} [NonOrderedField K]
+    (h_char5 : ((((1 : K) + 1) + 1) + 1) + 1 = 0) :
+    let ι : GF5 → K := m177_gf5PrimeMap
+    (∀ a b : GF5, ι (a + b) = ι a + ι b) ∧
+    (∀ a b : GF5, ι (a * b) = ι a * ι b) ∧
+    (∀ {a b : GF5}, ι a = ι b → a = b) ∧
+    (∀ ψ : m177_FieldHom GF5 K, ∀ x : GF5, ψ.toFun x = ι x)
+\end{lstlisting}
+
+% =============================================================================
+\section{Constructive Mac Lane Expression Normalization and Kelly Unit Coherence}
+\label{sec:maclane}
+
+\subsection{Coherent Symmetric Monoidal E-Categories and Kelly's Theorem}
+
+In \lid{SymmetricMonoidalCategory.lean}, \lid{m177\ub{}SymMonoidalECat} (line~209) equips an E-category $C$ with \texttt{tensorObj} ($\otimes$), \texttt{unitObj} ($I$), \texttt{tensorHom}, congruence, functorial interchange $(f_1 \otimes f_2) \gg (g_1 \otimes g_2) \approx (f_1 \gg g_1) \otimes (f_2 \gg g_2)$, and involutive natural braiding $\sigma_{A,B} : A \otimes B \to B \otimes A$, yielding parallel-series sliding interchange \lid{m177\ub{}sym\ub{}monoidal\ub{}sliding\ub{}interchange} (line~287) and braid-conjugation preservation \lid{m177\ub{}sym\ub{}monoidal\ub{}tensor\ub{}preserves\ub{}eiso\ub{}and\ub{}braid\ub{}conjugation} (line~2029).
+
+Extending this base, \lid{CoherentSymMonoidalECat} (\lid{SymmetricMonoidalCategory.lean:22350}) adds explicit Setoid-invertible associators $\alpha_{A,B,D} : (A \otimes B) \otimes D \to A \otimes (B \otimes D)$ and left/right unitors $\lambda_A : I \otimes A \to A$, $\rho_A : A \otimes I \to A$, naturality in all arguments, Mac Lane's 4-object pentagon~\cite{MacLane1963}, Kelly's 2-object unit triangle~\cite{Kelly1964} $\alpha_{A,I,B} \gg (\mathrm{id}_A \otimes \lambda_B) \approx \rho_A \otimes \mathrm{id}_B$, and the 3-object braided hexagon. In \lid{HochschildAndMultiSystem.lean:1349}, \lid{UnivOpenRelCoherentSymMonoidal} $S$ provides a non-trivial axiom-free model of all coherence laws on open relations over any type $S$.
+
+Mac Lane's original 1963 coherence axiomatization assumed extra unit compatibility equations ($\lambda_I = \rho_I$, $\rho_{A\otimes B}$, $\lambda_{A\otimes B}$); Kelly (1964)~\cite{Kelly1964} proved these redundant given pentagon and triangle alone. We mechanize Kelly's derivation in full Setoid generality without \texttt{Quot.sound}:
+\begin{lemma}[Kelly Derived Unit Coherence, \lid{SymmetricMonoidalCategory.lean:22889,22970}]
+In every \lid{CoherentSymMonoidalECat} $M$ over $C$:
+\begin{enumerate}
+  \item $\mathrm{id}_I \otimes \lambda_B \approx \lambda_{I \otimes B}$ and $\rho_A \otimes \mathrm{id}_I \approx \rho_{A \otimes I}$;
+  \item $-\otimes \mathrm{id}_I$ and $\mathrm{id}_I \otimes -$ are faithful on morphisms (\lid{kelly\ub{}faithful\ub{}tensor\ub{}unit\ub{}right}, \lid{kelly\ub{}faithful\ub{}unit\ub{}tensor\ub{}left});
+  \item \lid{kelly\ub{}right\ub{}unitor\ub{}tensor}: $\rho_{A \otimes I} \approx \alpha_{A,I,I} \gg (\mathrm{id}_A \otimes \rho_I)$, proved by applying $-\otimes \mathrm{id}_I$, right-canceling $\alpha_{A,I,I}$, and chasing $\mathrm{pentagon}(A,I,I,I)$ post-composed with $\mathrm{id}_A \otimes (\mathrm{id}_I \otimes \lambda_I)$;
+  \item \lid{kelly\ub{}left\ub{}unitor\ub{}unit\ub{}eq\ub{}right\ub{}unitor\ub{}unit}: $\lambda_I \approx \rho_I$.
+\end{enumerate}
+\end{lemma}
+
+\subsection{Syntactic Tree-Flattening Normalization (\texorpdfstring{\lid{MonoidalCoherenceCohomology.lean}}{MonoidalCoherenceCohomology.lean})}
+
+To eliminate manual associator/unitor plumbing between differently parenthesized object trees, \lid{MonoidalCoherenceCohomology.lean} ($456$ lines) implements constructive syntactic reflection (Listing~\ref{lst:maclane}):
+\begin{itemize}
+  \item \textbf{Object Syntax and Normal Form:} \lid{MonoidalObjExpr} \texttt{Obj} (line~108) reifies formal trees generated by \texttt{.unit}, \texttt{.atom} $A$, and \texttt{.tensor} $X\, Y$, interpreted via \lid{evalMonoidalObj} $M$ (line~114). \lid{normMonoidalList} (line~121) flattens any tree to a unit-free list \texttt{List Obj} by erasing \texttt{.unit} and concatenating subtrees, evaluated right-associatedly by \lid{evalNormList} $M$ ($[] \mapsto I$, $A :: L \mapsto A \otimes \mathrm{evalNormList}\, M\, L$, line~127).
+  \item \textbf{Recursive Tree-Flattening Isomorphism:} \lid{appendNormIso} $M\, L_1\, L_2$ (line~219) recursively builds $\mathrm{evalNormList}\, L_1 \otimes \mathrm{evalNormList}\, L_2 \cong \mathrm{evalNormList}(L_1 \mathbin{+\!+} L_2)$ using $\lambda$ at $L_1 = []$ and $\alpha$ followed by functorial tensoring at $A :: L_1'$. Over this, \lid{b08\ub{}monoidalNormIso} $M\, E$ (line~234) constructs $\mathrm{evalMonoidalObj}\, M\, E \cong \mathrm{evalNormList}(M, \mathrm{normMonoidalList}\, E)$ for every expression $E$.
+  \item \textbf{Canonical Coherence Bridge and Path Commutativity:} Whenever two arbitrary trees $E_1, E_2$ flatten to the same atom list ($\mathrm{normMonoidalList}\, E_1 = \mathrm{normMonoidalList}\, E_2$), \lid{mac\ub{}lane\ub{}canonical\ub{}coherence\ub{}bridge} (line~314) and \lid{mac\ub{}lane\ub{}any\ub{}same\ub{}norm\ub{}expr\ub{}iso\ub{}laws} (line~410) certify round-trip \lid{m177\ub{}EIso} laws for $\mathrm{normIso}(E_1) \gg \mathrm{eqIso}(h) \gg \mathrm{normIso}(E_2)^{-1}$, lifted directly into the Universal Core via \lid{b08\ub{}mac\ub{}lane\ub{}universal\ub{}core\ub{}uiso} (line~436). As carefully documented in the module's docstrings, tree-flattening constructs a \emph{canonical} isomorphism between same-fringe trees, while diagram commutativity of competing associator, unitor, and braiding paths is established explicitly by \lid{mac\ub{}lane\ub{}four\ub{}obj\ub{}pentagon\ub{}path\ub{}coherence} (line~336) and \lid{mac\ub{}lane\ub{}unitor\ub{}triangle\ub{}and\ub{}hexagon\ub{}path\ub{}coherence} (line~374).
+\end{itemize}
+
+\begin{lstlisting}[float=t,caption={Mac Lane expression normalizer and path-coherence theorems in \lid{MonoidalCoherenceCohomology.lean:108,234,314,336}.},label={lst:maclane}]
+inductive MonoidalObjExpr (Obj : Type u) : Type u
+  | unit : MonoidalObjExpr Obj
+  | atom (A : Obj) : MonoidalObjExpr Obj
+  | tensor (X Y : MonoidalObjExpr Obj) : MonoidalObjExpr Obj
+
+def b08_monoidalNormIso {Obj : Type u} {C : m177_ECategory.{u, v} Obj}
+    (M : CoherentSymMonoidalECat C) :
+    (E : MonoidalObjExpr Obj) →
+      m177_EIso C (evalMonoidalObj M E) (evalNormList M (normMonoidalList E))
+  | .unit => b08_eiso_refl C M.unitObj
+  | .atom A => b08_eiso_symm (b08_rightUnitorIso M A)
+  | .tensor X Y =>
+      b08_eiso_trans
+        (b08_eiso_tensor M (b08_monoidalNormIso M X) (b08_monoidalNormIso M Y))
+        (appendNormIso M (normMonoidalList X) (normMonoidalList Y))
+
+theorem mac_lane_canonical_coherence_bridge {Obj : Type u}
+    {C : m177_ECategory.{u, v} Obj} (M : CoherentSymMonoidalECat C)
+    (E1 E2 : MonoidalObjExpr Obj)
+    (h : normMonoidalList E1 = normMonoidalList E2) :
+    C.equiv (C.comp (canonicalCoherenceHom M E1 E2 h)
+                    (canonicalCoherenceInv M E1 E2 h))
+            (C.id (evalMonoidalObj M E1)) ∧
+    C.equiv (C.comp (canonicalCoherenceInv M E1 E2 h)
+                    (canonicalCoherenceHom M E1 E2 h))
+            (C.id (evalMonoidalObj M E2))
+
+theorem mac_lane_four_obj_pentagon_path_coherence {Obj : Type u}
+    {C : m177_ECategory.{u, v} Obj} (M : CoherentSymMonoidalECat C)
+    (A B D E : Obj) :
+    let e2 := b08_eiso_trans (b08_assocIso M (M.tensorObj A B) D E)
+                             (b08_assocIso M A B (M.tensorObj D E))
+    let path3 :=
+      C.comp (M.tensorHom (b08_assocIso M A B D).hom (C.id E))
+        (C.comp (b08_assocIso M A (M.tensorObj B D) E).hom
+                (M.tensorHom (C.id A) (b08_assocIso M B D E).hom))
+    C.equiv e2.hom path3 ∧
+    C.equiv (C.comp path3 e2.inv)
+            (C.id (M.tensorObj (M.tensorObj (M.tensorObj A B) D) E)) ∧
+    C.equiv (C.comp e2.hom e2.inv)
+            (C.id (M.tensorObj (M.tensorObj (M.tensorObj A B) D) E))
+\end{lstlisting}
+
+% =============================================================================
+\section{Dagger and Traced Symmetric Monoidal Open-Port Networks}
+\label{sec:dagger_traced}
+
+\subsection{Abstract Braided, Dagger, and Joyal--Street--Verity Traced E-Categories}
+
+To capture non-involutive topological anyon braids ($\sigma^2 \neq \mathrm{id}$), bidirectional port reciprocity ($R^\dagger$), and closed feedback loops ($\mathrm{Tr}^U_{A,B}$) over arbitrary mathematical carriers, \lid{HochschildAndMultiSystem.lean} formalizes three carrier-free categorical interfaces (Listing~\ref{lst:dagger_traced}):
+\begin{enumerate}
+  \item \textbf{Non-Involutive Braiding (\lid{UnivBraidedMonoidalECat}, line~51):} Omits \texttt{braid\_involutive}, defining the double-braid monodromy operator $\mu_{A,B} := \sigma_{A,B} \gg \sigma_{B,A}$ (\lid{univDoubleBraid}, line~83). Theorem \lid{univ\ub{}braid\ub{}double\ub{}natural} (line~92) proves $(f \otimes g) \gg \mu_{B_1,B_2} \approx \mu_{A_1,A_2} \gg (f \otimes g)$ in every braided E-category, collapsing to $\mathrm{id}_{A\otimes B}$ when symmetric (\lid{univ\ub{}sym\ub{}double\ub{}braid\ub{}trivial}, line~109).
+  \item \textbf{Dagger Reversal (\lid{UnivDaggerECat}, line~115):} Equipping $C$ with contravariant involutive $(- )^\dagger$ ($(f \gg g)^\dagger \approx g^\dagger \gg f^\dagger$, $(f^\dagger)^\dagger \approx f$) yields constructive isomorphism preservation (\lid{univ\ub{}dagger\ub{}preserves\ub{}eiso}, line~128) and self-adjoint congruence sandwiches $(f \gg h \gg f^\dagger)^\dagger \approx f \gg h \gg f^\dagger$ whenever $h^\dagger \approx h$ (\lid{univ\ub{}dagger\ub{}self\ub{}adjoint\ub{}sandwich}, line~143).
+  \item \textbf{JSV Feedback Trace (\lid{UnivTracedMonoidalECat}, line~158):} Formalizes $\mathrm{trace} : \mathrm{Hom}(A \otimes U, B \otimes U) \to \mathrm{Hom}(A, B)$ subject to congruence, pre/post tightening $(g \otimes \mathrm{id}_U) \gg f \gg (h \otimes \mathrm{id}_U) \mapsto g \gg \mathrm{Tr}^U(f) \gg h$, Dinatural sliding $\mathrm{Tr}^U(f \gg (\mathrm{id}_B \otimes g)) \approx \mathrm{Tr}^V((\mathrm{id}_A \otimes g) \gg f)$, and yanking $\mathrm{Tr}^A(\sigma_{A,A}) \approx \mathrm{id}_A$~\cite{JoyalStreetVerity1996}. From sliding and functoriality alone, \lid{univ\ub{}trace\ub{}conjugation\ub{}invariance} (line~179) proves that feedback trace is invariant under any internal state-space isomorphism $\phi : V \cong U$:
+  \begin{equation}
+    \mathrm{Tr}^V\big((\mathrm{id}_A \otimes \phi) \gg f \gg (\mathrm{id}_B \otimes \phi^{-1})\big) \;\approx\; \mathrm{Tr}^U(f).
+  \end{equation}
+\end{enumerate}
+
+\begin{lstlisting}[float=t,caption={Dagger, JSV Traced Monoidal E-categories, and hidden-wire conjugation invariance in \lid{HochschildAndMultiSystem.lean:115,158,179}.},label={lst:dagger_traced}]
+structure UnivDaggerECat {Obj : Type u} (C : m177_ECategory.{u, v} Obj) where
+  dagger : {A B : Obj} → C.Hom A B → C.Hom B A
+  dagger_congr : {A B : Obj} → ∀ {f g : C.Hom A B},
+    C.equiv f g → C.equiv (dagger f) (dagger g)
+  dagger_id : ∀ A : Obj, C.equiv (dagger (C.id A)) (C.id A)
+  dagger_comp : {A B D : Obj} → ∀ (f : C.Hom A B) (g : C.Hom B D),
+    C.equiv (dagger (C.comp f g)) (C.comp (dagger g) (dagger f))
+  dagger_involutive : {A B : Obj} → ∀ f : C.Hom A B,
+    C.equiv (dagger (dagger f)) f
+
+structure UnivTracedMonoidalECat {Obj : Type u} (C : m177_ECategory.{u, v} Obj)
+    (M : m177_SymMonoidalECat C) where
+  trace : {A B U : Obj} →
+    C.Hom (M.tensorObj A U) (M.tensorObj B U) → C.Hom A B
+  trace_congr : {A B U : Obj} →
+    ∀ {f g : C.Hom (M.tensorObj A U) (M.tensorObj B U)},
+      C.equiv f g → C.equiv (trace f) (trace g)
+  trace_tightening : {A' A B B' U : Obj} →
+    ∀ (g : C.Hom A' A) (f : C.Hom (M.tensorObj A U) (M.tensorObj B U))
+      (h : C.Hom B B'),
+      C.equiv
+        (trace (C.comp (M.tensorHom g (C.id U))
+                       (C.comp f (M.tensorHom h (C.id U)))))
+        (C.comp g (C.comp (trace f) h))
+  trace_sliding : {A B U V : Obj} →
+    ∀ (f : C.Hom (M.tensorObj A U) (M.tensorObj B V)) (g : C.Hom V U),
+      C.equiv (trace (C.comp f (M.tensorHom (C.id B) g)))
+              (trace (C.comp (M.tensorHom (C.id A) g) f))
+  trace_yanking : ∀ A : Obj, C.equiv (trace (M.braid A A)) (C.id A)
+
+theorem univ_trace_conjugation_invariance {Obj : Type u}
+    {C : m177_ECategory.{u, v} Obj} {M : m177_SymMonoidalECat C}
+    (T : UnivTracedMonoidalECat C M) {A B U V : Obj}
+    (f : C.Hom (M.tensorObj A U) (M.tensorObj B U)) (iso : m177_EIso C V U) :
+    C.equiv (T.trace (C.comp (M.tensorHom (C.id A) iso.hom)
+                             (C.comp f (M.tensorHom (C.id B) iso.inv))))
+            (T.trace f)
+\end{lstlisting}
+
+\subsection{Relational Open-Port Categories and Thermodynamic Trace Closure}
+
+We realize these interfaces on two interoperable open-network categories:
+\begin{itemize}
+  \item \textbf{Type-Indexed Open State Relations (\lid{UnivOpenRelECat} $S$, \lid{HochschildAndMultiSystem.lean:245}):} Objects are arbitrary port index types $A, B : \texttt{Type}$, and morphisms \lid{UnivOpenRel} $S\, A\, B$ are relations $R : (A \to S) \to (B \to S) \to \texttt{Prop}$ congruent under pointwise equality \lid{univFnEq} (zero \texttt{funext}). Disjoint union \texttt{Sum} with unit \texttt{Empty} defines \lid{UnivOpenRelSymMonoidal} $S$ (line~273), relational converse defines \lid{UnivOpenRelDagger} $S$ (line~322), and existential wire-tying $\exists u : U \to S,\, R(\mathrm{append}(x,u), \mathrm{append}(y,u))$ defines \lid{UnivOpenRelTraced} $S$ (line~333).
+  \item \textbf{Voltage--Current Multi-Port Networks (\lid{m177\ub{}OpenPortECat} $K$, \lid{SymmetricMonoidalCategory.lean:1303}):} Objects are port counts $n : \mathbb{N}$ and morphisms \lid{m177\ub{}OpenPortRel} $K\, m\, n$ relate $(v_{\mathrm{in}}, i_{\mathrm{in}}) \in K^m \times K^m$ to $(v_{\mathrm{out}}, i_{\mathrm{out}}) \in K^n \times K^n$, representing singular ideal transformers, dead shorts, gyrators, and circulators without requiring impedance- or admittance-matrix invertibility~\cite{Belevitch1968,Willems2007}. Theorem \lid{univ\ub{}embed\ub{}ext\ub{}open\ub{}port\ub{}comp} (\lid{HochschildAndMultiSystem.lean:465}) embeds extensional multi-ports functorially into $\mathrm{UnivOpenRel}(K \times K)$. Moreover, \lid{m177\ub{}openPort\ub{}compact\ub{}closed\ub{}cup\ub{}cap\ub{}snake\ub{}and\ub{}transpose\ub{}duality} (line~11272) and \lid{m177\ub{}compact\ub{}closed\ub{}cup\ub{}cap\ub{}induces\ub{}traced\ub{}feedback} (line~11690) establish compact-closed cup/cap snake identities inducing the feedback trace \lid{m177\ub{}traceOpenPort} (line~6347), while \lid{b11\ub{}cots\ub{}stock\ub{}faithful\ub{}embedding} (\lid{CategoricalStockSynthesis.lean:58}) embeds concrete COTS component catalogs faithfully into \lid{m177\ub{}OpenPortECat} $K$.
+\end{itemize}
+
+\begin{theorem}[Compositional Conservation and Passivity under Cascade, Tensor, and Trace]
+\label{thm:passivity_trace}
+Define lossless port balance $\langle v_{\mathrm{in}}, i_{\mathrm{in}}\rangle_m = \langle v_{\mathrm{out}}, i_{\mathrm{out}}\rangle_n$ (\lid{m177\ub{}isLosslessOpenPort}) over any \lid{NonOrderedField} $K$ and dissipative Brune passivity $0 \le \langle v_{\mathrm{in}}, i_{\mathrm{in}}\rangle_m - \langle v_{\mathrm{out}}, i_{\mathrm{out}}\rangle_n$ (\lid{m177\ub{}isPassiveOpenPort}) over any \lid{OrderedField} $F$. Both predicates are closed under:
+\begin{enumerate}
+  \item $n$-port identity buses, sequential $a \to b \to c$ composition, and parallel $(m_1 + m_2) \to (n_1 + n_2)$ tensoring (\lid{m177\ub{}lossless\ub{}open\ub{}port\ub{}closed\ub{}under\ub{}id\ub{}comp\ub{}and\ub{}tensor}, line~1386; \lid{m177\ub{}passive\ub{}open\ub{}port\ub{}closed\ub{}under\ub{}id\ub{}comp\ub{}and\ub{}tensor}, line~1419);
+  \item $k$-wire feedback trace $\mathrm{Tr}^k_{m,n}(R)$ (\lid{m177\ub{}traced\ub{}monoidal\ub{}feedback\ub{}yanking\ub{}superposing\ub{}and\ub{}conservation}, line~6373), even when internal circulating feedback power $\langle v_{\mathrm{fb}}, i_{\mathrm{fb}}\rangle_k \neq 0$, because the block-additive pairing $\langle \mathrm{append}(v, v_{\mathrm{fb}}), \mathrm{append}(i, i_{\mathrm{fb}})\rangle = \langle v, i\rangle + \langle v_{\mathrm{fb}}, i_{\mathrm{fb}}\rangle$ (\lid{m177\ub{}nof\ub{}finSum\ub{}append\ub{}and\ub{}dot\ub{}append}, line~1258) cancels $\langle v_{\mathrm{fb}}, i_{\mathrm{fb}}\rangle$ identically on input and output feedback ports.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Identity buses satisfy $(v_{\mathrm{in}}, i_{\mathrm{in}}) = (v_{\mathrm{out}}, i_{\mathrm{out}})$ directly. For sequential composition $R \gg S$, any witness $(v_{\mathrm{mid}}, i_{\mathrm{mid}})$ telescopes the power balance: losslessness chains $\langle v_{\mathrm{in}}, i_{\mathrm{in}}\rangle_a = \langle v_{\mathrm{mid}}, i_{\mathrm{mid}}\rangle_b = \langle v_{\mathrm{out}}, i_{\mathrm{out}}\rangle_c$, while Brune passivity adds the two non-negative deficits $(\langle v_{\mathrm{in}}, i_{\mathrm{in}}\rangle_a - \langle v_{\mathrm{mid}}, i_{\mathrm{mid}}\rangle_b) + (\langle v_{\mathrm{mid}}, i_{\mathrm{mid}}\rangle_b - \langle v_{\mathrm{out}}, i_{\mathrm{out}}\rangle_c) \ge 0$. For parallel tensoring $R_1 \otimes R_2$, the append-dot identity (\lid{m177\ub{}nof\ub{}finSum\ub{}append\ub{}and\ub{}dot\ub{}append}) splits $\langle \mathrm{append}(v_1,v_2), \mathrm{append}(i_1,i_2)\rangle_{m_1+m_2} = \langle v_1, i_1\rangle_{m_1} + \langle v_2, i_2\rangle_{m_2}$ on both sides, closing both predicates additively. Finally, any witness of $\mathrm{Tr}^k_{m,n}(R)$ binds identical feedback variables $(v_{\mathrm{fb}}, i_{\mathrm{fb}})$ on the traced input and output wires; splitting the augmented inner products cancels $\langle v_{\mathrm{fb}}, i_{\mathrm{fb}}\rangle_k$ identically from $\langle v_{\mathrm{in}}, i_{\mathrm{in}}\rangle_m - \langle v_{\mathrm{out}}, i_{\mathrm{out}}\rangle_n$.
+\end{proof}
+
+\subsection{Kron Dirichlet Quotients, Redheffer Feedback, and Pfaffian Parity Dichotomy}
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  blk/.style={draw=accent!90,fill=blue!6,rounded corners=2pt,font=\scriptsize,align=center,inner sep=3pt},
+  gyr/.style={draw=subaccent!90,fill=green!6,circle,minimum size=0.56cm,font=\scriptsize\bfseries,inner sep=1pt},
+  bipA/.style={draw=accent!90,fill=blue!10,circle,minimum size=0.56cm,font=\scriptsize\bfseries,inner sep=1pt},
+  bipB/.style={draw=warnaccent!90,fill=orange!12,circle,minimum size=0.56cm,font=\scriptsize\bfseries,inner sep=1pt},
+  wire/.style={-{Stealth[length=1.8mm]},thick,accent!85},
+  fb/.style={-{Stealth[length=1.8mm]},thick,warnaccent!90}
+]
+  % Vertical panel separators across [0, 17.0]
+  \draw[gray!45,dashed] (5.58, -0.82) -- (5.58, 3.15);
+  \draw[gray!45,dashed] (11.32, -0.82) -- (11.32, 3.15);
+
+  % Panel A: JSV Traced Feedback & Redheffer Star (x in [0.0, 5.45], center 2.72)
+  \node[font=\scriptsize\bfseries,text=accent,text width=5.35cm,align=center,anchor=north] at (2.72, 3.15) {A. JSV Feedback Trace $\mathrm{Tr}^U_{A,B}(R)$ \& Redheffer Loop};
+  \node[blk,minimum width=2.05cm,minimum height=0.98cm] (Rbox) at (2.72, 1.02) {$R : A \oplus U \to B \oplus U$\\Open Port / Scatter};
+  \draw[wire] (0.42, 1.25) -- node[above,font=\scriptsize] {$x \in A$} (1.69, 1.25);
+  \draw[wire] (3.75, 1.25) -- node[above,font=\scriptsize] {$y \in B$} (5.02, 1.25);
+  \draw[fb] (3.75, 0.78) -- (4.35, 0.78) -- (4.35, 1.78) -- node[above,font=\scriptsize] {$\exists u \in U$ ($\langle v_{\mathrm{fb}},i_{\mathrm{fb}}\rangle$ cancels)} (1.10, 1.78) -- (1.10, 0.78) -- (1.69, 0.78);
+  \node[font=\scriptsize,text width=5.35cm,align=center,anchor=north] at (2.72, 0.25) {Yanking: $\mathrm{Tr}^A(\sigma_{A,A}) \approx \mathrm{id}_A$\\Redheffer: $r_1 \oplus r_2 = (r_1+r_2)/(1+r_1 r_2)$, $r \oplus (-r) = 0$};
+
+  % Panel B: Odd C3 Gyrator Circulator (x in [5.75, 11.15], center 8.45)
+  \node[font=\scriptsize\bfseries,text=subaccent,text width=5.30cm,align=center,anchor=north] at (8.45, 3.15) {B. Odd $C_3$ Gyrator Triangle ($\det A_3 = 0$)};
+  \node[gyr] (c0) at (7.25, 1.92) {$v_0$};
+  \node[gyr] (c1) at (9.65, 1.92) {$v_1$};
+  \node[gyr] (c2) at (8.45, 0.78) {$v_2$};
+  \draw[wire,subaccent!90] (c0) -- node[above,font=\scriptsize] {$+g$ (\textbf{100\%} $P_{\mathrm{in}}$)} (c1);
+  \draw[wire,subaccent!90] (c1) -- node[right,font=\scriptsize] {$+g$} (c2);
+  \draw[wire,subaccent!90] (c2) -- node[left,font=\scriptsize] {$+g$} (c0);
+  \node[font=\scriptsize,text width=5.30cm,align=center,anchor=north] at (8.45, 0.25) {Non-bipartite: $v_0 = v_1 = V_s/2$, \textbf{$v_2 = i_2 = 0$}\\(100\% unidirectional circulator, $\infty$ Port-2 isolation)};
+
+  % Panel C: Even C4 Bipartite Gyrator Ring (x in [11.50, 17.00], center 14.25)
+  \node[font=\scriptsize\bfseries,text=warnaccent,text width=5.40cm,align=center,anchor=north] at (14.25, 3.15) {C. Even $C_4$ $K_2$-Bipartite Ring ($\det A_4 = \mathrm{Pf}^2$)};
+  \node[bipA] (s0) at (12.80, 1.95) {$v_0$};
+  \node[bipB] (s1) at (15.70, 1.95) {$v_1$};
+  \node[bipA] (s2) at (15.70, 0.85) {$v_2$};
+  \node[bipB] (s3) at (12.80, 0.85) {$v_3$};
+  \draw[wire,warnaccent!90] (s0) -- node[above,font=\scriptsize] {$v_1 = V_s/5$} (s1);
+  \draw[wire,warnaccent!90] (s1) -- node[right,font=\scriptsize] {$+g$} (s2);
+  \draw[wire,warnaccent!90] (s2) -- node[below,font=\scriptsize] {$v_2 = 2V_s/5$} (s3);
+  \draw[wire,warnaccent!90] (s3) -- node[left,font=\scriptsize] {$v_3 = -V_s/5$} (s0);
+  \draw[dashed,thick,accent!80,-{Stealth[length=1.8mm]}] (s0) -- node[sloped,above,font=\scriptsize] {\textbf{$4:1$} antipodal} (s2);
+  \node[font=\scriptsize,text width=5.40cm,align=center,anchor=north] at (14.25, 0.25) {$i_0+i_2=0,\, i_1+i_3=0$: $P_1 = P_3$ ($0$ chirality),\\$P_2 = 4 P_1$ (\textbf{Theorems 177.39--177.41})};
+\end{tikzpicture}
+\caption{String-diagram feedback trace (Panel~A) and topological parity dichotomy between odd $C_3$ non-bipartite gyrator circulation (Panel~B) and even $C_4$ $K_2$-bipartite Pfaffian antipodal beamforming (Panel~C), verified over arbitrary \lid{NonOrderedField} $K$ in \lid{SymmetricMonoidalCategory.lean}.}
+\label{fig:traced_pfaffian}
+\end{figure*}
+
+Inside \lid{SymmetricMonoidalCategory.lean}, the categorical open-port engine derives four classical and modern network theorems constructively over \emph{any} \lid{NonOrderedField} $K$ (Figure~\ref{fig:traced_pfaffian}):
+\begin{enumerate}
+  \item \textbf{Arbitrary-$N$-Port Boucherot Gyrator Fault-Firewall (line~1488):} Composing \lid{m177\ub{}nPortGyratorBank} $N\, X$ ($v_{\mathrm{in},p} = X_p i_{\mathrm{out},p}$, $v_{\mathrm{out},p} = X_p i_{\mathrm{in},p}$) with any load vector $Z_{\mathrm{load}}$ regulates output current $i_{\mathrm{mid},p} = v_{\mathrm{in},p}/X_p$ independently of $Z_{\mathrm{load}}$ and collapses upstream current to $i_{\mathrm{in},p} = 0$ on dead-shorted channels ($Z_{\mathrm{load},p} = 0$) while healthy channels continue operating unperturbed. Cascading two gyrator banks realizes an ideal transformer (\lid{m177\ub{}cascade\ub{}two\ub{}gyrator\ub{}banks\ub{}equiv\ub{}ideal\ub{}transformer\ub{}and\ub{}self\ub{}inverse}, line~4293).
+  \item \textbf{Functorial Cochain Adjointness and Kron Dirichlet Power Invariance (lines~1131, 3218, 8009):} Along any circuit-graph morphism $f : G_1 \to G_2$ in \lid{m177\ub{}CircuitGraphECat}, potential pullback $f^{0*}$ commutes naturally with coboundary $d_G$ and is exact adjoint to current/divergence pushforward $f_{1*}, f_{0*}$. Theorem \lid{m177\ub{}kron\ub{}quotient\ub{}dirichlet\ub{}power\ub{}invariance\ub{}and\ub{}passivity} proves quotient Dirichlet power invariance $P_{G_1}(\mathrm{cond}_1, f^{0*}\phi_2) = P_{G_2}(f_{1*}\mathrm{cond}_1, \phi_2)$, Dirichlet--Pythagoras orthogonal decomposition, and Rayleigh node-shorting variational monotonicity, complemented by Schur-complement star--mesh Dirichlet-to-Neumann (DtN) equivalence (\lid{m177\ub{}schur\ub{}complement\ub{}star\ub{}mesh\ub{}lagrange\ub{}dtn\ub{}identity}, line~8009).
+  \item \textbf{Redheffer Star Wave Feedback and Ramsauer Transparency (line~6644):} Eliminating the internal feedback wave $x_2 = r_2 y_2$ from a symmetric unitary 2-port barrier ($y_1 = r_1 x_1 + b x_2$, $y_2 = c x_1 - r_1 x_2$, $r_1^2 + bc = 1$, $1 + r_1 r_2 \neq 0$) yields the relativistic Einstein-addition cascade $r_1 \oplus r_2 := (r_1 + r_2)/(1 + r_1 r_2)$ (\lid{m177\ub{}redhefferSymCascade}). Over any \lid{OrderedField} $F$ (with zero \texttt{sqrt} or \texttt{tanh}), $r_1^2 < 1 \land r_2^2 < 1$ implies $1 - (r_1 \oplus r_2)^2 = (1-r_1^2)(1-r_2^2)/(1+r_1 r_2)^2 > 0$, while $r \oplus (-r) = 0$ yields $100\%$ Ramsauer--Townsend / Fabry--P\'erot transmission.
+  \item \textbf{$C_3$ Circulator vs.\ $C_4$ Bipartite Pfaffian Dichotomy (lines~6967, 7127, 7460):} Why does a 3-port ring of 2-port gyrators circulate power unidirectionally, whereas a 4-port gyrator ring splits power symmetrically between neighbors and beams $4\times$ power antipodally?
+  \begin{itemize}
+    \item In Theorem~177.39 (\lid{m177\ub{}three\ub{}port\ub{}gyrator\ub{}triangle\ub{}perfect\ub{}unidirectional\ub{}circulator}), the odd triangle $0 \to 1 \to 2 \to 0$ ($2 \neq 0, g \neq 0$) driven at Port~0 into matched loads $R_0 = 1/g$ uniquely solves to $v_0 = v_1 = V_s/2$ and $v_2 = i_2 = 0$: $100\%$ of input power $g(V_s/2)^2$ reaches Port~1 with infinite isolation at Port~2.
+    \item In Theorem~177.40 (\lid{m177\ub{}even\ub{}bipartite\ub{}four\ub{}port\ub{}gyrator\ub{}ring\ub{}antipodal\ub{}beamforming\ub{}dichotomy}), the even square $0 \to 1 \to 2 \to 3 \to 0$ ($5 \neq 0, g \neq 0$) locks antipodal currents ($i_0 + i_2 = 0$, $i_1 + i_3 = 0$) and uniquely solves to $(v_0, v_1, v_2, v_3) = (\frac{3}{5}, \frac{1}{5}, \frac{2}{5}, -\frac{1}{5})V_s$: left/right neighbor powers equalize ($g v_1^2 = g v_3^2$, zero neighbor chirality) while antipodal Port~2 receives $g v_2^2 = 4 g v_1^2$.
+    \item Theorem~177.41 (\lid{m177\ub{}bipartite\ub{}graph\ub{}hom\ub{}no\ub{}self\ub{}color\ub{}edges\ub{}and\ub{}pfaffian\ub{}parity\ub{}dichotomy}) supplies the structural graph-theoretic and algebraic root: graph bipartiteness is classified categorically by existence of a morphism $\chi : G \to K_2$ (\lid{m177\ub{}bipartiteDipoleObj}), every $3 \times 3$ skew-symmetric gyrator matrix has $\det A_3 = 0$ with floating null-vector $(g_{12}, g_{20}, g_{01})$, whereas every $4 \times 4$ skew-symmetric matrix satisfies Cayley's Pfaffian identity $\det A_4 = \mathrm{Pf}^2$ with $\mathrm{Pf} = g_{01}g_{23} - g_{02}g_{13} + g_{03}g_{12}$ and explicit Pfaffian-adjugate inversion ($i = 0 \implies v = 0$ whenever $\mathrm{Pf} \neq 0$).
+  \end{itemize}
+\end{enumerate}
+
+% =============================================================================
+\section{Six-System Open-Relation Base Change and Universal Ring Tellegen Duality}
+\label{sec:multisystem}
+
+\subsection{Covariant Open-Relation Base Change}
+
+In \lid{HochschildAndMultiSystem.lean}, any carrier map $f : S_1 \to S_2$ induces both contravariant port pullback \lid{univPullbackOpenRel} $f$ ($R \mapsto ((x,y) \mapsto R(f \circ x, f \circ y))$, line~378) and covariant existential pushforward \lid{univPushforwardOpenRel} $f$ (line~386):
+\begin{equation}
+\begin{aligned}
+  (f_* R)(x_2, y_2) \;:=\; \exists x_1, y_1,\; &(f \circ x_1 \approx_{\mathrm{fn}} x_2) \land (f \circ y_1 \approx_{\mathrm{fn}} y_2) \\
+  &\land R(x_1, y_1).
+\end{aligned}
+\end{equation}
+Theorems \lid{univ\ub{}pushforward\ub{}open\ub{}rel\ub{}comp\ub{}inj} (line~396) and \lid{univ\ub{}pushforward\ub{}open\ub{}rel\ub{}dagger\ub{}and\ub{}trace} (line~416) prove that $f_*$ commutes with relational converse $(- )^\dagger$ for \emph{every} map $f$, and preserves both relational composition $f_*(R; Q) \approx f_* R ; f_* Q$ and JSV feedback trace $f_*(\mathrm{Tr}^U(R)) \approx \mathrm{Tr}^U(f_* R)$ whenever $f$ is injective---because injectivity collapses intermediate wire witnesses $f(u_1(c)) = f(u_1'(c)) \implies u_1(c) = u_1'(c)$ on the hidden feedback loop.
+
+\subsection{Universal Ring Green--Gauss / Tellegen Duality across Six Systems}
+
+To free discrete conservation laws from division and order axioms, \lid{HochschildAndMultiSystem.lean} defines \lid{UnivSemiringCore} $S$ (line~482, requiring neither subtraction nor division), proving Fubini double-sum interchange \lid{univ\ub{}semiring\ub{}fin\ub{}sum\ub{}swap} (line~599) and subtraction-free Kronecker-delta selection \lid{univ\ub{}semiring\ub{}fin\ub{}sum\ub{}delta} (line~615). Over any \lid{m177\ub{}CommRingCore} $R$, it defines graph coboundary $(\delta \varphi)_e = \varphi(\mathrm{src}\, e) - \varphi(\mathrm{dst}\, e)$ (\lid{univRingCoboundary}, line~703) and graph divergence $(\partial J)_v = \sum_{\mathrm{dst}\, e = v} J_e - \sum_{\mathrm{src}\, e = v} J_e$ (\lid{univRingDivergence}, line~709), proving:
+\begin{theorem}[Universal Commutative-Ring Green--Gauss / Tellegen Duality, \lid{HochschildAndMultiSystem.lean:759,843}]
+For every \lid{m177\ub{}CommRingCore} $R$, directed graph $G = (V, E)$, vertex potential $\varphi : \mathrm{Fin}\, V \to R$, and branch flow $J : \mathrm{Fin}\, E \to R$:
+\begin{equation}
+  \langle \delta \varphi, J \rangle_E + \langle \varphi, \partial J \rangle_V \;=\; 0_R,
+\end{equation}
+and for any operators $L, L_{\mathrm{adj}}$, $\langle L x, y \rangle = \langle x, L_{\mathrm{adj}} y \rangle \leftrightarrow \mathrm{defect}(x,y) = 0_R$ (\lid{univ\ub{}ring\ub{}adjoint\ub{}defect\ub{}dichotomy}).
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Distributing $(\varphi(\mathrm{src}\, e) - \varphi(\mathrm{dst}\, e)) J_e$ splits $\langle \delta \varphi, J \rangle_E$ into $\sum_{e} \varphi(\mathrm{src}\, e) J_e - \sum_{e} \varphi(\mathrm{dst}\, e) J_e$. Rewriting each vertex evaluation $\varphi(w)$ via the subtraction-free Kronecker-delta selector $\sum_{v \in V} \delta_{v,w} \varphi(v)$ (\lid{univ\ub{}semiring\ub{}fin\ub{}sum\ub{}delta}) and exchanging the finite sums via Fubini interchange (\lid{univ\ub{}semiring\ub{}fin\ub{}sum\ub{}swap}) transforms the edge pairing into $\sum_{v \in V} \varphi(v)\big(\sum_{\mathrm{src}\, e = v} J_e - \sum_{\mathrm{dst}\, e = v} J_e\big) = -\langle \varphi, \partial J \rangle_V$. Adding $\langle \varphi, \partial J \rangle_V$ cancels identically to $0_R$ using only \lid{m177\ub{}CommRingCore} axioms (zero division, zero order), and subtracting $\langle x, L_{\mathrm{adj}} y\rangle$ from $\langle L x, y\rangle$ yields the adjoint-defect equivalence immediately.
+\end{proof}
+
+Theorem \lid{univ\ub{}six\ub{}math\ub{}systems\ub{}unified\ub{}cohomology\ub{}and\ub{}functors} (line~1172), reinforced by \lid{b08\ub{}frontier\ub{}m178\ub{}to\ub{}m185\ub{}and\ub{}wave\ub{}unified\ub{}synthesis} (\lid{MonoidalCoherenceCohomology.lean:34}), unites six distinct mathematical systems inside one zero-axiom proof graph:
+\begin{enumerate}
+  \item \textbf{Boolean Reachability (\lid{Bool}, $\lor, \land$)} and \textbf{Tropical Timing (\lid{TropNat}, $\min, +$):} linked by the injective semiring embedding \lid{univBoolToTropHom} ($\mathtt{false}\mapsto\infty$, $\mathtt{true}\mapsto 0$) and exact retraction \lid{univTropToBoolHom} $\circ$ \lid{univBoolToTropHom} $= \mathrm{id}_{\mathrm{Bool}}$ (\lid{univ\ub{}bool\ub{}trop\ub{}adjunction\ub{}retract}, line~997).
+  \item \textbf{Grothendieck Signed Integers (\lid{ZPair} $= \mathbb{N}\times\mathbb{N}$ modulo $p_1 + n_2 = p_2 + n_1$):} initial Setoid-ring evaluation \lid{univZPairEval} $C : \mathrm{ZPair} \to R$ into every \lid{m177\ub{}CommRingCore} $R$ (\lid{univ\ub{}zpair\ub{}initial\ub{}ring\ub{}eval\ub{}well\ub{}defined\ub{}and\ub{}additive}, line~1086), witnessing the Clausen--von Staudt Ramanujan--Casimir projection $-1/12 = (-1)\cdot 2^{-1} = 4\cdot 3 = 2 \in \mathrm{GF5}$.
+  \item \textbf{Finite Galois Field (\lid{GF5}), Constructive Ordered Field (\lid{OrderedField} $F$), and Complex Phasor Extension (\lid{ComplexExt} $F$):} linked by injective base-change $F \hookrightarrow \mathrm{ComplexExt}\, F$ and simultaneous discrete Green--Gauss / Tellegen conservation and Mayer--Vietoris Betti cut-vertex decomposition across $F$, $\mathrm{ComplexExt}\, F$, and $\mathrm{GF5}$.
+\end{enumerate}
+
+% =============================================================================
+\section{Zero-Axiom \texorpdfstring{$R$}{R}-Linear Hochschild Cohomology and Dual-Number Classification}
+\label{sec:hochschild}
+
+\subsection{Gerstenhaber Deformations and the \texorpdfstring{\lid{RLinearHochschildH2Setoid}}{RLinearHochschildH2Setoid} Quotient}
+
+Hochschild cohomology~\cite{Hochschild1945,Gerstenhaber1964,Weibel1994} governs associative algebra extensions, formal deformations, and non-linear cocycle obstructions. In \lid{SymmetricMonoidalCategory.lean:22393--22764}, for any base ring $C : \lid{m177\ub{}CommRingCore}\, R$, associative $R$-algebra \lid{AssocAlgOver} $C\, A$, and $(A,A)$-bimodule $B : \lid{AlgBimodule}\, \mathrm{Alg}\, M$, we define the low-degree Hochschild differentials:
+\begin{align}
+  (d^0 m)(a) &:= a \cdot m - m \cdot a, \nonumber\\
+  (d^1 f)(a, b) &:= a \cdot f(b) - f(ab) + f(a) \cdot b, \nonumber\\
+  (d^2 \omega)(a, b, c) &:= a \cdot \omega(b,c) - \omega(ab,c) \nonumber\\
+    &\qquad + \omega(a,bc) - \omega(a,b) \cdot c,
+\end{align}
+and verify $d^1 \circ d^0 = 0$ (\lid{hochschild\ub{}d1\ub{}d0\ub{}zero}, line~22494), $d^2 \circ d^1 = 0$ (\lid{hochschild\ub{}d2\ub{}d1\ub{}zero}, line~22510), and Gerstenhaber's square-zero associative deformation theorem (\lid{hochschild\ub{}deformation\ub{}assoc\ub{}iff\ub{}2cocycle}, line~22588): on $A \oplus \varepsilon A$ ($\varepsilon^2 = 0$), $(a, a') \star_\omega (b, b') := (ab, ab' + a'b + \omega(a,b))$ is associative if and only if $d^2 \omega = 0$.
+
+A subtle mathematical distinction arises between \emph{$\mathbb{Z}$-cochains} (arbitrary set maps $A \times A \to M$) and \emph{genuine $R$-linear Hochschild cohomology} $H^2_R(A, M)$, where 2-cocycles must be $R$-bilinear and biadditive, and 2-coboundaries $d^1 f$ must arise from $R$-linear additive 1-cochains $f : A \to M$. Extending $B$ with compatible $R$-scalar action \lid{RLinearAlgBimodule} (line~22651), \lid{hochschildD1\ub{}rbilinear} (line~22713) proves that $d^1$ maps $R$-linear 1-cochains into $R$-bilinear 2-cochains, and \lid{RLinearHochschildH2Setoid} (line~22749, Listing~\ref{lst:hochschild}) constructs $H^2_R(A, M) = Z^2_R(A, M) / B^2_R(A, M)$ as a Lean \texttt{Setoid} on \lid{RLinearHochschild2Cocycle} with zero \texttt{Quot.sound}.
+
+\subsection{Complete 1D Classification: \texorpdfstring{$H^2_{\mathbb{Q}}(\mathbb{Q}[\varepsilon]/(\varepsilon^2), \mathbb{Q}_{\mathrm{aug}}) \cong \mathbb{Q}$}{H2\_Q(Q[eps]/(eps\^2), Q\_aug) = Q}}
+
+To demonstrate non-vacuity and full cohomological classification power, \lid{CategoricalStockSynthesis.lean:178--682} analyzes the rational dual-number algebra $A = \mathbb{Q}[\varepsilon]/(\varepsilon^2)$ (\lid{DualRat} $:= \lid{FieldLeanRat} \times \lid{FieldLeanRat}$, multiplication $(a_1, b_1)(a_2, b_2) = (a_1 a_2, a_1 b_2 + b_1 a_2)$) acting on the 1-dimensional augmentation bimodule $M = \mathbb{Q}_{\mathrm{aug}}$ via $(a, b) \cdot m = a m = m \cdot (a, b)$ (\lid{ratAugRLinearBimodule}, line~434).
+
+Consider the truncated-cubic obstruction 2-cochain $\omega_{\mathrm{cub}}((a_1, b_1), (a_2, b_2)) := b_1 b_2$ (\lid{truncCubicCochain}, line~314), representing the obstruction to lifting $\mathbb{Q}[\varepsilon]/(\varepsilon^2)$ to $\mathbb{Q}[\varepsilon]/(\varepsilon^3)$ ($\varepsilon \cdot \varepsilon \mapsto 1 \neq 0$).
+\begin{theorem}[{Complete Classification of $H^2_{\mathbb{Q}}(\mathbb{Q}[\varepsilon]/(\varepsilon^2), \mathbb{Q}_{\mathrm{aug}})$, \lid{CategoricalStock\allowbreak Synthesis.lean:318,\allowbreak 343,569}}]
+\label{thm:h2_dualrat}
+Over \lid{FieldLeanRat} ($\mathbb{Q}$) with zero axioms, let $e_0 = (1,0)$ and $e_1 = (0,1)$ be the canonical basis of $A = \mathbb{Q}[\varepsilon]/(\varepsilon^2)$:
+\begin{enumerate}
+  \item \textbf{Cocycle \& Non-Coboundary} (\lid{truncCubic\ub{}is\ub{}2cocycle}, \lid{truncCubic\ub{}not\ub{}2coboundary}): $\omega_{\mathrm{cub}}$ is a $\mathbb{Q}$-bilinear, biadditive Hochschild 2-cocycle (\lid{truncCubicRLinearCocycle}) whose class $[\omega_{\mathrm{cub}}] \neq [0]$ even modulo unrestricted set-theoretic 1-cochains $g : A \to \mathbb{Q}$.
+  \item \textbf{One-Dimensional Spanning} (\lid{b11\ub{}rlinear\ub{}hochschild\ub{}H2\ub{}dualRat\ub{}one\ub{}dimensional}\texttt{.1}): Every $\mathbb{Q}$-bilinear, biadditive 2-cocycle $f \in Z^2_{\mathbb{Q}}(A, \mathbb{Q}_{\mathrm{aug}})$ is cohomologous in \lid{RLinearHochschildH2Setoid} to $f(e_1, e_1) \cdot \omega_{\mathrm{cub}}$.
+  \item \textbf{Scalar Uniqueness} (\lid{b11\ub{}rlinear\ub{}hochschild\ub{}H2\ub{}dualRat\ub{}one\ub{}dimensional}\texttt{.2}): For $c_1, c_2 \in \mathbb{Q}$, $c_1 \omega_{\mathrm{cub}} \sim c_2 \omega_{\mathrm{cub}}$ implies $c_1 = c_2$. Consequently, $f \mapsto f(e_1, e_1)$ induces $H^2_{\mathbb{Q}}(\mathbb{Q}[\varepsilon]/(\varepsilon^2), \mathbb{Q}_{\mathrm{aug}}) \cong \mathbb{Q}$ ($\dim_{\mathbb{Q}} H^2 = 1$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+For~(1), evaluating $d^2 \omega_{\mathrm{cub}}$ on $((a_1,b_1),(a_2,b_2),(a_3,b_3))$ expands to $a_1 b_2 b_3 - (a_1 b_2 + b_1 a_2) b_3 + b_1(a_2 b_3 + b_2 a_3) - b_1 b_2 a_3 = 0$, verifying the cocycle law. If $\omega_{\mathrm{cub}} = d^1 g$ for any set map $g : A \to \mathbb{Q}$, evaluating at $(e_1, e_1)$ (using $e_1^2 = 0$ and augmentation $e_1 \cdot m = 0$) and $(0, 0)$ yields $1 = \omega_{\mathrm{cub}}(e_1, e_1) = -g(0) = \omega_{\mathrm{cub}}(0,0) = 0$, contradicting $0 <_{\mathbb{Q}} 1$. For~(2), set $c_{ij} := f(e_i, e_j)$ for any $f \in Z^2_{\mathbb{Q}}(A, \mathbb{Q}_{\mathrm{aug}})$. The cocycle equations $(d^2 f)(e_0, e_0, e_1) = c_{01} = 0$ and $(d^2 f)(e_1, e_0, e_0) = -c_{10} = 0$ kill the cross-basis entries; $\mathbb{Q}$-bilinearity and biadditivity on $(a,b) = a e_0 + b e_1$ then reduce $f((a_1,b_1),(a_2,b_2)) = a_1 a_2 c_{00} + c_{11} b_1 b_2$. Defining the $\mathbb{Q}$-linear 1-cochain $g(a,b) := a \cdot c_{00}$ gives $(d^1 g)((a_1,b_1),(a_2,b_2)) = a_1(a_2 c_{00}) - (a_1 a_2) c_{00} + (a_1 c_{00}) a_2 = a_1 a_2 c_{00}$, certifying $f - c_{11} \omega_{\mathrm{cub}} = d^1 g$. For~(3), evaluating any witnessing coboundary $d^1 g$ for $(c_1 - c_2)\omega_{\mathrm{cub}}$ at $(e_1, e_1)$ and $(0,0)$ forces $c_1 - c_2 = -g(0) = 0$, hence $c_1 = c_2$.
+\end{proof}
+
+\begin{lstlisting}[float=t,caption={$R$-linear Hochschild $H^2$ Setoid (\lid{SymmetricMonoidalCategory.lean:22739}) and complete 1D dual-number classification (\lid{CategoricalStockSynthesis.lean:343,569}).},label={lst:hochschild}]
+def RLinearHochschild2Cocycle {R : Type u} {C : m177_CommRingCore R}
+    {A M : Type v} {Alg : AssocAlgOver C A} {B : AlgBimodule Alg M}
+    (RB : RLinearAlgBimodule B) : Type v :=
+  { ω : A → A → M //
+    IsBiadditive2Cochain B ω ∧ IsRBilinear2Cochain RB ω ∧
+    ∀ a b c : A, hochschildD2 B ω a b c = B.zero }
+
+def RLinearHochschildH2Setoid {R : Type u} {C : m177_CommRingCore R}
+    {A M : Type v} {Alg : AssocAlgOver C A} {B : AlgBimodule Alg M}
+    (RB : RLinearAlgBimodule B) : Setoid (RLinearHochschild2Cocycle RB) where
+  r := fun ω1 ω2 =>
+    ∃ f : A → M, IsAdditive1Cochain B f ∧ IsRLinear1Cochain RB f ∧
+      ∀ a b : A, B.add (ω1.1 a b) (B.neg (ω2.1 a b)) = hochschildD1 B f a b
+  iseqv := ...
+
+theorem truncCubic_not_2coboundary :
+    ¬ isHochschild2Coboundary dualRatAlg ratCommRingCore
+        ratAugBimodule truncCubicCochain
+
+theorem b11_rlinear_hochschild_H2_dualRat_one_dimensional :
+    (∀ f : RLinearHochschild2Cocycle ratAugRLinearBimodule,
+      (RLinearHochschildH2Setoid ratAugRLinearBimodule).r
+        f (scaleTruncCubicRLinearCocycle (f.val (0, 1) (0, 1)))) ∧
+    (∀ c1 c2 : FieldLeanRat,
+      (RLinearHochschildH2Setoid ratAugRLinearBimodule).r
+        (scaleTruncCubicRLinearCocycle c1)
+        (scaleTruncCubicRLinearCocycle c2) → c1 = c2)
+\end{lstlisting}
+
+% =============================================================================
+\section{Companion Multi-Engine \texorpdfstring{\texttt{pytest}}{pytest} and Physical-COTS \texorpdfstring{\texttt{ngspice}}{ngspice} Verification}
+\label{sec:verification}
+
+\begin{table}[t]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.05}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{2.25cm} Y r@{}}
+\toprule
+\textbf{Artifact / Pack} & \textbf{Verified Algebraic \& Hardware Scope} & \textbf{Status} \\
+\midrule
+\texttt{trustLevel := 0} & \lid{DiscoveryCli.lean} \texttt{CollectAxioms} + 15 Pass-5 gates across all 4 modules ($558$ thms) & \textbf{0} ax. \\
+\texttt{\scriptsize check\_\allowbreak categorical\_\allowbreak open\_port\_\allowbreak foundation} & $4{,}924$-line Python oracle: $\mathbb{Q}$, $\mathbb{Q}(i)$, $\mathbb{F}_5$, Kron Dirichlet, $N$-port Boucherot, braid/trace & \textbf{76/76} \\
+\texttt{\scriptsize check\_\allowbreak categorical\_\allowbreak casimir\_\allowbreak cocycles} & Hochschild 2-/3-cocycles, Redheffer/Schur, $\mathbb{Q}$, $\mathbb{Q}(i)$, $\mathrm{Dual}$, $\mathbb{F}_5$, MNA cross-checks & \textbf{60/60} \\
+SPICE Pack 74 & Cascaded gyrator$\to$transformer \& braid; 6$\to$3 Kron Dirichlet; Cayley all-pass; Lazarus & \textbf{4/4} \\
+SPICE Pack 75 & Redheffer--Ramsauer \& Zobel diplexer; BJT $C_3$ circulator vs.\ $C_4$ beamformer; DtN cloak & \textbf{4/4} \\
+SPICE Pack 76 & Bott--Duffin bridge \& Foster slope; passive Braess \& Cohn--Tellegen; $\lambda/4$ \& 3-cap braid & \textbf{4/4} \\
+SPICE Pack 77 & 16-cell PEC-PEC vs.\ Boyer PEC-PMC; Casimir--Zobel quiet zone; Nyquist cold damping & \textbf{4/4} \\
+\bottomrule
+\end{tabularx}
+\caption{Companion kernel-reflection, multi-carrier \texttt{pytest} (\texttt{PASS}), and \texttt{ngspice} \texttt{PHYSICAL\_COTS} verification artifacts for the four categorical and cohomological modules.}
+\label{tab:cat_verif}
+\end{table}
+
+To ensure that our Setoid-enriched abstractions match concrete numerical and physical circuit behavior, every theorem group is paired with executable Python oracles and physical SPICE netlists (Table~\ref{tab:cat_verif}):
+\begin{itemize}
+  \item \textbf{Multi-Carrier \texttt{pytest} Oracles ($136/136$ checks):} \lid{check\ub{}categorical\ub{}open\ub{}port\ub{}foundation.py} ($4{,}924$ lines, $76$ test functions under \lid{verification/simulator/checks/}) independently tests E-functor composition, $\mathbb{F}_5$ categoricity, universal lifts into $\mathbb{Q}(i)$ (\texttt{ComplexQ}), graph cochain adjointness, Kron node-identification power invariance, and $N$-port Boucherot dead-short isolation. \lid{check\ub{}categorical\ub{}casimir\ub{}cocycles.py} ($60$ test functions) validates Redheffer/Hochschild cocycles and Mayer--Vietoris cut-vertex decompositions simultaneously across exact \texttt{Fraction}, \texttt{ComplexExt(Fraction)}, \texttt{DualNumber}, \texttt{GF5}, and \texttt{scipy.linalg} MNA matrices.
+  \item \textbf{Standalone \texttt{PHYSICAL\_COTS} \texttt{ngspice} Benchmarks ($16/16$ netlists):} Under \lid{verification/spice/netlists/pack\ub{}74\ub{}*} through \lid{pack\ub{}77\ub{}*}, $16$ standalone SPICE decks verify physical hardware realizations using exclusively passive $R/L/C$ elements (with realistic inductor DCR $2$--$200\,\mathrm{m}\Omega$ and C0G capacitor ESR $5$--$20\,\mathrm{m}\Omega$), \texttt{1N4148} diodes, discrete BJTs, and \texttt{2N7002}/\texttt{BSS84} MOSFETs---with zero ideal behavioral \texttt{B/E/G/H/F} controlled sources. Notably, \lid{p74\ub{}01} verifies braided parallel tensoring and cascaded L-C-L gyrator-to-transformer impedance reflection; \lid{p74\ub{}02} confirms exact DC power equality between a 6-node/8-resistor network $G_1$ and its 3-node Kron quotient $G_2$; \lid{p75\ub{}02} contrasts an odd $C_3$ BJT-gyrator unidirectional circulator against an even $C_4$ bipartite $4:1$ antipodal beamformer; and \lid{p77\ub{}03} verifies native \texttt{ngspice} \texttt{.noise} Johnson--Nyquist equipartition ($643.65\,\mathrm{nV}_{\mathrm{rms}}$ on a $10\,\mathrm{nF}$ tank at $300.15\,\mathrm{K}$) versus lossless T-gyrator cold damping into a $4.15\,\mathrm{K}$ termination.
+\end{itemize}
+
+% =============================================================================
+\section{Related Work, Ecosystem Comparison, and Limitations}
+\label{sec:related}
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.07}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.55cm} c Y Y Y Y@{}}
+\toprule
+\textbf{Framework / Library} & \textbf{Host} & \textbf{Equality \& Axiom Footprint} & \textbf{Monoidal Coherence} & \textbf{Dagger, JSV Trace \& Open Systems} & \textbf{Hochschild / Algebra Cohomology} \\
+\midrule
+Mathlib4 \texttt{CategoryTheory}~\cite{Mathlib2020} & Lean 4 & Propositional \texttt{Eq}; classical \texttt{propext}, \texttt{Quot.sound}, \texttt{choice} & \texttt{MonoidalCategory} + \texttt{monoidal} / \texttt{coherence} tactic & Monoidal, braided, rigid/compact; no open-port COTS suite & Group/Lie/sheaf cohomology via classical quotients \& \texttt{Ext} \\
+UniMath~\cite{AhrensKapulkinShulman2015} & Coq & Univalent HoTT (\texttt{Univalence} + \texttt{funext}) & Weak \& displayed monoidal categories & Bicategories, dagger categories; no JSV circuit physics & Chain complexes in abelian categories (univalent quotients) \\
+Cubical Agda \texttt{1Lab}~\cite{VezzosiMortbergAbel2019} & Agda & Cubical interval + HITs (computational univalence) & Monoidal \& braided categories via cubical paths & Displayed/enriched categories; no open-port SPICE bridge & Homological algebra via HIT set-truncation quotients \\
+Coq HoTT / MathClasses~\cite{SpittersVanDerWeegen2011,GrossChlipalaSpitters2014} & Coq & HoTT paths or Setoid E-cats (\texttt{setoid\_rewrite}~\cite{Sozeau2009}) & Basic monoidal / enriched E-categories~\cite{HuCarette2021} & General E-functors/adjunctions; no JSV multi-port physics & No $R$-linear Hochschild $H^2$ dual-number classification \\
+Decorated / Structured Cospans~\cite{Fong2015,BaezFong2018,BaezCourser2020} & Paper / Math & Set-theoretic colimits \& lax monoidal functors & Symmetric monoidal bicategories / double categories & Passive linear networks, Markov processes, signal-flow~\cite{BaezErbele2015} & Paper mathematics (not kernel-mechanized in Lean/Coq) \\
+AlgebraJulia / \texttt{Catlab.jl}~\cite{PattersonLynchFairbanks2022} & Julia & Runtime data structures (ACSets, wiring diagrams) & Strict/wiring-diagram normalizer (unverified runtime) & Operads, traced wiring diagrams, multiphysics simulation & Computational decategorified sheaves; no theorem-prover kernel \\
+\midrule
+\textbf{FieldLean (\texttt{v2.0.1})} & \textbf{Lean 4} & \textbf{Setoid E-cats (\texttt{Init}-only, \texttt{0} axioms, \texttt{0 funext})} & \textbf{Kelly $\lambda_I \approx \rho_I$ + recursive \texttt{\scriptsize MonoidalObj\allowbreak Expr} normalizer + pentagon/hexagon} & \textbf{\texttt{\scriptsize UnivDaggerECat} + JSV \texttt{\scriptsize UnivTraced\allowbreak MonoidalECat} + 6-system base change + 16 COTS decks} & \textbf{Zero-\texttt{Quot} \texttt{\scriptsize RLinear\allowbreak HochschildH2\allowbreak Setoid} + $H^2_{\mathbb{Q}}(\mathbb{Q}[\varepsilon]/(\varepsilon^2),\mathbb{Q})\cong\mathbb{Q}$} \\
+\bottomrule
+\end{tabularx}
+\caption{Comparison of \textsc{FieldLean}'s Setoid-enriched categorical and cohomological algebra suite against major mechanized category-theory libraries and applied category-theory frameworks.}
+\label{tab:cat_compare}
+\end{table*}
+
+\subsection{Related Work}
+
+\paragraph{Mechanized Category Theory (Setoids, Univalence, and Classical Quotients).}
+Formalizing category theory without axiom leakage has been studied across Coq, Agda, and Lean (Table~\ref{tab:cat_compare}). Mathlib4's \texttt{CategoryTheory} library~\cite{Mathlib2020} offers extensive monoidal, enriched, and abelian category machinery alongside a metaprogrammed \texttt{coherence} tactic, relying throughout on \texttt{propext}, \texttt{Quot.sound}, and \texttt{Classical.choice}. Univalent libraries---UniMath~\cite{AhrensKapulkinShulman2015}, Coq-HoTT~\cite{GrossChlipalaSpitters2014}, and Cubical Agda's \texttt{1Lab}~\cite{VezzosiMortbergAbel2019}---eliminate transport hell for Rezk-complete univalent categories using the Univalence Axiom or cubical higher inductive types (HITs). Closest to our foundational stance are the Setoid E-category developments of MathClasses~\cite{SpittersVanDerWeegen2011} in Coq and Hu and Carette~\cite{HuCarette2021} in Agda (without `--without-K` or `--cubical` axioms). \textsc{FieldLean} advances this zero-axiom Setoid paradigm in stock \texttt{Init}-only Lean~4.15.0 to JSV traced symmetric monoidal categories~\cite{JoyalStreetVerity1996}, Kelly's unit-coherence derivation~\cite{Kelly1964}, six-system base change, and $R$-linear Hochschild cohomology~\cite{Hochschild1945,Gerstenhaber1964}.
+
+\paragraph{Applied Category Theory and Compositional Network Synthesis.}
+Fong's decorated cospans~\cite{Fong2015}, Baez and Fong's compositional passive linear networks~\cite{BaezFong2018}, Baez and Erbele's signal-flow categories~\cite{BaezErbele2015}, Bonchi, Soboci\'nski, and Zanasi's graphical affine algebra~\cite{BonchiSobocinskiZanasi2017}, and Baez and Courser's structured cospans~\cite{BaezCourser2020} established symmetric monoidal, dagger, and compact-closed categories as the mathematical language of open dynamical and electrical networks, building on behavioral control theory~\cite{Willems2007} and classical multi-port synthesis~\cite{Tellegen1952,Belevitch1968}. Computationally, \texttt{Catlab.jl}~\cite{PattersonLynchFairbanks2022} executes wiring-diagram composition and multiphysics assembly in Julia without a proof-assistant kernel. Our \lid{m177\ub{}OpenPortECat} and \lid{UnivOpenRelECat} provide a \emph{machine-checked, zero-axiom} counterpart: relational composition avoids cospan pushout quotients altogether, works uniformly over non-ordered and finite fields (\lid{GF5}) as well as ordered and complex fields, and connects directly to $16$ physical COTS \texttt{ngspice} benchmarks.
+
+\subsection{Scope, Limitations, and Threats to Validity}
+
+To ensure scientific transparency, we state five explicit boundaries of the present formalization:
+\begin{enumerate}
+  \item \textbf{Object-Expression Normalization vs.\ Full Free-Morphism Coherence Decision:} As noted explicitly in \lid{MonoidalCoherenceCohomology.lean:230--238}, \lid{b08\ub{}monoidalNormIso} and \lid{mac\ub{}lane\ub{}canonical\ub{}coherence\ub{}bridge} construct a canonical parenthesization-flattening \lid{m177\ub{}EIso} between any two \lid{MonoidalObjExpr} trees sharing the same atom list, while pentagon, triangle, hexagon, and Kelly's $\lambda_I \approx \rho_I$ are proved as explicit coherence theorems (\lid{mac\ub{}lane\ub{}four\ub{}obj\ub{}pentagon\ub{}path\ub{}coherence}, \lid{mac\ub{}lane\ub{}unitor\ub{}triangle\ub{}and\ub{}hexagon\ub{}path\ub{}coherence}, \lid{kelly\ub{}left\ub{}unitor\ub{}unit\ub{}eq\ub{}right\ub{}unitor\ub{}unit}). We do not yet implement a metaprogrammed free-monoidal-category decision tactic (analogous to Mathlib4's \texttt{monoidal}/\texttt{coherence} tactic) that automatically equates \emph{every} pair of parallel structural morphism expressions by reflection.
+  \item \textbf{Manual Setoid Rewriting Ergonomics:} Because stock \texttt{Init}-only Lean~4 lacks Coq's generalized \texttt{setoid\_rewrite} engine~\cite{Sozeau2009} and our zero-axiom policy forbids \texttt{simp} (\texttt{propext}), 2-categorical and Kelly coherence proofs chain explicit \texttt{C.equiv\_trans} and \texttt{C.comp\_congr} combinators (e.g., \lid{p177a\ub{}equiv\ub{}trans5}).
+  \item \textbf{Low-Degree Hochschild Cohomology vs.\ Arbitrary-Degree Derived Functors:} Our Hochschild complex mechanizes degrees $0, 1, 2$ ($d^0, d^1, d^2$), square-zero Gerstenhaber deformations, the polymorphic Setoid quotient \lid{RLinearHochschildH2Setoid}, and the complete classification $H^2_{\mathbb{Q}}(\mathbb{Q}[\varepsilon]/(\varepsilon^2), \mathbb{Q}_{\mathrm{aug}}) \cong \mathbb{Q}$ (which is infinite-dimensional in higher degrees $H^n$ over truncated polynomials~\cite{Weibel1994}). General degree-$n$ bar resolutions and abelian-category derived $\mathrm{Ext}^n_{A^e}(A, M)$ functors remain future work.
+  \item \textbf{Algebraic Open-Port Models vs.\ COTS Parasitic Imperfections:} Lean theorems over \lid{m177\ub{}OpenPortECat} certify exact lossless conservation ($\langle v_{\mathrm{in}}, i_{\mathrm{in}}\rangle = \langle v_{\mathrm{out}}, i_{\mathrm{out}}\rangle$) and infinite Port-2 isolation ($v_2 = 0$) for ideal constitutive relations, whereas companion \texttt{PHYSICAL\_COTS} \texttt{ngspice} decks (Packs~74--77) include nonzero inductor DCR, capacitor ESR, and transistor parasitics, matching ideal algebraic predictions within bounded experimental tolerances rather than exact zero dissipation.
+  \item \textbf{Trusted Kernel Boundary:} Axiom freedom is verified via Lean~4.15.0's \texttt{CollectAxioms} at \texttt{trustLevel := 0} and $15$ Pass-5 kernel hygiene gates; soundness therefore trusts Lean~4.15.0's C++ kernel implementation.
+\end{enumerate}
+
+% =============================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+Setoid enrichment resolves the classical tension between expressive monoidal category theory and zero-axiom constructivity in intensional type theory. Across $27{,}010$ lines and $558$ theorems in stock \texttt{Init}-only Lean~4.15.0, \textsc{FieldLean} (\texttt{v2.0.1}) demonstrates that 2-categorical Godement interchange, Hom-Setoid adjunctions, faithful algebraic towers, Kelly and Mac Lane monoidal coherence, Dagger and Joyal--Street--Verity traced open-port networks, six-system covariant base change, universal commutative-ring Tellegen duality, and $R$-linear Hochschild $H^2$ classification ($H^2_{\mathbb{Q}}(\mathbb{Q}[\varepsilon]/(\varepsilon^2), \mathbb{Q}_{\mathrm{aug}}) \cong \mathbb{Q}$) compose seamlessly without a single classical or quotient axiom---and ground concrete, SPICE-verified physical multi-port architectures.
+
+\section*{Statements and Declarations}
+\paragraph{Data and Artifact Availability.}
+All Lean~4.15.0 source modules, kernel-audit drivers, \texttt{pytest} suites, and \texttt{ngspice} netlists for \textsc{FieldLean} (\texttt{v2.0.1}) are archived under the Apache-2.0 license at \url{https://github.com/ai-personas/field-lean}, Zenodo Release DOI \href{https://doi.org/10.5281/zenodo.25673432}{10.5281/zenodo.25673432} (Concept DOI \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}), and Software Heritage \texttt{swh:1:snp:\allowbreak 947491c85374\allowbreak 440bd9f76d39\allowbreak 46fb6290e1b4\allowbreak 99f9}. All formal claims are reproducible via \texttt{lake build \&\& bash verification/\allowbreak scripts/\allowbreak verify\_\allowbreak zero\_\allowbreak axioms.sh -{}-unified -{}-strict-audit}.
+\paragraph{Funding and Competing Interests.}
+No external funding was received for this work. The author declares no competing financial or non-financial interests.
+\paragraph{Acknowledgments and AI Assistance Disclosure.}
+Proof engineering, software tooling, and manuscript drafting were assisted by Google Gemini. All formal theorems were independently checked from first principles by stock Lean~4.15.0 (\texttt{trustLevel := 0}, zero axioms), and the author verified every mathematical claim and assumes sole scholarly responsibility.
+
+% =============================================================================
+{\emergencystretch=2.2em
+\begin{thebibliography}{26}\footnotesize\setlength{\itemsep}{0.15pt}\setlength{\parskip}{0pt}
+\bibitem{AhrensKapulkinShulman2015}
+B.~Ahrens, K.~Kapulkin, and M.~Shulman, ``Univalent categories and the Rezk completion,'' \emph{Math.\ Struct.\ Comput.\ Sci.}, vol.~25, no.~5, pp.~1010--1039, 2015 (UniMath library: \url{https://unimath.org}).
+
+\bibitem{BaezCourser2020}
+J.~C.~Baez and K.~Courser, ``Structured cospans,'' \emph{Theory Appl.\ Categ.}, vol.~35, no.~48, pp.~1771--1822, 2020.
+
+\bibitem{BaezErbele2015}
+J.~C.~Baez and J.~Erbele, ``Categories in control,'' \emph{Theory Appl.\ Categ.}, vol.~30, no.~24, pp.~836--881, 2015.
+
+\bibitem{BaezFong2018}
+J.~C.~Baez and B.~Fong, ``A compositional framework for passive linear networks,'' \emph{Theory Appl.\ Categ.}, vol.~33, no.~38, pp.~1158--1222, 2018.
+
+\bibitem{BartheCaprettaPons2003}
+G.~Barthe, V.~Capretta, and O.~Pons, ``Setoids in type theory,'' \emph{J.\ Funct.\ Program.}, vol.~13, no.~2, pp.~261--293, 2003.
+
+\bibitem{Belevitch1968}
+V.~Belevitch, \emph{Classical Network Theory}. San Francisco, CA: Holden-Day, 1968.
+
+\bibitem{BonchiSobocinskiZanasi2017}
+F.~Bonchi, P.~Soboci\'nski, and F.~Zanasi, ``The calculus of signal flow diagrams I: Linear relations on streams,'' \emph{Inf.\ Comput.}, vol.~252, pp.~2--29, 2017.
+
+\bibitem{deMoura2021}
+L.~de~Moura and S.~Ullrich, ``The Lean 4 theorem prover and programming language,'' in \emph{Proc.\ CADE-28}, LNAI, vol.~12699, Springer, pp.~625--635, 2021.
+
+\bibitem{FieldLean2026}
+R.~Ganesan, ``FieldLean (\texttt{v2.0.1}): Constructive Zero-Axiom Lean~4 Multiphysics \& Circuit Theory,'' GitHub \& Zenodo, \url{https://github.com/ai-personas/field-lean}, Release DOI: \href{https://doi.org/10.5281/zenodo.25673432}{10.5281/zenodo.25673432}, Concept DOI: \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}, 2026.
+
+\bibitem{Fong2015}
+B.~Fong, ``Decorated cospans,'' \emph{Theory Appl.\ Categ.}, vol.~30, no.~33, pp.~1096--1120, 2015.
+
+\bibitem{Gerstenhaber1964}
+M.~Gerstenhaber, ``On the deformation of rings and algebras,'' \emph{Ann.\ Math.}, vol.~79, no.~1, pp.~59--103, 1964.
+
+\bibitem{GrossChlipalaSpitters2014}
+J.~Gross, A.~Chlipala, and B.~Spitters, ``Experience implementing a performant category-theory library in Coq,'' in \emph{Proc.\ ITP 2014}, LNCS, vol.~8558, Springer, pp.~275--291, 2014.
+
+\bibitem{Hochschild1945}
+G.~Hochschild, ``On the cohomology groups of an associative algebra,'' \emph{Ann.\ Math.}, vol.~46, no.~1, pp.~58--67, 1945.
+
+\bibitem{HuCarette2021}
+J.~Z.~S.~Hu and J.~Carette, ``Formalizing category theory in Agda,'' in \emph{Proc.\ CPP 2021}, ACM, pp.~327--342, 2021.
+
+\bibitem{JoyalStreetVerity1996}
+A.~Joyal, R.~Street, and D.~Verity, ``Traced monoidal categories,'' \emph{Math.\ Proc.\ Cambridge Philos.\ Soc.}, vol.~119, no.~3, pp.~447--468, 1996.
+
+\bibitem{Kelly1964}
+G.~M.~Kelly, ``On MacLane's conditions for coherence of natural associativities, commutativities, etc.,'' \emph{J.\ Algebra}, vol.~1, no.~4, pp.~397--402, 1964.
+
+\bibitem{MacLane1963}
+S.~Mac~Lane, ``Natural associativity and commutativity,'' \emph{Rice Univ.\ Stud.}, vol.~49, no.~4, pp.~28--46, 1963.
+
+\bibitem{Mathlib2020}
+The mathlib Community, ``The Lean mathematical library,'' in \emph{Proc.\ CPP 2020}, ACM, pp.~367--381, 2020.
+
+\bibitem{PattersonLynchFairbanks2022}
+E.~Patterson, O.~Lynch, and J.~Fairbanks, ``Categorical data structures for technical computing,'' \emph{Compositionality}, vol.~4, no.~5, pp.~1--29, 2022.
+
+\bibitem{Selinger2007}
+P.~Selinger, ``Dagger compact closed categories and completely positive maps,'' \emph{Electron.\ Notes Theor.\ Comput.\ Sci.}, vol.~170, pp.~139--163, 2007.
+
+\bibitem{Sozeau2009}
+M.~Sozeau, ``A new look at generalized rewriting in type theory,'' \emph{J.\ Formalized Reasoning}, vol.~2, no.~1, pp.~41--62, 2009.
+
+\bibitem{SpittersVanDerWeegen2011}
+B.~Spitters and E.~van~der~Weegen, ``Type classes for mathematics in type theory,'' \emph{Math.\ Struct.\ Comput.\ Sci.}, vol.~21, no.~4, pp.~795--825, 2011.
+
+\bibitem{Tellegen1952}
+B.~D.~H.~Tellegen, ``A general network theorem, with applications,'' \emph{Philips Res.\ Rep.}, vol.~7, pp.~259--269, 1952.
+
+\bibitem{VezzosiMortbergAbel2019}
+A.~Vezzosi, A.~M\"ortberg, and A.~Abel, ``Cubical Agda: A dependently typed programming language with univalence and higher inductive types,'' \emph{Proc.\ ACM Program.\ Lang.}, vol.~3, ICFP, art.~87, pp.~87:1--87:29, 2019 (1Lab library: \url{https://1lab.dev}).
+
+\bibitem{Weibel1994}
+C.~A.~Weibel, \emph{An Introduction to Homological Algebra}, Cambridge Studies in Advanced Mathematics, vol.~38. Cambridge: Cambridge Univ.\ Press, 1994.
+
+\bibitem{Willems2007}
+J.~C.~Willems, ``The behavioral approach to open and interconnected systems,'' \emph{IEEE Control Syst.\ Mag.}, vol.~27, no.~6, pp.~46--99, 2007.
+\end{thebibliography}
+}
+\end{document}

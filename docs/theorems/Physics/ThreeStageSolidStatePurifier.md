@@ -2,6 +2,7 @@
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Physics/ThreeStageSolidStatePurifier.lean`](../../../FieldLean/Physics/ThreeStageSolidStatePurifier.lean)
 - **Verified Metrics:** `1,148` lines · `10` public theorems · `5` private theorems · `29` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
+- **Companion Artifacts:** [Conference Manuscript](../../../papers/latex/physics_lumped_photovoltaic_electrothermal_and_deionization_networks.tex) · [SPICE Pack 69](../../../verification/spice/netlists/pack_69_three_stage_water_purifier)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
 ## Module Overview

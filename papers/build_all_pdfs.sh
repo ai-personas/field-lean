@@ -15,7 +15,7 @@ assert tex_files, f"No .tex files found in {src_dir}"
 def build_one(tex: pathlib.Path):
     wdir = out_dir / tex.stem
     wdir.mkdir(parents=True, exist_ok=True)
-    for _ in range(2):
+    for _ in range(3):
         r = subprocess.run(
             ["pdflatex", "-interaction=nonstopmode", "-halt-on-error", f"-output-directory={wdir}", str(tex)],
             capture_output=True

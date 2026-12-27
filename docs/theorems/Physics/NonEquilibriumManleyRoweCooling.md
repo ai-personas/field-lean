@@ -2,7 +2,7 @@
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Physics/NonEquilibriumManleyRoweCooling.lean`](../../../FieldLean/Physics/NonEquilibriumManleyRoweCooling.lean)
 - **Verified Metrics:** `5,125` lines · `21` public theorems · `79` private theorems · `39` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
-- **Companion Artifacts:** [Pytest Oracle](../../../verification/simulator/checks/check_non_equilibrium_manley_rowe_cooling.py) · [SPICE Pack 73](../../../verification/spice/netlists/pack_73_non_equilibrium_electrothermal_cooling)
+- **Companion Artifacts:** [Conference Manuscript](../../../papers/latex/physics_lumped_photovoltaic_electrothermal_and_deionization_networks.tex) · [Pytest Oracle](../../../verification/simulator/checks/check_non_equilibrium_manley_rowe_cooling.py) · [SPICE Pack 73](../../../verification/spice/netlists/pack_73_non_equilibrium_electrothermal_cooling)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
 ## Module Overview

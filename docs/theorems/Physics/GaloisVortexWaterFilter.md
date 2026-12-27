@@ -2,6 +2,7 @@
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Physics/GaloisVortexWaterFilter.lean`](../../../FieldLean/Physics/GaloisVortexWaterFilter.lean)
 - **Verified Metrics:** `407` lines · `6` public theorems · `1` private theorems · `9` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
+- **Companion Artifacts:** [Conference Manuscript](../../../papers/latex/physics_lumped_photovoltaic_electrothermal_and_deionization_networks.tex) · [SPICE Pack 68](../../../verification/spice/netlists/pack_68_galois_vortex_water_filter)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
 ## Module Overview

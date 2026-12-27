@@ -2,6 +2,7 @@
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Circuits/SwitchedCapAndMetamaterials.lean`](../../../FieldLean/Circuits/SwitchedCapAndMetamaterials.lean)
 - **Verified Metrics:** `17,146` lines · `285` public theorems · `1` private theorems · `140` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
+- **Companion Artifacts:** [Conference Manuscript](../../../papers/latex/circuits_topolectric_cpa_calderon_cloaking_and_ising_machines.tex)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
 ## Module Overview

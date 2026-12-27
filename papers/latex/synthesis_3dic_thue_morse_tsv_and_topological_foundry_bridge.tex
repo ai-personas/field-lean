@@ -1,0 +1,725 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.69in,top=0.77in,bottom=0.77in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,tabularx,array,multirow}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black,
+  pdftitle={Verified 3D-IC Topological Interconnects: Prouhet--Thue--Morse TSV Multipole Cancellation, Projective PG(2,3) Steiner NoCs, and Haah-Syndrome BIST in Zero-Axiom Lean 4.15.0},
+  pdfauthor={Ramesh Ganesan}
+}
+
+\definecolor{accent}{RGB}{18,64,118}
+\definecolor{subaccent}{RGB}{32,110,82}
+\definecolor{warmaccent}{RGB}{172,62,36}
+\definecolor{codebg}{RGB}{246,248,251}
+\definecolor{codeframe}{RGB}{204,214,226}
+\definecolor{kwcolor}{RGB}{18,64,118}
+\definecolor{cmtcolor}{RGB}{85,105,120}
+
+\lstdefinelanguage{Lean4}{
+  morekeywords={structure,inductive,def,abbrev,theorem,lemma,where,by,intro,have,exact,let,in,fun,match,with,if,then,else,forall,Prop,Type,Nat,Int,Fin,Bool,List,Option,UInt8,true,false},
+  sensitive=true,
+  morecomment=[l]{--},
+  morecomment=[s]{/-}{-/},
+  morestring=[b]"
+}
+\lstset{
+  language=Lean4,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{kwcolor}\fontseries{b}\selectfont,
+  commentstyle=\color{cmtcolor}\itshape,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  framesep=4pt,
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  keepspaces=true,
+  literate=
+    {→}{{$\to$}}1
+    {∀}{{$\forall$}}1
+    {∃}{{$\exists$}}1
+    {≤}{{$\le$}}1
+    {≥}{{$\ge$}}1
+    {≠}{{$\ne$}}1
+    {∧}{{$\land$}}1
+    {∨}{{$\lor$}}1
+    {↔}{{$\leftrightarrow$}}1
+    {¬}{{$\neg$}}1
+    {×}{{$\times$}}1
+    {⟨}{{$\langle$}}1
+    {⟩}{{$\rangle$}}1
+    {λ}{{$\lambda$}}1
+    {γ}{{$\gamma$}}1
+    {ι}{{$\iota$}}1
+    {ω}{{$\omega$}}1
+    {ψ}{{$\psi$}}1
+    {₀}{{$_0$}}1
+    {₁}{{$_1$}}1
+    {₂}{{$_2$}}1
+    {₃}{{$_3$}}1
+    {∈}{{$\in$}}1
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\itshape FieldLean (\texttt{v2.0.1}): 3D-IC Thue--Morse TSVs \& Foundry}
+\fancyhead[R]{\footnotesize\itshape Journal Manuscript (Preprint)}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\ub}{\_\allowbreak}
+\newcommand{\lid}[1]{\texttt{\footnotesize #1}}
+\newcommand{\RPtwo}{\mathbb{RP}^2}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlist[itemize]{leftmargin=1.25em,itemsep=2pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=1.35em,itemsep=2pt,topsep=3pt}
+\setlength{\columnsep}{0.24in}
+\emergencystretch=1.6em
+
+\title{\vspace{-1.1em}\textbf{\Large Verified 3D-IC Topological Interconnects: Prouhet--Thue--Morse TSV Multipole Cancellation, Projective PG(2,3) Steiner NoCs, and Haah-Syndrome BIST in Zero-Axiom Lean 4.15.0}\\[0.25em]
+\large Bridging Higher-Dimensional Fracton, Clifford-Jet, and Calder\'on-Cloak Topology to Sky130A GDSII, IEEE 1481 SPEF, and Multi-System 3D-IC SoC Signoff}
+
+\author{\textbf{Ramesh Ganesan}\\
+\footnotesize Independent Researcher $\cdot$ \textsc{FieldLean} Formalization Project (\texttt{v2.0.1}) $\cdot$ \url{https://github.com/ai-personas/field-lean}\\
+\footnotesize Stock \texttt{Init}-Only Lean 4.15.0 (\texttt{trustLevel := 0}, \texttt{0 propext}, \texttt{0 Quot.sound}, \texttt{0 Classical.choice}, \texttt{0 sorryAx})}
+\date{\footnotesize December 26, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Heterogeneous three-dimensional integrated circuits (3D-ICs) stack compute, RF, sensor, and analog-AI tiers interconnected by dense Through-Silicon Via (TSV) arrays, exposing severe physical coupling and verification hazards: vertical TSV-to-TSV crosstalk skewed by thermomechanical wafer bow, radial Joule thermal domes across stacked multiply--accumulate (MAC) tiles, wire congestion in $O(1)$-hop Network-on-Chip (NoC) crossbars, impedance scattering around TSV keep-out zones (KOZs), and post-bond defect localization. Existing formal hardware frameworks verify register-transfer-level (RTL) pipelines in isolation from physical parasitics, while commercial 3D-IC electronic design automation (EDA) flows check layout geometry and timing numerically outside any proof assistant kernel.
+
+We present the \textsc{FieldLean} (\texttt{v2.0.1}) 3D-IC topological-foundry synthesis stack ($4$ canonical modules, $14{,}878$ lines, $321$ public and $130$ private deduplicated theorems, $547$ definitions/structures, $0$ kernel or custom axioms, $0$ \texttt{simp}, $0$ \texttt{funext}), built strictly inside stock \texttt{Init}-only Lean 4.15.0. Bridging abstract higher-dimensional topology (\lid{Topology/HigherDimLinksSheavesFractons.lean}, \lid{Topology/PolytopesOctonionsHaahCode.lean}) directly to SkyWater Sky130A CMOS Calma GDSII v6.0 records, IEEE 1481 SPEF parasitic extraction, and RS-274X PCB specifications (\lid{Hardware/*}), we establish five machine-checked pillars: (1) Prouhet--Thue--Morse (\texttt{PTM\_2}, \texttt{PTM\_3}, \texttt{PTM\_4}) $4$-, $8$-, and $16$-tier TSV polarity schedules proving exact $0$th- through $3$rd-order spatial multipole cancellation ($\sum_{k=0}^{2^N-1}(-1)^{s_2(k)} k^m = 0$ for $0 \le m < N$), zero differential SPEF coupling skew, and $1{:}3{:}3{:}1$ quadrupole fracton annihilation of 3D radial parabolic thermal domes; (2) 3D octupole (\lid{b10s02\ub{}Vec8}) and 4D tesseract (\lid{b10s02\ub{}Vec16}) Benalcazar--Bernevig--Hughes (BBH) Clifford generators lifted over Weil $2$-jets $R[\varepsilon]/(\varepsilon^3)$ paired with Sky130A Metal-Insulator-Metal (MiM) unit-array sheet-capacitance drift invariance and \lid{GF5} Built-In Self-Test (BIST) witnesses; (3) projective plane $\mathrm{PG}(2,2)$ (Fano) and $\mathrm{PG}(2,3)$ ($13$-tile, $13$-bus Singer Steiner system) $1$-hop NoC routing achieving $33.3\%$ wire savings over $K_{13}$ with uniform $(8/13)z_{\mathrm{link}}$ broadband impedance, alongside lossy-ESR Bartlett X-lattices and antipodal $\RPtwo$ microstrip common-mode flux cancellation; (4) octahedral $K_6$ complex AC Calder\'on Dirichlet-to-Neumann (DtN) volumetric cloaking around $44$-byte GDSII \texttt{0x1003} TSV KOZ cavities and dual-field ($\mathbb{F}_2 \times \mathrm{GF}(5)$) Haah cubic-stabilizer weight-$4$ syndrome BIST; and (5) full multi-system signoff certificates for \texttt{Specs 13--15} culminating in an $8$-tier, $16$-block, $64$-sink $500\,\mathrm{MHz}$ cloaked 3D-IC SoC, cross-checked against $30/30$ \texttt{ngspice-39} netlists (\texttt{Packs 84--85}) and a $50$-suite Python oracle.
+\end{abstract}
+
+\vspace{4pt}\noindent\textbf{Keywords:} 3D-IC interconnects, Prouhet--Thue--Morse sequence, Through-Silicon Vias, projective Steiner NoCs, Calder\'on cloaking, Haah stabilizer BIST, Lean~4.
+
+% =============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Three-dimensional integrated circuits (3D-ICs) overcome two-dimensional reticle limits by vertically stacking heterogeneous dies---RF front-ends, mixed-signal sensors, digital routers, and analog in-memory compute crossbars---linked by micron-pitch copper Through-Silicon Vias (TSVs)~\cite{Pavlidis2017,Kim2011}. However, vertical integration transforms second-order planar parasitics into first-order multiphysics bottlenecks:
+\begin{enumerate}
+  \item \textbf{Non-Uniform TSV Crosstalk \& Wafer Bow:} Differential TSV pairs traversing $4$ to $16$ thinned silicon tiers experience vertical coupling-capacitance and mutual-inductance gradients $C_c(z) = c_0 + c_1 z + c_2 z^2 + c_3 z^3$ driven by Chemical-Mechanical Polishing (CMP) taper, thermomechanical warpage, and axial temperature stratification~\cite{Kim2011,Ryu2011}. Naive untwisted routing or simple $2$-tier alternating twists leave linear, quadratic, and cubic multipole residuals that convert aggressor common-mode swings into differential IEEE 1481 Standard Parasitic Exchange Format (SPEF)~\cite{IEEE1481_2009} timing skew and eddy-current substrate coupling.
+  \item \textbf{Volumetric Thermal Domes \& Process Twist:} In stacked analog-AI multiply--accumulate (MAC) arrays and precision references, planar \texttt{A-B-B-A} common-centroid layouts cancel $2$D affine gradients~\cite{Hastings2006} but remain vulnerable to $2$D bilinear wafer twist ($c_{xy}xy$) and $3$D radial parabolic Joule heating domes $P(x,y,z) = c_0 + \sum_\alpha (c_\alpha r_\alpha + q_\alpha r_\alpha^2)$.
+  \item \textbf{NoC Wire Bloat, KOZ Scattering \& Post-Bond TSV Faults:} Full-clique $1$-hop interconnects across $N$ chiplets require $\binom{N}{2}$ point-to-point buses, violating 3D routing tracks. Simultaneously, foundry Design-Rule Checking (DRC) mandates keep-out zones (KOZs) around stressed TSV barrels~\cite{Ryu2011}, puncturing regular power/signal meshes and scattering incident AC waves unless compensated on the KOZ boundary. Once bonded, interior TSV opens, shorts, and tier-to-tier bridge dipoles are physically inaccessible to external mechanical probes, demanding algebraic Built-In Self-Test (BIST) syndromes~\cite{Marinissen2012}.
+\end{enumerate}
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}l Y r r r r@{}}
+\toprule
+\textbf{Canonical Lean 4.15.0 Module} (\lid{FieldLean/}) & \textbf{Verified 3D-IC Topological Interconnect, Foundry \& SoC Scope} (\texttt{Init}-Only, \texttt{0} Axioms) & \textbf{Pub} & \textbf{Priv} & \textbf{Defs} & \textbf{Lines} \\
+\midrule
+\lid{Synthesis/ThreeDicFoundryTopology.lean} & Bridge \texttt{B10}: lossy-ESR Bartlett X-lattices, $\RPtwo$ microstrip CM flux cancellation, 3D/4D BBH Clifford Weil $2$-jets, Sky130 MiM drift invariance, O'Brien--Savarino SPEF $\Pi$-inversion, $Q_4$ STA, 3D octupole \& $1{:}3{:}3{:}1$ dome annihilation, Brunnian interlocks, Kurokawa/Pfaffian/Zobel PDN, hyperbolic EM trees, NHSE guard rings, $2{\times}2$ sheaf MAC prewarping, $44$-byte GDSII KOZ + $K_6$ AC Calder\'on cloak, $4$-tier \texttt{PTM\_2} SPEF zero skew & 166 & 65 & 187 & 6{,}348 \\
+\lid{Hardware/Specs/ThreeDicThueMorseCloakedSoc.lean} & \texttt{Spec 15} (\texttt{S41}--\texttt{S50}): $500\,\mathrm{MHz}$ $8$-tier, $16$-block, $24$-edge, $64$-sink cloaked 3D-IC SoC; $8$-ch octonion MIMO equalizer; $8$/$16$-tier \texttt{PTM\_3}/\texttt{PTM\_4} cubic TSV moment cancellation \& general $2^{k+1}$ Prouhet--Tarry--Escott doubling; dual-field ($\mathbb{F}_2 \times \mathrm{GF}(5)$) Haah BIST; $\mathrm{PG}(2,3)$ $13$-tile Steiner NoC ($33.3\%$ wire savings, $(8/13)z_{\mathrm{link}}$); five-system foundry signoff & 129 & 61 & 227 & 5{,}260 \\
+\lid{Hardware/Specs/KurokawaYeeCauerBistSoc.lean} & \texttt{Spec 14}: $250\,\mathrm{MHz}$ $32$-sink \lid{ComplexExt} H-tree RF/phased-array SoC; Kurokawa power-wave matching; non-planar $K_{3,3}$/$K_5$ Euler obstructions \& Cauer transformer duals; \lid{GF5} Yee plaquette torsion \& Cayley BIST; $510\,\mathrm{ps}$ setup / $480\,\mathrm{ps}$ hold STA signoff & 15 & 3 & 74 & 1{,}906 \\
+\lid{Hardware/Specs/ComplexSpefGf5FoundrySoc.lean} & \texttt{Spec 13}: $125\,\mathrm{MHz}$ $16$-sink \lid{ComplexExt} H-tree + DME zero-skew SoC; IEEE 1481 SPEF $3$-moment O'Brien--Savarino $\Pi$-extraction; \lid{GF5} $8$-stage CORDIC/SVPWM/Bridged-T BIST; $2420\,\mathrm{ps}$ setup / $430\,\mathrm{ps}$ hold STA signoff & 11 & 1 & 59 & 1{,}364 \\
+\midrule
+\textbf{Total 3D-IC Topological-Foundry Stack} & \textbf{Audited in} \lid{FieldLean/All.lean} \textbf{\&} \lid{FieldLean/Audit/DiscoveryCli.lean} (\texttt{0} axioms, \texttt{0} \texttt{simp}, \texttt{0} \texttt{funext}) & \textbf{321} & \textbf{130} & \textbf{547} & \textbf{14{,}878} \\
+\bottomrule
+\end{tabularx}
+\caption{Exact on-disk module inventory of the 3D-IC topological-foundry synthesis and multi-system SoC specification stack in \textsc{FieldLean} (\texttt{v2.0.1}; \textbf{Pub}/\textbf{Priv} count deduplicated public/private theorems; \textbf{Defs} counts \texttt{def}, \texttt{abbrev}, \texttt{structure}, and \texttt{inductive} declarations).}
+\label{tab:3dic_modules}
+\end{table*}
+
+State-of-the-art mechanized hardware verification frameworks---including Kami~\cite{Choi2017}, K\^oika~\cite{Bourgeat2020}, Cava/Silver Oak~\cite{Blaxill2023}, and Vericert~\cite{Herklotz2021}---certify cycle-accurate digital RTL refinement, yet terminate above physical parasitic extraction, topological crosstalk cancellation, and binary mask emission. Conversely, higher-dimensional topological physics---Prouhet--Thue--Morse number theory~\cite{Prouhet1851,AlloucheShallit1999}, Benalcazar--Bernevig--Hughes (BBH) multipole insulators~\cite{Benalcazar2017,Imhof2018}, rank-$2$/$3$ fracton gauge theories~\cite{VijayHaahFu2016,Haah2011}, Calder\'on Dirichlet-to-Neumann (DtN) impedance tomography~\cite{Calderon1980,Greenleaf2003}, and Singer projective Steiner systems~\cite{Singer1938}---has never previously been mechanically coupled to foundry GDSII byte streams~\cite{Sky130PDK}, IEEE 1481 SPEF moments, and multi-corner Static Timing Analysis (STA) inside an interactive theorem prover.
+
+\paragraph{Contributions.}
+We report on the 3D-IC topological-foundry synthesis bridge and SoC specification suite in \textsc{FieldLean} (\texttt{v2.0.1})~\cite{FieldLean2026}, formalized from first principles strictly inside stock Lean 4.15.0's \texttt{Init} prelude~\cite{deMoura2021} with \textbf{zero axioms} (\texttt{propext = Quot.sound = Classical.choice = sorryAx = 0}), zero \texttt{simp}, and zero \texttt{funext}. Table~\ref{tab:3dic_modules} details the $4$ canonical modules ($14{,}878$ lines, $451$ theorems, $547$ definitions/structures). Our primary contributions are:
+\begin{enumerate}
+  \item \textbf{Cross-Domain Topological-Foundry Bridge Architecture (\S\ref{sec:arch}):} Module \lid{Synthesis/ThreeDicFoundryTopology.lean} (\texttt{Bridge B10}) unifies abstract $2$D/$3$D/$4$D/$N$-D cellular, polytopic, and fracton topology (\lid{Topology/*}) with COTS stock synthesis, RS-274X Gerber guard-band DRC, Sky130A GDSII P-cells, and synchronous RTL/STA/CTS compilation (\lid{Hardware/*}) simultaneously over \lid{OrderedField F}, \lid{ComplexExt F}, \lid{GF5}, \lid{TropNat}, and \texttt{Bool}.
+  \item \textbf{Prouhet--Thue--Morse TSV Multipole Cancellation \& Fracton Dome-Free Layouts (\S\ref{sec:ptm}):} We prove the general $2^{k+1}$ Prouhet--Tarry--Escott anti-symmetric doubling reduction, exact $4$-, $8$-, and $16$-tier TSV spatial moment cancellation up to degree $3$, zero $4$-tier differential SPEF delay skew (contrasted against untwisted and $2$-tier twist leaks), $7$-parameter trilinear drift annihilation on $2{\times}2{\times}2$ 3D octupole common-centroid cubes, and $3$D radial parabolic thermal-dome annihilation via $1{:}3{:}3{:}1$ Order-$3$ quadrupole interdigitation.
+  \item \textbf{BBH Clifford Weil $2$-Jets \& Sky130A MiM Drift Invariance (\S\ref{sec:bbh_mim}):} We lift $3$D octupole (\lid{b10s02\ub{}Vec8}) and $4$D tesseract (\lid{b10s02\ub{}Vec16}) anti-commuting Clifford generators over second-order Weil jets $R[\varepsilon]/(\varepsilon^3)$, establishing zero $1$st/$2$nd-order off-diagonal mode mixing, exact chiral $0$D corner zero-mode survival under $2$-jet bond disorder, Sky130A unit-array MiM capacitor sheet-drift cancellation, O'Brien--Savarino SPEF $\Pi$-inversion, and $Q_4$ diameter-$4$ STA fixed-point convergence.
+  \item \textbf{Projective $\mathrm{PG}(2,3)$ Steiner NoCs, $K_6$ KOZ Cloaking \& Haah BIST (\S\ref{sec:noc_cloak_haah}):} We certify the $169$-entry incidence identity $B B^\top = 3I_{13} + J_{13}$ of the $\mathrm{PG}(2,3)$ Singer $\{0,1,3,9\}\bmod 13$ $1$-hop NoC ($52$ vs.\ $78$ wires, uniform $(8/13)z_{\mathrm{link}}$ differential impedance), lossy-ESR Bartlett X-lattices and $\RPtwo$ microstrip common-mode flux cancellation, all-frequency $15$-edge $K_6$ complex AC Calder\'on cloaking around closed $44$-byte GDSII \texttt{0x1003} TSV KOZ polygons, and dual-field ($\mathbb{F}_2 \times \mathrm{GF}(5)$) Haah cubic-stabilizer weight-$4$ syndrome and directional dipole BIST.
+  \item \textbf{Multi-System SoC Signoff (\texttt{Specs 13--15}) \& SPICE Cross-Verification (\S\ref{sec:socs}--\S\ref{sec:limits}):} We deliver complete zero-axiom signoff theorems for three mixed-signal/RF/3D-IC SoCs (\texttt{Specs 13--15}), audited at \texttt{trustLevel := 0} and cross-checked against $30/30$ \texttt{ngspice-39} netlists (\texttt{Packs 84--85}) and a $50$-suite Python oracle, accompanied by a candid scope and threat-to-validity analysis.
+\end{enumerate}
+
+% =============================================================================
+\section{Architecture of the Topological-Foundry Bridge}
+\label{sec:arch}
+
+In conventional design flows, algebraic topology, circuit synthesis, and physical layout live in incompatible mathematical worlds: homology and stabilizer codes operate over $\mathbb{Z}$ or $\mathbb{F}_2$, AC S-parameters require $\mathbb{C}$, STA and electromigration bounds require ordered rationals/reals or tropical min-plus semirings, and GDSII mask serialization operates on byte lists \texttt{List UInt8}.
+
+Module \lid{Synthesis/ThreeDicFoundryTopology.lean} ($6{,}348$ lines, $166$ public theorems) resolves this impedance mismatch without classical axioms by parameterizing every physical law over minimal constructive algebraic records---commutative rings \lid{m177\ub{}CommRingCore R}, fields \lid{NonOrderedField K} (instantiated on both \lid{GF5} and complex phasors \lid{ComplexExt F}), ordered fields \lid{OrderedField F} (instantiated on \lid{FieldLeanRat}), tropical naturals \lid{TropNat}, and \texttt{Bool}---and wiring $10$ domain suites (\texttt{B10.S01}--\texttt{B10.S10}) directly between \lid{Topology/HigherDimLinksSheavesFractons.lean} (\texttt{M191}), \lid{Topology/PolytopesOctonionsHaahCode.lean} (\texttt{M192}), and the verified foundry compiler tower (\texttt{M186}--\texttt{M189}):
+\begin{itemize}
+  \item \textbf{Foundry Compiler Functoriality} (\lid{b10\ub{}m187\ub{}m188\ub{}m189\ub{}compiler\ub{}tower\ub{}bridge}, \lid{L5963}): Directly composes the PCB fabrication E-functor \lid{m187j\ub{}CompileToFab}, the dual PCB-Gerber/Sky130-GDSII compiler \lid{m188j\ub{}UniversalCompile}, and the synchronous mixed-signal SoC compiler \lid{m189j\ub{}CompileSyncMixedSignalSoC}, certifying cycle-exact Verilog-vs-FIRRTL stream equivalence, \lid{clockSkew = 0}, and \lid{lvsResidual = 0}.
+  \item \textbf{Topological-Foundry Closure Certificates:} Theorems \lid{b10\ub{}ten\ub{}suite\ub{}topology\ub{}3dic\ub{}foundry\ub{}grand\ub{}bridge} (\lid{L5996}), \lid{b10\ub{}full\ub{}20track\ub{}3dic\ub{}topological\ub{}foundry\ub{}bridge} (\lid{L6219}), and \lid{b10\ub{}simplicial\ub{}rp2\ub{}haah\ub{}logical\ub{}24cell\ub{}pg2\ub{}and\ub{}multilayer\ub{}via\ub{}lvs\ub{}bridge} (\lid{L6295}) bind simplicial $\RPtwo$ torsion, $L=2$ Haah logical anti-commutation, $24$-cell self-dual routing ($\chi = 24 - 96 + 96 - 24 = 0$), $\mathrm{PG}(2,K)$ incidence, Degen--Graves octonion norm multiplicativity (including over the Universal Core ring \lid{UGrothIntRing} in \lid{b10\ub{}universal\ub{}core\ub{}octonion\ub{}eight\ub{}square\ub{}and\ub{}haah\ub{}symplectic}, \lid{L6336}), and tag-blind multi-layer via-chain LVS cleanliness (\lid{lvsMultiLayerClean\ub{}implies\ub{}no\ub{}shorts\ub{}and\ub{}via\ub{}connected}) into a single zero-axiom DAG.
+\end{itemize}
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}[c]{0.52\textwidth}
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  tier/.style={draw=accent!80,fill=blue!5,minimum width=1.60cm,minimum height=0.28cm,font=\tiny,inner sep=1pt},
+  ptmp/.style={circle,draw=subaccent,fill=green!14,inner sep=0.7pt,minimum size=9.5pt,font=\tiny\bfseries,text=subaccent},
+  ptmm/.style={circle,draw=warmaccent,fill=red!12,inner sep=0.7pt,minimum size=9.5pt,font=\tiny\bfseries,text=warmaccent},
+  kport/.style={circle,draw=accent,fill=blue!10,inner sep=1pt,minimum size=12pt,font=\tiny\bfseries}
+]
+  \node[font=\scriptsize\bfseries,text=accent] at (1.30,3.90) {8-Tier \texttt{PTM\_3} TSVs};
+  % 8 tiers z=0..7 with PTM_3 signs [+1,-1,-1,+1,-1,+1,+1,-1]
+  \foreach \z/\sgn/\sty in {0/+1/ptmp, 1/-1/ptmm, 2/-1/ptmm, 3/+1/ptmp, 4/-1/ptmm, 5/+1/ptmp, 6/+1/ptmp, 7/-1/ptmm} {
+    \pgfmathsetmacro{\yy}{0.38*\z + 0.35}
+    \node[tier] (t\z) at (0.95,\yy) {Tier $z{=}\z$};
+    \node[\sty] (p\z) at (2.28,\yy) {$\sgn$};
+    \draw[thick,accent!65] (t\z.east) -- (p\z.west);
+  }
+  \draw[very thick,subaccent,dashed] (2.28,0.12) -- (2.28,3.32);
+
+  % Right half of left panel: GDSII KOZ + K6 Cloak
+  \node[font=\scriptsize\bfseries,text=accent] at (6.35,3.90) {44-B GDSII KOZ + $K_6$ Cloak};
+
+  % 6 octahedral boundary ports around KOZ
+  \node[kport] (k0) at (6.35,3.30) {$V_0$};
+  \node[kport] (k1) at (8.00,2.55) {$V_1$};
+  \node[kport] (k2) at (8.00,1.15) {$V_2$};
+  \node[kport] (k3) at (6.35,0.40) {$V_3$};
+  \node[kport] (k4) at (4.70,1.15) {$V_4$};
+  \node[kport] (k5) at (4.70,2.55) {$V_5$};
+
+  % Draw 15-edge K6 ring + cross chords FIRST so filled KOZ box masks interior crossings
+  \draw[thick,subaccent] (k0)--(k1)--(k2)--(k3)--(k4)--(k5)--cycle;
+  \draw[thin,subaccent!70] (k0)--(k2) (k2)--(k4) (k4)--(k0);
+  \draw[thin,subaccent!70] (k1)--(k3) (k3)--(k5) (k5)--(k1);
+  \draw[thin,subaccent!55,bend left=24] (k0) to (k3);
+  \draw[thin,subaccent!55,bend left=18] (k1) to (k4);
+  \draw[thin,subaccent!55,bend right=18] (k2) to (k5);
+
+  % Closed 5-pt KOZ box rendered opaque over interior K6 chords
+  \draw[very thick,warmaccent,fill=red!7] (5.48,1.18) rectangle (7.22,2.52);
+  \node[font=\tiny\bfseries,text=warmaccent,align=center] at (6.35,1.85) {TSV KOZ\\[-1pt]\texttt{0x1003} (44\,B)\\[-1pt]Excised Star};
+
+  \node[draw=codeframe,fill=codebg,rounded corners=2pt,font=\tiny,align=center,inner sep=2.8pt] at (4.35,-0.55)
+    {$\sum_{k=0}^{2^N-1}(-1)^{s_2(k)}k^m = 0\ (0{\le}m{<}N)$,\quad SPEF $\Delta t_{\mathrm{skew}} = 0$\\
+     $K_6$ Cloak ($Y_{\mathrm{cloak}}{=}Y_0/6$): $I_{K_6}(V)_i = I_{\mathrm{star6}}(V)_i\ \forall \omega, i \in \texttt{Fin 6}$};
+\end{tikzpicture}%
+}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.46\textwidth}
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  tile/.style={draw=accent,fill=blue!8,rounded corners=1.5pt,minimum width=0.92cm,minimum height=0.34cm,font=\tiny\bfseries},
+  bus/.style={draw=subaccent,fill=green!9,rounded corners=1.5pt,minimum width=1.18cm,minimum height=0.34cm,font=\tiny\bfseries}
+]
+  \node[font=\scriptsize\bfseries,text=accent] at (3.65,3.90) {$\mathrm{PG}(2,3)$ 13-Tile Steiner NoC \& Haah BIST};
+  % Representative Singer {0,1,3,9} mod 13 bipartite incidence view
+  \node[tile] (p0) at (0.65,3.15) {Tile $0$};
+  \node[tile] (p1) at (0.65,2.45) {Tile $1$};
+  \node[tile] (p3) at (0.65,1.75) {Tile $3$};
+  \node[tile] (p9) at (0.65,1.05) {Tile $9$};
+  \node[font=\tiny,text=accent] at (0.65,0.45) {$\vdots$ ($13$ tiles)};
+
+  \node[bus] (b0)   at (3.25,3.15) {Bus $0$: $\{0,1,3,9\}$};
+  \node[bus] (b4)   at (3.25,2.45) {Bus $4$: $\{4,5,7,0\}$};
+  \node[bus] (b10) at (3.25,1.75) {Bus $10$: $\{10,11,0,6\}$};
+  \node[bus] (b12) at (3.25,1.05) {Bus $12$: $\{12,0,2,8\}$};
+  \node[font=\tiny,text=subaccent] at (3.25,0.45) {$\vdots$ ($13$ $4$-port buses)};
+
+  \draw[thick,accent!80] (p0.east)--(b0.west) (p1.east)--(b0.west) (p3.east)--(b0.west) (p9.east)--(b0.west);
+  \draw[thin,subaccent!80] (p0.east)--(b4.west) (p0.east)--(b10.west) (p0.east)--(b12.west);
+  \draw[thin,subaccent!65] (p3.east)--(b10.west);
+
+  % Mini Haah Dual-Field BIST Cube on far right
+  \coordinate (c000) at (5.40,1.05);
+  \coordinate (c100) at (6.45,1.05);
+  \coordinate (c010) at (5.82,1.48);
+  \coordinate (c110) at (6.87,1.48);
+  \coordinate (c001) at (5.40,2.15);
+  \coordinate (c101) at (6.45,2.15);
+  \coordinate (c011) at (5.82,2.58);
+  \coordinate (c111) at (6.87,2.58);
+  \node[font=\tiny\bfseries,text=warmaccent,align=center] at (6.15,3.12) {Haah TSV BIST\\[-1pt]$\mathbb{F}_2 \times \mathrm{GF}(5)$};
+  \draw[gray!65,dashed,thin] (c000)--(c010)--(c110) (c010)--(c011);
+  \draw[gray!85,thick] (c000)--(c100)--(c110)--(c111)--(c011)--(c001)--cycle;
+  \draw[gray!85,thick] (c100)--(c101)--(c111) (c001)--(c101);
+  \foreach \pt in {c000,c100,c010,c001} {\fill[warmaccent] (\pt) circle (2.2pt);}
+  \foreach \pt in {c011,c101,c110,c111} {\fill[subaccent] (\pt) circle (2.2pt);}
+  \node[font=\tiny,align=center] at (6.15,0.52) {$d_x,d_y,d_z \mapsto$\\[-1pt]$e_1,e_2,e_3 \neq 0$};
+
+  \node[draw=codeframe,fill=codebg,rounded corners=2pt,font=\tiny,align=center,inner sep=2.8pt] at (3.65,-0.55)
+    {$B B^\top = 3 I_{13} + J_{13}$ ($52$ wires vs.\ $78$ in $K_{13}$: $33.3\%$ saved)\\
+     All-pairs $1$-hop $Z_{\mathrm{diff}} = (8/13)z_{\mathrm{link}}$ ($16\,\Omega$ at $26\,\Omega$);\quad wt-$4$ Haah syndrome};
+\end{tikzpicture}%
+}
+\end{minipage}
+\caption{\textbf{Left:} Prouhet--Thue--Morse (\texttt{PTM\_3}/\texttt{PTM\_4}) vertical TSV polarity transposition cancelling $0$th--$3$rd spatial multipole moments and SPEF delay skew (\lid{ThreeDicFoundryTopology.lean:5866}, \lid{ThreeDicThueMorseCloakedSoc.lean:5089}), paired with a closed $44$-byte GDSII \texttt{0x1003} TSV keep-out zone (KOZ) cloaked across all AC frequencies by a $15$-edge octahedral $K_6$ network (\lid{b10s10\ub{}k6\ub{}complex\ub{}ac\ub{}dtn\ub{}equiv}, \lid{L5683}). \textbf{Right:} Projective $\mathrm{PG}(2,3)$ Singer $\{0,1,3,9\}\bmod 13$ $1$-hop Steiner NoC crossbar (\lid{spec15s47\ub{}pg23\ub{}BBt\ub{}exact}, \lid{L3669}) and dual-field ($\mathbb{F}_2 \times \mathrm{GF}(5)$) Haah cubic-stabilizer TSV fault BIST (\lid{L2653, L2686}).}
+\label{fig:3dic_ptm_pg23}
+\end{figure*}
+
+% =============================================================================
+\section{Prouhet--Thue--Morse TSV Multipole Cancellation \& Fracton Dome-Free 3D Layouts}
+\label{sec:ptm}
+
+\subsection{Inductive Prouhet--Tarry--Escott Doubling and 4/8/16-Tier TSV Moment Extinction}
+
+Let $s_2(k)$ denote the binary popcount of tier index $k \in \{0,\dots,2^N-1\}$, and assign vertical differential TSV bus polarities according to the Prouhet--Thue--Morse sequence $s(k) = (-1)^{s_2(k)} \in \{+1,-1\}$~\cite{Prouhet1851,AlloucheShallit1999}:
+\begin{align}
+  \mathrm{PTM}_2 &= [+1,-1,-1,+1], \nonumber\\
+  \mathrm{PTM}_3 &= [+1,-1,-1,+1,-1,+1,+1,-1], \\
+  \mathrm{PTM}_4 &= \mathrm{PTM}_3 \mathbin{+\!\!+} (-\mathrm{PTM}_3). \nonumber
+\end{align}
+In \lid{Hardware/Specs/ThreeDicThueMorseCloakedSoc.lean}, we define the fuel-bounded recursive sign generator \lid{spec15\ub{}ptmSign} (\lid{L4948}), prove its exact equivalence to $(-1)^{\operatorname{popcount}(k)}$ across $k \in \texttt{Fin 16}$ (\lid{spec15\ub{}ptmSign\ub{}eq\ub{}popcount\ub{}parity\ub{}lt16}, \lid{L5157}), and prove the general $2^{k+1}$ Prouhet--Tarry--Escott anti-symmetric doubling step (\lid{spec15\ub{}ptm\ub{}pte\ub{}doubling\ub{}step}, \lid{L5009}), shown verbatim in Listing~\ref{lst:ptm}.
+
+\begin{lstlisting}[float=t,basicstyle=\ttfamily\fontsize{6.2}{7.4}\selectfont,caption={Verbatim Prouhet--Tarry--Escott doubling step, 16-tier cubic TSV moment cancellation, and 4-tier SPEF zero-skew theorems (\lid{ThreeDicThueMorseCloakedSoc.lean:5009,5089}; \lid{ThreeDicFoundryTopology.lean:5866}).},label={lst:ptm}]
+theorem spec15_ptm_pte_doubling_step
+    (s P : Nat → Int) (N : Nat)
+    (hs_dbl : ∀ z : Nat, s (N + z) = -(s z)) :
+    spec15_intSum (fun z => s z * P z) (N + N) =
+    spec15_intSum (fun z => s z * (P z - P (N + z))) N
+
+theorem spec15_prouhet_thue_morse_16tier_cubic_moment_tsv_cancellation :
+    (∀ b1 b0 : Bool,
+      spec15_ptmSign ((if b1 then 2 else 0) + (if b0 then 1 else 0)) =
+        if b1 == b0 then 1 else -1) ∧
+    (∀ m : Fin 3, spec15_ptmMoment spec15_ptmSign 8 m.val = 0) ∧
+    (∀ m : Fin 4, spec15_ptmMoment spec15_ptmSign 16 m.val = 0) ∧
+    (∀ (s P : Nat → Int) (N : Nat),
+      (∀ z : Nat, s (N + z) = -(s z)) →
+      spec15_intSum (fun z => s z * P z) (N + N) =
+      spec15_intSum (fun z => s z * (P z - P (N + z))) N)
+
+theorem b10s10_spef_thue_morse_skew_zero (R_drv c0 c1 dV : R) :
+    b10s10_spef_skew4 CR R_drv c0 c1 dV
+      CR.one (CR.neg CR.one) (CR.neg CR.one) CR.one =
+    CR.zero
+\end{lstlisting}
+
+Whenever $s(N+z) = -s(z)$, summing $s(z) P(z)$ across $2N$ tiers collapses to $\sum_{z=0}^{N-1} s(z)(P(z) - P(z+N))$. Because the finite difference $\Delta_N(z^{m+1}) = z^{m+1} - (z+N)^{m+1}$ is a polynomial of degree $m$, inductive composition across $N \in \{1,2,4,8\}$ (\lid{spec15\ub{}ptm\ub{}doubling\ub{}inductive\ub{}degree3}, \lid{L5062}) lowers polynomial degree at every doubling stage:
+
+\begin{theorem}[Prouhet--Thue--Morse TSV Spatial-Moment \& SPEF Skew Annihilation; \lid{ThreeDicThueMorse\allowbreak{}CloakedSoc.lean:2468--2535, 5089}; \lid{ThreeDicFoundry\allowbreak{}Topology.lean:5766--5905}]
+\label{thm:ptm_tsv}
+For stacked 3D-IC differential TSV buses:
+\begin{enumerate}
+  \item \textbf{$8$-Tier Quadratic \& $16$-Tier Cubic Moment Extinction:} Over \texttt{Int} and any commutative ring \lid{CR : m177\ub{}CommRingCore R}, \texttt{PTM\_3} ($8$ tiers) annihilates all $0$th-, $1$st-, and $2$nd-order moments ($\sum_{k=0}^7 (-1)^{s_2(k)} k^m = 0$ for $m \in \{0,1,2\}$, including complex travelling-wave \texttt{NEXT}/\texttt{FEXT} profiles in \lid{spec15s50\ub{}ptm8\ub{}complex\ub{}quad\ub{}extinction}, \lid{L4485}), while \texttt{PTM\_4} ($16$ tiers) annihilates all arbitrary cubic profiles $a_0 + a_1 k + a_2 k^2 + a_3 k^3$ (\lid{spec15s44\ub{}ptm4\ub{}annihilates\ub{}cubic\ub{}all} \lid{L2496}, \lid{spec15\ub{}ptm\ub{}16tier\ub{}arbitrary\ub{}cubic\ub{}crosstalk\ub{}cancellation} \lid{L5187}).
+  \item \textbf{Sharp Non-Vanishing Higher-Order Residuals \& \textup{\lid{GF5}} BIST:} Concatenating $\mathrm{PTM}_3 \mathbin{+\!\!+} \mathrm{PTM}_3$ without polarity inversion annihilates degree-$2$ bow (\lid{spec15s44\ub{}ptm3x2\ub{}annihilates\ub{}deg2}, \lid{L2468}) but leaks $-96\,c_3$ on cubic profiles (\lid{spec15s44\ub{}ptm3x2\ub{}cubic\ub{}leak\ub{}neg96}, \lid{L2483}), whereas full \texttt{PTM\_4} cancels $c_3$ and exposes its first nonzero residual $+1536\,c_4$ at quartic order (\lid{spec15s44\ub{}ptm4\ub{}quartic\ub{}residual\ub{}1536}, \lid{L2517}; certified mod~$5$ as $\lid{GF5.z4}$ and $\lid{GF5.z1} \ne \lid{z0}$ in \lid{spec15s44\ub{}ptm4\ub{}gf5\ub{}quartic\ub{}bist}, \lid{L2535}).
+  \item \textbf{IEEE 1481 SPEF Differential Timing-Skew Dichotomy:} Under linear vertical coupling gradient $C_c(z) = c_0 + c_1 z$, driver resistance $R_{\mathrm{drv}}$, and aggressor step $\Delta V_{\mathrm{agg}}$, Miller/Elmore differential delay skew $\Delta t_{\mathrm{skew}} = R_{\mathrm{drv}} (\sum_{z=0}^3 s_z C_c(z)) \Delta V_{\mathrm{agg}}$ leaks $R_{\mathrm{drv}}(4c_0 + 6c_1)\Delta V_{\mathrm{agg}}$ for untwisted $[+1,+1,+1,+1]$ (\lid{b10s10\ub{}spef\ub{}untwisted\ub{}skew}, \lid{L5766}), still leaks $-2 R_{\mathrm{drv}} c_1 \Delta V_{\mathrm{agg}}$ for $2$-tier twist $[+1,-1,+1,-1]$ (\lid{b10s10\ub{}spef\ub{}two\ub{}tier\ub{}twist\ub{}skew}, \lid{L5831}), and vanishes identically ($\Delta t_{\mathrm{skew}} = 0$) for $4$-tier \texttt{PTM\_2} $[+1,-1,-1,+1]$ (\lid{b10s10\ub{}spef\ub{}thue\ub{}morse\ub{}skew\ub{}zero}, \lid{L5866}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+For~(1), the anti-symmetric doubling law $s(N+z) = -s(z)$ splits $\sum_{z=0}^{2N-1} s(z) P(z)$ into $\sum_{z=0}^{N-1} s(z)(P(z) - P(z+N))$ (\lid{spec15\ub{}ptm\ub{}pte\ub{}doubling\ub{}step}). Because the finite difference $z^{m+1} - (z+N)^{m+1}$ has degree at most $m$, inductive composition across $N \in \{1,2,4,8\}$ lowers polynomial degree by one per doubling stage, annihilating degrees $0$--$2$ on $8$ tiers ($\mathrm{PTM}_3$) and degrees $0$--$3$ on $16$ tiers ($\mathrm{PTM}_4$) over any \lid{m177\ub{}CommRingCore} by linearity. For~(2), direct evaluation of $\sum_{k=0}^{15} s(k) k^3$ on $\mathrm{PTM}_3 \mathbin{+\!\!+} \mathrm{PTM}_3$ and $\sum_{k=0}^{15} s(k) k^4$ on $\mathrm{PTM}_4$ gives $-96$ and $+1536$, reducing mod~$5$ to $\lid{GF5.z4}$ and $\lid{GF5.z1}$, both non-zero. For~(3), expanding $\sum_{z=0}^3 s_z (c_0 + c_1 z) = (s_0+s_1+s_2+s_3)c_0 + (s_1 + 2s_2 + 3s_3)c_1$ yields $4c_0 + 6c_1$ for $[+1,+1,+1,+1]$, $-2c_1$ for $[+1,-1,+1,-1]$, and $0$ for $[+1,-1,-1,+1]$ before scaling by $R_{\mathrm{drv}} \Delta V_{\mathrm{agg}}$.
+\end{proof}
+
+\subsection{Rank-2/Rank-3 Fracton Common-Centroid Cubes and \texorpdfstring{$1{:}3{:}3{:}1$}{1:3:3:1} Dome-Free 3D MAC Arrays}
+
+Suite \texttt{B10.S04} (\lid{ThreeDicFoundry\allowbreak{}Topology.lean:\allowbreak{}2055--2620}) reveals an exact algebraic isomorphism between analog layout matching and fracton tensor-gauge coboundaries~\cite{VijayHaahFu2016}. First, \lid{b10s04\ub{}abba2d\ub{}eq\ub{}plaquette\ub{}fracton} (\lid{L2071}) proves over any \lid{m177\ub{}CommRingCore R} that planar \texttt{A-B-B-A} common-centroid readout equals the rank-$2$ plaquette coboundary $\Delta_x \Delta_y P$, annihilating $2$D affine fields $c_0 + c_x x + c_y y$ (\lid{b10s04\ub{}abba2d\ub{}annihilates\ub{}affine}, \lid{L2104}) while exposing bilinear wafer twist $c_{xy}\,\Delta x\,\Delta y \ne 0$ (\lid{b10s04\ub{}abba2d\ub{}bilinear\ub{}residual}, \lid{L2151}; \lid{b10s04\ub{}abba2d\ub{}bilinear\ub{}residual\ub{}nonzero}, \lid{L2190}).
+
+Stacking two reversed \texttt{A-B-B-A} plaquettes across adjacent 3D-IC dies forms the $8$-cell octupole parity cube \lid{b10s04\ub{}octupole3D\ub{}8cell} (\lid{L2215}), proved equal to $\Delta_z(\mathrm{ABBA}_{2\mathrm{D}})$ in \lid{b10s04\ub{}octupole3d\ub{}eq\ub{}delta\ub{}z\ub{}abba2d} (\lid{L2227}). Theorem \lid{b10s04\ub{}octupole3d\ub{}annihilates\ub{}trilinear\ub{}7d} (\lid{L2292}) proves that this $2{\times}2{\times}2$ octupole cube annihilates the \emph{entire} $7$-parameter drift space
+\begin{equation}
+  P_7(x,y,z) = c_0 + c_x x + c_y y + c_z z + c_{xy}xy + c_{yz}yz + c_{zx}zx,
+\end{equation}
+eliminating all linear gradients and all three $2$D bilinear twists simultaneously while isolating pure rank-$3$ trilinear twist $c_{xyz}\,\Delta x\,\Delta y\,\Delta z$ (\lid{b10s04\ub{}octupole3d\ub{}trilinear\ub{}residual}, \lid{L2306}).
+
+Finally, for $3$D quadratic Joule thermal domes inside high-power 3D MAC tiles, \lid{b10s04\ub{}interdigitation\ub{}1331\ub{}eq\ub{}d3} (\lid{L2382}) equates $1{:}3{:}3{:}1$ binomial differential interdigitation $(f_0 + 3f_2) - (3f_1 + f_3)$ to the Order-$3$ quadrupole fracton stencil $[+1,-3,+3,-1]$. Theorems \lid{b10s04\ub{}d3\ub{}annihilates\ub{}quadratic\ub{}bow} (\lid{L2439}) and \lid{b10s04\ub{}separable3d\ub{}annihilates\ub{}radial\ub{}dome} (\lid{L2521}) prove exact annihilation of every $3$D separable parabolic dome $P(x,y,z) = c_0 + \sum_{\alpha \in \{x,y,z\}} (c_\alpha \alpha + q_\alpha \alpha^2)$ over any commutative ring, paired with \lid{GF5} mismatch BIST witness \lid{b10s04\ub{}gf5\ub{}order3\ub{}bist\ub{}witness} (\lid{L2606}).
+
+% =============================================================================
+\section{3D/4D BBH Clifford Weil 2-Jets \& Sky130A MiM Drift Invariance}
+\label{sec:bbh_mim}
+
+\subsection{Octupole and Tesseract Clifford Generators Over Weil 2-Jets}
+
+Higher-order Benalcazar--Bernevig--Hughes (BBH) topolectric circuits~\cite{Benalcazar2017,Imhof2018} protect $0$D corner zero modes via anti-commuting $\pi$-flux plaquette hopping operators $\{\Gamma_i, \Gamma_j\} = 2\delta_{ij} I$. A critical hardware question is whether $1$st- and $2$nd-order component tolerances mix bulk modes or shift the corner zero mode.
+
+In Suite \texttt{B10.S02} (\lid{ThreeDicFoundry\allowbreak Topology.lean:685--1480}), we construct the $8$-component $3$D octupole state \lid{b10s02\ub{}Vec8 R} (\lid{L823}) with anti-commuting generators \lid{b10s02\ub{}Gx}, \lid{b10s02\ub{}Gy}, \lid{b10s02\ub{}Gz} (\lid{L855}--\lid{L990}) and Hamiltonian $\mathcal{H}_{3\mathrm{D}}(t_x,t_y,t_z) = t_x \Gamma_x + t_y \Gamma_y + t_z \Gamma_z$ (\lid{b10s02\ub{}H3D}, \lid{L867}), together with the $16$-component $4$D tesseract state \lid{b10s02\ub{}Vec16 R} (\lid{L1170}) and $\mathcal{H}_{4\mathrm{D}}(t_w,t_x,t_y,t_z)$ (\lid{b10s02\ub{}H4D}, \lid{L1182}). Crucially, because \lid{b10s02\ub{}oct\ub{}clifford\ub{}sq\ub{}any} (\lid{L1060}) and \lid{b10s02\ub{}tesseract\ub{}clifford\ub{}sq\ub{}any} (\lid{L1187}) are proved polymorphically over \emph{any} \lid{m177\ub{}CommRingCore R}, lifting $R$ to the truncated polynomial Weil $2$-jet ring $J_2(R) = R[\varepsilon]/(\varepsilon^3)$ (\lid{b10s02\ub{}Jet2 R}, equipped with ring structure \lid{b10s02\ub{}jet2CommRing cr}) immediately yields exact second-order variational diagonalization without derivatives or limits (Listing~\ref{lst:bbh_mim}):
+
+\begin{lstlisting}[float=t,caption={Verbatim 3D octupole and 4D tesseract BBH Clifford squares over Weil 2-jets, chiral corner disorder immunity, and Sky130A MiM sheet-drift invariance (\lid{ThreeDicFoundryTopology.lean:1161,1270,1377,1405}).},label={lst:bbh_mim}]
+theorem b10s02_jet2_oct_clifford_sq {R : Type u}
+    (cr : m177_CommRingCore R)
+    (tx ty tz : b10s02_Jet2 R)
+    (v : b10s02_Vec8 (b10s02_Jet2 R)) :
+    let jcr := b10s02_jet2CommRing cr
+    b10s02_H3D jcr tx ty tz (b10s02_H3D jcr tx ty tz v)
+    = b10s02_v8_smul jcr
+        (jcr.add (jcr.add (jcr.mul tx tx) (jcr.mul ty ty))
+                 (jcr.mul tz tz)) v
+
+theorem b10s02_jet2_tesseract_clifford_sq {R : Type u}
+    (cr : m177_CommRingCore R)
+    (tw tx ty tz : b10s02_Jet2 R)
+    (v : b10s02_Vec16 (b10s02_Jet2 R)) :
+    let jcr := b10s02_jet2CommRing cr
+    b10s02_H4D jcr tw tx ty tz (b10s02_H4D jcr tw tx ty tz v)
+    = b10s02_v16_smul jcr
+        (jcr.add (jcr.mul tw tw)
+          (jcr.add (jcr.add (jcr.mul tx tx) (jcr.mul ty ty))
+                   (jcr.mul tz tz))) v
+
+theorem b10s02_jet2_corner_bond_zero
+    {K : Type u} [NonOrderedField K]
+    (g l ψ0 : b10s02_Jet2 K) (hl : l.val ≠ NonOrderedField.zero) :
+    let jcr := b10s02_jet2CommRing
+                 (b10s02_field_to_commRing (K := K))
+    let ψ1  := jcr.mul (jcr.mul (jcr.neg g)
+                 (b10s02_jet2Inv l)) ψ0
+    jcr.add (jcr.mul g ψ0) (jcr.mul l ψ1) = jcr.zero
+
+theorem b10s02_mim_cap_ratio_invariant
+    {K : Type u} [NonOrderedField K]
+    (n_gamma n_lambda c_unit : K)
+    (hnl : n_lambda ≠ NonOrderedField.zero)
+    (hcu : c_unit ≠ NonOrderedField.zero) :
+    (-(n_gamma * c_unit)) / (n_lambda * c_unit) =
+      (-n_gamma) / n_lambda
+\end{lstlisting}
+
+\begin{theorem}[Weil $2$-Jet BBH Shielding \& Sky130A MiM Ratio Invariance; \lid{L1161--1465}]
+\label{thm:bbh_mim}
+Over any commutative ring \lid{cr} and field $K$:
+\begin{enumerate}
+  \item \textbf{All-Order Diagonal Clifford Squares:} $\mathcal{H}_{3\mathrm{D}}^2 = (t_x^2 + t_y^2 + t_z^2) I_8$ (\lid{b10s02\ub{}jet2\ub{}oct\ub{}clifford\ub{}sq}, \lid{L1161}) and $\mathcal{H}_{4\mathrm{D}}^2 = (t_w^2 + t_x^2 + t_y^2 + t_z^2) I_{16}$ (\lid{b10s02\ub{}jet2\ub{}tesseract\ub{}clifford\ub{}sq}, \lid{L1270}) hold in $J_2(R)$ with zero off-diagonal mode mixing in \texttt{d1} or \texttt{d2}.
+  \item \textbf{Stationary \& Phase-Transition Shielding:} At trimmer extrema ($t.\texttt{d1} = 0$), bulk-gap first-order sensitivity vanishes (\lid{b10s02\ub{}jet2\ub{}oct\ub{}gap\ub{}stationary\ub{}d1\ub{}zero}, \lid{L1307}); at gap closure ($t.\texttt{val} = 0$), $(t^2).\texttt{val} = (t^2).\texttt{d1} = 0$ leaving pure quadratic curvature $(t^2).\texttt{d2} = t.\texttt{d1}^2$ (\lid{b10s02\ub{}jet2\ub{}sq\ub{}transition\ub{}quadratic}, \lid{L1290}).
+  \item \textbf{$2$-Jet Chiral Corner Zero Mode \& Sky130 MiM Invariance:} Constructing exact $2$-jet inverse \lid{b10s02\ub{}jet2Inv} (\lid{L1343}, $l \cdot l^{-1} = \langle 1,0,0\rangle$), \lid{b10s02\ub{}jet2\ub{}corner\ub{}bond\ub{}zero} (\lid{L1377}) proves $g \psi_0 + l \psi_1 = \langle 0,0,0\rangle$ to all orders $(\texttt{val},\texttt{d1},\texttt{d2})$. Realizing intracell/intercell capacitances as parallel Sky130A \texttt{cap\_mim\_m3\_1} unit arrays $(N_\gamma C_{\mathrm{unit}}, N_\lambda C_{\mathrm{unit}})$ cancels sheet-capacitance drift $C_{\mathrm{unit}}$ identically (\lid{b10s02\ub{}mim\ub{}cap\ub{}ratio\ub{}invariant}, \lid{L1405}), with \lid{GF5} BIST witnesses at $(N_\gamma,N_\lambda)=(1,3) \mapsto \lid{GF5.z3}$ (\lid{L1454, L1465}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+For~(1), componentwise ring algebra on \lid{b10s02\ub{}Vec8} and \lid{b10s02\ub{}Vec16} verifies $\Gamma_i^2 = I$ and $\Gamma_i \Gamma_j + \Gamma_j \Gamma_i = 0$ ($i \ne j$) over any \lid{m177\ub{}CommRingCore}, canceling all cross-terms $(t_i t_j)(\Gamma_i \Gamma_j + \Gamma_j \Gamma_i)$; instantiating the carrier with \lid{b10s02\ub{}jet2CommRing cr} lifts both squares directly to $J_2(R)$. For~(2), $(t^2).\texttt{d1} = t.\texttt{val}\cdot t.\texttt{d1} + t.\texttt{d1}\cdot t.\texttt{val}$ vanishes whenever $t.\texttt{d1} = 0$ or $t.\texttt{val} = 0$, leaving $(t^2).\texttt{d2} = t.\texttt{d1}^2$ at gap closure. For~(3), substituting $\psi_1 = (-g \cdot l^{-1})\psi_0$ yields $(g - l l^{-1} g)\psi_0 = 0$ via the closed-form 2-jet inverse $l \cdot l^{-1} = \langle 1,0,0\rangle$ (\lid{b10s02\ub{}jet2Inv}), while $c_{\mathrm{unit}} \ne 0$ cancels multiplicatively from $-(n_\gamma c_{\mathrm{unit}})/(n_\lambda c_{\mathrm{unit}}) = -n_\gamma / n_\lambda$ in any \lid{NonOrderedField} $K$.
+\end{proof}
+
+\subsection{SPEF O'Brien--Savarino Inversion and \texorpdfstring{$Q_4$}{Q4} Multi-Corner STA}
+
+Suite \texttt{B10.S03} (\lid{L1520--1975}) connects $d$-dimensional hypercube $Q_d$ routing directly to IEEE 1481 SPEF parasitic moments and Static Timing Analysis (STA):
+\begin{itemize}
+  \item \textbf{Bijective SPEF $\Pi$-Model Inversion:} Over any \lid{NonOrderedField K}, \lid{b10s03\ub{}obrienSavarino\ub{}invert} (\lid{L1548}) proves exact bijective recovery of $(C_{\mathrm{near}}, R_\pi, C_{\mathrm{far}})$ from the three admittance moments $(y_1, y_2, y_3)$ whenever $R_\pi \ne 0$ and $C_{\mathrm{far}} \ne 0$~\cite{OBrienSavarino1989}, with nodal $y_1$ conservation on $Q_d$ vertices (\lid{b10s03\ub{}hypercube\ub{}vertex\ub{}y1\ub{}conservation}, \lid{L1660}) and a concrete \lid{GF5} oracle (\lid{L1687}).
+  \item \textbf{$Q_4$ Diameter-$4$ Tropical STA \& Hold-Buffer Feasibility:} On the $16$-vertex $4$D tesseract NoC $Q_4$, tropical min-plus Bellman--Ford relaxation leaves the antipode \texttt{(true,true,true,true)} at $\infty$ after $3$ hops (\lid{b10s03\ub{}q4\ub{}step3\ub{}antipode\ub{}inf}, \lid{L1833}), converges to exact Hamming distances across all $16$ vertices at hop $4$ (\lid{b10s03\ub{}q4\ub{}step4\ub{}eq\ub{}exact} \lid{L1837}, \lid{b10s03\ub{}q4\ub{}diameter4\ub{}fixed\ub{}point} \lid{L1842}), and commutes homomorphically with Boolean reachability (\lid{b10s03\ub{}q4\ub{}toBool\ub{}relax\ub{}comm}, \lid{L1847}). Over any \lid{OrderedField F} with fast/slow OCV derating $\alpha > 0$, \lid{b10s03\ub{}multicorner\ub{}hold\ub{}setup\ub{}iff} (\lid{L1907}) and \lid{b10s03\ub{}multicorner\ub{}minimal\ub{}buffer\ub{}witness} (\lid{L1960}) prove exact necessary and sufficient feasibility $\Delta_{\min} \le \Delta_{\max}$ and minimal surgical hold-buffer insertion $\Delta_{\mathrm{buf}} = \Delta_{\min}$.
+\end{itemize}
+
+% =============================================================================
+\section{Projective PG(2,3) Steiner NoCs, \texorpdfstring{$K_6$}{K6} KOZ Cloaking \& Haah BIST}
+\label{sec:noc_cloak_haah}
+
+\subsection{Projective PG(2,2) and PG(2,3) 1-Hop Steiner NoC Crossbars}
+
+Connecting $13$ 3D-IC chiplets or compute tiles with $1$-hop deterministic latency via a conventional $K_{13}$ full mesh requires $\binom{13}{2} = 78$ dedicated point-to-point links. Instead, Slice \texttt{Spec15.S47} (\lid{ThreeDicThueMorse\allowbreak{}CloakedSoc.lean:3570--3865}) and \lid{b10\ub{}w3\ub{}pg23\ub{}tsv\ub{}incidence\ub{}bridge} (\lid{ThreeDicFoundry\allowbreak{}Topology.lean:6159}) route $13$ tiles over $13$ shared $4$-drop buses generated by Singer's cyclic difference set $\{0,1,3,9\} \bmod 13$~\cite{Singer1938}, realizing the finite projective plane $\mathrm{PG}(2,3)$ (a symmetric $(13,4,1)$ Steiner $2$-design, Fig.~\ref{fig:3dic_ptm_pg23} right).
+
+\begin{lstlisting}[float=t,caption={Verbatim PG(2,3) 169-entry Steiner incidence identity, 33.3\% wire-savings certificate, $K_6$ complex AC Calder\'on KOZ cloak, and dual-field Haah BIST (\lid{ThreeDicThueMorseCloakedSoc.lean:3669,3685,2653}; \lid{ThreeDicFoundryTopology.lean:5683}).},label={lst:pg23_k6_haah}]
+theorem spec15s47_pg23_BBt_exact (i j : Fin 13) :
+    spec15s47_pg23_BBt_nat i.val j.val =
+      if Nat.beq i.val j.val then 4 else 1
+
+theorem spec15s47_pg23_wire_savings :
+    spec15s47_pg23_total_incidences = 52 ∧
+    3 * spec15s47_pg23_total_incidences = 2 * ((13 * 12) / 2) ∧
+    spec15s47_pg23_total_incidences < (13 * 12) / 2
+
+theorem b10s10_k6_complex_ac_dtn_equiv
+    (Y₀ : ComplexExt F) (V : Fin 6 → ComplexExt F) (i : Fin 6) :
+    b10s10_k6_cloak_current Y₀ V i = b10s10_star6_current Y₀ V i
+
+theorem spec15s44_haah_dual_field_completeness :
+    (spec15s44_haah_syndrome spec15s44_f2_cr
+       (spec15s44_st_valid spec15s44_f2_cr) = (false, false) ∧
+     spec15s44_haah_syndrome spec15s44_gf5_cr
+       (spec15s44_st_valid spec15s44_gf5_cr) = (GF5.z0, GF5.z0)) ∧
+    (∀ i : Fin 3,
+      let st2 := match i.val with
+        | 0 => spec15s44_st_dx spec15s44_f2_cr
+        | 1 => spec15s44_st_dy spec15s44_f2_cr
+        | _ => spec15s44_st_dz spec15s44_f2_cr
+      let st5 := match i.val with
+        | 0 => spec15s44_st_dx spec15s44_gf5_cr
+        | 1 => spec15s44_st_dy spec15s44_gf5_cr
+        | _ => spec15s44_st_dz spec15s44_gf5_cr
+      spec15s44_haah_syndrome spec15s44_f2_cr st2 ≠ (false, false) ∧
+      spec15s44_haah_syndrome spec15s44_gf5_cr st5 ≠ (GF5.z0, GF5.z0))
+\end{lstlisting}
+
+As shown in Listing~\ref{lst:pg23_k6_haah}, \lid{spec15s47\ub{}pg23\ub{}BBt\ub{}exact} (\lid{L3669}) verifies across all $13 \times 13 = 169$ tile pairs that the incidence product satisfies
+\begin{equation}
+  (B B^\top)_{ij} = \begin{cases} 4, & i = j,\\ 1, & i \ne j, \end{cases}
+  \qquad\text{i.e.,}\quad B B^\top = 3 I_{13} + J_{13},
+\end{equation}
+guaranteeing that every tile attaches to $4$ buses and every distinct pair of tiles shares \emph{a unique $1$-hop bus}. Theorem \lid{spec15s47\ub{}pg23\ub{}wire\ub{}savings} (\lid{L3685}) proves $\operatorname{Tr}(B B^\top) = 52 < 78$ ($3 \cdot 52 = 2 \cdot 78$, an exact $33.3\%$ wire-attachment reduction). Eliminating the $13$ floating $4$-port bus nodes via Kron--Schur reduction (\lid{spec15s47\ub{}pg23\ub{}kron\ub{}coefficient}, \lid{L3769}) transforms nodal balance $4 V_p - \frac{1}{4}(3 V_p + \sum_q V_q)$ into the uniform scaled complete-graph Laplacian $\frac{1}{4}(13 V_p - \sum_q V_q)$, yielding exact uniform broadband \lid{ComplexExt F} differential impedance across all $78$ tile pairs (\lid{spec15s47\ub{}pg23\ub{}differential\ub{}impedance\ub{}8\ub{}13}, \lid{L3805}):
+\begin{equation}
+  Z_{\mathrm{diff}}(a,b) = \frac{8}{13}\,z_{\mathrm{link}} \quad (16\,\Omega \text{ at } z_{\mathrm{link}} = 26\,\Omega,\ \lid{L3843}).
+\end{equation}
+Similarly, on the $7$-point Fano plane $\mathrm{PG}(2,2)$ ($14$-node Heawood bipartite graph), \lid{spec15s50\ub{}fano\ub{}kron\ub{}uniform\ub{}impedance} (\lid{L4573}) certifies $2$-hop \lid{TropNat} routing and uniform Kron impedance $(6/7)z_{\mathrm{link}}$.
+
+\subsection{Bartlett Lossy-ESR Microstrips, PDN Trees, NHSE Guard Rings \& Sheaf Crossbars}
+
+To transport high-speed signals and power cleanly between 3D-IC tiers and PCB interposers, \lid{ThreeDicFoundryTopology.lean} establishes six physical-layer bridges:
+\begin{enumerate}
+  \item \textbf{Bartlett X-Lattice \& $\RPtwo$ Microstrip Flux Cancellation (\texttt{S01}):} Under Zobel--Bartlett duality $Z_a Z_b = R_0^2$, \lid{b10s01\ub{}bartlett\ub{}zin\ub{}const} (\lid{L169}) and \lid{b10s01\ub{}bartlett\ub{}cascade\ub{}equiv\ub{}arm} (\lid{L269}) prove constant driving-point impedance $Z_{\mathrm{in}} = R_0$ and exact M\"obius cascade closure over any \lid{NonOrderedField K} (with Galois self-dual fixed point $z_2^2 = -z_1$ in \lid{GF5}, \lid{L645}). Over \lid{ComplexExt F}, pre-absorbing parasitic inductor/capacitor ESR via $Z_b = R_0^2 \overline{Z_a}/|Z_a|^2$ preserves exact broadband $Z_{\mathrm{in}} = \langle R_0, 0\rangle$ (\lid{b10s01\ub{}cx\ub{}lossy\ub{}xlattice\ub{}zin} \lid{L534}, \lid{b10s01\ub{}cx\ub{}esr\ub{}preabsorbed\ub{}duality} \lid{L607}). Across an antipodal $\RPtwo$ microstrip cross-strap ($k_2 = -k_1$), \lid{b10s01\ub{}microstrip\ub{}diff\ub{}cancels\ub{}cm} (\lid{L398}) and \lid{b10s01\ub{}microstrip\ub{}cm\ub{}flux\ub{}cancel} (\lid{L430}) prove $\Phi_{\mathrm{seg1}} + \Phi_{\mathrm{seg2}} = 0$ for arbitrary common-mode current $I_{\mathrm{cm}}$, while $0 < L_{\mathrm{odd}} < 2 L_{\mathrm{self}} < L_{\mathrm{even}}$ (\lid{L450, L479}).
+  \item \textbf{Brunnian HV Quorum Interlocks (\texttt{S05}):} Theorems \lid{b10s05\ub{}brunnian\ub{}quorum\ub{}iff\ub{}all\ub{}nonzero} (\lid{L2715}), \lid{b10s05\ub{}brunnian\ub{}quorum\ub{}bool\ub{}hom} (\lid{L2751}), and \lid{b10s05\ub{}brunnian\ub{}open\ub{}fault\ub{}zero\ub{}backaction} (\lid{L2808}) map $N$-loop Brunnian link co-energy homomorphically onto hardware safety-interlock AND gates: opening any single safety loop collapses stored co-energy identically to zero with galvanic trench isolation scaling (\lid{L2927}).
+  \item \textbf{Kurokawa Power Waves, 4D Pfaffian \& All-Frequency Zobel Decap (\texttt{S06}):} Over \lid{ComplexExt F}, \lid{b10s06\ub{}kurokawa\ub{}power\ub{}balance} (\lid{L3161}) and \lid{b10s06\ub{}kurokawa\ub{}drumhead\ub{}matched\ub{}zero\ub{}reflection} (\lid{L3204}) prove conjugate-matched wirebond reflection extinction; \lid{b10s06\ub{}pfaffian\ub{}4d\ub{}eq\ub{}eb\ub{}sq} (\lid{L3467}) proves $\det(F_{4\times 4}) = (\mathbf{E}\cdot\mathbf{B})^2$ over any commutative ring; and \lid{b10s06\ub{}zobel\ub{}decap\ub{}all\ub{}freq\ub{}constant\ub{}real} (\lid{L3627}) proves that critical decap ESR $R_d^2 C_d = L_{\mathrm{pkg}}$ eliminates anti-resonant package PDN impedance peaks at all frequencies.
+  \item \textbf{Hyperbolic $b$-Ary 3D Clock/PDN Trees (\texttt{S07}):} For radially symmetric $b$-ary 3D trees ($b=3$ for $\{7,3\}$ hyperbolic, $b=4$ for H-trees), \lid{b10s07\ub{}zero\ub{}interleaf\ub{}elmore\ub{}skew} (\lid{L3880}) and \lid{b10s07\ub{}cx\ub{}zero\ub{}interleaf\ub{}skew} (\lid{L3912}) prove zero DC and complex AC skew across all $b^L$ sinks; current density decays geometrically $b \cdot J(k+1) = J(k)$ so checking Black's electromigration limit at the root $J(0) \le J_{\mathrm{EM,max}}$ certifies every deeper shell (\lid{b10s07\ub{}em\ub{}root\ub{}certifies\ub{}all\ub{}deeper}, \lid{L4018}); and total IR drop obeys the infinite-depth ceiling $\Delta V_{\mathrm{IR}}(L) < R_0 I_{\mathrm{tot}}/(b-1)$ (\lid{b10s07\ub{}ir\ub{}drop\ub{}bounded\ub{}ceiling}, \lid{L4094}), complemented by the $75\,\Omega$ tapered hyperbolic fixed point $50 + 75/3 = 75$ (\lid{spec15s47\ub{}hyperbolic\ub{}tapered\ub{}fixed\ub{}point\ub{}75}, \lid{ThreeDicThueMorseCloakedSoc.lean:3858}).
+  \item \textbf{NHSE Unidirectional Isolators \& Driven Guard Rings (\texttt{S08}):} Cascading $N$ matched gyrator-resistor Non-Hermitian Skin Effect (NHSE) isolator stages via Redheffer's star product yields zero input reflection under arbitrary downstream load mismatch (\lid{b10s08\ub{}redheffer\ub{}cascade\ub{}load\ub{}immune}, \lid{L4328}) and multiplicative guard-ring substrate isolation $\varepsilon_{\mathrm{buf}} r^{n+1}$ (\lid{b10s08\ub{}guard\ub{}ring\ub{}nhse\ub{}product\ub{}bound}, \lid{L4429}).
+  \item \textbf{Sheaf $2{\times}2$ Prewarped Analog-AI Crossbars (\texttt{S09}):} Over any \lid{NonOrderedField K}, prewarping $2{\times}2$ matrix-stalk crossbar conductances by $G_{\mathrm{pre}} = G(I_2 - R_w G)^{-1}$ cancels series wire-drop distortion in one shot (\lid{b10s09\ub{}crossbar\ub{}prewarp\ub{}cancel\ub{}identity}, \lid{L4890}; extended to finite-gain TIA cancellation in \lid{spec15s49\ub{}row\ub{}prewarp\ub{}wire\ub{}and\ub{}tia\ub{}cancel}, \lid{ThreeDicThueMorseCloakedSoc.lean:4193}), while preserving cellular sheaf Laplacian energy and $3$D Bianchi curvature $\delta^2\delta^1\delta^0 x' = 0$ under orthogonal LVS pin-swap gauges $\sigma_x, J_{\mathrm{rot}}$ (\lid{b10s09\ub{}sheaf\ub{}laplacian\ub{}quad\ub{}gauge\ub{}invariant} \lid{L5078}, \lid{b10s09\ub{}3d\ub{}cube\ub{}bianchi\ub{}gauge\ub{}invariant} \lid{L5194}).
+\end{enumerate}
+
+\subsection{Octahedral \texorpdfstring{$K_6$}{K6} Complex AC Calder\'on KOZ Cloaking and Haah Syndrome BIST}
+
+Excising a TSV keep-out zone (KOZ) removes the center node of a $3$D cubic power/ground or clock mesh (an isotropic $6$-arm star of complex leg admittance $Y_0 = \langle G_0, B_0\rangle$ whose center node sits at harmonic average $v_c = \frac{1}{6}\sum_{j=0}^5 V_j$). Suite \texttt{B10.S10} (\lid{ThreeDicFoundryTopology.lean:5360--5725}, Fig.~\ref{fig:3dic_ptm_pg23} left) reroutes the $6$ octahedral boundary ports around the KOZ cavity through a $15$-edge complete graph $K_6$ with branch admittance $Y_{\mathrm{cloak}} = Y_0 / 6$. Theorem \lid{b10s10\ub{}k6\ub{}complex\ub{}ac\ub{}dtn\ub{}equiv} (\lid{L5683}, Listing~\ref{lst:pg23_k6_haah}) proves that at \emph{every} AC frequency and for \emph{every} complex boundary voltage vector $V : \texttt{Fin 6} \to \lid{ComplexExt F}$, the $K_6$-cloaked cavity draws the exact same port current as the unpunctured $3$D star:
+\begin{equation}
+  \sum_{j=0}^5 \frac{Y_0}{6}(V_i - V_j) = Y_0\!\left(V_i - \frac{1}{6}\sum_{j=0}^5 V_j\right) \quad \forall i \in \texttt{Fin 6}.
+\end{equation}
+Simultaneously, \lid{b10s10\ub{}bridge\ub{}koz\ub{}drc\ub{}and\ub{}ac\ub{}cloak} (\lid{L5701}) and \lid{b10\ub{}w3\ub{}gdsii\ub{}tsv\ub{}koz\ub{}roundtrip\ub{}bridge} (\lid{L6087}) certify that every tier's KOZ polygon encodes to a closed $5$-point, $44$-byte Calma GDSII \texttt{XY} (\texttt{0x1003}) binary record ($8$ tiers $= 352$ bytes) that decodes losslessly via \lid{decodeGdsXyRecord}, preserves signed area under translation and $90^\circ$ rotation, and satisfies positive DRC guard-band separation $x_{\mathrm{Hi},A} + 2g \le x_{\mathrm{Lo},B}$.
+
+For post-bond $3$D TSV defect localization, we adapt Haah's $3$D cubic quantum stabilizer code~\cite{Haah2011} ($f = 1+x+y+z$, $g = 1+xy+yz+zx$) into an on-die parity/modular syndrome BIST engine. Bridge \lid{b10\ub{}w3\ub{}haah\ub{}torus\ub{}tsv\ub{}syndrome\ub{}bridge} (\lid{ThreeDicFoundryTopology.lean:6190}) certifies all-$(L_x,L_y,L_z)$ periodic-torus stabilizer commutativity and universal weight-$4$ single-site fault syndromes across all four dual-rail channels. In \lid{ThreeDicThueMorseCloakedSoc.lean}, \lid{spec15s44\ub{}haah\ub{}f2\ub{}single\ub{}and\ub{}axis\ub{}dipole\ub{}bist} (\lid{L2614}), \lid{spec15s44\ub{}haah\ub{}gf5\ub{}single\ub{}and\ub{}axis\ub{}dipole\ub{}bist} (\lid{L2634}), and \lid{spec15s44\ub{}haah\ub{}dual\ub{}field\ub{}completeness} (\lid{L2653}, Listing~\ref{lst:pg23_k6_haah}) prove that both single-corner TSV opens/shorts and rigid $X$-, $Y$-, and $Z$-axis inter-TSV bridge dipoles produce strictly non-zero syndromes in \texttt{Bool} ($\mathbb{F}_2$) and \lid{GF5}. Because the symmetric $2$-component Haah syndrome maps all three axis dipoles to $(\lid{GF5.z2},\lid{GF5.z4})$, we introduce the $3$-component directional syndrome \lid{spec15s44\ub{}haah\ub{}dir\ub{}syndrome} (\lid{L2676}), which vanishes on valid states and maps $(d_x, d_y, d_z)$ bijectively to the standard basis vectors $(1,0,0), (0,1,0), (0,0,1)$ in both $\mathbb{F}_2$ and $\mathrm{GF}(5)$ (\lid{spec15s44\ub{}haah\ub{}dir\ub{}syndrome\ub{}distinguishes\ub{}dipoles}, \lid{L2686}).
+
+% =============================================================================
+\section{Multi-System Foundry SoC Specifications \& Empirical Verification}
+\label{sec:socs}
+
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  soc/.style={draw=accent,fill=blue!6,rounded corners=3pt,text width=6.32cm,minimum height=2.62cm,font=\scriptsize,align=left,inner sep=6.5pt},
+  gate/.style={draw=subaccent,fill=green!7,rounded corners=2.5pt,text width=9.65cm,minimum height=1.22cm,font=\scriptsize,align=center,inner sep=5.5pt},
+  spice/.style={draw=warmaccent,fill=red!6,rounded corners=2.5pt,text width=9.65cm,minimum height=1.22cm,font=\scriptsize,align=center,inner sep=5.5pt},
+  arr/.style={-{Stealth[length=2.3mm]},thick,accent!85}
+]
+  \node[soc] (s13) at (3.45,2.25) {\textbf{\color{accent}Spec 13:} \texttt{\color{accent}ComplexSpefGf5FoundrySoc}\\[3pt]
+    $\bullet$ $125\,\mathrm{MHz}$, $16$-sink \texttt{ComplexExt} H-tree + DME\\
+    $\bullet$ $15$ digital + $6$ analog + $2$ HV off-die blocks\\
+    $\bullet$ IEEE 1481 SPEF $3$-moment $\Pi$-extraction\\
+    $\bullet$ \texttt{GF5} $8$-stage CORDIC/SVPWM/Bridged-T BIST\\
+    $\bullet$ STA slack: $+2420\,\mathrm{ps}$ setup / $+430\,\mathrm{ps}$ hold};
+
+  \node[soc] (s14) at (10.75,2.25) {\textbf{\color{accent}Spec 14:} \texttt{\color{accent}KurokawaYeeCauerBistSoc}\\[3pt]
+    $\bullet$ $250\,\mathrm{MHz}$, $32$-sink \texttt{ComplexExt} RF H-tree\\
+    $\bullet$ $16$ digital + $8$ RF/analog + $2$ HV blocks\\
+    $\bullet$ Kurokawa waves + $K_{3,3}/K_5$ Cauer duals\\
+    $\bullet$ \texttt{GF5} Yee plaquette torsion (\texttt{z3}) \& Cayley BIST\\
+    $\bullet$ STA slack: $+510\,\mathrm{ps}$ setup / $+480\,\mathrm{ps}$ hold};
+
+  \node[soc] (s15) at (18.05,2.25) {\textbf{\color{accent}Spec 15:} \texttt{\color{accent}ThreeDicThueMorseCloakedSoc}\\[3pt]
+    $\bullet$ $500\,\mathrm{MHz}$, $8$-tier, $16$-block, $24$-edge DAG\\
+    $\bullet$ $64$-sink ($3$ TSV $\times$ $3$ H-tree) zero-skew CTS\\
+    $\bullet$ \texttt{PTM\_3}/\texttt{PTM\_4} TSVs + $K_6$ cloak ($352$\,B KOZ)\\
+    $\bullet$ $\mathrm{PG}(2,3)$ $13$-tile NoC + $8$-ch octonion MIMO\\
+    $\bullet$ Dual-field ($\mathbb{F}_2{\times}\mathrm{GF}(5)$) Haah \& MISR BIST};
+
+  \node[gate] (aud) at (5.25,-0.95) {\textbf{\color{subaccent}Tier-1 \& Tier-2 Lean 4.15.0 Kernel Audit (\texttt{trustLevel := 0})}\\[2pt]
+    {\footnotesize $14{,}878$ lines $\cdot$ $451$ theorems $\cdot$ $0$ axioms (\texttt{propext}=\texttt{Quot}=\texttt{choice}=0)}\\
+    {\footnotesize \texttt{CompileSyncSoCFunctor}: Verilog$\equiv$FIRRTL, \texttt{clockSkew=0}, \texttt{lvsResidual=0}}};
+
+  \node[spice] (spc) at (16.25,-0.95) {\textbf{\color{warmaccent}External Companion Oracles (Non-TCB Cross-Checks)}\\[2pt]
+    {\footnotesize \texttt{check\_polytopes\_octonions\_haah\_3dic\_foundry.py} ($50$ suites, $502$ checks)}\\
+    {\footnotesize \texttt{ngspice-39} \texttt{Pack 84} ($10/10$ PASS) + \texttt{Pack 85} ($20/20$ PASS, \texttt{p85\_01}--\texttt{p85\_20})}};
+
+  \draw[arr] (s13.east) -- (s14.west);
+  \draw[arr] (s14.east) -- (s15.west);
+  % Clean orthogonal routing to Lean kernel audit (solid green)
+  \draw[arr,subaccent] (s13.south) -- (s13.south |- aud.north);
+  \draw[arr,subaccent] ($(s14.south)+(-0.65,0)$) -- ++(0,-0.55) -| ($(aud.north)+(2.60,0)$);
+  \draw[arr,subaccent] ($(s15.south)+(-1.10,0)$) -- ++(0,-0.32) -| ($(aud.north)+(3.95,0)$);
+  % Clean orthogonal routing to external SPICE / Python oracles (dashed warmaccent)
+  \draw[arr,warmaccent,dashed] ($(s14.south)+(0.65,0)$) -- ++(0,-0.55) -| ($(spc.north)+(-2.60,0)$);
+  \draw[arr,warmaccent,dashed] ($(s15.south)+(0.65,0)$) -- ($(s15.south |- spc.north)+(0.65,0)$);
+\end{tikzpicture}%
+}
+\caption{Progressive multi-system foundry SoC specification hierarchy (\texttt{Specs 13--15} in \lid{FieldLean/Hardware/Specs/}), linking zero-axiom Lean 4.15.0 kernel signoff certificates across five algebraic carriers to companion Python and \texttt{ngspice-39} physical netlist packs.}
+\label{fig:soc_hierarchy}
+\end{figure*}
+
+\subsection{Progressive Foundry SoC Specifications (\texttt{Specs 13--15})}
+
+The topological interconnect theorems culminate in three end-to-end synchronous mixed-signal and 3D-IC SoC specifications under \lid{FieldLean/Hardware/Specs/} (Fig.~\ref{fig:soc_hierarchy}), each proved loop-free, lowered through \lid{disc\ub{}m189\ub{}CompileSyncSoCFunctor}, and instantiated at concrete non-zero rational/phasor/\lid{GF5} operating points so no hypothesis is vacuous:
+
+\begin{enumerate}
+  \item \textbf{\texttt{Spec 13} (\lid{ComplexSpefGf5FoundrySoc.lean}, $1{,}364$ lines, $12$ theorems):} Formalizes a $125\,\mathrm{MHz}$ ($T_{\mathrm{clk}} = 8000\,\mathrm{ps}$) mixed-signal Sky130A + 4-layer PCB SoC comprising $15$ digital, $6$ analog/power, and $2$ high-voltage off-die blocks with $(4,4)$ external ports (\lid{spec13\ub{}soc\ub{}graph\ub{}ir\ub{}port\ub{}comb\ub{}loop\ub{}and\ub{}partition\ub{}certificate}, \lid{L353}). Theorem \lid{spec13\ub{}concrete\ub{}spef\ub{}moments\ub{}and\ub{}sta\ub{}closure} (\lid{L1254}) certifies exact IEEE 1481 SPEF moments $(m_1,m_2,m_3) = (1/2, -9/200, 27/4000)$ on $(C_{\mathrm{near}},R_\pi,C_{\mathrm{far}})=(1/5,1/2,3/10)$ alongside $+2420\,\mathrm{ps}$ setup slack and $+430\,\mathrm{ps}$ hold slack, while \lid{spec13\ub{}nonzero\ub{}physical\ub{}operating\ub{}certificate} (\lid{L1308}) verifies zero $16$-sink \lid{ComplexExt} H-tree skew, \lid{GF5} $8$-stage CORDIC norm invariance, and cycle-accurate Verilog/FIRRTL equivalence.
+  \item \textbf{\texttt{Spec 14} (\lid{KurokawaYeeCauerBistSoc.lean}, $1{,}906$ lines, $18$ theorems):} Scales to a $250\,\mathrm{MHz}$ ($T_{\mathrm{clk}} = 4000\,\mathrm{ps}$), $32$-sink RF phased-array SoC ($16$ digital, $8$ RF/analog, $2$ HV blocks). Theorem \lid{spec14\ub{}k5\ub{}and\ub{}k33\ub{}euler\ub{}nonplanar\ub{}certificate} (\lid{L1899}) proves Kuratowski non-planarity of $K_5$ ($3F = 21 > 20$) and $K_{3,3}$ ($4F = 20 > 18$) via Euler's formula, motivating Cauer ideal-transformer dual restoration (\lid{spec14\ub{}complex\ub{}nonplanar\ub{}k33\ub{}k5\ub{}transformer\ub{}and\ub{}cauer\ub{}ladder\ub{}certificate}, \lid{L727}). Theorem \lid{spec14\ub{}nonzero\ub{}physical\ub{}operating\ub{}certificate} (\lid{L1755}) certifies Kurokawa conjugate-matched zero reflection, $+510\,\mathrm{ps}$ setup and $+480\,\mathrm{ps}$ hold slack, and \lid{GF5} Yee plaquette broken-edge torsion detection ($\lid{GF5.z3} \ne \lid{z0}$).
+  \item \textbf{\texttt{Spec 15} (\lid{ThreeDicThueMorseCloakedSoc.lean}, $5{,}260$ lines, $190$ theorems):} Integrates all $10$ topological 3D-IC slices (\texttt{S41}--\texttt{S50}) into a $500\,\mathrm{MHz}$, $8$-tier stacked Sky130A 3D-IC SoC containing $16$ functional blocks ($2$ blocks per tier across Tiers $0$--$7$: Bartlett RF AFE, Zobel PDN, $\mathrm{EP}_4$ biosensor, NHSE guard sink, spin-$1$ Maxwell--Curl filter, Hopf hybrid, $E_8$ resonator, $K_5$ splitter, dual Fano-$7$ routers, dual $\mathrm{PG}(2,3)$ Steiner-$13$ routers, $2{\times}2$ sheaf AI crossbar, $1{:}3{:}3{:}1$ MAC, Haah/\lid{GF5} BIST, and $3$-key Brunnian HV quorum) wired by $24$ strictly rank-increasing inter-tier edges with $(8,8)$ external ports (\lid{spec15s41\ub{}isCombLoopFree\ub{}true}, \lid{L262}). Slice \texttt{S42} certifies an $8$-channel Cayley--Dickson octonionic MIMO bus equalizer ($L_{x^\star}(L_x y) = \|x\|^2 y = 8y$ for all-ones mixer $x$, invertible in \lid{GF5} via $8 \equiv 3$, $3 \cdot 2 \equiv 1 \pmod 5$, \lid{spec15s42\ub{}gf5\ub{}allOnes\ub{}mixer\ub{}inverse} \lid{L1508}) and $1/1681 < 1/1600$ ($84\times$) COTS $5\%$-tolerance power shielding (\lid{L1360, L1425}); Slice \texttt{S43} proves exact zero complex AC Elmore skew across all $64$ 3D clock sinks ($3$ TSV levels $\times$ $3$ planar H-tree levels, \lid{spec15s43\ub{}delay64\ub{}path\ub{}independent} \lid{L1906}) and multi-corner OCV timing closure (\lid{L2042}); Slice \texttt{S48} proves the strict $\mathrm{EP}_4 > \mathrm{EP}_3 > \text{Hermitian}$ root-splitting hierarchy (\lid{spec15s48\ub{}ep\ub{}root\ub{}hierarchy}, \lid{L4023}); and master signoff theorems \lid{spec15s50\ub{}three\ub{}system\ub{}3dic\ub{}topological\ub{}foundry\ub{}soc\ub{}grand\ub{}certificate} (\lid{L4658}), \lid{spec15\ub{}eight\ub{}tier\ub{}3dic\ub{}topological\ub{}foundry\ub{}soc\ub{}complete\ub{}signoff} (\lid{L4735}), and \lid{spec15\ub{}all\ub{}slices\ub{}s41\ub{}s50\ub{}unified\ub{}signoff} (\lid{L4800}) seal all five algebraic carriers with \lid{GF5} MISR single-symbol fault detection (\lid{spec15s50\ub{}gf5\ub{}misr\ub{}fault\ub{}detection}, \lid{L4639}).
+\end{enumerate}
+
+\subsection{Zero-Axiom Kernel Audit and Companion SPICE Evaluation}
+
+All $4$ canonical modules are compiled under \texttt{Init}-only Lean 4.15.0 (\texttt{-DwarningAsError=true --tstack=131072}) and audited at \texttt{trustLevel := 0} by \lid{FieldLean/Audit/DiscoveryCli.lean} across all $15$ Pass-5 kernel-hygiene gates ($0$ axioms, $0$ \texttt{native\_decide}/\texttt{unsafe}, $0$ unused/echoed \texttt{Prop} binders, $0$ tautology conjuncts, $0$ duplicate theorem types under \lid{canonDefEqType}) and the $12$-gate structural verifier \lid{verify\ub{}bottom\ub{}up\ub{}zero\ub{}postulation.py} ($260/260$ structures PASS).
+
+\begin{table}[t]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.13}
+\begin{tabularx}{\columnwidth}{@{}l Y r@{}}
+\toprule
+\textbf{Suite / Pack} & \textbf{3D-IC \& Topological Netlist Coverage} & \textbf{Status} \\
+\midrule
+\texttt{Pack 84} (\texttt{p84\_01}--\texttt{10}) & $\RPtwo$/$K_6$ X-lattice & \multirow{4}{*}{10/10 PASS} \\
+\emph{9 COTS, 1 Behav.} & 3D octupole \& 4D tesseract $Q_4$; $T^3$ Hodge & \\
+(\texttt{6,797} SPICE lines) & $\{7,3\}$ hyp.\ mesh; 4-loop Brunnian; \texttt{PTM\_2} TSV & \\
+\addlinespace[2pt]
+\texttt{Pack 85} (\texttt{p85\_01}--\texttt{10}) & $K_5$ + microstrip CM cancel; $E_8$ + Sky130 MiM & \multirow{4}{*}{10/10 PASS} \\
+\emph{Bridge B10 Decks} & $Q_4$ SPEF hold cure; $1{:}3{:}3{:}1$ bow; 4-key Brunnian & \\
+(\texttt{3,179} SPICE lines) & Zobel wirebond decap; Fano-7 + hyp.\ EM PDN & \\
+ & $\mathrm{EP}_4$ + NHSE guard; $2{\times}2$ sheaf MAC; \texttt{PTM\_3} + $K_6$ KOZ & \\
+\addlinespace[2pt]
+\texttt{Pack 85} (\texttt{p85\_11}--\texttt{20}) & 24-cell + Bartlett balun; 8-ch octonion MIMO & \multirow{4}{*}{10/10 PASS} \\
+\emph{Spec 15 SoC Decks} & 8-tier 64-sink H-tree CTS; 16-tier \texttt{PTM\_4} + Haah BIST & \\
+(\texttt{5,030} SPICE lines) & LLC ZVS + Brunnian gate; spin-1 curl filter & \\
+ & $\mathrm{PG}(2,3)$ 13-tile NoC ($16\,\Omega$); $\mathrm{EP}_3$/$\mathrm{EP}_4$ AFE & \\
+ & Sheaf MAC + ESD; 8-tier cloaked 3D-IC SoC capstone & \\
+\midrule
+\textbf{Total Companion} & \textbf{30 standalone \texttt{ngspice-39} decks + 502 Python checks} & \textbf{30/30 PASS} \\
+\bottomrule
+\end{tabularx}
+\caption{External non-TCB empirical cross-verification across \texttt{ngspice-39} \texttt{Packs 84--85} ($28$ \texttt{PHYSICAL\_COTS}, $1$ \texttt{HYBRID\_ANALOG}, $1$ \texttt{BEHAVIORAL\_EMUL}) and \lid{check\ub{}polytopes\ub{}octonions\ub{}haah\ub{}3dic\ub{}foundry.py}.}
+\label{tab:spice_84_85}
+\end{table}
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\textwidth}{@{}l Y Y Y Y Y Y@{}}
+\toprule
+\textbf{Framework / System} & \textbf{Foundation / TCB} & \textbf{RTL / SoC} & \textbf{GDSII / SPEF} & \textbf{3D TSV / Thermal} & \textbf{Topo.\ NoC / Cloak} & \textbf{On-Die BIST / QEC} \\
+\midrule
+Kami~\cite{Choi2017} & Coq (Stdlib) & Bluespec GAA & No & No & No & No \\
+K\^oika~\cite{Bourgeat2020} & Coq (Stdlib) & Rule-scheduled RTL & No & No & No & No \\
+Silver Oak / Cava~\cite{Blaxill2023} & Coq (Stdlib) & Comb./Seq.\ circuits & Netlist only & No & No & No \\
+Vericert~\cite{Herklotz2021} & Coq (CompCert) & C-to-Verilog HLS & No & No & No & No \\
+OpenROAD / 3D-IC~\cite{Ajayi2019,Pavlidis2017} & Unverified C++/Py & Full RTL-to-GDSII & Unverified binary & Numerical FEM/RC & Heuristic mesh/torus & ATPG / IEEE 1838 \\
+Lean-QEC~\cite{Ehatamm2026} & Lean 4 + Mathlib + SAT & No & No & No & No & CSS / BB stabilizer codes \\
+\midrule
+\textbf{FieldLean 3D-IC} (\texttt{v2.0.1}) & \textbf{Lean 4.15} (\texttt{0} axioms) & \textbf{Specs 13--15 SoCs} & \textbf{44-B KOZ + $\Pi$-SPEF} & \textbf{$\boldsymbol{\mathrm{PTM}_{2\text{--}4}}$ +}\newline\rule{0pt}{8.8pt}\textbf{$1{:}3{:}3{:}1$ dome} & \textbf{$\mathrm{PG}(2,3)$ + $K_6$ cloak} & \textbf{Haah $\mathbb{F}_2{\times}\mathrm{GF}(5)$ BIST} \\
+\bottomrule
+\end{tabularx}
+\caption{Comparison of the \textsc{FieldLean} (\texttt{v2.0.1}) 3D-IC topological-foundry synthesis stack against established mechanized hardware compilers, commercial/open-source 3D-IC physical EDA flows, and formal stabilizer-code verifiers.}
+\label{tab:3dic_compare}
+\end{table*}
+
+Outside the Lean TCB, Table~\ref{tab:spice_84_85} summarizes empirical cross-verification by \lid{verification/simulator/checks/check\ub{}polytopes\ub{}octonions\ub{}haah\ub{}3dic\ub{}foundry.py} ($50$ suites \texttt{S01}--\texttt{S50}, $502$ exact rational/Gaussian-rational/\lid{GF5}/MNA/numpy checks) and \lid{check\ub{}higher\ub{}dim\ub{}topology\ub{}links\ub{}sheaves\ub{}fractons.py}, together with $30/30$ passing standalone \texttt{ngspice-39} netlists across \texttt{Pack 84} ($10/10$ PASS) and \texttt{Pack 85} ($20/20$ PASS, \texttt{p85\_01}--\texttt{p85\_20}; $14{,}996$ lines of SPICE netlists, $28/30$ pure \texttt{PHYSICAL\_COTS}). For example, \texttt{p85\_10} and \texttt{p85\_14} confirm machine-precision \texttt{NEXT}/\texttt{FEXT} cancellation on $8$-tier \texttt{PTM\_3} and $16$-tier \texttt{PTM\_4} coupled TSV lines, \texttt{p85\_17} confirms uniform $16.0\,\Omega$ differential impedance across all sampled pairs of the $13$-tile $\mathrm{PG}(2,3)$ crossbar ($R_{\mathrm{link}} = 26\,\Omega$), and \texttt{p85\_20} validates the integrated $8$-tier $64$-sink cloaked 3D-IC SoC deck. Table~\ref{tab:3dic_compare} contrasts our stack against seven related formal and EDA systems.
+
+% =============================================================================
+\section{Scope, Limitations, and Threats to Validity}
+\label{sec:limits}
+
+To prevent over-interpretation of our formal certificates, we delineate five explicit modeling boundaries and threats to validity:
+\begin{enumerate}
+  \item \textbf{Quasi-Static Lumped/SPEF Models vs.\ Full-Wave 3D Electromagnetics:} Our TSV skew, O'Brien--Savarino SPEF $\Pi$-moment, and $K_6$ AC Calder\'on cloaking proofs model interconnects as lumped/distributed $RLGC$ phasor networks over \lid{OrderedField F} and \lid{ComplexExt F}. At millimeter-wave frequencies where TSV pitch approaches silicon substrate skin depth or dielectric wavelength, full-wave $3$D Maxwell dispersion, substrate surface-wave radiation, and frequency-dependent silicon loss tangent ($\tan\delta$) introduce higher-order modes outside lumped MNA.
+  \item \textbf{Polynomial Gradient Degree vs.\ Localized Stochastic Defects:} \texttt{PTM\_4} cancels vertical coupling profiles up to cubic degree ($z^0,\dots,z^3$) and $1{:}3{:}3{:}1$ interdigitation cancels quadratic thermal domes ($r^2$), but non-analytic localized hot-spot spikes (degree $\ge 4$, where \texttt{PTM\_4} leaves $+1536\,c_4$) or random per-via micro-voids leave bounded non-zero residuals.
+  \item \textbf{Foundry Signoff Subset vs.\ Full Commercial Sky130A Rule Decks:} Our GDSII KOZ (\texttt{0x1003}, $44$-byte record), guard-band separation, MiM ratio, and 2-layer tag-blind LVS theorems certify core geometric and serialization invariants~\cite{Sky130PDK}, not the complete $>700$-rule Sky130A Calibre/Magic signoff deck (e.g., CMP metal-density slotting, antenna ratios, or Cu-TSV thermo-plastic keep-out stress tensors).
+  \item \textbf{Algebraic BIST Observability vs.\ Analog Readout Quantization:} Dual-field ($\mathbb{F}_2 \times \mathrm{GF}(5)$) Haah and MISR BIST theorems certify exact algebraic fault observability of single-TSV faults and rigid axis dipoles; physical on-die deployment requires comparator windowing and IEEE 1838 3D wrapper scan serialization~\cite{Marinissen2012}.
+  \item \textbf{Non-TCB Status of Python \& \texttt{ngspice-39} Suites:} Only the $14{,}878$ lines of Lean 4.15.0 code reside inside the \texttt{trustLevel := 0} verified kernel; the Python scripts and \texttt{Packs 84--85} SPICE decks serve strictly as independent empirical validation of physical model fidelity.
+\end{enumerate}
+
+% =============================================================================
+\section{Related Work and Conclusion}
+\label{sec:related}
+
+\paragraph{Related Work.}
+Number-theoretic equal-powers cancellation via the Prouhet--Thue--Morse sequence originates with Prouhet (1851)~\cite{Prouhet1851} and is surveyed by Allouche and Shallit~\cite{AlloucheShallit1999}; in planar on-chip buses, coding and twist transpositions for crosstalk mitigation were studied numerically by Pavlidis \emph{et al.}~\cite{Pavlidis2017} and Kim \emph{et al.}~\cite{Kim2011}, without inductive higher-moment formalization or SPEF coupling proofs. Higher-order multipole topolectric circuits~\cite{Benalcazar2017,Imhof2018}, fracton stabilizer codes~\cite{Haah2011,VijayHaahFu2016}, Calder\'on impedance cloaking~\cite{Calderon1980,Greenleaf2003}, and Singer projective difference-set networks~\cite{Singer1938} have developed largely independently of formal hardware verification~\cite{Choi2017,Bourgeat2020,Blaxill2023,Herklotz2021} and open-source physical EDA~\cite{Ajayi2019,OBrienSavarino1989}.
+
+\paragraph{Conclusion.}
+We have presented a $14{,}878$-line, $451$-theorem zero-axiom formalization in stock \texttt{Init}-only Lean 4.15.0 bridging higher-dimensional algebraic topology directly to 3D-IC TSV multipole cancellation, Weil $2$-jet BBH/Sky130A MiM tolerance invariance, projective $\mathrm{PG}(2,3)$ $1$-hop Steiner NoCs, $K_6$ Calder\'on-cloaked GDSII TSV keep-out zones, dual-field Haah BIST, and multi-system foundry SoC signoff (\texttt{Specs 13--15}), cross-verified across $30/30$ \texttt{ngspice-39} physical netlist benchmarks.
+
+\section*{Statements and Declarations}
+\paragraph{Data and Artifact Availability.}
+All Lean~4.15.0 source modules, kernel-audit drivers, \texttt{pytest} suites, and \texttt{ngspice-39} netlists for \textsc{FieldLean} (\texttt{v2.0.1}) are archived under the Apache-2.0 license at \url{https://github.com/ai-personas/field-lean}, Zenodo Release DOI \href{https://doi.org/10.5281/zenodo.25673432}{10.5281/zenodo.25673432} (Concept DOI \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}), and Software Heritage \texttt{swh:1:snp:\allowbreak 947491c85374\allowbreak 440bd9f76d39\allowbreak 46fb6290e1b4\allowbreak 99f9}. All formal claims are reproducible via \texttt{lake build \&\& bash verification/\allowbreak scripts/\allowbreak verify\_\allowbreak zero\_\allowbreak axioms.sh -{}-unified -{}-strict-audit -{}-specs}.
+\paragraph{Funding and Competing Interests.}
+No external funding was received for this work. The author declares no competing financial or non-financial interests.
+\paragraph{Acknowledgments and AI Assistance Disclosure.}
+Proof engineering, software tooling, and manuscript drafting were assisted by Google Gemini. All formal theorems were independently checked from first principles by stock Lean~4.15.0 (\texttt{trustLevel := 0}, zero axioms), and the author verified every mathematical claim and assumes sole scholarly responsibility.
+
+% =============================================================================
+\begin{thebibliography}{26}\footnotesize\setlength{\itemsep}{0.15pt}\setlength{\parskip}{0pt}
+\bibitem{Ajayi2019}
+T.~Ajayi \emph{et al.}, ``Toward an open-source digital flow: First learnings from the OpenROAD project,'' in \emph{Proc.\ ACM/IEEE DAC}, 2019, art.~76.
+
+\bibitem{AlloucheShallit1999}
+J.-P.~Allouche and J.~Shallit, ``The ubiquitous Prouhet--Thue--Morse sequence,'' in \emph{Sequences and Their Applications (SETA '98)}, London: Springer, 1999, pp.~1--16.
+
+\bibitem{Benalcazar2017}
+W.~A.~Benalcazar, B.~A.~Bernevig, and T.~L.~Hughes, ``Quantized electric multipole insulators,'' \emph{Science}, vol.~357, no.~6346, pp.~61--66, 2017.
+
+\bibitem{Blaxill2023}
+B.~Blaxill, S.~Gr\"utter, J.~Philipoom, and S.~Singh, ``Silver Oak: Hardware software co-design and co-verification in Coq,'' in \emph{Proc.\ Workshop on Languages, Tools, and Architectures for Formal Hardware Verification (PLARCH @ PLDI)}, 2023.
+
+\bibitem{Bourgeat2020}
+T.~Bourgeat, C.~Pit-Claudel, A.~Chlipala, and Arvind, ``The essence of Bluespec: A core language for rule-based hardware design,'' in \emph{Proc.\ ACM PLDI}, 2020, pp.~243--257.
+
+\bibitem{Calderon1980}
+A.-P.~Calder\'on, ``On an inverse boundary value problem,'' in \emph{Seminar on Numerical Analysis and its Applications to Continuum Physics}, Rio de Janeiro: Soc.\ Brasil.\ Mat., 1980, pp.~65--73.
+
+\bibitem{Choi2017}
+J.~Choi, M.~Vijayaraghavan, B.~Sherman, A.~Chlipala, and Arvind, ``Kami: A platform for high-level parametric hardware specification and its modular verification,'' \emph{Proc.\ ACM Program.\ Lang.\ (ICFP)}, vol.~1, art.~24, 2017.
+
+\bibitem{deMoura2021}
+L.~de~Moura and S.~Ullrich, ``The Lean 4 theorem prover and programming language,'' in \emph{Proc.\ CADE-28 (LNAI 12699)}, Springer, 2021, pp.~625--635.
+
+\bibitem{Ehatamm2026}
+M.~Ehatamm, Y.~Lee, X.~Wu, and R.~Tao, ``End-to-end formalization of quantum error correction,'' \emph{arXiv:2605.16523 [quant-ph]}, 2026.
+
+\bibitem{FieldLean2026}
+R.~Ganesan, ``FieldLean (\texttt{v2.0.1}): Constructive Zero-Axiom Lean~4 Multiphysics \& Circuit Theory,'' GitHub \& Zenodo, \url{https://github.com/ai-personas/field-lean}, Version DOI: \href{https://doi.org/10.5281/zenodo.25673432}{10.5281/zenodo.25673432}, Concept DOI: \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}, 2026.
+
+\bibitem{Greenleaf2003}
+A.~Greenleaf, M.~Lassas, and G.~Uhlmann, ``Anisotropic conductivities that cannot be detected by EIT,'' \emph{Physiol.\ Meas.}, vol.~24, no.~2, pp.~413--419, 2003.
+
+\bibitem{Haah2011}
+J.~Haah, ``Local stabilizer codes in three dimensions without string logical operators,'' \emph{Phys.\ Rev.\ A}, vol.~83, no.~4, p.~042330, 2011.
+
+\bibitem{Hastings2006}
+A.~Hastings, \emph{The Art of Analog Layout}, 2nd ed. Upper Saddle River, NJ: Prentice Hall, 2006.
+
+\bibitem{Herklotz2021}
+Y.~Herklotz, J.~D.~Pollard, N.~Ramanathan, and J.~Wickerson, ``Formal verification of high-level synthesis,'' \emph{Proc.\ ACM Program.\ Lang.\ (OOPSLA)}, vol.~5, art.~117, 2021.
+
+\bibitem{IEEE1481_2009}
+IEEE Computer Society, \emph{IEEE Standard for Integrated Circuit (IC) Open Library Architecture (OLA)---Standard Parasitic Exchange Format (SPEF)}, IEEE Std 1481-2009, 2009.
+
+\bibitem{Imhof2018}
+S.~Imhof \emph{et al.}, ``Topolectrical-circuit realization of topological corner modes,'' \emph{Nature Phys.}, vol.~14, pp.~925--929, 2018.
+
+\bibitem{Kim2011}
+J.~Kim \emph{et al.}, ``High-frequency scalable electrical model and analysis of a through silicon via (TSV),'' \emph{IEEE Trans.\ Compon.\ Packag.\ Manuf.\ Technol.}, vol.~1, no.~2, pp.~181--195, 2011.
+
+\bibitem{Marinissen2012}
+E.~J.~Marinissen, ``Challenges and emerging solutions in testing TSV-based 2.5D- and 3D-stacked ICs,'' in \emph{Proc.\ IEEE/ACM DATE}, 2012, pp.~1277--1282.
+
+\bibitem{OBrienSavarino1989}
+P.~R.~O'Brien and T.~L.~Savarino, ``Modeling the driving-point characteristic of resistive interconnect for accurate delay estimation,'' in \emph{Proc.\ IEEE ICCAD}, 1989, pp.~512--515.
+
+\bibitem{Pavlidis2017}
+V.~F.~Pavlidis, I.~Savidis, and E.~G.~Friedman, \emph{Three-Dimensional Integrated Circuit Design}, 2nd ed. Cambridge, MA: Morgan Kaufmann, 2017.
+
+\bibitem{Prouhet1851}
+E.~Prouhet, ``M\'emoire sur quelques relations entre les puissances des nombres,'' \emph{C.\ R.\ Acad.\ Sci.\ Paris}, vol.~33, p.~225, 1851.
+
+\bibitem{Ryu2011}
+S.-K.~Ryu, K.-H.~Lu, X.~Zhang, J.-H.~Im, P.~S.~Ho, and R.~Huang, ``Impact of near-surface thermal-mechanical stress on interfacial reliability of through-silicon vias for 3-D interconnects,'' \emph{IEEE Trans.\ Device Mater.\ Rel.}, vol.~11, no.~1, pp.~35--43, 2011.
+
+\bibitem{Singer1938}
+J.~Singer, ``A theorem in finite projective geometry and some applications to number theory,'' \emph{Trans.\ Amer.\ Math.\ Soc.}, vol.~43, no.~3, pp.~377--385, 1938.
+
+\bibitem{Sky130PDK}
+SkyWater Technology and Google, \emph{SKY130 Process Design Kit Documentation}, \url{https://skywater-pdk.readthedocs.io/}, 2020.
+
+\bibitem{VijayHaahFu2016}
+S.~Vijay, J.~Haah, and L.~Fu, ``Fracton topological order, generalized lattice gauge theory, and duality,'' \emph{Phys.\ Rev.\ B}, vol.~94, no.~23, p.~235157, 2016.
+\end{thebibliography}
+\end{document}

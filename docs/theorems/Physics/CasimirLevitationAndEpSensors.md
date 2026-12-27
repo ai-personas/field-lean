@@ -2,7 +2,7 @@
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Physics/CasimirLevitationAndEpSensors.lean`](../../../FieldLean/Physics/CasimirLevitationAndEpSensors.lean)
 - **Verified Metrics:** `21,246` lines · `43` public theorems · `521` private theorems · `613` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
-- **Companion Artifacts:** [Pytest Oracle](../../../verification/simulator/checks/check_categorical_casimir_cocycles.py) · [SPICE Pack 78](../../../verification/spice/netlists/pack_78_categorical_casimir_cohomology)
+- **Companion Artifacts:** [Conference Manuscript](../../../papers/latex/physics_redheffer_hochschild_cocycles_and_ep_petermann_bounds.tex) · [Pytest Oracle](../../../verification/simulator/checks/check_categorical_casimir_cocycles.py) · [SPICE Pack 78](../../../verification/spice/netlists/pack_78_categorical_casimir_cohomology)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
 ## Module Overview

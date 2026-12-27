@@ -2,6 +2,7 @@
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Physics/SubDebyeSeawaterIntercalation.lean`](../../../FieldLean/Physics/SubDebyeSeawaterIntercalation.lean)
 - **Verified Metrics:** `1,755` lines · `14` public theorems · `11` private theorems · `21` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
+- **Companion Artifacts:** [Conference Manuscript](../../../papers/latex/physics_lumped_photovoltaic_electrothermal_and_deionization_networks.tex) · [SPICE Pack 71](../../../verification/spice/netlists/pack_71_sub_debye_seawater_intercalation)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
 ## Module Overview

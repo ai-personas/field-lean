@@ -55,7 +55,8 @@ COMPANION_LINKS: dict[str, list[tuple[str, str]]] = {
         ("Conference Manuscript", "papers/latex/core_universal_zero_axiom_setoid_mathematics_and_kernel_audit.tex"),
     ],
     "FieldLean/Core/Functors/CayleyDicksonAndJets.lean": [
-        ("Conference Manuscript", "papers/latex/core_universal_zero_axiom_setoid_mathematics_and_kernel_audit.tex"),
+        ("Conference Manuscript (Core)", "papers/latex/core_universal_zero_axiom_setoid_mathematics_and_kernel_audit.tex"),
+        ("Conference Manuscript (WeilJets)", "papers/latex/weiljets_second_order_jet_autodiff_and_topological_sensitivity.tex"),
     ],
     "FieldLean/Core/Functors/TropicalAndPadic.lean": [
         ("Conference Manuscript", "papers/latex/core_universal_zero_axiom_setoid_mathematics_and_kernel_audit.tex"),
@@ -82,7 +83,8 @@ COMPANION_LINKS: dict[str, list[tuple[str, str]]] = {
         ("Conference Manuscript", "papers/latex/analysis_constructive_real_analysis_and_nonlinear_mna_ode.tex"),
     ],
     "FieldLean/Analysis/ThermodynamicBounds.lean": [
-        ("Conference Manuscript", "papers/latex/analysis_constructive_real_analysis_and_nonlinear_mna_ode.tex"),
+        ("Conference Manuscript (Analysis)", "papers/latex/analysis_constructive_real_analysis_and_nonlinear_mna_ode.tex"),
+        ("Conference Manuscript (Physics Networks)", "papers/latex/physics_lumped_photovoltaic_electrothermal_and_deionization_networks.tex"),
     ],
     "FieldLean/Hardware/Sky130GdsiiCompiler.lean": [
         ("Conference Manuscript", "papers/latex/hardware_verified_sky130_gdsii_compiler_and_rv32i_pipeline.tex"),
@@ -99,26 +101,31 @@ COMPANION_LINKS: dict[str, list[tuple[str, str]]] = {
         ("Conference Manuscript", "papers/latex/hardware_verified_sky130_gdsii_compiler_and_rv32i_pipeline.tex"),
     ],
     "FieldLean/Hardware/CotsCatalogMonoidal.lean": [
+        ("Conference Manuscript", "papers/latex/hardware_monoidal_cots_stock_and_zero_drc_pcb_gerber_compiler.tex"),
         ("Python Compiler", "verification/simulator/cots_catalog_oneshot_compiler.py"),
         ("Pytest Oracle", "verification/simulator/checks/check_cots_catalog_oneshot_synthesis.py"),
         ("SPICE Pack 79", "verification/spice/netlists/pack_79_cots_catalog_oneshot_synthesis"),
     ],
     "FieldLean/Hardware/PcbTileGuardBandDrc.lean": [
+        ("Conference Manuscript", "papers/latex/hardware_monoidal_cots_stock_and_zero_drc_pcb_gerber_compiler.tex"),
         ("Python Compiler", "verification/simulator/pcb_tile_gerber_foundry_compiler.py"),
         ("Pytest Oracle", "verification/simulator/checks/check_pcb_tile_gerber_foundry_compiler.py"),
         ("SPICE Pack 80", "verification/spice/netlists/pack_80_pcb_tile_gerber_foundry"),
     ],
     "FieldLean/Hardware/TracedMonoidalRtlRouter.lean": [
+        ("Conference Manuscript", "papers/latex/hardware_coalgebraic_rtl_sta_cts_and_traced_mixed_signal_socs.tex"),
         ("Python Compiler", "verification/simulator/traced_ir_pcb_and_gdsii_compiler.py"),
         ("Pytest Oracle", "verification/simulator/checks/check_traced_monoidal_ir_pcb_and_gdsii.py"),
         ("SPICE Pack 81", "verification/spice/netlists/pack_81_traced_ir_pcb_and_gdsii"),
     ],
     "FieldLean/Hardware/SynchronousStreamCoalgebra.lean": [
+        ("Conference Manuscript", "papers/latex/hardware_coalgebraic_rtl_sta_cts_and_traced_mixed_signal_socs.tex"),
         ("Python Compiler", "verification/simulator/sync_rtl_sta_cts_mixed_signal_gdsii_compiler.py"),
         ("Pytest Oracle", "verification/simulator/checks/check_sync_rtl_sta_cts_and_mixed_signal_gdsii.py"),
         ("SPICE Pack 82", "verification/spice/netlists/pack_82_sync_rtl_sta_cts_mixed_signal_gdsii"),
     ],
     "FieldLean/Physics/PhotovoltaicMultisystem.lean": [
+        ("Conference Manuscript", "papers/latex/physics_lumped_photovoltaic_electrothermal_and_deionization_networks.tex"),
         ("Pytest Oracle (72 checks)", "verification/simulator/checks/check_photovoltaic_multisystem_theorems.py"),
         ("SPICE Pack 83 (17 netlists)", "verification/spice/netlists/pack_83_photovoltaic_multisystem"),
     ],
@@ -135,33 +142,91 @@ COMPANION_LINKS: dict[str, list[tuple[str, str]]] = {
         ("Pytest Oracle", "verification/simulator/checks/check_polytopes_octonions_haah_3dic_foundry.py"),
         ("SPICE Pack 85 (20 netlists)", "verification/spice/netlists/pack_85_polytopes_octonions_haah_3dic_foundry"),
     ],
+    "FieldLean/Physics/SymplecticCapacitiveDesalination.lean": [
+        ("Conference Manuscript", "papers/latex/physics_lumped_photovoltaic_electrothermal_and_deionization_networks.tex"),
+        ("SPICE Pack 67", "verification/spice/netlists/pack_67_capacitive_desalination"),
+    ],
+    "FieldLean/Physics/GaloisVortexWaterFilter.lean": [
+        ("Conference Manuscript", "papers/latex/physics_lumped_photovoltaic_electrothermal_and_deionization_networks.tex"),
+        ("SPICE Pack 68", "verification/spice/netlists/pack_68_galois_vortex_water_filter"),
+    ],
+    "FieldLean/Physics/ThreeStageSolidStatePurifier.lean": [
+        ("Conference Manuscript", "papers/latex/physics_lumped_photovoltaic_electrothermal_and_deionization_networks.tex"),
+        ("SPICE Pack 69", "verification/spice/netlists/pack_69_three_stage_water_purifier"),
+    ],
+    "FieldLean/Physics/ProjectiveHoneycombDesalination.lean": [
+        ("Conference Manuscript", "papers/latex/physics_lumped_photovoltaic_electrothermal_and_deionization_networks.tex"),
+        ("SPICE Pack 70", "verification/spice/netlists/pack_70_projective_honeycomb_desalination"),
+    ],
+    "FieldLean/Physics/SubDebyeSeawaterIntercalation.lean": [
+        ("Conference Manuscript", "papers/latex/physics_lumped_photovoltaic_electrothermal_and_deionization_networks.tex"),
+        ("SPICE Pack 71", "verification/spice/netlists/pack_71_sub_debye_seawater_intercalation"),
+    ],
     "FieldLean/Physics/RadiativeSkyWindowCooling.lean": [
+        ("Conference Manuscript", "papers/latex/physics_lumped_photovoltaic_electrothermal_and_deionization_networks.tex"),
         ("Pytest Oracle", "verification/simulator/checks/check_radiative_sky_window_cooler.py"),
         ("SPICE Pack 72", "verification/spice/netlists/pack_72_radiative_sky_window_cooling"),
     ],
     "FieldLean/Physics/NonEquilibriumManleyRoweCooling.lean": [
+        ("Conference Manuscript", "papers/latex/physics_lumped_photovoltaic_electrothermal_and_deionization_networks.tex"),
         ("Pytest Oracle", "verification/simulator/checks/check_non_equilibrium_manley_rowe_cooling.py"),
         ("SPICE Pack 73", "verification/spice/netlists/pack_73_non_equilibrium_electrothermal_cooling"),
     ],
     "FieldLean/Physics/CasimirHochschildCocycles.lean": [
+        ("Conference Manuscript", "papers/latex/physics_redheffer_hochschild_cocycles_and_ep_petermann_bounds.tex"),
         ("Pytest Oracle", "verification/simulator/checks/check_categorical_casimir_cocycles.py"),
         ("SPICE Pack 78", "verification/spice/netlists/pack_78_categorical_casimir_cohomology"),
     ],
     "FieldLean/Physics/CasimirLevitationAndEpSensors.lean": [
+        ("Conference Manuscript", "papers/latex/physics_redheffer_hochschild_cocycles_and_ep_petermann_bounds.tex"),
         ("Pytest Oracle", "verification/simulator/checks/check_categorical_casimir_cocycles.py"),
         ("SPICE Pack 78", "verification/spice/netlists/pack_78_categorical_casimir_cohomology"),
     ],
     "FieldLean/Algebra/SymmetricMonoidalCategory.lean": [
+        ("Conference Manuscript", "papers/latex/algebra_setoid_monoidal_categories_and_hochschild_cohomology.tex"),
         ("Pytest Oracle", "verification/simulator/checks/check_categorical_open_port_foundation.py"),
+    ],
+    "FieldLean/Algebra/HochschildAndMultiSystem.lean": [
+        ("Conference Manuscript", "papers/latex/algebra_setoid_monoidal_categories_and_hochschild_cohomology.tex"),
+    ],
+    "FieldLean/Algebra/MultivariatePolynomial.lean": [
+        ("Conference Manuscript", "papers/latex/physics_redheffer_hochschild_cocycles_and_ep_petermann_bounds.tex"),
     ],
     "FieldLean/Algebra/OrderedAndFiniteFields.lean": [
         ("Pytest Oracle (ComplexExt)", "verification/simulator/checks/check_complex_field_smith_phasor.py"),
         ("Pytest Oracle (GF5/Oscillation)", "verification/simulator/checks/check_nonordered_ambient_coupled_oscillation.py"),
         ("Synthesis Paper", "papers/latex/synthesis_field_lean_multiphysics_circuit_foundation.tex"),
     ],
+    "FieldLean/Circuits/TopolectricAndWaveguides.lean": [
+        ("Conference Manuscript", "papers/latex/circuits_topolectric_cpa_calderon_cloaking_and_ising_machines.tex"),
+    ],
+    "FieldLean/Circuits/SwitchedCapAndMetamaterials.lean": [
+        ("Conference Manuscript", "papers/latex/circuits_topolectric_cpa_calderon_cloaking_and_ising_machines.tex"),
+    ],
+    "FieldLean/Circuits/GraphHodgeAndSynthesis.lean": [
+        ("Conference Manuscript", "papers/latex/circuits_topolectric_cpa_calderon_cloaking_and_ising_machines.tex"),
+    ],
     "FieldLean/Circuits/NonconservativeOpenSystems.lean": [
         ("Open-System SPICE Report", "verification/spice/reports/circuits_nonconservative_open_systems_spice_report.md"),
         ("LaTeX Technical Report", "papers/latex/circuits_nonconservative_open_system_theorems_technical_report.tex"),
+    ],
+    "FieldLean/Synthesis/ActiveTopologicalSynthesis.lean": [
+        ("Conference Manuscript", "papers/latex/circuits_topolectric_cpa_calderon_cloaking_and_ising_machines.tex"),
+    ],
+    "FieldLean/Synthesis/EnergyQuantumGraphSynthesis.lean": [
+        ("Conference Manuscript", "papers/latex/circuits_topolectric_cpa_calderon_cloaking_and_ising_machines.tex"),
+    ],
+    "FieldLean/Synthesis/FoundryRtlSynthesis.lean": [
+        ("Conference Manuscript", "papers/latex/hardware_coalgebraic_rtl_sta_cts_and_traced_mixed_signal_socs.tex"),
+    ],
+    "FieldLean/Synthesis/MonoidalCoherenceCohomology.lean": [
+        ("Conference Manuscript", "papers/latex/algebra_setoid_monoidal_categories_and_hochschild_cohomology.tex"),
+    ],
+    "FieldLean/Synthesis/CategoricalStockSynthesis.lean": [
+        ("Conference Manuscript", "papers/latex/algebra_setoid_monoidal_categories_and_hochschild_cohomology.tex"),
+    ],
+    "FieldLean/Synthesis/ThreeDicFoundryTopology.lean": [
+        ("Conference Manuscript", "papers/latex/synthesis_3dic_thue_morse_tsv_and_topological_foundry_bridge.tex"),
     ],
     "FieldLean/Synthesis/ContinuumEquivalence.lean": [
         ("Conference Manuscript", "papers/latex/analysis_constructive_real_analysis_and_nonlinear_mna_ode.tex"),
@@ -1047,7 +1112,7 @@ def generate_all() -> dict[pathlib.Path, str]:
         if dom == "WeilJets":
             files_out[THEOREMS_DIR / "WeilJets" / "WeilJets.md"] = render_group_md(
                 "Second-Order Weil Jet Prolongations (`FieldLean/WeilJets/`)",
-                "Deduplicated second-order Weil jet (`k[ε]/(ε³)`) prolongations, local-ring units, multi-system base change, and topological jet crossings.",
+                "Deduplicated second-order Weil jet (`k[ε]/(ε³)`) prolongations, local-ring units, multi-system base change, and topological jet crossings ([Conference Manuscript](../../../papers/latex/weiljets_second_order_jet_autodiff_and_topological_sensitivity.tex)).",
                 infos,
             )
         else:
@@ -1056,7 +1121,7 @@ def generate_all() -> dict[pathlib.Path, str]:
             if dom == "Hardware":
                 files_out[THEOREMS_DIR / "Hardware" / "Specs.md"] = render_group_md(
                     "Formal Hardware & SoC Specifications (`FieldLean/Hardware/Specs/`)",
-                    "Three shared IR bases (`PcbTileIrBase`, `TracedRtlIrBase`, `SyncStreamIrBase`) and `15` formal mixed-signal, power, RF, RV32I, and 3D-IC SoC specifications (`18,134` audited constants, `114,402` edges, `0` axioms).",
+                    "Three shared IR bases (`PcbTileIrBase`, `TracedRtlIrBase`, `SyncStreamIrBase`) and `15` formal mixed-signal, power, RF, RV32I, and 3D-IC SoC specifications (`18,134` audited constants, `114,402` edges, `0` axioms; [RTL/STA/SoC Manuscript](../../../papers/latex/hardware_coalgebraic_rtl_sta_cts_and_traced_mixed_signal_socs.tex) · [COTS/PCB Manuscript](../../../papers/latex/hardware_monoidal_cots_stock_and_zero_drc_pcb_gerber_compiler.tex) · [3D-IC Manuscript](../../../papers/latex/synthesis_3dic_thue_morse_tsv_and_topological_foundry_bridge.tex)).",
                     specs_infos,
                 )
 
@@ -1076,7 +1141,7 @@ def generate_all() -> dict[pathlib.Path, str]:
     idx: list[str] = [
         f"# FieldLean `v{repo_ver}` — Domain-First Master Theorem Index",
         "",
-        f"**`{len(all_infos)}` Canonical Lean 4.15.0 Files (`FieldLean/All.lean`) · `{tot_lines:,}` Lines · `{tot_pub:,}` Public + `{tot_priv:,}` Private = `{tot_pub + tot_priv:,}` Theorems · `0` Axioms (`propext = Quot.sound = Classical.choice = sorryAx = 0`) · `4`-Flag Strict Kernel Audit · `12`-Gate Zero-Postulation Audit · `30` `pytest` Suites · `85` SPICE Packs (`465/465 PASS`) · `59` LaTeX Manuscripts**",
+        f"**`{len(all_infos)}` Canonical Lean 4.15.0 Files (`FieldLean/All.lean`) · `{tot_lines:,}` Lines · `{tot_pub:,}` Public + `{tot_priv:,}` Private = `{tot_pub + tot_priv:,}` Theorems · `0` Axioms (`propext = Quot.sound = Classical.choice = sorryAx = 0`) · `4`-Flag Strict Kernel Audit · `12`-Gate Zero-Postulation Audit · `30` `pytest` Suites · `85` SPICE Packs (`465/465 PASS`) · `67` LaTeX Manuscripts**",
         "",
         "> Auto-synchronized with the live `FieldLean/` tree via [`verification/scripts/generate_theorem_docs.py`](../verification/scripts/generate_theorem_docs.py).",
         "",
@@ -1089,7 +1154,7 @@ def generate_all() -> dict[pathlib.Path, str]:
         "| **Zero-Axiom & Anti-Smuggling Audit** | `0` axioms (`trustLevel := 0` reflection in [`DiscoveryCli.lean`](../FieldLean/Audit/DiscoveryCli.lean) with all 4 strict flags `--strict-audit --strict-private-dups --strict-semantic-walls --strict-global-arith`), `0` findings across all `15` Pass-5 kernel gates (`387/387` + `262/262` symbolic `OfNat` instances verified), `391` `#print axioms` spot checks in [`AxiomAudit.lean`](../FieldLean/Audit/AxiomAudit.lean), and `12`-gate audit (`260/260` law structures PASS) verified by [`verify_bottom_up_zero_postulation.py`](../verification/scripts/verify_bottom_up_zero_postulation.py) |",
         "| **Python Simulator & Oracles** | `30` `pytest` verification suites (`533/533 PASS` in [`verification/simulator/checks/`](../verification/simulator/checks/)) |",
         "| **Hardware SPICE Suite (`ngspice`)** | `85` packs (`465/465 PASS`: `349` `PHYSICAL_COTS`, `50` `HYBRID_ANALOG`, `66` `BEHAVIORAL_EMUL`) in [`verification/spice/`](../verification/spice/) |",
-        "| **LaTeX Manuscripts** | `59` self-contained vector-`TikZ` `.tex` sources in [`papers/MANIFEST.md`](../papers/MANIFEST.md) (incl. `4` full formal-methods manuscripts for [`Core/`](../papers/latex/core_universal_zero_axiom_setoid_mathematics_and_kernel_audit.tex), [`Analysis/`](../papers/latex/analysis_constructive_real_analysis_and_nonlinear_mna_ode.tex), [`Topology/`](../papers/latex/topology_kirchhoff_matrix_tree_and_cw_chain_homotopy.tex) & [`Hardware/`](../papers/latex/hardware_verified_sky130_gdsii_compiler_and_rv32i_pipeline.tex)) |",
+        "| **LaTeX Manuscripts** | `67` self-contained vector-`TikZ` `.tex` sources in [`papers/MANIFEST.md`](../papers/MANIFEST.md) (incl. `12` full formal-methods & domain manuscripts across all `9` `FieldLean/` domains: [`Core/`](../papers/latex/core_universal_zero_axiom_setoid_mathematics_and_kernel_audit.tex), [`Algebra/`](../papers/latex/algebra_setoid_monoidal_categories_and_hochschild_cohomology.tex), [`Analysis/`](../papers/latex/analysis_constructive_real_analysis_and_nonlinear_mna_ode.tex), [`Topology/`](../papers/latex/topology_kirchhoff_matrix_tree_and_cw_chain_homotopy.tex), [`WeilJets/`](../papers/latex/weiljets_second_order_jet_autodiff_and_topological_sensitivity.tex), [`Hardware/`](../papers/latex/hardware_verified_sky130_gdsii_compiler_and_rv32i_pipeline.tex) [`×3`], [`Physics/`](../papers/latex/physics_redheffer_hochschild_cocycles_and_ep_petermann_bounds.tex) [`×2`], [`Synthesis/`](../papers/latex/synthesis_3dic_thue_morse_tsv_and_topological_foundry_bridge.tex) & [`Circuits/`](../papers/latex/circuits_topolectric_cpa_calderon_cloaking_and_ising_machines.tex)) |",
         "| **Interactive Browser Labs** | `12` HTML5 browser simulators ([`web/index.html`](../web/index.html)) |",
         "",
         "### Honest Scope Statement",
