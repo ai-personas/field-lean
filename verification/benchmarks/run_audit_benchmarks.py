@@ -452,11 +452,11 @@ STD_MODULES = ["Std.Sat.CNF", "Std.Sat.AIG", "Std.Data.HashMap"]
 
 
 def run_suite_lean_std() -> bool:
-    print("=== [Suite C] Unmodified Upstream Third-Party Lean 4.15.0 Std Packages ===")
+    print("=== [Suite C] Unmodified Upstream Third-Party Lean 4.15.0 Std Packages (--agnostic-only) ===")
     all_ok = True
     for mod in STD_MODULES:
         rc, out, dt = run_cmd(
-            [str(DISCOVERY_BIN), "--module", mod, "--audit-prefix", mod],
+            [str(DISCOVERY_BIN), "--module", mod, "--audit-prefix", mod, "--agnostic-only"],
             env=lean_env([]),
         )
         counts = parse_gate_counts(out)
@@ -597,6 +597,57 @@ def prof_u_ring_rw_type_lt {S : SetoidCarrier.{u}}
 #print axioms prof_u_ring_rw_type_lt
 """,
     ),
+    (
+        "u_ring_auto_euler4",
+        PROFILER_HEADER
+        + """
+theorem prof_u_ring_auto_euler4 {S : SetoidCarrier.{u}}
+    (R : USetoidCommRing S) (a1 a2 a3 a4 b1 b2 b3 b4 : S.Carrier) :
+    let c1 := R.sub (R.sub (R.sub (R.mul a1 b1) (R.mul a2 b2)) (R.mul a3 b3)) (R.mul a4 b4)
+    let c2 := R.sub (R.add (R.add (R.mul a1 b2) (R.mul a2 b1)) (R.mul a3 b4)) (R.mul a4 b3)
+    let c3 := R.add (R.add (R.sub (R.mul a1 b3) (R.mul a2 b4)) (R.mul a3 b1)) (R.mul a4 b2)
+    let c4 := R.add (R.sub (R.add (R.mul a1 b4) (R.mul a2 b3)) (R.mul a3 b2)) (R.mul a4 b1)
+    let nA := R.add (R.add (R.add (R.mul a1 a1) (R.mul a2 a2)) (R.mul a3 a3)) (R.mul a4 a4)
+    let nB := R.add (R.add (R.add (R.mul b1 b1) (R.mul b2 b2)) (R.mul b3 b3)) (R.mul b4 b4)
+    let nC := R.add (R.add (R.add (R.mul c1 c1) (R.mul c2 c2)) (R.mul c3 c3)) (R.mul c4 c4)
+    S.equiv nC (R.mul nA nB) := by
+  u_ring_auto
+
+#print axioms prof_u_ring_auto_euler4
+""",
+    ),
+    (
+        "u_ring_auto_mat3_det",
+        PROFILER_HEADER
+        + """
+theorem prof_u_ring_auto_mat3_det {S : SetoidCarrier.{u}}
+    (R : USetoidCommRing S)
+    (a00 a01 a02 a10 a11 a12 a20 a21 a22
+     b00 b01 b02 b10 b11 b12 b20 b21 b22 : S.Carrier) :
+    let c00 := R.add (R.add (R.mul a00 b00) (R.mul a01 b10)) (R.mul a02 b20)
+    let c01 := R.add (R.add (R.mul a00 b01) (R.mul a01 b11)) (R.mul a02 b21)
+    let c02 := R.add (R.add (R.mul a00 b02) (R.mul a01 b12)) (R.mul a02 b22)
+    let c10 := R.add (R.add (R.mul a10 b00) (R.mul a11 b10)) (R.mul a12 b20)
+    let c11 := R.add (R.add (R.mul a10 b01) (R.mul a11 b11)) (R.mul a12 b21)
+    let c12 := R.add (R.add (R.mul a10 b02) (R.mul a11 b12)) (R.mul a12 b22)
+    let c20 := R.add (R.add (R.mul a20 b00) (R.mul a21 b10)) (R.mul a22 b20)
+    let c21 := R.add (R.add (R.mul a20 b01) (R.mul a21 b11)) (R.mul a22 b21)
+    let c22 := R.add (R.add (R.mul a20 b02) (R.mul a21 b12)) (R.mul a22 b22)
+    let detA := R.add (R.sub (R.mul a00 (R.sub (R.mul a11 a22) (R.mul a12 a21)))
+                             (R.mul a01 (R.sub (R.mul a10 a22) (R.mul a12 a20))))
+                      (R.mul a02 (R.sub (R.mul a10 a21) (R.mul a11 a20)))
+    let detB := R.add (R.sub (R.mul b00 (R.sub (R.mul b11 b22) (R.mul b12 b21)))
+                             (R.mul b01 (R.sub (R.mul b10 b22) (R.mul b12 b20))))
+                      (R.mul b02 (R.sub (R.mul b10 b21) (R.mul b11 b20)))
+    let detC := R.add (R.sub (R.mul c00 (R.sub (R.mul c11 c22) (R.mul c12 c21)))
+                             (R.mul c01 (R.sub (R.mul c10 c22) (R.mul c12 c20))))
+                      (R.mul c02 (R.sub (R.mul c10 c21) (R.mul c11 c20)))
+    S.equiv detC (R.mul detA detB) := by
+  u_ring_auto
+
+#print axioms prof_u_ring_auto_mat3_det
+""",
+    ),
 ]
 
 
@@ -619,7 +670,7 @@ def run_suite_ring_profiler(tmp: pathlib.Path) -> bool:
             f"kernel_tc={m_tc.group(1) if m_tc else 'n/a':>8s}, "
             f"zero_axioms={zero_ax}"
         )
-    print(f"  => Suite D Summary: {'PASS' if all_ok else 'FAIL'} (all 5 profiled u_ring / u_ring_auto / u_ring_rw proofs depend on 0 axioms).\n")
+    print(f"  => Suite D Summary: {'PASS' if all_ok else 'FAIL'} (all {len(PROFILER_CASES)} profiled u_ring / u_ring_auto / u_ring_rw proofs depend on 0 axioms).\n")
     return all_ok
 
 

@@ -42,7 +42,7 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\footnotesize\textit{Exact Finite-Nudge Tellegen-Kron Learning (M169) (\texttt{Wave 13}, \texttt{FieldLean v2.0.5})}}
+\fancyhead[L]{\footnotesize\textit{Exact Finite-Nudge Tellegen-Kron Learning (M169) (\texttt{Wave 13}, \texttt{FieldLean v2.0.6})}}
 \fancyhead[R]{\footnotesize\textit{Standalone Technical Report}}
 \fancyfoot[C]{\footnotesize\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
@@ -67,7 +67,7 @@
 
 \title{\vspace{-10pt}\textbf{\Large Exact Finite-Nudge Tellegen--Kron Analog Learning, $\sqrt{\cdot}$-Free Squared Bregman--Tellegen Nonlinear Bounds, and Passive \texttt{BAT54} Diode Primal-Dual Shortest-Path LP Solving}\vspace{-4pt}}
 \author{\textbf{Ramesh Ganesan}\\
-\small FieldLean (\texttt{v2.0.5}) --- Axiomatic Multiphysics Circuit Theory: Module~\texttt{M169} (\texttt{Pack 59})\\
+\small FieldLean (\texttt{v2.0.6}) --- Axiomatic Multiphysics Circuit Theory: Module~\texttt{M169} (\texttt{Pack 59})\\
 \footnotesize 2{{,}}226 Lines Stock \texttt{Init}-Only Lean~4.15.0 $\cdot$ 41 Zero-Axiom Theorems (13 Public + 28 Private) $\cdot$ 4/4 \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39}\vspace{-6pt}}
 \date{December 14, 2026}
 
@@ -75,14 +75,14 @@
 \maketitle
 
 \begin{abstract}\noindent
-Physical analog learning rules such as Equilibrium Propagation (EP) suffer $O(\beta)$ self-quadratic bias at finite nudge $\beta$, while voltage-clamped Coupled Learning (CL) incurs $O(1)$ multi-output Thévenin impedance angle distortion even in the infinitesimal limit. Module~\texttt{M169} of \emph{FieldLean} (\texttt{v2.0.5}, 2{{,}}226 lines, 41 zero-axiom theorems: 13 public \texttt{\#print axioms} audits and 28 private lemmas over constructive \texttt{OrderedField F}) derives the Cross-Bilinear Adjoint $\widehat{G}_p^{\mathrm{CB}}(\beta) = -\frac{v_p^0 (v_p^\beta - v_p^0)}{\beta}$ directly from subtracted KCL coboundaries, proving exact zero $O(\beta)$ bias at arbitrary finite $\beta\neq 0$ across multi-output linear and active-cone ReLU meshes and extending identically to finite digipot conductance jumps $\Delta g_p$. On nonlinear diode meshes, we prove a $\sqrt{\cdot}$-free Squared Bregman--Tellegen error bound via a universal local Rayleigh--Tellegen sensitivity cap, and prove that passive \texttt{BAT54} Schottky diode dissipation sandwiches Shortest-Path Linear Program optima. All 4/4 \texttt{100\% PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} benchmarks (\texttt{Pack 59}) pass (max error $4.91\times 10^{-4}$), cutting 1-sided EP error by $252.4\times$ on a 10-branch \texttt{1N4148} mesh and achieving $48.4\,\text{ppm}$ LP dual accuracy.
+Physical analog learning rules such as Equilibrium Propagation (EP) suffer $O(\beta)$ self-quadratic bias at finite nudge $\beta$, while voltage-clamped Coupled Learning (CL) incurs $O(1)$ multi-output Thévenin impedance angle distortion even in the infinitesimal limit. Module~\texttt{M169} of \emph{FieldLean} (\texttt{v2.0.6}, 2{{,}}226 lines, 41 zero-axiom theorems: 13 public \texttt{\#print axioms} audits and 28 private lemmas over constructive \texttt{OrderedField F}) derives the Cross-Bilinear Adjoint $\widehat{G}_p^{\mathrm{CB}}(\beta) = -\frac{v_p^0 (v_p^\beta - v_p^0)}{\beta}$ directly from subtracted KCL coboundaries, proving exact zero $O(\beta)$ bias at arbitrary finite $\beta\neq 0$ across multi-output linear and active-cone ReLU meshes and extending identically to finite digipot conductance jumps $\Delta g_p$. On nonlinear diode meshes, we prove a $\sqrt{\cdot}$-free Squared Bregman--Tellegen error bound via a universal local Rayleigh--Tellegen sensitivity cap, and prove that passive \texttt{BAT54} Schottky diode dissipation sandwiches Shortest-Path Linear Program optima. All 4/4 \texttt{100\% PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} benchmarks (\texttt{Pack 59}) pass (max error $4.91\times 10^{-4}$), cutting 1-sided EP error by $252.4\times$ on a 10-branch \texttt{1N4148} mesh and achieving $48.4\,\text{ppm}$ LP dual accuracy.
 \end{abstract}
 
 \section{Introduction and Constructive Discipline}
 \label{sec:intro}
 Local contrast-based analog learning~\cite{ScellierBengio2017,Stern2021} eliminates digital backpropagation by measuring branch voltage shifts between free and nudged equilibrium states. However, finite-amplitude nudges required for benchtop SNR corrupt classical 1-sided EP updates, and multi-output voltage clamping skews gradient directions via Thévenin cross-impedances. Module~\texttt{M169} resolves both defects algebraically using exact Tellegen--Kron coboundary identities.
 
-Module~\texttt{M169} adheres to two strict engineering and foundational invariants across the unified \texttt{FieldLean v2.0.5} repository (113 canonical \texttt{.lean} files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems verified at \texttt{trustLevel := 0}, 465/465 passing \texttt{ngspice-39} netlists across 85 packs):
+Module~\texttt{M169} adheres to two strict engineering and foundational invariants across the unified \texttt{FieldLean v2.0.6} repository (113 canonical \texttt{.lean} files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems verified at \texttt{trustLevel := 0}, 465/465 passing \texttt{ngspice-39} netlists across 85 packs):
 \begin{enumerate}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
   \item \textbf{Zero-Axiom Constructivism over \texttt{OrderedField F}:} Every public theorem compiles in stock Lean~4.15.0~\cite{deMoura2021} importing exclusively \texttt{Init} (zero \texttt{Mathlib}, zero \texttt{propext}, zero \texttt{Quot.sound}, zero \texttt{Classical.choice}, zero \texttt{sorryAx}, and zero warnings under \texttt{-DwarningAsError=true}). All physical laws emerge bottom-up from branch constitutive equations and Kirchhoff/Faraday coboundaries without postulating conservation laws or No-Go decrees.
   \item \textbf{100\% \texttt{PHYSICAL\_\allowbreak{}COTS} Benchtop Realizability:} All four verification netlists in \texttt{Pack 59} pass automated primitive-card scrutiny in \texttt{ngspice-39}~\cite{Ngspice2023} with zero \texttt{B/E/G/H/F/S/W} behavioral controlled sources outside \texttt{.control} blocks.
@@ -182,7 +182,7 @@ Table~\ref{tab:thm_ledger} enumerates all 13 public theorems exported by section
 
 \section{100\% \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} Verification (\texttt{Pack 59})}
 \label{sec:spice}
-Every algebraic identity, threshold, and witness theorem in Module~\texttt{M169} is cross-checked against four standalone Tier-1 Direct COTS Benchtop netlists in \texttt{ngspice-39} (\texttt{Pack 59}). Table~\ref{tab:spice_bench} summarizes the exact theoretical predictions, simulated COTS measurements, relative errors/drifts, and pass statuses recorded in the \texttt{FieldLean v2.0.5} SPICE verification ledger (\texttt{verification/\allowbreak{}spice/\allowbreak{}reports/\allowbreak{}circuits\_\allowbreak{}chiral\_\allowbreak{}fluctuation\_\allowbreak{}cots\_\allowbreak{}spice\_\allowbreak{}report.md}).
+Every algebraic identity, threshold, and witness theorem in Module~\texttt{M169} is cross-checked against four standalone Tier-1 Direct COTS Benchtop netlists in \texttt{ngspice-39} (\texttt{Pack 59}). Table~\ref{tab:spice_bench} summarizes the exact theoretical predictions, simulated COTS measurements, relative errors/drifts, and pass statuses recorded in the \texttt{FieldLean v2.0.6} SPICE verification ledger (\texttt{verification/\allowbreak{}spice/\allowbreak{}reports/\allowbreak{}circuits\_\allowbreak{}chiral\_\allowbreak{}fluctuation\_\allowbreak{}cots\_\allowbreak{}spice\_\allowbreak{}report.md}).
 
 \begin{table*}[!htbp]
 \centering
@@ -205,9 +205,9 @@ Every algebraic identity, threshold, and witness theorem in Module~\texttt{M169}
 \end{tabularx}
 \end{table*}
 
-\section{Discussion and Unified \texttt{FieldLean v2.0.5} Integration}
+\section{Discussion and Unified \texttt{FieldLean v2.0.6} Integration}
 \label{sec:discussion}
-Module~\texttt{M169} demonstrates that frontier non-textbook circuit phenomena can be established simultaneously at the highest level of mathematical rigor---zero-axiom constructive proofs over an arbitrary \texttt{OrderedField F}---and at the benchtop hardware level using exclusively discrete, off-the-shelf components. Within the unified \texttt{FieldLean v2.0.5} repository (\texttt{FieldLean/All.lean}: 113 canonical files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems, 465/465 passing \texttt{ngspice-39} netlists across 85 packs), \texttt{M169} integrates seamlessly with the shared field-algebra, graph-cochain, and thermodynamic helper layers without introducing any external library dependencies or classical axioms.
+Module~\texttt{M169} demonstrates that frontier non-textbook circuit phenomena can be established simultaneously at the highest level of mathematical rigor---zero-axiom constructive proofs over an arbitrary \texttt{OrderedField F}---and at the benchtop hardware level using exclusively discrete, off-the-shelf components. Within the unified \texttt{FieldLean v2.0.6} repository (\texttt{FieldLean/All.lean}: 113 canonical files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems, 465/465 passing \texttt{ngspice-39} netlists across 85 packs), \texttt{M169} integrates seamlessly with the shared field-algebra, graph-cochain, and thermodynamic helper layers without introducing any external library dependencies or classical axioms.
 
 \begin{thebibliography}{99}\footnotesize\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
 \bibitem{ScellierBengio2017} B.~Scellier and Y.~Bengio, ``Equilibrium propagation: Bridging the gap between energy-based models and backpropagation,'' \emph{Front.\ Comput.\ Neurosci.}, vol.~11, p.~24, 2017.
@@ -217,5 +217,5 @@ Module~\texttt{M169} demonstrates that frontier non-textbook circuit phenomena c
 \end{thebibliography}
 
 
-\vspace{4pt}\noindent{\footnotesize\textit{Canonical FieldLean (\texttt{v2.0.5}) Repository \& Permanent Archive:} \texttt{https://github.com/ai-personas/field-lean} $\cdot$ Zenodo Concept DOI: \texttt{10.5281/zenodo.25278540} (archived DOI: \texttt{10.5281/zenodo.25692111}).}\par
+\vspace{4pt}\noindent{\footnotesize\textit{Canonical FieldLean (\texttt{v2.0.6}) Repository \& Permanent Archive:} \texttt{https://github.com/ai-personas/field-lean} $\cdot$ Zenodo Concept DOI: \texttt{10.5281/zenodo.25278540} (archived DOI: \texttt{10.5281/zenodo.25692111}).}\par
 \end{document}

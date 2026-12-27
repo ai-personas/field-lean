@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-FieldLean v2.0.5 (Module 188): Universal Compositional Hardware IR Compiler
+FieldLean v2.0.6 (Module 188): Universal Compositional Hardware IR Compiler
 Dual Turnkey COTS PCB (RS-274X Gerber/Excellon/JLCPCB-BOM/CPL) +
 Open-PDK Sky130A / GF180MCU Binary Calma GDSII v6.0 Silicon Tapeout Compiler
 ============================================================================
@@ -2065,7 +2065,7 @@ def _emit_asic_post_pex_spice(
     route_map = {r.net: r for r in routed_nets}
 
     lines = [
-        f"* FieldLean v2.0.5 Post-PEX Extracted CMOS Silicon Netlist ({pdk['pdk_name']})",
+        f"* FieldLean v2.0.6 Post-PEX Extracted CMOS Silicon Netlist ({pdk['pdk_name']})",
         f"* Spec: {spec['spec_id']} -- {spec['title']}",
         "* 100% PHYSICAL_COTS (Strictly V, I, R, L, C, D, Q, M cards; ZERO B/E/G/H/F/S/W)",
         "",
@@ -2977,7 +2977,7 @@ def compile_pcb_backend(
         gp.write_text(wr.render(), encoding="utf-8")
         gbr_files.append(gp.name)
 
-    drl_lines = ["M48", "; FieldLean v2.0.5 Excellon NC Drill", "METRIC,TZ", "FMAT,2"]
+    drl_lines = ["M48", "; FieldLean v2.0.6 Excellon NC Drill", "METRIC,TZ", "FMAT,2"]
     tools = sorted(drills.keys())
     for tidx, dia in enumerate(tools, start=1):
         drl_lines.append(f"T{tidx:02d}C{dia:.4f}")
@@ -3073,7 +3073,7 @@ def _emit_pcb_post_layout_spice(
 ) -> None:
     """Emit `100% PHYSICAL_COTS` discrete PCB SPICE deck (`0` B/E/G/H/F/S/W cards)."""
     lines = [
-        f"* FieldLean v2.0.5 Post-Layout Copper-Extracted COTS PCB Netlist",
+        f"* FieldLean v2.0.6 Post-Layout Copper-Extracted COTS PCB Netlist",
         f"* Spec: {spec['spec_id']} -- {spec['title']}",
         "* 100% PHYSICAL_COTS (Strictly V, I, R, L, C, D, Q, M cards; ZERO B/E/G/H/F/S/W)",
         "",
@@ -3296,7 +3296,7 @@ def compile_universal_spec(
         )
 
     signoff = {
-        "compiler": "FieldLean v2.0.5 Universal Compositional IR Dual PCB + GDSII Compiler",
+        "compiler": "FieldLean v2.0.6 Universal Compositional IR Dual PCB + GDSII Compiler",
         "spec_id": spec["spec_id"],
         "title": spec["title"],
         "port_signature": {"in_ports": in_p, "out_ports": out_p},
@@ -3496,7 +3496,7 @@ end TracedRtlIrSpecs
 
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(
-        description="FieldLean v2.0.5 Universal Compositional IR Dual PCB-Gerber + Sky130A Binary GDSII Compiler"
+        description="FieldLean v2.0.6 Universal Compositional IR Dual PCB-Gerber + Sky130A Binary GDSII Compiler"
     )
     parser.add_argument("--spec", type=Path, help="Path to open compositional .lean UniversalHardwareSpec")
     parser.add_argument(

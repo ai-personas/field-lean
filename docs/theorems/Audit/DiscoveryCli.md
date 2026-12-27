@@ -1,7 +1,7 @@
 # `FieldLean.Audit.DiscoveryCli`
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Audit/DiscoveryCli.lean`](../../../FieldLean/Audit/DiscoveryCli.lean)
-- **Verified Metrics:** `2,024` lines · `0` public theorems · `0` private theorems · `88` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
+- **Verified Metrics:** `2,036` lines · `0` public theorems · `0` private theorems · `88` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
 - **Companion Artifacts:** [Conference Manuscript](../../../papers/latex/core_universal_zero_axiom_setoid_mathematics_and_kernel_audit.tex)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 

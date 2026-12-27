@@ -726,6 +726,12 @@ end AxiomaticCircuits
 #print axioms FieldLean.Core.uPadicHenselRoot_eval_zero
 #print axioms FieldLean.Core.uPadicHenselRoot_unique
 #print axioms FieldLean.Core.uPadicSqrt2InZ7_sq_eq_two
+#print axioms FieldLean.Core.uGrothExactDiv_spec
+#print axioms FieldLean.Core.uPadicHenselGeneralRoot
+#print axioms FieldLean.Core.uPadicHenselGeneralRoot_eval_zero_and_prox
+#print axioms FieldLean.Core.uPadicHenselGeneralRoot_unique
+#print axioms FieldLean.Core.uPadicSqrt17InZ2
+#print axioms FieldLean.Core.uPadicSqrt17InZ2_sq_eq_seventeen
 #print axioms FieldLean.Core.UPadicQCommRing
 #print axioms FieldLean.Core.uDirac_green_gauss_and_tellegen
 #print axioms FieldLean.Core.uDirac_base_change_preserves_kcl_and_power

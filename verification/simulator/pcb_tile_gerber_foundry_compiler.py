@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-FieldLean v2.0.5 (Module 187): Direct Turnkey Lean-Spec-to-Fab Foundry Compiler
+FieldLean v2.0.6 (Module 187): Direct Turnkey Lean-Spec-to-Fab Foundry Compiler
 ================================================================================
 
 Compiles a machine-verified zero-axiom Lean 4 hardware requirement specification
@@ -1431,7 +1431,7 @@ def emit_gerbers_and_drill(board: BoardLayout, gerber_dir: Path) -> List[str]:
 
     drl_lines = [
         "M48",
-        "; FieldLean v2.0.5 Excellon NC Drill",
+        "; FieldLean v2.0.6 Excellon NC Drill",
         "; FILE_FORMAT=4:4",
         "METRIC,TZ",
         "FMAT,2",
@@ -2128,7 +2128,7 @@ def compile_lean_spec_to_fab(
         }
 
     signoff = {
-        "compiler": "FieldLean M187 Direct Lean-to-Fab Foundry Compiler v2.0.5",
+        "compiler": "FieldLean M187 Direct Lean-to-Fab Foundry Compiler v2.0.6",
         "optimization_or_reroute_iterations": 0,
         "spec_id": parsed_spec["spec_id"],
         "title": parsed_spec["title"],
@@ -2250,7 +2250,7 @@ def run_selftest() -> int:
 
 def build_arg_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
-        description="FieldLean v2.0.5 Direct Zero-Iteration Lean-Spec-to-Fab Foundry Compiler"
+        description="FieldLean v2.0.6 Direct Zero-Iteration Lean-Spec-to-Fab Foundry Compiler"
     )
     p.add_argument("--spec", type=Path, help="Path to formal Lean 4 hardware specification (.lean)")
     p.add_argument(

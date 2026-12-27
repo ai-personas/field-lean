@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Module 176 Exact ComplexExt(Fraction) + GF5 + SciPy DOP853 Verification Oracle.
 
-Self-contained pytest-compatible verification suite for FieldLean v2.0.5
+Self-contained pytest-compatible verification suite for FieldLean v2.0.6
 ("Non-Ordered Field Ambient-Coupled Oscillation & Power Harvesting"), cross-checking every emergent algebraic and physical
 theorem via BOTH exact arbitrary-precision `fractions.Fraction` / `GF5`
 arithmetic AND high-order `scipy.integrate.solve_ivp(..., method="DOP853",

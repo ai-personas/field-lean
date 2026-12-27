@@ -4,6 +4,21 @@ All notable changes to **Axiomatic Multiphysics Circuit Theory** are documented 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.6] - 2026-12-27
+
+### Added
+- **Full General-Valuation Arbitrary-Degree Polynomial Hensel's Lemma over $\mathbb{Z}_p[X]$ & Certified Non-Simple $p=2$ $\sqrt{17} \in \mathbb{Z}_2$ (`FieldLean/Core/Functors/TropicalAndPadic.lean`, `UniversalCoreBridge.lean`, `AxiomAudit.lean`)**:
+  - Upgraded Section 6 of [`TropicalAndPadic.lean`](../FieldLean/Core/Functors/TropicalAndPadic.lean) (`2,192` lines, strictly `0` axioms) with constructive exact signed division (`uGrothExactDiv` + `uGrothExactDiv_spec`), shifted general-valuation Hensel iteration (`uPadicHenselGeneralSeq`, `uPadicHenselGeneralRoot`), existence + proximity (`uPadicHenselGeneralRoot_eval_zero_and_prox`), and uniqueness (`uPadicHenselGeneralRoot_unique`) under the full valuation hypothesis $\|P(a_0)\|_p < \|P'(a_0)\|_p^2$ ($P_{2d}(a_0) \equiv 0 \pmod{p^{2d+1}}$, $P'_d(a_0) \equiv p^d c \pmod{p^{d+1}}$, $c \not\equiv 0 \pmod{p}$), matching Lewis's CPP 2019 valuation hypothesis constructively at strictly `0` axioms.
+  - Instantiated the non-simple $p=2$ witness `uPadicSqrt17InZ2` ($d=1$, $P'(1)=2 \equiv 0 \pmod{2}$, `uPadicSqrt17InZ2_sq_eq_seventeen`) and extended `uDyadicRealCompleteField_and_hensel_compute_by_rfl` in [`UniversalCoreBridge.lean`](../FieldLean/Synthesis/UniversalCoreBridge.lean) with `uPadicSqrt17InZ2.approx 2 = ⟨9, 32⟩` (`-23`, where $(-23)^2 = 529 \equiv 17 \pmod{512}$) by pure kernel `rfl` (`6` new `#print axioms` checks in `AxiomAudit.lean`, bringing total canonical checks to `407`).
+- **Real-Scale `u_ring_auto` Benchmarks (`FieldLean/Automation/URingAutoTests.lean`, `verification/benchmarks/run_audit_benchmarks.py`)**:
+  - Added 1-word `by u_ring_auto` proofs and profiler benchmarks (`Suite D`, `7/7` zero-axiom proofs) for the 8-variable Euler 4-square identity (`uRingAuto_euler_four_square`: `280 ms` tactic / `0 ms` TCI / `333 ms` kernel TC) and 18-variable $3\times 3$ determinant multiplicativity (`uRingAuto_mat3_det_mul`: `737 ms` tactic / `0 ms` TCI / `912 ms` kernel TC), bringing `URingAutoTests.lean` to `10/10` zero-axiom proofs (`Lean4Lean` verified in `3.95 s`, `0` errors).
+- **Project-Agnostic CLI Mode `--agnostic-only` (`FieldLean/Audit/DiscoveryCli.lean`, `verification/benchmarks/run_audit_benchmarks.py`)**:
+  - Added `--agnostic-only` to [`DiscoveryCli.lean`](../FieldLean/Audit/DiscoveryCli.lean) (`2,036` lines) to run strictly the `11` project-agnostic Pass-5 kernel gates (Gates 1–10 and 12) for arbitrary third-party Lean 4 libraries while bypassing the `4` configurable library-policy gates (Gates 11 and 13–15), wired into `Suite C` (`Std.Sat.CNF`, `Std.Sat.AIG`, `Std.Data.HashMap`: `32.9 s`, `2` real upstream Lean 4.15.0 bugs detected, `0` false positives across remaining agnostic hygiene gates).
+
+### Changed
+- **Repository & Canonical Paper #1 Synchronization (`README.md`, `FieldLean/README.md`, `docs/THEOREM_INDEX.md`, `papers/MANIFEST.md`, `CITATION.cff`, Paper #1)**:
+  - Synchronized all live `v2.0.6` metrics (`115` files / `587,104` lines across `12` Lake libraries [`11` canonical DAG + `1` `FieldLeanAutomation`], `8,461` public [`8,452` DAG + `9` automation] + `4,491` private = `12,952` theorems, `31,541` unified + `18,246` spec audited constants, `97,852` raw constants replayed in `149.7 s` and externally checked by `Lean4Lean --fresh` in `470.9 s` with `0` errors, `407 + 10` `#print axioms` checks) and aligned AI methodology disclosures across `README.md`, `CITATION.cff`, and Paper #1.
+
 ## [2.0.5] - 2026-12-27
 
 ### Fixed

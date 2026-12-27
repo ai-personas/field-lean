@@ -1677,8 +1677,9 @@ theorem uDyadicRealCompleteField_and_hensel_compute_by_rfl :
     (FieldLean.Core.uSetoidCommRing_transport uGrothIntIsoZPair FieldLean.Core.UGrothIntRing).mul
       ⟨3, 1⟩ ⟨4, 1⟩ = ⟨13, 7⟩ ∧
     uDyadicRealCompleteField.one.seq 0 = ⟨⟨4, 0⟩, 2⟩ ∧
-    FieldLean.Core.uPadicSqrt2InZ7.approx 1 = ⟨12, 2⟩ :=
-  ⟨rfl, rfl, rfl⟩
+    FieldLean.Core.uPadicSqrt2InZ7.approx 1 = ⟨12, 2⟩ ∧
+    FieldLean.Core.uPadicSqrt17InZ2.approx 2 = ⟨9, 32⟩ :=
+  ⟨rfl, rfl, rfl, rfl⟩
 
 /-! ## 5. Constructive Continuum Maslov Dequantization (`CauchyReal → UTropical CauchyReal`) -/
 

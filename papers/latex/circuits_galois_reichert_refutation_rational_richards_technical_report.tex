@@ -42,7 +42,7 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\footnotesize\textit{Galois Refutation of Reichert \& Rational Richards (M168) (\texttt{Wave 13}, \texttt{FieldLean v2.0.5})}}
+\fancyhead[L]{\footnotesize\textit{Galois Refutation of Reichert \& Rational Richards (M168) (\texttt{Wave 13}, \texttt{FieldLean v2.0.6})}}
 \fancyhead[R]{\footnotesize\textit{Standalone Technical Report}}
 \fancyfoot[C]{\footnotesize\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
@@ -67,7 +67,7 @@
 
 \title{\vspace{-10pt}\textbf{\Large A Galois Element-Count Gap Refuting Reichert's Theorem over $\mathbb{Q}$ and Universal 12-Element $\sqrt{\cdot}$-Free Rational Richards Biquadratic Synthesis over Constructive Ordered Fields}\vspace{-4pt}}
 \author{\textbf{Ramesh Ganesan}\\
-\small FieldLean (\texttt{v2.0.5}) --- Axiomatic Multiphysics Circuit Theory: Module~\texttt{M168} (\texttt{Pack 58})\\
+\small FieldLean (\texttt{v2.0.6}) --- Axiomatic Multiphysics Circuit Theory: Module~\texttt{M168} (\texttt{Pack 58})\\
 \footnotesize 6{{,}}860 Lines Stock \texttt{Init}-Only Lean~4.15.0 $\cdot$ 92 Zero-Axiom Theorems (12 Public + 80 Private) $\cdot$ 4/4 \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39}\vspace{-6pt}}
 \date{December 14, 2026}
 
@@ -75,14 +75,14 @@
 \maketitle
 
 \begin{abstract}\noindent
-Reichert's 1969 theorem characterizes 5-element minimum-element passive biquadratic impedance realizations over $\mathbb{R}$, while classical Bott--Duffin synthesis relies on irrational real-part minima $\min_\omega \operatorname{Re}Z(j\omega) \notin \mathbb{Q}$. Module~\texttt{M168} of \emph{FieldLean} (\texttt{v2.0.5}, 6{{,}}860 lines, 92 zero-axiom theorems: 12 public \texttt{\#print axioms} audits and 80 private lemmas—the largest single Wave~13 module in \texttt{FieldLean v2.0.5}) proves over constructive \texttt{OrderedField F} that the 6-element rational bridge impedance $Z_6(s) = \frac{11s^2+12s+9}{6s^2+9s+9}$ admits \textbf{zero 5-element passive realizations over $\mathbb{Q}$}, obstructed by constructive prime-descent irrationality proofs $p^2 \neq 5 q^2$ and $p^2 \neq 21 q^2$, while admitting exact 5-element realizations over $\mathbb{Q}(\sqrt{21})$ and $\mathbb{Q}(\sqrt{5})$. Furthermore, we prove the universal Bézout--Sylvester minimization discriminant law and construct a $\sqrt{\cdot}$-free 12-element rational Richards synthesis ($\mu=3$) realizing $Z_*(s)=\frac{4s^2+s+3}{s^2+2s+2}$ and hitting its $\mathbb{Q}(\sqrt{106})$ minimum $88.046\,\Omega$ to $1.45\times 10^{-6}$. All 4/4 \texttt{100\% PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} benchmarks (\texttt{Pack 58}) pass (max error $1.05\times 10^{-4}$).
+Reichert's 1969 theorem characterizes 5-element minimum-element passive biquadratic impedance realizations over $\mathbb{R}$, while classical Bott--Duffin synthesis relies on irrational real-part minima $\min_\omega \operatorname{Re}Z(j\omega) \notin \mathbb{Q}$. Module~\texttt{M168} of \emph{FieldLean} (\texttt{v2.0.6}, 6{{,}}860 lines, 92 zero-axiom theorems: 12 public \texttt{\#print axioms} audits and 80 private lemmas—the largest single Wave~13 module in \texttt{FieldLean v2.0.6}) proves over constructive \texttt{OrderedField F} that the 6-element rational bridge impedance $Z_6(s) = \frac{11s^2+12s+9}{6s^2+9s+9}$ admits \textbf{zero 5-element passive realizations over $\mathbb{Q}$}, obstructed by constructive prime-descent irrationality proofs $p^2 \neq 5 q^2$ and $p^2 \neq 21 q^2$, while admitting exact 5-element realizations over $\mathbb{Q}(\sqrt{21})$ and $\mathbb{Q}(\sqrt{5})$. Furthermore, we prove the universal Bézout--Sylvester minimization discriminant law and construct a $\sqrt{\cdot}$-free 12-element rational Richards synthesis ($\mu=3$) realizing $Z_*(s)=\frac{4s^2+s+3}{s^2+2s+2}$ and hitting its $\mathbb{Q}(\sqrt{106})$ minimum $88.046\,\Omega$ to $1.45\times 10^{-6}$. All 4/4 \texttt{100\% PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} benchmarks (\texttt{Pack 58}) pass (max error $1.05\times 10^{-4}$).
 \end{abstract}
 
 \section{Introduction and Constructive Discipline}
 \label{sec:intro}
 Passive transformerless biquadratic synthesis~\cite{BottDuffin1949,Reichert1969} is traditionally formulated over $\mathbb{R}$, implicitly assuming arbitrary algebraic square roots of component values are physically realizable. Module~\texttt{M168} introduces a zero-axiom bivariate polynomial kernel over \texttt{OrderedField F} to prove that restricting component values to $\mathbb{Q}$ creates a genuine Galois element-count gap: a 6-element rational bridge that collapses to 5 elements over $\mathbb{R}$ cannot be realized with 5 elements over $\mathbb{Q}$.
 
-Module~\texttt{M168} adheres to two strict engineering and foundational invariants across the unified \texttt{FieldLean v2.0.5} repository (113 canonical \texttt{.lean} files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems verified at \texttt{trustLevel := 0}, 465/465 passing \texttt{ngspice-39} netlists across 85 packs):
+Module~\texttt{M168} adheres to two strict engineering and foundational invariants across the unified \texttt{FieldLean v2.0.6} repository (113 canonical \texttt{.lean} files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems verified at \texttt{trustLevel := 0}, 465/465 passing \texttt{ngspice-39} netlists across 85 packs):
 \begin{enumerate}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
   \item \textbf{Zero-Axiom Constructivism over \texttt{OrderedField F}:} Every public theorem compiles in stock Lean~4.15.0~\cite{deMoura2021} importing exclusively \texttt{Init} (zero \texttt{Mathlib}, zero \texttt{propext}, zero \texttt{Quot.sound}, zero \texttt{Classical.choice}, zero \texttt{sorryAx}, and zero warnings under \texttt{-DwarningAsError=true}). All physical laws emerge bottom-up from branch constitutive equations and Kirchhoff/Faraday coboundaries without postulating conservation laws or No-Go decrees.
   \item \textbf{100\% \texttt{PHYSICAL\_\allowbreak{}COTS} Benchtop Realizability:} All four verification netlists in \texttt{Pack 58} pass automated primitive-card scrutiny in \texttt{ngspice-39}~\cite{Ngspice2023} with zero \texttt{B/E/G/H/F/S/W} behavioral controlled sources outside \texttt{.control} blocks.
@@ -179,7 +179,7 @@ Table~\ref{tab:thm_ledger} enumerates all 12 public theorems exported by section
 
 \section{100\% \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} Verification (\texttt{Pack 58})}
 \label{sec:spice}
-Every algebraic identity, threshold, and witness theorem in Module~\texttt{M168} is cross-checked against four standalone Tier-1 Direct COTS Benchtop netlists in \texttt{ngspice-39} (\texttt{Pack 58}). Table~\ref{tab:spice_bench} summarizes the exact theoretical predictions, simulated COTS measurements, relative errors/drifts, and pass statuses recorded in the \texttt{FieldLean v2.0.5} SPICE verification ledger (\texttt{verification/\allowbreak{}spice/\allowbreak{}reports/\allowbreak{}circuits\_\allowbreak{}chiral\_\allowbreak{}fluctuation\_\allowbreak{}cots\_\allowbreak{}spice\_\allowbreak{}report.md}).
+Every algebraic identity, threshold, and witness theorem in Module~\texttt{M168} is cross-checked against four standalone Tier-1 Direct COTS Benchtop netlists in \texttt{ngspice-39} (\texttt{Pack 58}). Table~\ref{tab:spice_bench} summarizes the exact theoretical predictions, simulated COTS measurements, relative errors/drifts, and pass statuses recorded in the \texttt{FieldLean v2.0.6} SPICE verification ledger (\texttt{verification/\allowbreak{}spice/\allowbreak{}reports/\allowbreak{}circuits\_\allowbreak{}chiral\_\allowbreak{}fluctuation\_\allowbreak{}cots\_\allowbreak{}spice\_\allowbreak{}report.md}).
 
 \begin{table*}[!htbp]
 \centering
@@ -202,9 +202,9 @@ Every algebraic identity, threshold, and witness theorem in Module~\texttt{M168}
 \end{tabularx}
 \end{table*}
 
-\section{Discussion and Unified \texttt{FieldLean v2.0.5} Integration}
+\section{Discussion and Unified \texttt{FieldLean v2.0.6} Integration}
 \label{sec:discussion}
-Module~\texttt{M168} demonstrates that frontier non-textbook circuit phenomena can be established simultaneously at the highest level of mathematical rigor---zero-axiom constructive proofs over an arbitrary \texttt{OrderedField F}---and at the benchtop hardware level using exclusively discrete, off-the-shelf components. Within the unified \texttt{FieldLean v2.0.5} repository (\texttt{FieldLean/All.lean}: 113 canonical files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems, 465/465 passing \texttt{ngspice-39} netlists across 85 packs), \texttt{M168} integrates seamlessly with the shared field-algebra, graph-cochain, and thermodynamic helper layers without introducing any external library dependencies or classical axioms.
+Module~\texttt{M168} demonstrates that frontier non-textbook circuit phenomena can be established simultaneously at the highest level of mathematical rigor---zero-axiom constructive proofs over an arbitrary \texttt{OrderedField F}---and at the benchtop hardware level using exclusively discrete, off-the-shelf components. Within the unified \texttt{FieldLean v2.0.6} repository (\texttt{FieldLean/All.lean}: 113 canonical files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems, 465/465 passing \texttt{ngspice-39} netlists across 85 packs), \texttt{M168} integrates seamlessly with the shared field-algebra, graph-cochain, and thermodynamic helper layers without introducing any external library dependencies or classical axioms.
 
 \begin{thebibliography}{99}\footnotesize\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
 \bibitem{BottDuffin1949} R.~Bott and R.~J. Duffin, ``Impedance synthesis without use of transformers,'' \emph{J.\ Appl.\ Phys.}, vol.~20, no.~8, p.~816, 1949.
@@ -214,5 +214,5 @@ Module~\texttt{M168} demonstrates that frontier non-textbook circuit phenomena c
 \end{thebibliography}
 
 
-\vspace{4pt}\noindent{\footnotesize\textit{Canonical FieldLean (\texttt{v2.0.5}) Repository \& Permanent Archive:} \texttt{https://github.com/ai-personas/field-lean} $\cdot$ Zenodo Concept DOI: \texttt{10.5281/zenodo.25278540} (archived DOI: \texttt{10.5281/zenodo.25692111}).}\par
+\vspace{4pt}\noindent{\footnotesize\textit{Canonical FieldLean (\texttt{v2.0.6}) Repository \& Permanent Archive:} \texttt{https://github.com/ai-personas/field-lean} $\cdot$ Zenodo Concept DOI: \texttt{10.5281/zenodo.25278540} (archived DOI: \texttt{10.5281/zenodo.25692111}).}\par
 \end{document}

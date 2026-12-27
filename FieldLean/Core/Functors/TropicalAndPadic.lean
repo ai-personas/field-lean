@@ -1369,4 +1369,824 @@ theorem uPadicSqrt2InZ7_sq_eq_two :
       (rfl : uNormRing _ = uNormRing _))
     (S.trans (R.add_congr hsub0 (S.refl _)) (R.zero_add _))
 
+/-! ## 6. Full General-Valuation Hensel's Lemma (`‖P(a₀)‖_p < ‖P'(a₀)‖_p²`) & Certified `√17 ∈ ℤ_2` (`0` Axioms) -/
+
+/-- Exact constructive signed integer division by `m : Nat` using fuel-bounded `uDiv` (`0` axioms). -/
+def uGrothExactDiv (x : UGrothPair Nat) (m : Nat) : UGrothPair Nat :=
+  if x.neg ≤ x.pos then ⟨uDiv (x.pos - x.neg) m, 0⟩
+  else ⟨0, uDiv (x.neg - x.pos) m⟩
+
+private theorem uNat_le_of_not_le {a b : Nat} (h : ¬(a ≤ b)) : b ≤ a :=
+  match Nat.le_total b a with
+  | Or.inl hba => hba
+  | Or.inr hab => nomatch h hab
+
+private theorem uNat_mul_add_one_loc (m q k : Nat) : m * (q + (k + 1)) = m * q + (m * k + m) := by
+  have h1 : m * (q + (k + 1)) = m * q + m * (k + 1) :=
+    uNatSemiring.left_distrib m q (k + 1)
+  rw [h1]
+  rfl
+
+private theorem uNat_hensel_exp_identities (d n : Nat) :
+    (2 * d + n + 1 = d + (d + n + 1)) ∧
+    (d + ((d + n + 1) + 1) = 2 * d + n + 2) ∧
+    ((d + n + 1) + (d + 1) = 2 * d + n + 2) ∧
+    ((d + n + 1) + (d + n + 1) = (2 * d + n + 2) + n) ∧
+    (2 * d + n + 2 = d + (d + n + 2)) := by
+  have h2d : 2 * d = d + d := by
+    induction d with
+    | zero => rfl
+    | succ k ih =>
+      change 2 * k + 2 = (k + 1) + (k + 1)
+      rw [ih, ← uNat_add_assoc (k + 1) k 1, uNat_add_assoc k 1 k, uNat_add_comm 1 k,
+          ← uNat_add_assoc k k 1, uNat_add_assoc (k + k) 1 1]
+  have ht2 : (d + n + 1) + (d + 1) = 2 * d + n + 2 := by
+    rw [h2d, ← uNat_add_assoc (d + n + 1) d 1, uNat_add_assoc d n 1,
+        uNat_add_assoc d (n + 1) d, uNat_add_comm (n + 1) d,
+        ← uNat_add_assoc d d (n + 1), ← uNat_add_assoc (d + d) n 1,
+        uNat_add_assoc (d + d + n) 1 1]
+  refine ⟨by rw [h2d, uNat_add_assoc d d n, uNat_add_assoc d (d + n) 1],
+          by rw [h2d, uNat_add_assoc d d n, uNat_add_assoc d (d + n) 2],
+          ht2,
+          by rw [← ht2, ← uNat_add_assoc (d + n + 1) (d + n) 1,
+                 ← uNat_add_assoc (d + n + 1) d n, uNat_add_assoc (d + n + 1 + d) n 1,
+                 uNat_add_comm n 1, ← uNat_add_assoc (d + n + 1 + d) 1 n,
+                 uNat_add_assoc (d + n + 1) d 1],
+          by rw [h2d, uNat_add_assoc d d n, uNat_add_assoc d (d + n) 2]⟩
+
+private theorem uNat_exp_dn_d1 (d n : Nat) : (d + n) + (d + 1) = 2 * d + n + 1 := by
+  have h2d : 2 * d = d + d := by
+    induction d with
+    | zero => rfl
+    | succ k ih =>
+      change 2 * k + 2 = (k + 1) + (k + 1)
+      rw [ih, ← uNat_add_assoc (k + 1) k 1, uNat_add_assoc k 1 k, uNat_add_comm 1 k,
+          ← uNat_add_assoc k k 1, uNat_add_assoc (k + k) 1 1]
+  rw [h2d, ← uNat_add_assoc (d + n) d 1, uNat_add_assoc d n d, uNat_add_comm n d,
+      ← uNat_add_assoc d d n]
+
+private theorem uNat_exp_dn1_d (d n : Nat) : (d + n + 1) + d = 2 * d + n + 1 := by
+  rw [uNat_add_comm (d + n + 1) d, ← (uNat_hensel_exp_identities d n).1]
+
+private theorem uNat_d_le_2dn1 (d n : Nat) : d ≤ 2 * d + n + 1 := by
+  rw [(uNat_hensel_exp_identities d n).1]
+  exact Nat.le_add_right d (d + n + 1)
+
+private theorem uNat_hensel_arith_helpers :
+    (∀ {a b c : Nat}, a + c = b + c → a = b) ∧
+    (∀ {a b : Nat}, b ≤ a → (a - b) + b = a) ∧
+    (∀ {a b c : Nat}, a + c ≤ b + c → a ≤ b) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro a b c
+    induction c with
+    | zero => exact fun h => h
+    | succ _ ih => exact fun h => ih (Nat.succ.inj h)
+  · intro a b
+    induction b generalizing a with
+    | zero => exact fun _ => rfl
+    | succ b ih =>
+      cases a with
+      | zero => exact fun h => nomatch h
+      | succ a =>
+        intro h
+        change ((a + 1) - (b + 1) + b) + 1 = a + 1
+        rw [uNat_succ_sub_succ a b]
+        exact congrArg Nat.succ (ih (Nat.le_of_succ_le_succ h))
+  · intro a b c
+    induction c with
+    | zero => exact fun h => h
+    | succ _ ih => exact fun h => ih (Nat.le_of_succ_le_succ h)
+
+private theorem uNat_euclid_exact_of_dvd {m q1 q2 r : Nat}
+    (hr : r < m) (heq : m * q1 + r = m * q2) : r = 0 ∧ q1 = q2 := by
+  have ⟨addRightCancel, subAddCancel, leAddRightCancel⟩ := uNat_hensel_arith_helpers
+  have h1 : ∀ k : Nat, m * q1 + r = m * (q1 + k) → r = 0 ∧ k = 0 := by
+    intro k hk
+    cases k with
+    | zero => exact ⟨addRightCancel (by rw [uNat_add_comm r (m * q1), uNat_add_comm 0 (m * q1)]; exact hk), rfl⟩
+    | succ k' =>
+      have hge : m * q1 + m ≤ m * (q1 + (k' + 1)) := by
+        rw [uNat_mul_add_one_loc m q1 k']
+        have hkm : m ≤ m * k' + m := by
+          rw [uNat_add_comm (m * k') m]
+          exact Nat.le_add_right m (m * k')
+        exact Nat.add_le_add_left hkm (m * q1)
+      rw [← hk] at hge
+      have hm_le_r : m ≤ r :=
+        leAddRightCancel (by rw [uNat_add_comm m (m * q1), uNat_add_comm r (m * q1)]; exact hge)
+      exact nomatch Nat.not_le_of_gt hr hm_le_r
+  match Nat.le_total q1 q2 with
+  | Or.inl h12 =>
+    have hdiff : q1 + (q2 - q1) = q2 := by
+      rw [uNat_add_comm]; exact subAddCancel h12
+    have heq' : m * q1 + r = m * (q1 + (q2 - q1)) := by rw [hdiff]; exact heq
+    have hres := h1 (q2 - q1) heq'
+    rw [hres.2] at hdiff
+    exact ⟨hres.1, hdiff⟩
+  | Or.inr h21 =>
+    have hdiff : q2 + (q1 - q2) = q1 := by
+      rw [uNat_add_comm]; exact subAddCancel h21
+    cases hsub : q1 - q2 with
+    | zero =>
+      rw [hsub] at hdiff
+      have hq21 : q2 = q1 := hdiff
+      have heq' : m * q2 + r = m * q2 + 0 := by rw [← hq21] at heq; exact heq
+      exact ⟨addRightCancel (by rw [uNat_add_comm r (m * q2), uNat_add_comm 0 (m * q2)]; exact heq'), hdiff.symm⟩
+    | succ k' =>
+      rw [hsub] at hdiff
+      have hge : m * q2 + m ≤ m * q1 := by
+        rw [← hdiff, uNat_mul_add_one_loc m q2 k']
+        have hkm : m ≤ m * k' + m := by
+          rw [uNat_add_comm (m * k') m]
+          exact Nat.le_add_right m (m * k')
+        exact Nat.add_le_add_left hkm (m * q2)
+      have hlt : m * q2 < m * q1 + r := by
+        have hm0 : 0 < m := Nat.lt_of_le_of_lt (Nat.zero_le r) hr
+        exact Nat.lt_of_lt_of_le (Nat.lt_of_lt_of_le (Nat.add_lt_add_left hm0 (m * q2)) hge)
+          (Nat.le_add_right (m * q1) r)
+      rw [heq] at hlt
+      exact nomatch Nat.lt_irrefl _ hlt
+
+private theorem uNat_mul_le_cancel_pos {m a b : Nat} (hm : 0 < m) (h : m * a ≤ m * b) : a ≤ b := by
+  have ⟨_, subAddCancel, _⟩ := uNat_hensel_arith_helpers
+  match Nat.le_total a b with
+  | Or.inl hab => exact hab
+  | Or.inr hba =>
+    have hdiff : b + (a - b) = a := by
+      rw [uNat_add_comm]; exact subAddCancel hba
+    cases hsub : a - b with
+    | zero =>
+      rw [hsub] at hdiff; rw [← hdiff]; exact Nat.le_refl b
+    | succ k =>
+      rw [hsub] at hdiff
+      have hgt : m * b < m * a := by
+        rw [← hdiff, uNat_mul_add_one_loc m b k]
+        have hpos : 0 < m * k + m := Nat.lt_of_lt_of_le hm (by
+          rw [uNat_add_comm]; exact Nat.le_add_right m (m * k))
+        exact Nat.add_lt_add_left hpos (m * b)
+      exact nomatch Nat.not_le_of_gt hgt h
+
+theorem uGrothExactDiv_spec {m : Nat} (hm : 0 < m) {x : UGrothPair Nat}
+    (hdiv : (UZModSetoid m).equiv x UGrothIntRing.zero) :
+    UGrothIntSetoid.equiv (UGrothIntRing.mul ⟨m, 0⟩ (uGrothExactDiv x m)) x := by
+  have ⟨addRightCancel, subAddCancel, _⟩ := uNat_hensel_arith_helpers
+  let ⟨q, hq⟩ := hdiv
+  change ((x.pos + 0) + (m * q.neg + 0 * q.pos)) = (m * q.pos + 0 * q.neg) + (x.neg + 0) at hq
+  rw [uNat_zero_mul q.pos, uNat_zero_mul q.neg] at hq
+  change x.pos + m * q.neg = m * q.pos + x.neg at hq
+  unfold uGrothExactDiv
+  split
+  · rename_i hge
+    have hx_split : (x.pos - x.neg) + x.neg = x.pos := subAddCancel hge
+    have h1 : ((x.pos - x.neg) + m * q.neg) + x.neg = (m * q.pos) + x.neg := by
+      rw [uNat_add_assoc (x.pos - x.neg) (m * q.neg) x.neg,
+          uNat_add_comm (m * q.neg) x.neg,
+          ← uNat_add_assoc (x.pos - x.neg) x.neg (m * q.neg), hx_split]
+      exact hq
+    have h2 : (x.pos - x.neg) + m * q.neg = m * q.pos := addRightCancel h1
+    have hqge : q.neg ≤ q.pos :=
+      uNat_mul_le_cancel_pos hm (by rw [← h2, uNat_add_comm]; exact Nat.le_add_right (m * q.neg) (x.pos - x.neg))
+    have hq_split : (q.pos - q.neg) + q.neg = q.pos := subAddCancel hqge
+    have hdiff_eq : x.pos - x.neg = m * (q.pos - q.neg) := by
+      apply addRightCancel (c := m * q.neg)
+      have hdist : m * ((q.pos - q.neg) + q.neg) = m * (q.pos - q.neg) + m * q.neg :=
+        uNatSemiring.left_distrib m (q.pos - q.neg) q.neg
+      rw [h2, ← hdist, hq_split]
+    have hspec := uDivMod_spec (x.pos - x.neg) m hm
+    have heu := uNat_euclid_exact_of_dvd hspec.2 (by rw [hspec.1, hdiff_eq])
+    have hmul : m * uDiv (x.pos - x.neg) m = x.pos - x.neg := by
+      have h := hspec.1; rw [heu.1] at h; exact h
+    change (m * uDiv (x.pos - x.neg) m + 0) + x.neg = x.pos + (0 + 0 * uDiv (x.pos - x.neg) m)
+    rw [uNat_zero_mul, hmul]
+    exact hx_split
+  · rename_i hlt
+    have hge : x.pos ≤ x.neg := uNat_le_of_not_le hlt
+    have hx_split : (x.neg - x.pos) + x.pos = x.neg := subAddCancel hge
+    have h1 : (m * q.neg) + x.pos = ((x.neg - x.pos) + m * q.pos) + x.pos := by
+      rw [uNat_add_comm (m * q.neg) x.pos,
+          uNat_add_assoc (x.neg - x.pos) (m * q.pos) x.pos,
+          uNat_add_comm (m * q.pos) x.pos,
+          ← uNat_add_assoc (x.neg - x.pos) x.pos (m * q.pos), hx_split,
+          uNat_add_comm x.neg (m * q.pos)]
+      exact hq
+    have h2 : (x.neg - x.pos) + m * q.pos = m * q.neg := (addRightCancel h1).symm
+    have hqge : q.pos ≤ q.neg :=
+      uNat_mul_le_cancel_pos hm (by rw [← h2, uNat_add_comm]; exact Nat.le_add_right (m * q.pos) (x.neg - x.pos))
+    have hq_split : (q.neg - q.pos) + q.pos = q.neg := subAddCancel hqge
+    have hdiff_eq : x.neg - x.pos = m * (q.neg - q.pos) := by
+      apply addRightCancel (c := m * q.pos)
+      have hdist : m * ((q.neg - q.pos) + q.pos) = m * (q.neg - q.pos) + m * q.pos :=
+        uNatSemiring.left_distrib m (q.neg - q.pos) q.pos
+      rw [h2, ← hdist, hq_split]
+    have hspec := uDivMod_spec (x.neg - x.pos) m hm
+    have heu := uNat_euclid_exact_of_dvd hspec.2 (by rw [hspec.1, hdiff_eq])
+    have hmul : m * uDiv (x.neg - x.pos) m = x.neg - x.pos := by
+      have h := hspec.1; rw [heu.1] at h; exact h
+    change (0 + 0 * uDiv (x.neg - x.pos) m) + x.neg = x.pos + (m * uDiv (x.neg - x.pos) m + 0)
+    rw [uNat_zero_mul, hmul]
+    change 0 + x.neg = x.pos + (x.neg - x.pos)
+    rw [uNat_zero_add, uNat_add_comm, hx_split]
+
+private theorem uZMod_equiv_zero_mul_gen {a b : Nat} {x y : UGrothPair Nat}
+    (hx : (UZModSetoid a).equiv x UGrothIntRing.zero)
+    (hy : (UZModSetoid b).equiv y UGrothIntRing.zero) :
+    (UZModSetoid (a * b)).equiv (UGrothIntRing.mul x y) UGrothIntRing.zero := by
+  let Z := UGrothIntRing
+  let ZS := UGrothIntSetoid
+  let ⟨qx, hqx⟩ := hx
+  let ⟨qy, hqy⟩ := hy
+  have hx_eq : ZS.equiv x (Z.mul ⟨a, 0⟩ qx) :=
+    ZS.trans
+      (uCommRingNorm_decide Z (uListEnv Z.zero [x]) (.var 0) (.sub (.var 0) .zero)
+        (rfl : uNormRing _ = uNormRing _))
+      hqx
+  have hy_eq : ZS.equiv y (Z.mul ⟨b, 0⟩ qy) :=
+    ZS.trans
+      (uCommRingNorm_decide Z (uListEnv Z.zero [y]) (.var 0) (.sub (.var 0) .zero)
+        (rfl : uNormRing _ = uNormRing _))
+      hqy
+  have hab : ZS.equiv (Z.mul ⟨a, 0⟩ ⟨b, 0⟩) ⟨a * b, 0⟩ := by
+    change (a * b + 0 * 0) + 0 = a * b + (a * 0 + 0 * b)
+    rw [uNat_zero_mul b]
+    rfl
+  refine ⟨Z.mul qx qy, ?_⟩
+  have hsub : ZS.equiv (Z.sub (Z.mul x y) Z.zero) (Z.mul x y) :=
+    uCommRingNorm_decide Z (uListEnv Z.zero [x, y])
+      (.sub (.mul (.var 0) (.var 1)) .zero) (.mul (.var 0) (.var 1))
+      (rfl : uNormRing _ = uNormRing _)
+  have hswap : ZS.equiv
+      (Z.mul (Z.mul ⟨a, 0⟩ qx) (Z.mul ⟨b, 0⟩ qy))
+      (Z.mul (Z.mul ⟨a, 0⟩ ⟨b, 0⟩) (Z.mul qx qy)) :=
+    uCommRingNorm_decide Z (uListEnv Z.zero [⟨a, 0⟩, qx, ⟨b, 0⟩, qy])
+      (.mul (.mul (.var 0) (.var 1)) (.mul (.var 2) (.var 3)))
+      (.mul (.mul (.var 0) (.var 2)) (.mul (.var 1) (.var 3)))
+      (rfl : uNormRing _ = uNormRing _)
+  exact ZS.trans hsub
+    (ZS.trans (Z.mul_congr hx_eq hy_eq)
+      (ZS.trans hswap (Z.mul_congr hab (ZS.refl (Z.mul qx qy)))))
+
+private theorem uZMod_equiv_zero_scale_nat (a : Nat) {b : Nat} {y : UGrothPair Nat}
+    (hy : (UZModSetoid b).equiv y UGrothIntRing.zero) :
+    (UZModSetoid (a * b)).equiv (UGrothIntRing.mul ⟨a, 0⟩ y) UGrothIntRing.zero := by
+  have ha : (UZModSetoid a).equiv ⟨a, 0⟩ UGrothIntRing.zero :=
+    ⟨⟨1, 0⟩, uCommRingNorm_decide UGrothIntRing (uListEnv UGrothIntRing.zero [⟨a, 0⟩])
+      (.sub (.var 0) .zero) (.mul (.var 0) .one) (rfl : uNormRing _ = uNormRing _)⟩
+  exact uZMod_equiv_zero_mul_gen ha hy
+
+private theorem uZMod_mul_cancel_gen {m n : Nat} (hm : 0 < m) {x : UGrothPair Nat}
+    (h : (UZModSetoid (m * n)).equiv (UGrothIntRing.mul ⟨m, 0⟩ x) UGrothIntRing.zero) :
+    (UZModSetoid n).equiv x UGrothIntRing.zero := by
+  let ⟨q, hq⟩ := h
+  refine ⟨q, ?_⟩
+  change ((x.pos + 0) + (n * q.neg + 0 * q.pos)) = (n * q.pos + 0 * q.neg) + (x.neg + 0)
+  rw [uNat_zero_mul q.pos, uNat_zero_mul q.neg]
+  change x.pos + n * q.neg = n * q.pos + x.neg
+  apply uNat_mul_right_cancel_pos hm
+  change (((m * x.pos + 0 * x.neg) + 0) + ((m * n) * q.neg + 0 * q.pos)) =
+         ((m * n) * q.pos + 0 * q.neg) + ((m * x.neg + 0 * x.pos) + 0) at hq
+  rw [uNat_zero_mul x.neg, uNat_zero_mul x.pos, uNat_zero_mul q.pos, uNat_zero_mul q.neg] at hq
+  change (m * x.pos) + (m * n) * q.neg = (m * n) * q.pos + (m * x.neg) at hq
+  let CS : UCommSemiring (DiscreteSetoid Nat) :=
+    { toUSetoidSemiring := uNatSemiring, mul_comm := uNatCancellativeSemiring.mul_comm }
+  have hl : (x.pos + n * q.neg) * m = m * x.pos + (m * n) * q.neg :=
+    uCommSemiringNorm_decide CS (uListEnv 0 [m, n, x.pos, q.neg])
+      (.mul (.add (.var 2) (.mul (.var 1) (.var 3))) (.var 0))
+      (.add (.mul (.var 0) (.var 2)) (.mul (.mul (.var 0) (.var 1)) (.var 3)))
+      (rfl : uNormSemiring _ = uNormSemiring _)
+  have hr : (n * q.pos + x.neg) * m = (m * n) * q.pos + m * x.neg :=
+    uCommSemiringNorm_decide CS (uListEnv 0 [m, n, x.neg, q.pos])
+      (.mul (.add (.mul (.var 1) (.var 3)) (.var 2)) (.var 0))
+      (.add (.mul (.mul (.var 0) (.var 1)) (.var 3)) (.mul (.var 0) (.var 2)))
+      (rfl : uNormSemiring _ = uNormSemiring _)
+  rw [hl, hr]
+  exact hq
+
+private theorem uZMod_coarsen_factor (a b : Nat) {x y : UGrothPair Nat}
+    (h : (UZModSetoid (a * b)).equiv x y) : (UZModSetoid a).equiv x y := by
+  let Z := UGrothIntRing
+  let ZS := UGrothIntSetoid
+  let ⟨q, hq⟩ := h
+  refine ⟨Z.mul ⟨b, 0⟩ q, ?_⟩
+  have hab : ZS.equiv ⟨a * b, 0⟩ (Z.mul ⟨a, 0⟩ ⟨b, 0⟩) := by
+    change a * b + (a * 0 + 0 * b) = (a * b + 0 * 0) + 0
+    rw [uNat_zero_mul b]
+    rfl
+  exact ZS.trans hq
+    (ZS.trans (Z.mul_congr hab (ZS.refl q)) (Z.mul_assoc ⟨a, 0⟩ ⟨b, 0⟩ q))
+
+private theorem uZMod_pow_coarsen_le (p : Nat) {m n : Nat} (hle : m ≤ n) {x y : UGrothPair Nat}
+    (h : (UZModSetoid (p ^ n)).equiv x y) : (UZModSetoid (p ^ m)).equiv x y := by
+  have hsplit : m + (n - m) = n := by
+    rw [uNat_add_comm]; exact uNat_hensel_arith_helpers.2.1 hle
+  have hpow : p ^ (m + (n - m)) = p ^ m * p ^ (n - m) :=
+    _root_.FieldLean.Core.shared_155_ct_nat_pow_add p m (n - m)
+  rw [hsplit] at hpow
+  rw [hpow] at h
+  exact uZMod_coarsen_factor (p ^ m) (p ^ (n - m)) h
+
+private theorem uPadicPolyTrunc_descend_ge {p : Nat} (P : List (UPadicIntSeq p)) {k m : Nat} (hle : k ≤ m) :
+    UListRel (UZModSetoid (p ^ (k + 1))).equiv
+      (uPadicPolyTrunc P m) (uPadicPolyTrunc P k) := by
+  have hsplit : k + (m - k) = m := by
+    rw [uNat_add_comm]; exact uNat_hensel_arith_helpers.2.1 hle
+  rw [← hsplit]
+  induction P with
+  | nil => exact .nil
+  | cons c cs ih => exact .cons (uPadicInt_descend_coherent c k (m - k)) ih
+
+/-- **General-Valuation Newton–Hensel Sequence (`uPadicHenselGeneralSeq`)**:
+    Given `P ∈ ℤ_p[X]`, `a₀ ∈ ℤ`, valuation `d = v_p(P'(a₀))`, and unit cofactor `c` with
+    `P'_d(a₀) ≡ p^d · c (mod p^{d+1})`, `c ≢ 0 (mod p)`, `P_{2d}(a₀) ≡ 0 (mod p^{2d+1})`:
+    iterates `a_{n+1} = a_n - (P_{2d+n+1}(a_n) / p^d) · c⁻¹` constructively with `0` axioms! -/
+def uPadicHenselGeneralSeq (p : Nat) (hp : IsUPrimeNat p)
+    (P : List (UPadicIntSeq p)) (a0 : UGrothPair Nat) (d : Nat) (c : UGrothPair Nat)
+    (hc_unit : (UPrimeField p hp).apartZero c) :
+    Nat → UGrothPair Nat
+  | 0     => a0
+  | n + 1 =>
+    let Z := UGrothIntRing
+    let u0 := (UPrimeField p hp).inv c hc_unit
+    let an := uPadicHenselGeneralSeq p hp P a0 d c hc_unit n
+    let pn := @uUniPolyEval UGrothIntSetoid Z (uPadicPolyTrunc P (2 * d + n + 1)) an
+    let qn := uGrothExactDiv pn (p ^ d)
+    Z.sub an (Z.mul qn u0)
+
+/-- Simultaneous inductive specification of `uPadicHenselGeneralSeq` (`0` axioms):
+    at every step `n`, `P_{2d+n}(a_n) ≡ 0 (mod p^{2d+n+1})` and `a_n ≡ a₀ (mod p^{d+1})`. -/
+theorem uPadicHenselGeneralSeq_spec (p : Nat) (hp : IsUPrimeNat p)
+    (P : List (UPadicIntSeq p)) (a0 : UGrothPair Nat) (d : Nat) (c : UGrothPair Nat)
+    (hroot_val : (UZModSetoid (p ^ (2 * d + 1))).equiv
+      (uUniPolyEval (UZModCommRing (p ^ (2 * d + 1))) (uPadicPolyTrunc P (2 * d)) a0)
+      UGrothIntRing.zero)
+    (hderiv_factor : (UZModSetoid (p ^ (d + 1))).equiv
+      (uUniPolyDerivEval (UZModCommRing (p ^ (d + 1))) (uPadicPolyTrunc P d) a0)
+      (UGrothIntRing.mul ⟨p ^ d, 0⟩ c))
+    (hc_unit : (UPrimeField p hp).apartZero c) :
+    ∀ n : Nat,
+      (UZModSetoid (p ^ (2 * d + n + 1))).equiv
+        (@uUniPolyEval UGrothIntSetoid UGrothIntRing (uPadicPolyTrunc P (2 * d + n))
+          (uPadicHenselGeneralSeq p hp P a0 d c hc_unit n))
+        UGrothIntRing.zero ∧
+      (UZModSetoid (p ^ (d + 1))).equiv
+        (uPadicHenselGeneralSeq p hp P a0 d c hc_unit n) a0
+  | 0 =>
+    ⟨by
+      rw [← uUniPolyEval_zmod_eq (p ^ (2 * d + 1))]
+      exact hroot_val,
+     (UZModSetoid (p ^ (d + 1))).refl a0⟩
+  | n + 1 => by
+    let Z := UGrothIntRing
+    let ZS := UGrothIntSetoid
+    let ih := uPadicHenselGeneralSeq_spec p hp P a0 d c hroot_val hderiv_factor hc_unit n
+    let an := uPadicHenselGeneralSeq p hp P a0 d c hc_unit n
+    let u0 := (UPrimeField p hp).inv c hc_unit
+    let pn := @uUniPolyEval UGrothIntSetoid Z (uPadicPolyTrunc P (2 * d + n + 1)) an
+    let qn := uGrothExactDiv pn (p ^ d)
+    let hstep := Z.neg (Z.mul qn u0)
+    let Sprev := UZModSetoid (p ^ (2 * d + n + 1))
+    let Rprev := UZModCommRing (p ^ (2 * d + n + 1))
+    let Snext := UZModSetoid (p ^ (2 * d + n + 2))
+    let Rnext := UZModCommRing (p ^ (2 * d + n + 2))
+    let Sd1 := UZModSetoid (p ^ (d + 1))
+    let Rd1 := UZModCommRing (p ^ (d + 1))
+    let Sdn := UZModSetoid (p ^ (d + n + 1))
+    let Rdn := UZModCommRing (p ^ (d + n + 1))
+    let Sp := UZModSetoid p
+    let Rp := UZModCommRing p
+    have hpd_pos : 0 < p ^ d := uNat_pow_pos_of_two_le hp.two_le d
+    have hpn_zero : Sprev.equiv pn Z.zero := by
+      have hcongr := uUniPolyEval_congr Rprev
+        (uPadicPolyTrunc P (2 * d + n + 1)) (uPadicPolyTrunc P (2 * d + n))
+        (uPadicPolyTrunc_coherent P (2 * d + n)) (Sprev.refl an)
+      rw [uUniPolyEval_zmod_eq, uUniPolyEval_zmod_eq] at hcongr
+      exact Sprev.trans hcongr ih.1
+    have hle_d_prev : d ≤ 2 * d + n + 1 := uNat_d_le_2dn1 d n
+    have hpn_div_pd : (UZModSetoid (p ^ d)).equiv pn Z.zero :=
+      uZMod_pow_coarsen_le p hle_d_prev hpn_zero
+    have hpd_qn : ZS.equiv (Z.mul ⟨p ^ d, 0⟩ qn) pn :=
+      uGrothExactDiv_spec hpd_pos hpn_div_pd
+    have hpow_prev : p ^ (2 * d + n + 1) = p ^ d * p ^ (d + n + 1) := by
+      rw [(uNat_hensel_exp_identities d n).1]
+      exact _root_.FieldLean.Core.shared_155_ct_nat_pow_add p d (d + n + 1)
+    have hqn_zero : Sdn.equiv qn Z.zero := by
+      have hmul0 : (UZModSetoid (p ^ (2 * d + n + 1))).equiv (Z.mul ⟨p ^ d, 0⟩ qn) Z.zero :=
+        Sprev.trans (uQuotientRing_coarsens Z (uIntModIdeal (p ^ (2 * d + n + 1))) hpd_qn) hpn_zero
+      rw [hpow_prev] at hmul0
+      exact uZMod_mul_cancel_gen hpd_pos hmul0
+    have hh_zero : Sdn.equiv hstep Z.zero :=
+      Sdn.trans (Rdn.neg_congr (Sdn.trans (Rdn.mul_congr hqn_zero (Sdn.refl u0)) (Rdn.zero_mul u0)))
+                (uRing_neg_zero Rdn.toUSetoidRing)
+    have han1_eq : ZS.equiv (uPadicHenselGeneralSeq p hp P a0 d c hc_unit (n + 1)) (Z.add an hstep) :=
+      Z.sub_def an (Z.mul qn u0)
+    have hle_d1_dn : d + 1 ≤ d + n + 1 := Nat.add_le_add_right (Nat.le_add_right d n) 1
+    have han1_mod_d1 : Sd1.equiv (uPadicHenselGeneralSeq p hp P a0 d c hc_unit (n + 1)) a0 :=
+      Sd1.trans (uQuotientRing_coarsens Z (uIntModIdeal (p ^ (d + 1))) han1_eq)
+        (Sd1.trans (Rd1.add_congr ih.2 (uZMod_pow_coarsen_le p hle_d1_dn hh_zero))
+          (Rd1.add_zero a0))
+    let dpn := @uUniPolyDerivEval UGrothIntSetoid Z (uPadicPolyTrunc P (2 * d + n + 1)) an
+    have hdpn_mod : Sd1.equiv dpn (Z.mul ⟨p ^ d, 0⟩ c) := by
+      have hcongr := uUniPolyDerivEval_congr Rd1
+        (uPadicPolyTrunc P (2 * d + n + 1)) (uPadicPolyTrunc P d)
+        (uPadicPolyTrunc_descend_ge P hle_d_prev) ih.2
+      rw [uUniPolyDerivEval_zmod_eq, uUniPolyDerivEval_zmod_eq] at hcongr
+      rw [uUniPolyDerivEval_zmod_eq] at hderiv_factor
+      exact Sd1.trans hcongr hderiv_factor
+    have hdiff_d1 : Sd1.equiv (Z.sub dpn (Z.mul ⟨p ^ d, 0⟩ c)) Z.zero :=
+      Sd1.trans (uRing_sub_congr Rd1.toUSetoidRing hdpn_mod (Sd1.refl _))
+        (Sd1.trans (Rd1.sub_def _ _) (Rd1.add_neg_cancel _))
+    have h1_uc : Sp.equiv (Z.sub Z.one (Z.mul u0 c)) Z.zero :=
+      Sp.trans
+        (uRing_sub_congr Rp.toUSetoidRing (Sp.refl Z.one)
+          (Sp.trans (Rp.mul_comm u0 c) ((UPrimeField p hp).mul_inv_cancel c hc_unit)))
+        (Sp.trans (Rp.sub_def Z.one Z.one) (Rp.add_neg_cancel Z.one))
+    let Qrem := uUniPolyTaylorRem Z (uPadicPolyTrunc P (2 * d + n + 1)) an hstep
+    have halg : ZS.equiv
+        (Z.add (Z.add pn (Z.mul hstep dpn)) (Z.mul (Z.mul hstep hstep) Qrem))
+        (Z.add
+          (Z.add
+            (Z.mul ⟨p ^ d, 0⟩ (Z.mul qn (Z.sub Z.one (Z.mul u0 c))))
+            (Z.mul hstep (Z.sub dpn (Z.mul ⟨p ^ d, 0⟩ c))))
+          (Z.mul (Z.mul hstep hstep) Qrem)) := by
+      have hstep1 : ZS.equiv
+          (Z.add (Z.add pn (Z.mul hstep dpn)) (Z.mul (Z.mul hstep hstep) Qrem))
+          (Z.add (Z.add (Z.mul ⟨p ^ d, 0⟩ qn) (Z.mul hstep dpn)) (Z.mul (Z.mul hstep hstep) Qrem)) :=
+        Z.add_congr (Z.add_congr (ZS.symm hpd_qn) (ZS.refl _)) (ZS.refl _)
+      have hstep2 : ZS.equiv
+          (Z.add (Z.add (Z.mul ⟨p ^ d, 0⟩ qn) (Z.mul (Z.neg (Z.mul qn u0)) dpn))
+                 (Z.mul (Z.mul hstep hstep) Qrem))
+          (Z.add (Z.add (Z.mul ⟨p ^ d, 0⟩ (Z.mul qn (Z.sub Z.one (Z.mul u0 c))))
+                        (Z.mul (Z.neg (Z.mul qn u0)) (Z.sub dpn (Z.mul ⟨p ^ d, 0⟩ c))))
+                 (Z.mul (Z.mul hstep hstep) Qrem)) :=
+        uCommRingNorm_decide Z (uListEnv Z.zero [⟨p ^ d, 0⟩, qn, u0, c, dpn, Z.mul (Z.mul hstep hstep) Qrem])
+          (.add (.add (.mul (.var 0) (.var 1)) (.mul (.neg (.mul (.var 1) (.var 2))) (.var 4))) (.var 5))
+          (.add (.add (.mul (.var 0) (.mul (.var 1) (.sub .one (.mul (.var 2) (.var 3)))))
+                      (.mul (.neg (.mul (.var 1) (.var 2))) (.sub (.var 4) (.mul (.var 0) (.var 3))))) (.var 5))
+          (rfl : uNormRing _ = uNormRing _)
+      exact ZS.trans hstep1 hstep2
+    have hpow_t1 : p ^ d * (p ^ (d + n + 1) * p) = p ^ (2 * d + n + 2) := by
+      rw [← (uNat_hensel_exp_identities d n).2.1, _root_.FieldLean.Core.shared_155_ct_nat_pow_add p d ((d + n + 1) + 1)]
+      rfl
+    have ht1 : Snext.equiv (Z.mul ⟨p ^ d, 0⟩ (Z.mul qn (Z.sub Z.one (Z.mul u0 c)))) Z.zero := by
+      have hraw := uZMod_equiv_zero_scale_nat (p ^ d) (uZMod_equiv_zero_mul_gen hqn_zero h1_uc)
+      rw [hpow_t1] at hraw
+      exact hraw
+    have hpow_t2 : p ^ (d + n + 1) * p ^ (d + 1) = p ^ (2 * d + n + 2) := by
+      rw [← (uNat_hensel_exp_identities d n).2.2.1]
+      exact (_root_.FieldLean.Core.shared_155_ct_nat_pow_add p (d + n + 1) (d + 1)).symm
+    have ht2 : Snext.equiv (Z.mul hstep (Z.sub dpn (Z.mul ⟨p ^ d, 0⟩ c))) Z.zero := by
+      have hraw := uZMod_equiv_zero_mul_gen hh_zero hdiff_d1
+      rw [hpow_t2] at hraw
+      exact hraw
+    have hsq : Snext.equiv (Z.mul hstep hstep) Z.zero := by
+      have hraw := uZMod_equiv_zero_mul_gen hh_zero hh_zero
+      have hpow_sq : p ^ (d + n + 1) * p ^ (d + n + 1) = p ^ ((d + n + 1) + (d + n + 1)) :=
+        (_root_.FieldLean.Core.shared_155_ct_nat_pow_add p (d + n + 1) (d + n + 1)).symm
+      rw [hpow_sq] at hraw
+      have hle_sq : 2 * d + n + 2 ≤ (d + n + 1) + (d + n + 1) := by
+        rw [(uNat_hensel_exp_identities d n).2.2.2.1]; exact Nat.le_add_right _ n
+      exact uZMod_pow_coarsen_le p hle_sq hraw
+    have ht3 : Snext.equiv (Z.mul (Z.mul hstep hstep) Qrem) Z.zero :=
+      Snext.trans (Rnext.mul_congr hsq (Snext.refl Qrem)) (Rnext.zero_mul Qrem)
+    have heval_zero : Snext.equiv
+        (@uUniPolyEval UGrothIntSetoid Z (uPadicPolyTrunc P (2 * d + n + 1))
+          (uPadicHenselGeneralSeq p hp P a0 d c hc_unit (n + 1)))
+        Z.zero := by
+      have hcongr := uUniPolyEval_congr Rnext
+        (uPadicPolyTrunc P (2 * d + n + 1)) (uPadicPolyTrunc P (2 * d + n + 1))
+        (uListRel_refl Snext.refl (uPadicPolyTrunc P (2 * d + n + 1)))
+        (uQuotientRing_coarsens Z (uIntModIdeal (p ^ (2 * d + n + 2))) han1_eq)
+      rw [uUniPolyEval_zmod_eq, uUniPolyEval_zmod_eq] at hcongr
+      exact Snext.trans hcongr
+        (Snext.trans
+          (uQuotientRing_coarsens Z (uIntModIdeal (p ^ (2 * d + n + 2)))
+            (ZS.trans (uUniPoly_taylor_expand Z (uPadicPolyTrunc P (2 * d + n + 1)) an hstep) halg))
+          (Snext.trans
+            (Rnext.add_congr (Snext.trans (Rnext.add_congr ht1 ht2) (Rnext.add_zero Z.zero)) ht3)
+            (Rnext.add_zero Z.zero)))
+    exact ⟨heval_zero, han1_mod_d1⟩
+
+/-- **Full General-Valuation Polynomial Hensel Root in `ℤ_p` (`uPadicHenselGeneralRoot`)** (`0` axioms):
+    Matches the full valuation hypothesis `‖P(a₀)‖_p < ‖P'(a₀)‖_p²` (`v_p(P(a₀)) ≥ 2d + 1`, `v_p(P'(a₀)) = d`). -/
+def uPadicHenselGeneralRoot (p : Nat) (hp : IsUPrimeNat p)
+    (P : List (UPadicIntSeq p)) (a0 : UGrothPair Nat) (d : Nat) (c : UGrothPair Nat)
+    (hroot_val : (UZModSetoid (p ^ (2 * d + 1))).equiv
+      (uUniPolyEval (UZModCommRing (p ^ (2 * d + 1))) (uPadicPolyTrunc P (2 * d)) a0)
+      UGrothIntRing.zero)
+    (hderiv_factor : (UZModSetoid (p ^ (d + 1))).equiv
+      (uUniPolyDerivEval (UZModCommRing (p ^ (d + 1))) (uPadicPolyTrunc P d) a0)
+      (UGrothIntRing.mul ⟨p ^ d, 0⟩ c))
+    (hc_unit : (UPrimeField p hp).apartZero c) :
+    UPadicIntSeq p where
+  approx := uPadicHenselGeneralSeq p hp P a0 d c hc_unit
+  coherent := fun k => by
+    let Z := UGrothIntRing
+    let Sk := UZModSetoid (p ^ (k + 1))
+    let Rk := UZModCommRing (p ^ (k + 1))
+    let ak := uPadicHenselGeneralSeq p hp P a0 d c hc_unit k
+    let u0 := (UPrimeField p hp).inv c hc_unit
+    let pk := @uUniPolyEval UGrothIntSetoid Z (uPadicPolyTrunc P (2 * d + k + 1)) ak
+    let qk := uGrothExactDiv pk (p ^ d)
+    have hpd_pos : 0 < p ^ d := uNat_pow_pos_of_two_le hp.two_le d
+    have hspec_k := uPadicHenselGeneralSeq_spec p hp P a0 d c hroot_val hderiv_factor hc_unit k
+    have hpk_zero : (UZModSetoid (p ^ (2 * d + k + 1))).equiv pk Z.zero := by
+      have hcongr := uUniPolyEval_congr (UZModCommRing (p ^ (2 * d + k + 1)))
+        (uPadicPolyTrunc P (2 * d + k + 1)) (uPadicPolyTrunc P (2 * d + k))
+        (uPadicPolyTrunc_coherent P (2 * d + k)) ((UZModSetoid (p ^ (2 * d + k + 1))).refl ak)
+      rw [uUniPolyEval_zmod_eq, uUniPolyEval_zmod_eq] at hcongr
+      exact (UZModSetoid (p ^ (2 * d + k + 1))).trans hcongr hspec_k.1
+    have hpd_qk := uGrothExactDiv_spec hpd_pos (uZMod_pow_coarsen_le p (uNat_d_le_2dn1 d k) hpk_zero)
+    have hpow_prev : p ^ (2 * d + k + 1) = p ^ d * p ^ (d + k + 1) := by
+      rw [(uNat_hensel_exp_identities d k).1]
+      exact _root_.FieldLean.Core.shared_155_ct_nat_pow_add p d (d + k + 1)
+    have hqk_dk1 : (UZModSetoid (p ^ (d + k + 1))).equiv qk Z.zero := by
+      have hmul0 : (UZModSetoid (p ^ (2 * d + k + 1))).equiv (Z.mul ⟨p ^ d, 0⟩ qk) Z.zero :=
+        (UZModSetoid (p ^ (2 * d + k + 1))).trans
+          (uQuotientRing_coarsens Z (uIntModIdeal (p ^ (2 * d + k + 1))) hpd_qk) hpk_zero
+      rw [hpow_prev] at hmul0
+      exact uZMod_mul_cancel_gen hpd_pos hmul0
+    have hle_k1_dk1 : k + 1 ≤ d + k + 1 :=
+      Nat.add_le_add_right (by rw [uNat_add_comm]; exact Nat.le_add_right k d) 1
+    have hqk_k1 : Sk.equiv qk Z.zero := uZMod_pow_coarsen_le p hle_k1_dk1 hqk_dk1
+    exact Sk.trans
+      (uRing_sub_congr Rk.toUSetoidRing (Sk.refl ak)
+        (Sk.trans (Rk.mul_congr hqk_k1 (Sk.refl u0)) (Rk.zero_mul u0)))
+      (Sk.trans (Rk.sub_def ak Z.zero)
+        (Sk.trans (Rk.add_congr (Sk.refl ak) (uRing_neg_zero Rk.toUSetoidRing)) (Rk.add_zero ak)))
+
+/-- **General-Valuation Hensel Root & Proximity (`uPadicHenselGeneralRoot_eval_zero_and_prox`)**:
+    Proves `P(r) ≈ 0` identically in `ℤ_p` AND `r ≡ a₀ (mod p^{d+1})` (`‖r - a₀‖_p < ‖P'(a₀)‖_p`)! -/
+theorem uPadicHenselGeneralRoot_eval_zero_and_prox (p : Nat) (hp : IsUPrimeNat p)
+    (P : List (UPadicIntSeq p)) (a0 : UGrothPair Nat) (d : Nat) (c : UGrothPair Nat)
+    (hroot_val : (UZModSetoid (p ^ (2 * d + 1))).equiv
+      (uUniPolyEval (UZModCommRing (p ^ (2 * d + 1))) (uPadicPolyTrunc P (2 * d)) a0)
+      UGrothIntRing.zero)
+    (hderiv_factor : (UZModSetoid (p ^ (d + 1))).equiv
+      (uUniPolyDerivEval (UZModCommRing (p ^ (d + 1))) (uPadicPolyTrunc P d) a0)
+      (UGrothIntRing.mul ⟨p ^ d, 0⟩ c))
+    (hc_unit : (UPrimeField p hp).apartZero c) :
+    (UPadicIntSetoid p).equiv
+      (uUniPolyEval (UPadicIntCommRing p) P
+        (uPadicHenselGeneralRoot p hp P a0 d c hroot_val hderiv_factor hc_unit))
+      (UPadicIntCommRing p).zero ∧
+    (UZModSetoid (p ^ (d + 1))).equiv
+      ((uPadicHenselGeneralRoot p hp P a0 d c hroot_val hderiv_factor hc_unit).approx d) a0 :=
+  ⟨fun k => by
+    rw [uPadicIntEval_approx]
+    have hspec := (uPadicHenselGeneralSeq_spec p hp P a0 d c hroot_val hderiv_factor hc_unit k).1
+    have hle_k : k ≤ 2 * d + k := by
+      rw [uNat_add_comm]; exact Nat.le_add_right k (2 * d)
+    have hcongr := uUniPolyEval_congr (UZModCommRing (p ^ (k + 1)))
+      (uPadicPolyTrunc P (2 * d + k)) (uPadicPolyTrunc P k)
+      (uPadicPolyTrunc_descend_ge P hle_k)
+      ((UZModSetoid (p ^ (k + 1))).refl (uPadicHenselGeneralSeq p hp P a0 d c hc_unit k))
+    rw [uUniPolyEval_zmod_eq, uUniPolyEval_zmod_eq] at hcongr
+    exact (UZModSetoid (p ^ (k + 1))).trans ((UZModSetoid (p ^ (k + 1))).symm hcongr)
+      (uZMod_pow_coarsen_le p (Nat.add_le_add_right hle_k 1) hspec),
+   (uPadicHenselGeneralSeq_spec p hp P a0 d c hroot_val hderiv_factor hc_unit d).2⟩
+
+/-- **General-Valuation Hensel Uniqueness (`uPadicHenselGeneralRoot_unique`)**:
+    Any `b ∈ ℤ_p` with `P(b) ≈ 0` and `b_d ≡ a₀ (mod p^{d+1})` (`‖b - a₀‖_p < ‖P'(a₀)‖_p`) satisfies `b ≈ r`! -/
+theorem uPadicHenselGeneralRoot_unique (p : Nat) (hp : IsUPrimeNat p)
+    (P : List (UPadicIntSeq p)) (a0 : UGrothPair Nat) (d : Nat) (c : UGrothPair Nat)
+    (hroot_val : (UZModSetoid (p ^ (2 * d + 1))).equiv
+      (uUniPolyEval (UZModCommRing (p ^ (2 * d + 1))) (uPadicPolyTrunc P (2 * d)) a0)
+      UGrothIntRing.zero)
+    (hderiv_factor : (UZModSetoid (p ^ (d + 1))).equiv
+      (uUniPolyDerivEval (UZModCommRing (p ^ (d + 1))) (uPadicPolyTrunc P d) a0)
+      (UGrothIntRing.mul ⟨p ^ d, 0⟩ c))
+    (hc_unit : (UPrimeField p hp).apartZero c)
+    (b : UPadicIntSeq p)
+    (hb_root : (UPadicIntSetoid p).equiv (uUniPolyEval (UPadicIntCommRing p) P b) (UPadicIntCommRing p).zero)
+    (hb_prox : (UZModSetoid (p ^ (d + 1))).equiv (b.approx d) a0) :
+    (UPadicIntSetoid p).equiv b
+      (uPadicHenselGeneralRoot p hp P a0 d c hroot_val hderiv_factor hc_unit) := by
+  let r := uPadicHenselGeneralRoot p hp P a0 d c hroot_val hderiv_factor hc_unit
+  let Z := UGrothIntRing
+  let ZS := UGrothIntSetoid
+  let u0 := (UPrimeField p hp).inv c hc_unit
+  have hstep_ind : ∀ n : Nat,
+      (UZModSetoid (p ^ (d + n + 1))).equiv (b.approx (d + n)) (r.approx n) := by
+    intro n
+    induction n with
+    | zero => exact hb_prox
+    | succ n ih =>
+      let Sdn := UZModSetoid (p ^ (d + n + 1))
+      let Rdn := UZModCommRing (p ^ (d + n + 1))
+      let Sdn1 := UZModSetoid (p ^ (d + n + 2))
+      let Snext := UZModSetoid (p ^ (2 * d + n + 2))
+      let Rnext := UZModCommRing (p ^ (2 * d + n + 2))
+      let Sd1 := UZModSetoid (p ^ (d + 1))
+      let Rd1 := UZModCommRing (p ^ (d + 1))
+      let Sp := UZModSetoid p
+      let Rp := UZModCommRing p
+      let b' := b.approx (2 * d + n + 1)
+      let r' := r.approx (n + 1)
+      let h := Z.sub b' r'
+      have hb'_desc : Sdn.equiv b' (b.approx (d + n)) := by
+        have hdsc := uPadicInt_descend_coherent b (d + n) (d + 1)
+        rw [uNat_exp_dn_d1 d n] at hdsc
+        exact hdsc
+      have hr'_step : Sdn.equiv r' (r.approx n) := by
+        have hspec_n := uPadicHenselGeneralSeq_spec p hp P a0 d c hroot_val hderiv_factor hc_unit n
+        let an := r.approx n
+        let pn := @uUniPolyEval UGrothIntSetoid Z (uPadicPolyTrunc P (2 * d + n + 1)) an
+        let qn := uGrothExactDiv pn (p ^ d)
+        have hpd_pos : 0 < p ^ d := uNat_pow_pos_of_two_le hp.two_le d
+        have hpn_zero : (UZModSetoid (p ^ (2 * d + n + 1))).equiv pn Z.zero := by
+          have hcongr := uUniPolyEval_congr (UZModCommRing (p ^ (2 * d + n + 1)))
+            (uPadicPolyTrunc P (2 * d + n + 1)) (uPadicPolyTrunc P (2 * d + n))
+            (uPadicPolyTrunc_coherent P (2 * d + n)) ((UZModSetoid (p ^ (2 * d + n + 1))).refl an)
+          rw [uUniPolyEval_zmod_eq, uUniPolyEval_zmod_eq] at hcongr
+          exact (UZModSetoid (p ^ (2 * d + n + 1))).trans hcongr hspec_n.1
+        have hpd_qn := uGrothExactDiv_spec hpd_pos (uZMod_pow_coarsen_le p (uNat_d_le_2dn1 d n) hpn_zero)
+        have hpow_prev : p ^ (2 * d + n + 1) = p ^ d * p ^ (d + n + 1) := by
+          rw [(uNat_hensel_exp_identities d n).1]
+          exact _root_.FieldLean.Core.shared_155_ct_nat_pow_add p d (d + n + 1)
+        have hqn_zero : Sdn.equiv qn Z.zero := by
+          have hmul0 : (UZModSetoid (p ^ (2 * d + n + 1))).equiv (Z.mul ⟨p ^ d, 0⟩ qn) Z.zero :=
+            (UZModSetoid (p ^ (2 * d + n + 1))).trans
+              (uQuotientRing_coarsens Z (uIntModIdeal (p ^ (2 * d + n + 1))) hpd_qn) hpn_zero
+          rw [hpow_prev] at hmul0
+          exact uZMod_mul_cancel_gen hpd_pos hmul0
+        exact Sdn.trans
+          (uRing_sub_congr Rdn.toUSetoidRing (Sdn.refl an)
+            (Sdn.trans (Rdn.mul_congr hqn_zero (Sdn.refl u0)) (Rdn.zero_mul u0)))
+          (Sdn.trans (Rdn.sub_def an Z.zero)
+            (Sdn.trans (Rdn.add_congr (Sdn.refl an) (uRing_neg_zero Rdn.toUSetoidRing)) (Rdn.add_zero an)))
+      have hh_zero : Sdn.equiv h Z.zero :=
+        Sdn.trans (uRing_sub_congr Rdn.toUSetoidRing (Sdn.trans hb'_desc (Sdn.trans ih (Sdn.symm hr'_step))) (Sdn.refl r'))
+          (Sdn.trans (Rdn.sub_def r' r') (Rdn.add_neg_cancel r'))
+      have hb'_eq : ZS.equiv b' (Z.add r' h) :=
+        uCommRingNorm_decide Z (uListEnv Z.zero [b', r'])
+          (.var 0) (.add (.var 1) (.sub (.var 0) (.var 1)))
+          (rfl : uNormRing _ = uNormRing _)
+      have hPb_zero : Snext.equiv (@uUniPolyEval UGrothIntSetoid Z (uPadicPolyTrunc P (2 * d + n + 1)) b') Z.zero := by
+        have hb_k := hb_root (2 * d + n + 1)
+        rw [uPadicIntEval_approx] at hb_k
+        exact hb_k
+      have hPr_zero : Snext.equiv (@uUniPolyEval UGrothIntSetoid Z (uPadicPolyTrunc P (2 * d + n + 1)) r') Z.zero :=
+        (uPadicHenselGeneralSeq_spec p hp P a0 d c hroot_val hderiv_factor hc_unit (n + 1)).1
+      let dPr := @uUniPolyDerivEval UGrothIntSetoid Z (uPadicPolyTrunc P (2 * d + n + 1)) r'
+      let Qrem := uUniPolyTaylorRem Z (uPadicPolyTrunc P (2 * d + n + 1)) r' h
+      have hsq : Snext.equiv (Z.mul h h) Z.zero := by
+        have hraw := uZMod_equiv_zero_mul_gen hh_zero hh_zero
+        have hpow_sq : p ^ (d + n + 1) * p ^ (d + n + 1) = p ^ ((d + n + 1) + (d + n + 1)) :=
+          (_root_.FieldLean.Core.shared_155_ct_nat_pow_add p (d + n + 1) (d + n + 1)).symm
+        rw [hpow_sq] at hraw
+        have hle_sq : 2 * d + n + 2 ≤ (d + n + 1) + (d + n + 1) := by
+          rw [(uNat_hensel_exp_identities d n).2.2.2.1]; exact Nat.le_add_right _ n
+        exact uZMod_pow_coarsen_le p hle_sq hraw
+      have htaylor_mod : Snext.equiv
+          (@uUniPolyEval UGrothIntSetoid Z (uPadicPolyTrunc P (2 * d + n + 1)) b')
+          (Z.add (Z.add (@uUniPolyEval UGrothIntSetoid Z (uPadicPolyTrunc P (2 * d + n + 1)) r') (Z.mul h dPr))
+                 (Z.mul (Z.mul h h) Qrem)) := by
+        have hcongr := uUniPolyEval_congr Rnext
+          (uPadicPolyTrunc P (2 * d + n + 1)) (uPadicPolyTrunc P (2 * d + n + 1))
+          (uListRel_refl Snext.refl (uPadicPolyTrunc P (2 * d + n + 1)))
+          (uQuotientRing_coarsens Z (uIntModIdeal (p ^ (2 * d + n + 2))) hb'_eq)
+        rw [uUniPolyEval_zmod_eq, uUniPolyEval_zmod_eq] at hcongr
+        exact Snext.trans hcongr
+          (uQuotientRing_coarsens Z (uIntModIdeal (p ^ (2 * d + n + 2)))
+            (uUniPoly_taylor_expand Z (uPadicPolyTrunc P (2 * d + n + 1)) r' h))
+      have h_hdPr_zero : Snext.equiv (Z.mul h dPr) Z.zero :=
+        Snext.trans
+          (Snext.symm (Snext.trans
+            (Rnext.add_congr (Snext.trans (Rnext.add_congr hPr_zero (Snext.refl _)) (Rnext.zero_add _))
+                             (Snext.trans (Rnext.mul_congr hsq (Snext.refl Qrem)) (Rnext.zero_mul Qrem)))
+            (Rnext.add_zero _)))
+          (Snext.trans (Snext.symm htaylor_mod) hPb_zero)
+      have hr'_mod_d1 : Sd1.equiv r' a0 :=
+        (uPadicHenselGeneralSeq_spec p hp P a0 d c hroot_val hderiv_factor hc_unit (n + 1)).2
+      have hdPr_mod : Sd1.equiv dPr (Z.mul ⟨p ^ d, 0⟩ c) := by
+        have hcongr := uUniPolyDerivEval_congr Rd1
+          (uPadicPolyTrunc P (2 * d + n + 1)) (uPadicPolyTrunc P d)
+          (uPadicPolyTrunc_descend_ge P (uNat_d_le_2dn1 d n)) hr'_mod_d1
+        rw [uUniPolyDerivEval_zmod_eq, uUniPolyDerivEval_zmod_eq] at hcongr
+        rw [uUniPolyDerivEval_zmod_eq] at hderiv_factor
+        exact Sd1.trans hcongr hderiv_factor
+      have hdiff_d1 : Sd1.equiv (Z.sub dPr (Z.mul ⟨p ^ d, 0⟩ c)) Z.zero :=
+        Sd1.trans (uRing_sub_congr Rd1.toUSetoidRing hdPr_mod (Sd1.refl _))
+          (Sd1.trans (Rd1.sub_def _ _) (Rd1.add_neg_cancel _))
+      have hpow_t2 : p ^ (d + n + 1) * p ^ (d + 1) = p ^ (2 * d + n + 2) := by
+        rw [← (uNat_hensel_exp_identities d n).2.2.1]
+        exact (_root_.FieldLean.Core.shared_155_ct_nat_pow_add p (d + n + 1) (d + 1)).symm
+      have hh_diff_zero : Snext.equiv (Z.mul h (Z.sub dPr (Z.mul ⟨p ^ d, 0⟩ c))) Z.zero := by
+        have hraw := uZMod_equiv_zero_mul_gen hh_zero hdiff_d1
+        rw [hpow_t2] at hraw
+        exact hraw
+      have h_hpdc_zero : Snext.equiv (Z.mul h (Z.mul ⟨p ^ d, 0⟩ c)) Z.zero := by
+        have hrew : ZS.equiv (Z.mul h (Z.mul ⟨p ^ d, 0⟩ c))
+            (Z.sub (Z.mul h dPr) (Z.mul h (Z.sub dPr (Z.mul ⟨p ^ d, 0⟩ c)))) :=
+          uCommRingNorm_decide Z (uListEnv Z.zero [h, dPr, Z.mul ⟨p ^ d, 0⟩ c])
+            (.mul (.var 0) (.var 2))
+            (.sub (.mul (.var 0) (.var 1)) (.mul (.var 0) (.sub (.var 1) (.var 2))))
+            (rfl : uNormRing _ = uNormRing _)
+        exact Snext.trans (uQuotientRing_coarsens Z (uIntModIdeal (p ^ (2 * d + n + 2))) hrew)
+          (Snext.trans (uRing_sub_congr Rnext.toUSetoidRing h_hdPr_zero hh_diff_zero)
+            (Snext.trans (Rnext.sub_def Z.zero Z.zero) (Rnext.add_neg_cancel Z.zero)))
+      have hpow_d_dn1 : p ^ (2 * d + n + 2) = p ^ d * p ^ (d + n + 2) := by
+        rw [(uNat_hensel_exp_identities d n).2.2.2.2]
+        exact _root_.FieldLean.Core.shared_155_ct_nat_pow_add p d (d + n + 2)
+      have h_hc_zero : Sdn1.equiv (Z.mul h c) Z.zero := by
+        have hreassoc : ZS.equiv (Z.mul ⟨p ^ d, 0⟩ (Z.mul h c)) (Z.mul h (Z.mul ⟨p ^ d, 0⟩ c)) :=
+          uCommRingNorm_decide Z (uListEnv Z.zero [⟨p ^ d, 0⟩, h, c])
+            (.mul (.var 0) (.mul (.var 1) (.var 2)))
+            (.mul (.var 1) (.mul (.var 0) (.var 2)))
+            (rfl : uNormRing _ = uNormRing _)
+        have hmul0 : (UZModSetoid (p ^ (2 * d + n + 2))).equiv (Z.mul ⟨p ^ d, 0⟩ (Z.mul h c)) Z.zero :=
+          Snext.trans (uQuotientRing_coarsens Z (uIntModIdeal (p ^ (2 * d + n + 2))) hreassoc) h_hpdc_zero
+        rw [hpow_d_dn1] at hmul0
+        exact uZMod_mul_cancel_gen (uNat_pow_pos_of_two_le hp.two_le d) hmul0
+      have h1_uc : Sp.equiv (Z.sub Z.one (Z.mul u0 c)) Z.zero :=
+        Sp.trans
+          (uRing_sub_congr Rp.toUSetoidRing (Sp.refl Z.one)
+            (Sp.trans (Rp.mul_comm u0 c) ((UPrimeField p hp).mul_inv_cancel c hc_unit)))
+          (Sp.trans (Rp.sub_def Z.one Z.one) (Rp.add_neg_cancel Z.one))
+      have hh_t1 : Sdn1.equiv (Z.mul h (Z.sub Z.one (Z.mul u0 c))) Z.zero :=
+        uZMod_equiv_zero_mul_gen hh_zero h1_uc
+      have hh_decomp : ZS.equiv h (Z.add (Z.mul h (Z.sub Z.one (Z.mul u0 c))) (Z.mul u0 (Z.mul h c))) :=
+        uCommRingNorm_decide Z (uListEnv Z.zero [h, u0, c])
+          (.var 0)
+          (.add (.mul (.var 0) (.sub .one (.mul (.var 1) (.var 2)))) (.mul (.var 1) (.mul (.var 0) (.var 2))))
+          (rfl : uNormRing _ = uNormRing _)
+      have hh_dn1 : Sdn1.equiv h Z.zero :=
+        Sdn1.trans (uQuotientRing_coarsens Z (uIntModIdeal (p ^ (d + n + 2))) hh_decomp)
+          (Sdn1.trans ((UZModCommRing (p ^ (d + n + 2))).add_congr hh_t1
+            (Sdn1.trans ((UZModCommRing (p ^ (d + n + 2))).mul_congr (Sdn1.refl u0) h_hc_zero)
+              ((UZModCommRing (p ^ (d + n + 2))).mul_zero u0)))
+            ((UZModCommRing (p ^ (d + n + 2))).add_zero Z.zero))
+      have hb'_r' : Sdn1.equiv b' r' :=
+        Sdn1.trans (uQuotientRing_coarsens Z (uIntModIdeal (p ^ (d + n + 2))) hb'_eq)
+          (Sdn1.trans ((UZModCommRing (p ^ (d + n + 2))).add_congr (Sdn1.refl r') hh_dn1)
+            ((UZModCommRing (p ^ (d + n + 2))).add_zero r'))
+      have hb_desc_dn1 : Sdn1.equiv b' (b.approx (d + n + 1)) := by
+        have hdsc := uPadicInt_descend_coherent b (d + n + 1) d
+        rw [uNat_exp_dn1_d d n] at hdsc
+        exact hdsc
+      exact Sdn1.trans (Sdn1.symm hb_desc_dn1) hb'_r'
+  intro k
+  have hk := hstep_ind k
+  have hle : k + 1 ≤ d + k + 1 :=
+    Nat.add_le_add_right (by rw [uNat_add_comm]; exact Nat.le_add_right k d) 1
+  have hcoarsed : (UZModSetoid (p ^ (k + 1))).equiv (b.approx (d + k)) (r.approx k) :=
+    uZMod_pow_coarsen_le p hle hk
+  have hb_desc : (UZModSetoid (p ^ (k + 1))).equiv (b.approx (d + k)) (b.approx k) := by
+    rw [uNat_add_comm d k]
+    exact uPadicInt_descend_coherent b k d
+  exact (UZModSetoid (p ^ (k + 1))).trans ((UZModSetoid (p ^ (k + 1))).symm hb_desc) hcoarsed
+
+/-- **Certified Non-Simple `2`-adic Square Root Witness `√17 ∈ ℤ_2` (`uPadicSqrt17InZ2`)** (`0` axioms):
+    For `P(X) = X² - 17`, `a₀ = 1`, `P'(1) = 2 ≡ 0 (mod 2)` (`d = 1`), so the simple-root lemma CANNOT apply;
+    yet `v₂(P(1)) = v₂(-16) = 4 ≥ 2·1 + 1 = 3`, so `uPadicHenselGeneralRoot` lifts `√17 ∈ ℤ_2` constructively! -/
+def uPadicPolyXSqSub17 (p : Nat) : List (UPadicIntSeq p) :=
+  [(uIntToPadicIntHom p).map.toFun ⟨0, 17⟩,
+   (uIntToPadicIntHom p).map.toFun ⟨0, 0⟩,
+   (uIntToPadicIntHom p).map.toFun ⟨1, 0⟩]
+
+theorem uPadicSqrt17InZ2_root_val :
+    (UZModSetoid (2 ^ (2 * 1 + 1))).equiv
+      (uUniPolyEval (UZModCommRing (2 ^ (2 * 1 + 1))) (uPadicPolyTrunc (uPadicPolyXSqSub17 2) (2 * 1)) ⟨1, 0⟩)
+      UGrothIntRing.zero :=
+  ⟨⟨0, 2⟩, rfl⟩
+
+theorem uPadicSqrt17InZ2_deriv_factor :
+    (UZModSetoid (2 ^ (1 + 1))).equiv
+      (uUniPolyDerivEval (UZModCommRing (2 ^ (1 + 1))) (uPadicPolyTrunc (uPadicPolyXSqSub17 2) 1) ⟨1, 0⟩)
+      (UGrothIntRing.mul ⟨2 ^ 1, 0⟩ ⟨1, 0⟩) :=
+  ⟨⟨0, 0⟩, rfl⟩
+
+def uPadicSqrt17InZ2_c_unit : (UPrimeField 2 isUPrime_2).apartZero ⟨1, 0⟩ :=
+  ⟨Nat.zero_lt_succ 0⟩
+
+def uPadicSqrt17InZ2 : UPadicIntSeq 2 :=
+  uPadicHenselGeneralRoot 2 isUPrime_2 (uPadicPolyXSqSub17 2) ⟨1, 0⟩ 1 ⟨1, 0⟩
+    uPadicSqrt17InZ2_root_val uPadicSqrt17InZ2_deriv_factor uPadicSqrt17InZ2_c_unit
+
+/-- Certified `2`-adic square root of `17` in `ℤ_2`: `uPadicSqrt17InZ2 * uPadicSqrt17InZ2 ≈ 17` in `ℤ_2` (`0` axioms)! -/
+theorem uPadicSqrt17InZ2_sq_eq_seventeen :
+    (UPadicIntSetoid 2).equiv
+      ((UPadicIntCommRing 2).mul uPadicSqrt17InZ2 uPadicSqrt17InZ2)
+      ((uIntToPadicIntHom 2).map.toFun ⟨17, 0⟩) := by
+  let R := UPadicIntCommRing 2
+  let S := UPadicIntSetoid 2
+  let r := uPadicSqrt17InZ2
+  have hroot := (uPadicHenselGeneralRoot_eval_zero_and_prox 2 isUPrime_2 (uPadicPolyXSqSub17 2) ⟨1, 0⟩ 1 ⟨1, 0⟩
+    uPadicSqrt17InZ2_root_val uPadicSqrt17InZ2_deriv_factor uPadicSqrt17InZ2_c_unit).1
+  have heval : S.equiv
+      (uUniPolyEval R (uPadicPolyXSqSub17 2) r)
+      (R.sub (R.mul r r) ((uIntToPadicIntHom 2).map.toFun ⟨17, 0⟩)) := fun k =>
+    uQuotientRing_coarsens UGrothIntRing (uIntModIdeal (2 ^ (k + 1)))
+      (uCommRingNorm_decide UGrothIntRing (uListEnv UGrothIntRing.zero [r.approx k, ⟨17, 0⟩])
+        (.add (.neg (.var 1)) (.mul (.var 0) (.add .zero (.mul (.var 0) (.add .one (.mul (.var 0) .zero))))))
+        (.sub (.mul (.var 0) (.var 0)) (.var 1))
+        (rfl : uNormRing _ = uNormRing _))
+  have hsub0 : S.equiv (R.sub (R.mul r r) ((uIntToPadicIntHom 2).map.toFun ⟨17, 0⟩)) R.zero :=
+    S.trans (S.symm heval) hroot
+  exact S.trans
+    (uCommRingNorm_decide R (uListEnv R.zero [r, (uIntToPadicIntHom 2).map.toFun ⟨17, 0⟩])
+      (.mul (.var 0) (.var 0))
+      (.add (.sub (.mul (.var 0) (.var 0)) (.var 1)) (.var 1))
+      (rfl : uNormRing _ = uNormRing _))
+    (S.trans (R.add_congr hsub0 (S.refl _)) (R.zero_add _))
+
 end FieldLean.Core

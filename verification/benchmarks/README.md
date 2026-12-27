@@ -30,16 +30,18 @@ up automatically (maintaining zero binary artifacts in Git).
    - **Cohort B (5 classical / stdlib-leak modules)**: `ClassicalChoice`, `ClassicalFunext`,
      `ClassicalQuot`, `ClassicalSimp`, and `StdLibPropextLeak` (`5/5` caught by Pass 4).
 3. **Suite C — Unmodified Upstream Lean 4.15.0 `Std` Libraries (`--suite lean_std`)**:
-   Runs `field_lean_discovery --audit-prefix <Mod>` on `Std.Sat.CNF`, `Std.Sat.AIG`, and
-   `Std.Data.HashMap` from the stock Lean 4.15.0 toolchain, verifying axiom detection, two
-   genuine upstream Lean 4.15.0 defects (`Std.Sat.AIG.denote_mkGate_cached` unused hypothesis
-   and `Std.HashMap.getKey_insert` copy-paste duplicate of `Std.HashMap.getElem_insert`), and
-   `0` false positives across the remaining 12 theorem/definition hygiene gates.
+   Runs `field_lean_discovery --module <Mod> --audit-prefix <Mod> --agnostic-only` (executing the
+   `11` project-agnostic kernel gates) on `Std.Sat.CNF`, `Std.Sat.AIG`, and `Std.Data.HashMap` from
+   the stock Lean 4.15.0 toolchain, verifying axiom detection, two genuine upstream Lean 4.15.0
+   defects (`Std.Sat.AIG.denote_mkGate_cached` unused hypothesis and `Std.HashMap.getKey_insert`
+   copy-paste duplicate of `Std.HashMap.getElem_insert`), and `0` false positives across the
+   remaining theorem/definition hygiene gates.
 4. **Suite D — Head-to-Head Ring Automation Profiler (`--suite ring_profiler`)**:
    Profiles `FieldLean.Core`'s `Init`-only HOAS DSL macro (`u_ring`) against `FieldLean.Automation`'s
-   `MetaM` goal-reifying automation (`u_ring_auto`) and deep Setoid subterm rewriter (`u_ring_rw`,
-   both `Prop`-valued `USetoidOrderedField.le` AM–GM and `Type v`-valued `USetoidOrderedField.lt`
-   strict positivity witnesses), verifying strictly `0` axioms via `#print axioms`.
+   `MetaM` goal-reifying automation (`u_ring_auto`) and deep Setoid subterm rewriter (`u_ring_rw`)
+   across `7` cases—left/right Gauss cubic, `Prop`-valued `USetoidOrderedField.le` AM–GM, `Type v`-valued
+   `USetoidOrderedField.lt` strict positivity, 8-variable Euler 4-square, and 18-variable `3×3`
+   determinant multiplicativity—verifying strictly `0` axioms via `#print axioms`.
 
 ## Independent External-Kernel Verification (`Lean4Lean`)
 
@@ -49,4 +51,5 @@ Carneiro's Lean-in-Lean typechecker (`digama0/lean4lean` @ `9787817` built on st
 ```bash
 bash verification/scripts/verify_lean4lean.sh            # Core (all 10 modules) + AutomationTests
 bash verification/scripts/verify_lean4lean.sh --bridge   # Also verify UniversalCoreBridge
+bash verification/scripts/verify_lean4lean.sh --all      # Full 113-file FieldLean.All DAG (97,852 raw consts)
 ```

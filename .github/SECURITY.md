@@ -6,7 +6,7 @@
 
 | Version | Status | Verification Scope |
 | :--- | :--- | :--- |
-| **`v2.0.x`** | Actively maintained | 113 Lean 4.15.0 canonical DAG files + 2 `FieldLeanAutomation` files / 192 modules (12,928 theorems: 8,452 public + 4,476 private, `Lean4Lean` verified), 85 SPICE packs (465/465), 30 `pytest` suites (533/533), 12 HTML5 browser labs |
+| **`v2.0.x`** | Actively maintained | 113 Lean 4.15.0 canonical DAG files + 2 `FieldLeanAutomation` files / 192 modules (12,952 theorems: 8,461 public + 4,491 private, `Lean4Lean` verified), 85 SPICE packs (465/465), 30 `pytest` suites (533/533), 12 HTML5 browser labs |
 | `v1.76.x` – `v1.94.x` | Security / soundness backports only | Replaced by `v2.0.0` |
 | `< v1.76.0` | Unsupported | Archived historical releases |
 
@@ -41,7 +41,7 @@ For non-sensitive theorem discrepancies, SPICE netlist reproduction issues, or s
 ## What to Include in a Report
 
 To accelerate verification, please provide:
-- Exact repository version/tag (e.g., `v2.0.5`) and file path(s).
+- Exact repository version/tag (e.g., `v2.0.6`) and file path(s).
 - Exact theorem identifier, netlist ID (e.g., `B176_03`), or simulator function name.
 - Toolchain versions (`lean --version`, `ngspice --version`, `python3 --version`, `numpy`/`scipy` versions).
 - Minimal reproducible command and raw terminal output (including `#print axioms <theorem_name>` where applicable).

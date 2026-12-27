@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-FieldLean v2.0.5 (Module 189): End-to-End Synchronous RTL (Verilog-2005 / FIRRTL) +
+FieldLean v2.0.6 (Module 189): End-to-End Synchronous RTL (Verilog-2005 / FIRRTL) +
 Multi-Corner OCV Static Timing Analysis + Balanced H-Tree Clock-Tree Synthesis +
 SPEF / SDF + Standard-Cell (`unithd`) / Hard-Analog-Macro Binary GDSII v6.0 & PCB Compiler
 =========================================================================================
@@ -942,7 +942,7 @@ def emit_rtl_verilog_firrtl_and_cosim(
         v_ports.append(f"  output wire [31:0] {out_n}{comma}")
 
     v_lines = [
-        "// FieldLean v2.0.5 Synthesizable IEEE 1364-2005 RTL Digital Core",
+        "// FieldLean v2.0.6 Synthesizable IEEE 1364-2005 RTL Digital Core",
         f"// Spec: {spec['spec_id']} -- {spec['title']}",
         "// Zero combinational latches; strictly partitioned continuous `assign` + non-blocking `<=`.",
         "`timescale 1ps / 1ps",
@@ -1212,7 +1212,7 @@ def emit_rtl_verilog_firrtl_and_cosim(
     period_ps = int(spec["clock_timing"]["period_ps"])
     vcd_lines = [
         "$date Dec 18 2026 $end",
-        "$version FieldLean v2.0.5 Cycle-Accurate RTL Simulator $end",
+        "$version FieldLean v2.0.6 Cycle-Accurate RTL Simulator $end",
         "$timescale 1ps $end",
         "$scope module soc_digital_core $end",
         "$var wire 1 ! clk $end",
@@ -2355,7 +2355,7 @@ def compile_asic_mixed_signal_foundry(
     spice_path = asic_dir / "verification" / "asic_post_cts_pex.spice"
     vdd_v = float(pdk["vdd_core_mv"]) / 1000.0
     sp_lines = [
-        f"* FieldLean v2.0.5 Post-CTS & Post-PEX Mixed-Signal CMOS SoC Netlist ({pdk_name})",
+        f"* FieldLean v2.0.6 Post-CTS & Post-PEX Mixed-Signal CMOS SoC Netlist ({pdk_name})",
         f"* Spec: {spec['spec_id']} -- {spec['title']}",
         "* 100% PHYSICAL_COTS (Strictly V, I, R, L, C, D, Q, M cards; ZERO B/E/G/H/F/S/W)",
         pdk["spice_mos_models"]["nmos"],
@@ -2923,7 +2923,7 @@ def compile_companion_pcb(
     for nm, wr in wrs.items():
         (pcb_dir / "gerbers" / f"{nm}.gbr").write_text(wr.render(), encoding="utf-8")
 
-    dlines = ["M48", "; FieldLean v2.0.5 Excellon NC Drill", "METRIC,TZ", "FMAT,2"]
+    dlines = ["M48", "; FieldLean v2.0.6 Excellon NC Drill", "METRIC,TZ", "FMAT,2"]
     tls = sorted(drills.keys())
     for i, d in enumerate(tls, 1):
         dlines.append(f"T{i:02d}C{d:.4f}")
@@ -2974,7 +2974,7 @@ def compile_companion_pcb(
     # Emit 100% PHYSICAL_COTS PCB SPICE deck (`pcb_post_layout_extracted.cir`) including Pierce crystal tank & HV power stage
     cir_p = pcb_dir / "verification" / "pcb_post_layout_extracted.cir"
     clines = [
-        f"* FieldLean v2.0.5 Companion COTS PCB Post-Layout Extracted Netlist ({spec['spec_id']})",
+        f"* FieldLean v2.0.6 Companion COTS PCB Post-Layout Extracted Netlist ({spec['spec_id']})",
         "* 100% PHYSICAL_COTS (Strictly V, I, R, L, C, D, Q, M; ZERO B/E/G/H/F/S/W)",
         ".model BSC040N10 NMOS (LEVEL=1 VTO=2.5 KP=16.0 RD=0.0045 RS=0.0015 CBD=280p)",
         ".model BSS138_IO NMOS (LEVEL=1 VTO=0.52 KP=0.16 LAMBDA=0.03 CBD=7p)",
@@ -3127,7 +3127,7 @@ def compile_soc_spec(
             pcb_sp = verify_physical_spice_ngspice(pcb_dir / "verification" / "pcb_post_layout_extracted.cir")
 
     master = {
-        "compiler": "FieldLean v2.0.5 Synchronous RTL + STA/CTS + Standard-Cell/Macro GDSII & PCB Compiler",
+        "compiler": "FieldLean v2.0.6 Synchronous RTL + STA/CTS + Standard-Cell/Macro GDSII & PCB Compiler",
         "spec_id": spec["spec_id"],
         "title": spec["title"],
         "ports": {"in": in_p, "out": out_p},
@@ -3341,7 +3341,7 @@ end SyncMixedSocSpecs
 
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(
-        description="FieldLean v2.0.5 Synchronous RTL + STA/CTS + Standard-Cell/Macro GDSII & PCB Compiler"
+        description="FieldLean v2.0.6 Synchronous RTL + STA/CTS + Standard-Cell/Macro GDSII & PCB Compiler"
     )
     ap.add_argument("--spec", type=Path, help="Path to .lean SyncMixedSocSpec")
     ap.add_argument("--out-dir", type=Path, default=Path(tempfile.gettempdir()) / "m189_soc_out")

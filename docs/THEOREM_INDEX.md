@@ -1,16 +1,16 @@
-# FieldLean `v2.0.5` — Domain-First Master Theorem Index
+# FieldLean `v2.0.6` — Domain-First Master Theorem Index
 
-**`115` Lean 4.15.0 Files (`113` Canonical `Init`-Only DAG + `2` Companion `MetaM` Automation Modules) · `586,222` Lines (`585,519` DAG) · `8,452` Public (`8,445` DAG) + `4,476` Private = `12,928` Theorems · `0` Axioms (`propext = Quot.sound = Classical.choice = sorryAx = 0`) · `Lean4Lean` Independently Verified · `4`-Flag Strict Kernel Audit · `12`-Gate Zero-Postulation Audit · `30` `pytest` Suites · `85` SPICE Packs (`465/465 PASS`) · `67` LaTeX Manuscripts**
+**`115` Lean 4.15.0 Files (`113` Canonical `Init`-Only DAG + `2` Companion `MetaM` Automation Modules) · `587,104` Lines (`586,358` DAG) · `8,461` Public (`8,452` DAG) + `4,491` Private = `12,952` Theorems · `0` Axioms (`propext = Quot.sound = Classical.choice = sorryAx = 0`) · `Lean4Lean` Independently Verified · `4`-Flag Strict Kernel Audit · `12`-Gate Zero-Postulation Audit · `30` `pytest` Suites · `85` SPICE Packs (`465/465 PASS`) · `67` LaTeX Manuscripts**
 
 > Auto-synchronized with the live `FieldLean/` tree via [`verification/scripts/generate_theorem_docs.py`](../verification/scripts/generate_theorem_docs.py).
 
-## Verification Summary (`v2.0.5`)
+## Verification Summary (`v2.0.6`)
 
 | Metric | Verified Value |
 | :--- | :--- |
 | **Canonical Proof Architecture** | Single deduplicated `113`-file Lean 4.15.0 `import` DAG rooted at [`FieldLean/All.lean`](../FieldLean/All.lean) (`Init`-only, zero Mathlib, `-DwarningAsError=true --tstack=131072`) + `2` companion `FieldLeanAutomation` modules (`u_ring_auto` + `u_ring_rw`, zero axioms) |
-| **Theorem & Constant Footprint** | `8,452` public (`8,445` DAG + `7` automation verification) + `4,476` private = `12,928` deduplicated theorems (`10,873` defs/structures; `31,513` unified + `18,218` hardware-spec kernel-audited constants across `274,761` + `115,148` internal dependency edges) across `11` Lake libraries (`FieldLeanCore` .. `FieldLeanAutomation`) |
-| **Zero-Axiom & Anti-Smuggling Audit** | `0` axioms (Pass-0 `Lean.Environment.replay` of `97,793` raw constants in `151.1 s` + independent external-kernel `Lean4Lean --fresh` verification of all `97,793` constants of `FieldLean.All` in `470.7 s` via [`verify_lean4lean.sh`](../verification/scripts/verify_lean4lean.sh) + `trustLevel := 0` reflection in [`DiscoveryCli.lean`](../FieldLean/Audit/DiscoveryCli.lean) with all 4 strict flags `--strict-audit --strict-private-dups --strict-semantic-walls --strict-global-arith --replay-kernel`), `0` findings across all `15` Pass-5 kernel gates (`388/388` + `263/263` symbolic `OfNat` instances verified), `401` + `8` `#print axioms` spot checks in [`AxiomAudit.lean`](../FieldLean/Audit/AxiomAudit.lean)/[`URingAutoTests.lean`](../FieldLean/Automation/URingAutoTests.lean), and `12`-gate audit (`261/261` law structures PASS) verified by [`verify_bottom_up_zero_postulation.py`](../verification/scripts/verify_bottom_up_zero_postulation.py) |
+| **Theorem & Constant Footprint** | `8,461` public (`8,452` DAG + `9` automation verification) + `4,491` private = `12,952` deduplicated theorems (`10,879` defs/structures; `31,541` unified + `18,246` hardware-spec kernel-audited constants across `275,115` + `115,501` internal dependency edges) across `12` Lake libraries (`11` canonical DAG + `FieldLeanAutomation`) |
+| **Zero-Axiom & Anti-Smuggling Audit** | `0` axioms (Pass-0 `Lean.Environment.replay` of `97,852` raw constants in `149.7 s` + independent external-kernel `Lean4Lean --fresh` verification of all `97,852` constants of `FieldLean.All` in `470.9 s` via [`verify_lean4lean.sh`](../verification/scripts/verify_lean4lean.sh) + `trustLevel := 0` reflection in [`DiscoveryCli.lean`](../FieldLean/Audit/DiscoveryCli.lean) with all 4 strict flags `--strict-audit --strict-private-dups --strict-semantic-walls --strict-global-arith --replay-kernel` and `--agnostic-only`), `0` findings across all `15` Pass-5 kernel gates (`11` project-agnostic + `4` policy; `388/388` + `263/263` symbolic `OfNat` instances verified), `407` + `10` `#print axioms` spot checks in [`AxiomAudit.lean`](../FieldLean/Audit/AxiomAudit.lean)/[`URingAutoTests.lean`](../FieldLean/Automation/URingAutoTests.lean), and `12`-gate audit (`261/261` law structures PASS) verified by [`verify_bottom_up_zero_postulation.py`](../verification/scripts/verify_bottom_up_zero_postulation.py) |
 | **Python Simulator & Oracles** | `30` `pytest` verification suites (`533/533 PASS` in [`verification/simulator/checks/`](../verification/simulator/checks/)) |
 | **Hardware SPICE Suite (`ngspice`)** | `85` packs (`465/465 PASS`: `349` `PHYSICAL_COTS`, `50` `HYBRID_ANALOG`, `66` `BEHAVIORAL_EMUL`) in [`verification/spice/`](../verification/spice/) |
 | **LaTeX Manuscripts** | `67` self-contained vector-`TikZ` `.tex` sources in [`papers/MANIFEST.md`](../papers/MANIFEST.md) (incl. `12` full formal-methods & domain manuscripts across all `9` `FieldLean/` domains: [`Core/`](../papers/latex/core_universal_zero_axiom_setoid_mathematics_and_kernel_audit.tex), [`Algebra/`](../papers/latex/algebra_setoid_monoidal_categories_and_hochschild_cohomology.tex), [`Analysis/`](../papers/latex/analysis_constructive_real_analysis_and_nonlinear_mna_ode.tex), [`Topology/`](../papers/latex/topology_kirchhoff_matrix_tree_and_cw_chain_homotopy.tex), [`WeilJets/`](../papers/latex/weiljets_second_order_jet_autodiff_and_topological_sensitivity.tex), [`Hardware/`](../papers/latex/hardware_verified_sky130_gdsii_compiler_and_rv32i_pipeline.tex) [`×3`], [`Physics/`](../papers/latex/physics_redheffer_hochschild_cocycles_and_ep_petermann_bounds.tex) [`×2`], [`Synthesis/`](../papers/latex/synthesis_3dic_thue_morse_tsv_and_topological_foundry_bridge.tex) & [`Circuits/`](../papers/latex/circuits_topolectric_cpa_calderon_cloaking_and_ising_machines.tex)) |
@@ -24,7 +24,7 @@ Theorems parameterized over `OrderedField F` or `NonOrderedField K` (`GF5`, `Com
 
 | Domain | Lake Library | Files | Lines | Public Thms | Private Thms | Scope |
 | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| [`Core/`](../FieldLean/Core/) | `FieldLeanCore` | `10` | `8,592` | `180` | `50` | Universal Zero-Axiom Meta-Kernel (`SetoidCarrier`, `SetoidIso` Structure Identity Principle, Five-Rule Theorem Transfer Calculus, `UCategory`/`UAdjunction` duality), Stratified Partial-Horn Setoid Theory Lattice (`USetoidMonoid` → `UCauchyCompleteField`), System-Generating Functors (`UGrothInt`, `ULocalizedRing`, `UQuotientCommRing`, `UPrimeField`, `UGaloisQuad`, `UComplex`/`UQuat`/`UOct`, `UWeilJet k`, `UTropical`, `UPadicInt`/`UPadicQ`), Certified Polynomial Normalizers, and Universal Dirac–Sheaf Cochain Theory |
+| [`Core/`](../FieldLean/Core/) | `FieldLeanCore` | `10` | `9,412` | `187` | `65` | Universal Zero-Axiom Meta-Kernel (`SetoidCarrier`, `SetoidIso` Structure Identity Principle, Five-Rule Theorem Transfer Calculus, `UCategory`/`UAdjunction` duality), Stratified Partial-Horn Setoid Theory Lattice (`USetoidMonoid` → `UCauchyCompleteField`), System-Generating Functors (`UGrothInt`, `ULocalizedRing`, `UQuotientCommRing`, `UPrimeField`, `UGaloisQuad`, `UComplex`/`UQuat`/`UOct`, `UWeilJet k`, `UTropical`, `UPadicInt`/`UPadicQ`), Certified Polynomial Normalizers, and Universal Dirac–Sheaf Cochain Theory |
 | [`Algebra/`](../FieldLean/Algebra/) | `FieldLeanAlgebra` | `4` | `50,185` | `1,299` | `378` | Constructive ordered/non-ordered fields (`OrderedField`, `NonOrderedField`, `ComplexExt`, `GF5`), Setoid symmetric monoidal categories, multivariate polynomials, and `R`-linear Hochschild cohomology |
 | [`Analysis/`](../FieldLean/Analysis/) | `FieldLeanAnalysis` | `8` | `34,734` | `753` | `499` | Zero-axiom `Init`-only constructive real analysis (`FieldLeanRat`, `CauchyReal`, `realExp`, `realPi`, clamped `realLnPos`, Bishop–Bridges Prop. 5.4, FTC I–II), multi-node nonlinear MNA ODE convergence, and bottom-up thermodynamic bounds |
 | [`Circuits/`](../FieldLean/Circuits/) | `FieldLeanCircuits` | `13` | `229,961` | `3,333` | `582` | Electrodynamic conservation, passivity/Foster/reciprocity, three-phase & power stages, switched-capacitor & metamaterials, topolectric waveguides, energy harvesting, graph-Hodge synthesis, superconducting braiding, industrial magnetics, charge/flux braids, and open-system dichotomies |
@@ -32,12 +32,12 @@ Theorems parameterized over `OrderedField F` or `NonOrderedField K` (`GF5`, `Com
 | [`Hardware/`](../FieldLean/Hardware/) | `FieldLeanHardware` | `8` | `86,359` | `457` | `1,070` | Monoidal COTS stock synthesis, zero-DRC PCB tiles, traced monoidal RTL routing, synchronous stream coalgebras, GDSII v6.0 / RS-274X Gerber / RV32I binary codecs, verified SKY130 BEOL DRC & tag-blind LVS silicon compiler, and non-livelock 40-instruction RV32I 5-stage pipeline |
 | [`Hardware/Specs/`](../FieldLean/Hardware/Specs/) | `FieldLeanHardwareSpecs` | `18` | `16,480` | `260` | `111` | `3` shared IR bases + `15` formal mixed-signal, power, RF, RV32I & 3D-IC SoC specs ([`Specs.md`](theorems/Hardware/Specs.md)) |
 | [`Topology/`](../FieldLean/Topology/) | `FieldLeanTopology` | `3` | `42,064` | `996` | `578` | Ring-polymorphic Setoid CW chain homotopy (`Int` subdivided `RP^2` torsion), general-`(n, E)` Kirchhoff Matrix-Tree Theorem & two-tree effective resistance, higher-dimensional links/sheaves/fractons, and polytopes/octonions/arbitrary-`L` Haah cubic codes |
-| [`Synthesis/`](../FieldLean/Synthesis/) | `FieldLeanSynthesis` | `13` | `15,997` | `375` | `84` | Cross-domain synthesis bridges uniting algebra, continuum analysis, circuits, physics, topology, and hardware compilation inside `FieldLean/All.lean` |
+| [`Synthesis/`](../FieldLean/Synthesis/) | `FieldLeanSynthesis` | `13` | `15,998` | `375` | `84` | Cross-domain synthesis bridges uniting algebra, continuum analysis, circuits, physics, topology, and hardware compilation inside `FieldLean/All.lean` |
 | [`WeilJets/`](../FieldLean/WeilJets/) | `FieldLeanWeilJets` | `23` | `22,482` | `307` | `77` | Deduplicated second-order Weil jet (`k[ε]/(ε³)`) prolongations, local-ring units, multi-system base change, and topological jet crossings |
-| [`Audit/`](../FieldLean/Audit/) | `FieldLean` | `2` | `2,791` | `6` | `0` | Repository-wide zero-axiom `#print axioms` spot checks (`AxiomAudit.lean`) and `trustLevel := 0` kernel reflection + Pass-5 proof-term hygiene CLI (`DiscoveryCli.lean`) |
-| [`Automation/`](../FieldLean/Automation/) | `FieldLeanAutomation` | `2` | `703` | `7` | `0` | Optional elaboration-time `MetaM` reflective automation (`URingAuto.lean`: `u_ring_auto` + `u_ring_rw`, `URingAutoTests.lean`) outside `FieldLeanCore` and `FieldLean/All.lean` emitting zero-axiom kernel proofs |
+| [`Audit/`](../FieldLean/Audit/) | `FieldLean` | `2` | `2,809` | `6` | `0` | Repository-wide zero-axiom `#print axioms` spot checks (`AxiomAudit.lean`) and `trustLevel := 0` kernel reflection + Pass-5 proof-term hygiene CLI (`DiscoveryCli.lean`) |
+| [`Automation/`](../FieldLean/Automation/) | `FieldLeanAutomation` | `2` | `746` | `9` | `0` | Optional elaboration-time `MetaM` reflective automation (`URingAuto.lean`: `u_ring_auto` + `u_ring_rw`, `URingAutoTests.lean`) outside `FieldLeanCore` and `FieldLean/All.lean` emitting zero-axiom kernel proofs |
 | [`All.lean`](../FieldLean/All.lean) | `FieldLean` | `1` | `1,396` | `26` | `0` | Unified single-DAG root importing all 112 downstream modules (`0` axioms) |
-| **Total** | **`11` Lake Libraries** | **`115`** | **`586,222`** | **`8,452`** | **`4,476`** | **Complete zero-axiom `FieldLean` repository (`113` `Init`-only DAG + `2` `FieldLeanAutomation`)** |
+| **Total** | **`12` Lake Libraries (`11` DAG + `1` Auto)** | **`115`** | **`587,104`** | **`8,461`** | **`4,491`** | **Complete zero-axiom `FieldLean` repository (`113` `Init`-only DAG + `2` `FieldLeanAutomation`)** |
 
 ## Per-File Canonical Theorem Catalogs (`docs/theorems/`)
 
@@ -49,7 +49,7 @@ Theorems parameterized over `OrderedField F` or `NonOrderedField K` (`GF5`, `Com
 | [`FieldLean/Core/Functors/CayleyDicksonAndJets.lean`](../FieldLean/Core/Functors/CayleyDicksonAndJets.lean) | [`CayleyDicksonAndJets.md`](theorems/Core/CayleyDicksonAndJets.md) | `1,498` | `28` | `14` | `131` |
 | [`FieldLean/Core/Functors/GrothendieckAndLocalization.lean`](../FieldLean/Core/Functors/GrothendieckAndLocalization.lean) | [`GrothendieckAndLocalization.md`](theorems/Core/GrothendieckAndLocalization.md) | `1,050` | `18` | `10` | `27` |
 | [`FieldLean/Core/Functors/QuotientAndFiniteFields.lean`](../FieldLean/Core/Functors/QuotientAndFiniteFields.lean) | [`QuotientAndFiniteFields.md`](theorems/Core/QuotientAndFiniteFields.md) | `946` | `14` | `5` | `35` |
-| [`FieldLean/Core/Functors/TropicalAndPadic.lean`](../FieldLean/Core/Functors/TropicalAndPadic.lean) | [`TropicalAndPadic.md`](theorems/Core/TropicalAndPadic.md) | `1,372` | `21` | `11` | `38` |
+| [`FieldLean/Core/Functors/TropicalAndPadic.lean`](../FieldLean/Core/Functors/TropicalAndPadic.lean) | [`TropicalAndPadic.md`](theorems/Core/TropicalAndPadic.md) | `2,192` | `28` | `26` | `44` |
 | [`FieldLean/Core/Meta/CategoriesAndDuality.lean`](../FieldLean/Core/Meta/CategoriesAndDuality.lean) | [`CategoriesAndDuality.md`](theorems/Core/CategoriesAndDuality.md) | `360` | `2` | `0` | `27` |
 | [`FieldLean/Core/Meta/SetoidSIP.lean`](../FieldLean/Core/Meta/SetoidSIP.lean) | [`SetoidSIP.md`](theorems/Core/SetoidSIP.md) | `404` | `6` | `0` | `37` |
 | [`FieldLean/Core/Meta/TransferCalculus.lean`](../FieldLean/Core/Meta/TransferCalculus.lean) | [`TransferCalculus.md`](theorems/Core/TransferCalculus.md) | `291` | `6` | `0` | `13` |
@@ -149,7 +149,7 @@ Theorems parameterized over `OrderedField F` or `NonOrderedField K` (`GF5`, `Com
 | [`FieldLean/Synthesis/NonlinearSpineSynthesis.lean`](../FieldLean/Synthesis/NonlinearSpineSynthesis.lean) | [`NonlinearSpineSynthesis.md`](theorems/Synthesis/NonlinearSpineSynthesis.md) | `667` | `16` | `3` | `22` |
 | [`FieldLean/Synthesis/SymplecticAnyonMagnetics.lean`](../FieldLean/Synthesis/SymplecticAnyonMagnetics.lean) | [`SymplecticAnyonMagnetics.md`](theorems/Synthesis/SymplecticAnyonMagnetics.md) | `193` | `4` | `1` | `6` |
 | [`FieldLean/Synthesis/ThreeDicFoundryTopology.lean`](../FieldLean/Synthesis/ThreeDicFoundryTopology.lean) | [`ThreeDicFoundryTopology.md`](theorems/Synthesis/ThreeDicFoundryTopology.md) | `6,348` | `166` | `65` | `187` |
-| [`FieldLean/Synthesis/UniversalCoreBridge.lean`](../FieldLean/Synthesis/UniversalCoreBridge.lean) | [`UniversalCoreBridge.md`](theorems/Synthesis/UniversalCoreBridge.md) | `2,258` | `16` | `0` | `61` |
+| [`FieldLean/Synthesis/UniversalCoreBridge.lean`](../FieldLean/Synthesis/UniversalCoreBridge.lean) | [`UniversalCoreBridge.md`](theorems/Synthesis/UniversalCoreBridge.md) | `2,259` | `16` | `0` | `61` |
 
 ### `WeilJets/` (`23` Lean files)
 
@@ -159,15 +159,15 @@ See the consolidated catalog in [`theorems/WeilJets/WeilJets.md`](theorems/WeilJ
 
 | Lean Module | Dossier | Lines | Public Thms | Private Thms | Defs |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| [`FieldLean/Audit/AxiomAudit.lean`](../FieldLean/Audit/AxiomAudit.lean) | [`AxiomAudit.md`](theorems/Audit/AxiomAudit.md) | `767` | `6` | `0` | `0` |
-| [`FieldLean/Audit/DiscoveryCli.lean`](../FieldLean/Audit/DiscoveryCli.lean) | [`DiscoveryCli.md`](theorems/Audit/DiscoveryCli.md) | `2,024` | `0` | `0` | `88` |
+| [`FieldLean/Audit/AxiomAudit.lean`](../FieldLean/Audit/AxiomAudit.lean) | [`AxiomAudit.md`](theorems/Audit/AxiomAudit.md) | `773` | `6` | `0` | `0` |
+| [`FieldLean/Audit/DiscoveryCli.lean`](../FieldLean/Audit/DiscoveryCli.lean) | [`DiscoveryCli.md`](theorems/Audit/DiscoveryCli.md) | `2,036` | `0` | `0` | `88` |
 
 ### `Automation/` (`2` Lean files)
 
 | Lean Module | Dossier | Lines | Public Thms | Private Thms | Defs |
 | :--- | :--- | :---: | :---: | :---: | :---: |
 | [`FieldLean/Automation/URingAuto.lean`](../FieldLean/Automation/URingAuto.lean) | [`URingAuto.md`](theorems/Automation/URingAuto.md) | `582` | `0` | `0` | `29` |
-| [`FieldLean/Automation/URingAutoTests.lean`](../FieldLean/Automation/URingAutoTests.lean) | [`URingAutoTests.md`](theorems/Automation/URingAutoTests.md) | `121` | `7` | `0` | `1` |
+| [`FieldLean/Automation/URingAutoTests.lean`](../FieldLean/Automation/URingAutoTests.lean) | [`URingAutoTests.md`](theorems/Automation/URingAutoTests.md) | `164` | `9` | `0` | `1` |
 
 ## 85-Pack `ngspice` Hardware Verification Index (`465/465 PASS`)
 

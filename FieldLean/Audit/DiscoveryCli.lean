@@ -15,6 +15,7 @@ structure Config where
   strictSemanticWalls : Bool := false
   strictGlobalArith : Bool := false
   replayKernel : Bool := false
+  agnosticOnly : Bool := false
   deriving Repr
 
 partial def parseArgs (args : List String) (cfg : Config := {}) : Except String Config :=
@@ -44,10 +45,12 @@ partial def parseArgs (args : List String) (cfg : Config := {}) : Except String 
     parseArgs rest { cfg with strictGlobalArith := true }
   | "--replay-kernel" :: rest =>
     parseArgs rest { cfg with replayKernel := true }
+  | "--agnostic-only" :: rest =>
+    parseArgs rest { cfg with agnosticOnly := true }
   | "--help" :: _ =>
-    .error "Usage: field_lean_discovery [--module <ModName>]... [--audit-prefix <Prefix>]... [--json <path>] [--max-print <N>] [--strict-audit] [--strict-private-dups] [--strict-semantic-walls] [--strict-global-arith] [--replay-kernel]"
+    .error "Usage: field_lean_discovery [--module <ModName>]... [--audit-prefix <Prefix>]... [--json <path>] [--max-print <N>] [--strict-audit] [--strict-private-dups] [--strict-semantic-walls] [--strict-global-arith] [--replay-kernel] [--agnostic-only]"
   | flag :: _ =>
-    .error s!"Unknown argument: {flag}\nUsage: field_lean_discovery [--module <ModName>]... [--audit-prefix <Prefix>]... [--json <path>] [--max-print <N>] [--strict-audit] [--strict-private-dups] [--strict-semantic-walls] [--strict-global-arith] [--replay-kernel]"
+    .error s!"Unknown argument: {flag}\nUsage: field_lean_discovery [--module <ModName>]... [--audit-prefix <Prefix>]... [--json <path>] [--max-print <N>] [--strict-audit] [--strict-private-dups] [--strict-semantic-walls] [--strict-global-arith] [--replay-kernel] [--agnostic-only]"
 
 private def matchesAuditPrefix (auditPrefixes : Array String) (modName : Name) : Bool :=
   let ms := modName.toString
@@ -1846,8 +1849,17 @@ def main (args : List String) : IO UInt32 := do
         deadCoreImports := deadCoreImports.push s!"{ms}: missing live kernel constant reference to FieldLean.Core.*"
   deadCoreImports := sortStrings deadCoreImports
 
+  if cfg.agnosticOnly then
+    duplicateCarrierOrLocalDefs := #[]
+    shadowedConcreteFields := #[]
+    semanticBridgeViolations := #[]
+    deadCoreImports := #[]
+
   IO.println ""
-  IO.println s!"[Pass 5: KernelAuditPass (Hardened)]"
+  if cfg.agnosticOnly then
+    IO.println s!"[Pass 5: KernelAuditPass (11 Project-Agnostic Kernel Gates)]"
+  else
+    IO.println s!"[Pass 5: KernelAuditPass (Hardened 15 Gates: 11 Agnostic + 4 Policy)]"
   IO.println s!"  unusedPropHyps             : {unusedPropHyps.size}"
   IO.println s!"  echoedHyps                 : {echoedHyps.size}"
   IO.println s!"  tautologyConjs             : {tautologyConjs.size}"

@@ -1,7 +1,7 @@
 # `FieldLean.Synthesis.UniversalCoreBridge`
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Synthesis/UniversalCoreBridge.lean`](../../../FieldLean/Synthesis/UniversalCoreBridge.lean)
-- **Verified Metrics:** `2,258` lines · `16` public theorems · `0` private theorems · `61` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
+- **Verified Metrics:** `2,259` lines · `16` public theorems · `0` private theorems · `61` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
 - **Companion Artifacts:** [Conference Manuscript (Core & Audit)](../../../papers/latex/core_universal_zero_axiom_setoid_mathematics_and_kernel_audit.tex) · [Conference Manuscript (Analysis Bridges)](../../../papers/latex/analysis_constructive_real_analysis_and_nonlinear_mna_ode.tex) · [Synthesis Paper](../../../papers/latex/synthesis_field_lean_multiphysics_circuit_foundation.tex)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
@@ -24,8 +24,8 @@ FieldLean.Synthesis.UniversalCoreBridge — Universal Core ↔ Codebase Synthesi
 | [`L1579`](../../../FieldLean/Synthesis/UniversalCoreBridge.lean#L1579) | `uDyadicReal_right_inv` | Round-trip convergence `uDyadicRealToCauchyReal (uCauchyRealToDyadicReal x) ≈ᵣ x` (`0` axioms). |
 | [`L1632`](../../../FieldLean/Synthesis/UniversalCoreBridge.lean#L1632) | `uDyadicReal_equiv_iff` | — |
 | [`L1676`](../../../FieldLean/Synthesis/UniversalCoreBridge.lean#L1676) | `uDyadicRealCompleteField_and_hensel_compute_by_rfl` | **Definitional Canonicity Witness (`uDyadicRealCompleteField_and_hensel_compute_by_rfl`)**: Because algebraic SIP transport (`uSetoidCommRing_transport`… |
-| [`L1774`](../../../FieldLean/Synthesis/UniversalCoreBridge.lean#L1774) | `uRealLnPos_mono` | Monotonicity of `realLnPos` on `(0, ∞)`: `u ≤ᵣ v → realLnPos u hu ≤ᵣ realLnPos v hv` (`0` axioms). |
-| [`L1830`](../../../FieldLean/Synthesis/UniversalCoreBridge.lean#L1830) | `uMaslovAdd_semiring_laws` | **Constructive Maslov Semiring Laws**: Congruence, Commutativity, Associativity & `+`-Distributivity! |
-| [`L1924`](../../../FieldLean/Synthesis/UniversalCoreBridge.lean#L1924) | `uMaslovAdd_dequantization_sandwich` | **Uniform Constructive Maslov Dequantization Convergence Theorem (`uMaslovAdd_dequantization_sandwich`)**: For EVERY temperature/scale `ε > 0`… |
-| [`L2114`](../../../FieldLean/Synthesis/UniversalCoreBridge.lean#L2114) | `uRealSqrt_congr` | Setoid congruence of constructive `realSqrt` (`a ≈ᵣ b → realSqrt a ha ≈ᵣ realSqrt b hb`). |
-| [`L2163`](../../../FieldLean/Synthesis/UniversalCoreBridge.lean#L2163) | `uRealExp_one_add_le` | Global tangent lower bound `1 + x ≤ᵣ realExp x` for **ALL** `x : CauchyReal` (`0` axioms), proved cleanly from `realLnPos_le_sub_one (realExp x)` and… |
+| [`L1775`](../../../FieldLean/Synthesis/UniversalCoreBridge.lean#L1775) | `uRealLnPos_mono` | Monotonicity of `realLnPos` on `(0, ∞)`: `u ≤ᵣ v → realLnPos u hu ≤ᵣ realLnPos v hv` (`0` axioms). |
+| [`L1831`](../../../FieldLean/Synthesis/UniversalCoreBridge.lean#L1831) | `uMaslovAdd_semiring_laws` | **Constructive Maslov Semiring Laws**: Congruence, Commutativity, Associativity & `+`-Distributivity! |
+| [`L1925`](../../../FieldLean/Synthesis/UniversalCoreBridge.lean#L1925) | `uMaslovAdd_dequantization_sandwich` | **Uniform Constructive Maslov Dequantization Convergence Theorem (`uMaslovAdd_dequantization_sandwich`)**: For EVERY temperature/scale `ε > 0`… |
+| [`L2115`](../../../FieldLean/Synthesis/UniversalCoreBridge.lean#L2115) | `uRealSqrt_congr` | Setoid congruence of constructive `realSqrt` (`a ≈ᵣ b → realSqrt a ha ≈ᵣ realSqrt b hb`). |
+| [`L2164`](../../../FieldLean/Synthesis/UniversalCoreBridge.lean#L2164) | `uRealExp_one_add_le` | Global tangent lower bound `1 + x ≤ᵣ realExp x` for **ALL** `x : CauchyReal` (`0` axioms), proved cleanly from `realLnPos_le_sub_one (realExp x)` and… |

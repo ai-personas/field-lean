@@ -7,7 +7,7 @@
 [![Sync Zenodo & SWH](https://github.com/ai-personas/field-lean/actions/workflows/sync-zenodo-swh-citation.yml/badge.svg)](https://github.com/ai-personas/field-lean/actions/workflows/sync-zenodo-swh-citation.yml)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-A zero-axiom, `Init`-only **Lean 4.15.0** formalization of universal Setoid categorical logic, constructive real analysis, algebraic topology, circuit and multiphysics synthesis, and verified silicon/RISC-V hardware compilers. Built without Mathlib or postulated laws across `113` canonical `.lean` files (`31,513` audited library constants + `18,218` hardware specification constants, `0` axioms) plus `2` optional `MetaM` reflective automation modules (`FieldLeanAutomation`, emitting `0`-axiom kernel proofs).
+A zero-axiom, `Init`-only **Lean 4.15.0** formalization anchored by a self-contained `15`-module (`15,226`-line) **Universal Zero-Axiom Setoid Core, Companion Reflective Automation, and 15-Gate Kernel-Reflection Auditor**, stress-tested across `98` downstream multi-domain client modules (`113` canonical `.lean` DAG files, `586,358` lines, `31,541` audited library constants + `18,246` hardware-spec constants, `0` kernel axioms: `0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 funext`) plus `2` optional `MetaM` reflective automation modules (`FieldLeanAutomation`, emitting `0`-axiom kernel proofs).
 
 ## Quick Start
 
@@ -21,10 +21,11 @@ bash verification/scripts/verify_zero_axioms.sh
 bash verification/scripts/verify_zero_axioms.sh --specs
 
 # 2. Run independent Lean4Lean external-kernel verification, static hygiene & reproducible benchmarks
-bash verification/scripts/verify_lean4lean.sh
+bash verification/scripts/verify_lean4lean.sh            # Core + AutomationTests
+bash verification/scripts/verify_lean4lean.sh --all      # Full 113-file FieldLean.All DAG
 python3 verification/scripts/sync_and_verify_extracts.py
 python3 verification/scripts/verify_bottom_up_zero_postulation.py --strict --strict-semantic
-python3 verification/benchmarks/run_audit_benchmarks.py
+python3 verification/benchmarks/run_audit_benchmarks.py  # 17/17 mutants, ExtCorpus, Std (--agnostic-only), u_ring_auto profiler
 
 # 3. Run companion Python & ngspice-39 empirical checks
 pytest
@@ -32,11 +33,11 @@ pytest
 
 ## Architecture (`FieldLean/`)
 
-All `113` canonical `Init`-only formal modules live under [`FieldLean/`](FieldLean/) across `10` Lake libraries unified by [`FieldLean/All.lean`](FieldLean/All.lean) and audited by [`FieldLean/Audit/`](FieldLean/Audit/), accompanied by `2` optional `MetaM` reflective automation modules under [`FieldLean/Automation/`](FieldLean/Automation/) (`FieldLeanAutomation`, outside `FieldLeanCore` and `All.lean`; see [`FieldLean/README.md`](FieldLean/README.md)):
+All `113` canonical `Init`-only formal modules live under [`FieldLean/`](FieldLean/) across `11` canonical Lake libraries (`10` core/domain libraries + root `FieldLean`) unified by [`FieldLean/All.lean`](FieldLean/All.lean) and audited by [`FieldLean/Audit/`](FieldLean/Audit/), accompanied by `2` optional `MetaM` reflective automation modules under [`FieldLean/Automation/`](FieldLean/Automation/) (`FieldLeanAutomation`, `12` `[[lean_lib]]` targets total, kept outside `FieldLeanCore` and `All.lean`; see [`FieldLean/README.md`](FieldLean/README.md)):
 
 | Domain | Path | Scope & Highlights |
 | :--- | :--- | :--- |
-| **Core** | [`FieldLean/Core/`](FieldLean/Core/) | Universal zero-axiom `SetoidCarrier`/`SetoidIso` Structure Identity Principle, Five-Rule Theorem Transfer Calculus, 12-level Partial-Horn Setoid theory lattice (`USetoidMonoid` → `UCauchyCompleteField`), system-generating functors (`UGrothInt`, `ULocalizedRing`, `UPrimeField`, `UComplex`/`UQuat`/`UOct`, `UWeilJet k`, `UTropical`, `UPadicInt`), certified polynomial normalizer, and universal Dirac–Sheaf cochain theory |
+| **Core** | [`FieldLean/Core/`](FieldLean/Core/) | Universal zero-axiom `SetoidCarrier`/`SetoidIso` Structure Identity Principle, Five-Pattern Transfer Interface, 12-level Partial-Horn Setoid hierarchy (`USetoidCommMonoid` → `UCauchyCompleteField`), system-generating functors (`UGrothInt`, `ULocalizedRing`, `UPrimeField`, `UComplex`/`UQuat`/`UOct`, `UWeilJet k`, `UTropical`, `UPadicInt`/`UPadicQ`, full general-valuation $\mathbb{Z}_p[X]$ Hensel's Lemma $\|P(a_0)\|_p < \|P'(a_0)\|_p^2$ with certified $\sqrt{2}\in\mathbb{Z}_7$ and $\sqrt{17}\in\mathbb{Z}_2$), certified graded-lex carry-tree normalizer, and universal Dirac–Sheaf cochain theory |
 | **Algebra** | [`FieldLean/Algebra/`](FieldLean/Algebra/) | `OrderedField`, `NonOrderedField` (`GF5`, `ComplexExt F`), sparse multivariate polynomial normalizer, Setoid symmetric monoidal e-categories, and `R`-linear Hochschild $H^2(A,M)$ cohomology |
 | **Analysis** | [`FieldLean/Analysis/`](FieldLean/Analysis/) | Constructive tower $\mathbb{Q} \to \mathbb{Q}(\sqrt{d}) \to \text{CauchyReal}$, range-reduced `exp`/`sin`/`cos`, radical special-angle bridges, clamped-integral `realLnPos`, FTC Parts I–II, multi-node nonlinear MNA ODE & $O(h^2)$ Itoh–Abe midpoint convergence, and Gibbs/Landauer/Carnot bounds |
 | **Topology** | [`FieldLean/Topology/`](FieldLean/Topology/) | General-`(n, E)` Kirchhoff Matrix-Tree Theorem (`detMat L = T_G(g)`), two-tree effective resistance, ring-polymorphic Setoid CW chain homotopy towers (`Int` $\mathbb{RP}^2$ $H_1$ torsion), `{7,3}` hyperbolic patch, 24-cell, and arbitrary-`L` Haah cubic code |
@@ -48,12 +49,12 @@ All `113` canonical `Init`-only formal modules live under [`FieldLean/`](FieldLe
 
 ## Verification & Scope Boundary
 
-- **Kernel-Checked Proofs ([`FieldLean/`](FieldLean/)):** Verified by stock Lean 4.15.0 (`trustLevel := 0`, `-DwarningAsError=true`) with `0` axioms (`propext = Quot.sound = Classical.choice = sorryAx = 0`), enforced by [`DiscoveryCli.lean`](FieldLean/Audit/DiscoveryCli.lean) (`15`-gate Pass 5) and the `12`-gate static verifier [`verify_bottom_up_zero_postulation.py`](verification/scripts/verify_bottom_up_zero_postulation.py).
+- **Kernel-Checked Proofs ([`FieldLean/`](FieldLean/)):** Independently replayed by stock Lean 4.15.0 (`Lean.Environment.replay`, `trustLevel := 0`, `-DwarningAsError=true`) and externally verified by `Lean4Lean --fresh` (`97,852` raw constants, `0` errors) with strictly `0` axioms (`propext = Quot.sound = Classical.choice = sorryAx = 0`; `0 simp` hygiene invariant), enforced by [`DiscoveryCli.lean`](FieldLean/Audit/DiscoveryCli.lean) (`11` project-agnostic kernel gates via `--agnostic-only` + `4` configurable library-policy gates; uncovering `2` real upstream Lean 4.15.0 `Std` defects) and the `12`-gate static verifier [`verify_bottom_up_zero_postulation.py`](verification/scripts/verify_bottom_up_zero_postulation.py).
 - **Companion Suites ([`verification/`](verification/), [`web/`](web/)):** Python 22-axiom discrete-gradient MNA reference simulator & `30` `pytest` suites (`533` tests in [`verification/simulator/`](verification/simulator/)), `ngspice-39` COTS netlists ([`verification/spice/`](verification/spice/)), and `12` interactive HTML5 labs ([`web/`](web/)) serve as empirical cross-checks, not formally verified executables.
 - **Documentation & Preprints:** Full theorem index in [`docs/THEOREM_INDEX.md`](docs/THEOREM_INDEX.md), LaTeX sources in [`papers/MANIFEST.md`](papers/MANIFEST.md), roadmap in [`docs/ROADMAP.md`](docs/ROADMAP.md), and release history in [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
 
 ## Authorship, Citation & License
 
-- **Author:** Ramesh Ganesan, with proof-engineering, code, and drafting assistance from **Google Gemini**.
+- **Author & AI Methodology Disclosure:** Ramesh Ganesan. Google Gemini was used as a formalization and tooling aid to synthesize candidate Lean proof scripts, auditor passes, and benchmark harnesses, as well as for author-reviewed copy-editing and typesetting; all formal theorems are mechanically type-checked at zero axioms by stock Lean 4.15.0 (`Lean.Environment.replay`), externally verified by `Lean4Lean` (`0` errors), and audited by all 15 Pass-5 and 12 static gates, and the author assumes sole scholarly responsibility.
 - **Citation & Archives:** See [`CITATION.cff`](CITATION.cff) · Zenodo DOI [`10.5281/zenodo.25692111`](https://doi.org/10.5281/zenodo.25692111) (latest: [`10.5281/zenodo.25278540`](https://doi.org/10.5281/zenodo.25278540)) · Software Heritage [`swh:1:snp:e0db952984d2082ef4458cf43d5bce5f6ed0c9a8`](https://archive.softwareheritage.org/browse/origin/directory/?origin_url=https://github.com/ai-personas/field-lean).
 - **License & Governance:** [Apache-2.0](LICENSE) · [Contributing](.github/CONTRIBUTING.md) · [Security](.github/SECURITY.md) · [Code of Conduct](.github/CODE_OF_CONDUCT.md).

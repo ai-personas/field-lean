@@ -1,4 +1,4 @@
-# FieldLean v2.0.5 — Packs 01–63 Cohort (173/173 M-Modules, 310/310 PASS) ngspice-39 & Scrutiny Report (Full v2.0.5 Suite: 85 Packs, 465/465 PASS)
+# FieldLean v2.0.6 — Packs 01–63 Cohort (173/173 M-Modules, 310/310 PASS) ngspice-39 & Scrutiny Report (Full v2.0.6 Suite: 85 Packs, 465/465 PASS)
 
   - **Simulator:** ngspice-39 : Circuit level simulation program (industrial Berkeley SPICE3f5 / XSPICE engine)
   - **Coverage: 310/310 PASS (100.0%)** across **173/173 M-modules** (+ S27) in **63 parallel packs**
