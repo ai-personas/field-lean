@@ -177,6 +177,7 @@ license: Apache-2.0
 authors:
   - family-names: "Ganesan"
     given-names: "Ramesh"
+    email: "aipersonas.compute@gmail.com"
     orcid: "https://orcid.org/0009-0008-6528-1487"
 abstract: >-
   An exploratory, constructive, dependency-free formalization of universal Setoid
