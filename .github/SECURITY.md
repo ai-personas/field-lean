@@ -41,7 +41,7 @@ For non-sensitive theorem discrepancies, SPICE netlist reproduction issues, or s
 ## What to Include in a Report
 
 To accelerate verification, please provide:
-- Exact repository version/tag (e.g., `v2.0.8`) and file path(s).
+- Exact repository version/tag (e.g., `v2.0.9`) and file path(s).
 - Exact theorem identifier, netlist ID (e.g., `B176_03`), or simulator function name.
 - Toolchain versions (`lean --version`, `ngspice --version`, `python3 --version`, `numpy`/`scipy` versions).
 - Minimal reproducible command and raw terminal output (including `#print axioms <theorem_name>` where applicable).

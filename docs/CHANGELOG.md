@@ -4,6 +4,20 @@ All notable changes to **Axiomatic Multiphysics Circuit Theory** are documented 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.9] - 2026-12-27
+
+### Added
+- **Multi-Step Banach–Picard $C^3 \implies O(h^2)$ Grid Convergence & Non-Algebraic Kepler/Josephson Witness (`FieldLean/Analysis/NonlinearMnaOde.lean`, `FieldLean/Audit/AxiomAudit.lean`)**:
+  - Proved global trichotomy-free $1$-Lipschitz continuity of `realSin` on all of `CauchyReal` (`realSin_abs_sub_le`, `NonlinearMnaOde.lean:6372`, via `ccRealMin`, `ftc_constructive`, and `realCos_abs_le_one`, `0` axioms).
+  - Formalized the recursive multi-step Banach–Picard `realLim` implicit-midpoint grid integrator (`solveItohAbeMidpointGrid_picard`, `solveItohAbeMidpointStage_picard`, `solveItohAbeMidpointGrid_picard_step`) and end-to-end global $O(h^2)$ convergence theorems (`picardMidpointGrid_converges_unconditional_of_c3`, `picardMidpointGrid_converges_of_c3_continuumMna`) with zero externally supplied discrete grid or stage witnesses whenever $h L_F \le_{\mathrm{r}} C_{\min}$.
+  - Added the non-algebraic nonlinear transcendental Josephson-shunted network witness (`josephsonShuntBranchLaw` $g(u) = u + \sin u$, `twoNodeJosephsonPicardNet` with $L_F = 6$, whose implicit-midpoint branch drop $w = m_0 - m_1$ satisfies the Kepler transcendental equation $2(1+h)^2 w + h(2+h)\sin w = r_0 - (1+h)r_1$ with no algebraic closed-form solution) and proved arbitrary-$N$-step global $O(h^2)$ convergence to $(\sin(Nh), 0)$ (`twoNodeJosephsonPicard_converges_order2`, `NonlinearMnaOde.lean:6848`), adding `4` new `#print axioms` checks in `AxiomAudit.lean` (`413 + 16` total, all `0` axioms).
+  - Verified independently via Pass-0 `Lean.Environment.replay` (`52,734` Analysis-cluster raw constants in `80.6 s`; `97,915` full-DAG raw constants in `149.4 s`, `0` errors), external `Lean4Lean --fresh` (`FieldLean.Analysis.NonlinearMnaOde` in `181.2 s`, `0` errors), all `15/15` Pass-5 strict kernel gates (`0` findings), and all `12` static/semantic gates.
+
+### Changed
+- **Paper #2 Springer JAR Revision & ORCID Archival Metadata (`papers/latex/analysis_constructive_real_analysis_and_nonlinear_mna_ode.tex`, `CITATION.cff`, `README.md`, `papers/MANIFEST.md`, `docs/THEOREM_INDEX.md`)**:
+  - Upgraded Paper #2 (`analysis_constructive_real_analysis_and_nonlinear_mna_ode.tex`) with exact `realExpFast` degree reduction (`cae_deg(B,n)` vs. unit-ball `32n + 37`), certified rational enclosures ($\pi \in [3.14, 3.15]$, $\ln 2 \ge 7/12$), verbatim `derivUniformModulus` and multi-step Banach–Picard / Kepler listings (removing Paper #1 `UniversalCoreBridge` overlap), explicit 1-step non-quadratic vs. linear-capacitance $O(h^2)$ scope boundaries, fair related-work comparisons (`Boldo2013Wave` JAR 2013, Mathlib `IsPicardLindelof`, C-CoRN bundled $f'$), Analysis-cluster-focused audit benchmarks (`38,007` L, `848` pub / `513` priv / `478` defs), and `64/64` exact source line citations.
+  - Added author ORCID (`0009-0008-6528-1487`) to `CITATION.cff` and synchronized all `v2.0.9` metrics (`587,016` L DAG / `588,010` L total, `8,477` public + `4,494` private = `12,971` theorems, `31,566` unified constants, `275,559` edges, `413 + 16` `#print axioms` checks).
+
 ## [2.0.8] - 2026-12-27
 
 ### Added

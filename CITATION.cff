@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software, Lean 4 formalization, or SPICE verification suite, please cite it using the metadata below."
 type: software
 title: "FieldLean: Constructive Zero-Axiom Lean 4 Multiphysics & Circuit Theory, ngspice-39 Hardware Suite, and Discrete-Gradient Simulator"
-version: "2.0.8"
+version: "2.0.9"
 date-released: "2026-12-27"
 doi: "10.5281/zenodo.25698378"
 identifiers:
@@ -165,6 +165,7 @@ license: Apache-2.0
 authors:
   - family-names: "Ganesan"
     given-names: "Ramesh"
+    orcid: "https://orcid.org/0009-0008-6528-1487"
 abstract: >-
   An exploratory, constructive, dependency-free formalization of universal Setoid
   categorical logic & functorial semantics, algebraic circuit theory, discrete cellular
@@ -180,9 +181,9 @@ abstract: >-
   All.lean, accompanied by 2 optional MetaM reflective automation modules in
   FieldLean/Automation/ (FieldLeanAutomation: u_ring_auto + u_ring_rw, emitting 0-axiom
   kernel proofs; 115 files / 12 Lake libraries [11 canonical DAG + 1 FieldLeanAutomation]
-  total). FieldLean.All comprises 31,544 hardened 15-gate Pass-5 strict-audited constants
-  across public + private declarations (275,191 dependency edges; 97,859 raw constants
-  independently verified by Pass-0 Lean.Environment.replay in 149.7 s and externally by
+  total). FieldLean.All comprises 31,566 hardened 15-gate Pass-5 strict-audited constants
+  across public + private declarations (275,559 dependency edges; 97,915 raw constants
+  independently verified by Pass-0 Lean.Environment.replay in 149.4 s and externally by
   Mario Carneiro's Lean4Lean in 471.7 s with 0 errors; 0 propext, 0 Quot.sound, 0
   Classical.choice, 0 sorryAx, 0 unused/echoed Prop hyps, 0 tautology conjuncts, 0 closed
   arithmetic conjuncts, 0 single-axiom aliases, 0 duplicate type/carrier/def groups,
@@ -190,7 +191,7 @@ abstract: >-
   0 zero-cross-edge prefixes, 0 pointer-ledger declarations, with --agnostic-only cleanly
   selecting the 11 project-agnostic kernel gates for external Lean 4 libraries; 17-rule
   CI guard + 12-gate semantic/hardware/continuum/physics/clone verifier auditing 260/260
-  law structures with 0 findings; 409 + 16 #print axioms checks; FieldLeanHardwareSpecs:
+  law structures with 0 findings; 413 + 16 #print axioms checks; FieldLeanHardwareSpecs:
   18,249 constants, 115,577 edges, 0 axioms), unifying all 192 modules (M01-M192), the
   10-module FieldLean/Core/ universal Setoid Structure Identity Principle, Five-Pattern
   Theorem Transfer Interface, 12-level stratified algebraic Setoid hierarchy, system-generating
@@ -201,9 +202,10 @@ abstract: >-
   nonlinear MNA ODE tower (RiemannIntegralFTC & NonlinearMnaOde: FTC Parts I-II,
   Chasles additivity, trichotomy-free clamped-integral realLnPos, Bishop-Bridges Prop.
   5.4 automatic derivative bounds on non-degenerate compact intervals, Banach-Picard
-  implicit midpoint solver, charge-controlled nonlinear-capacitance Itoh-Abe discrete-
-  gradient energy balance, zero-leakage g_min=0 T^2-horizon & graph-Poincare linear-T
-  C^3 -> O(h^2) Taylor convergence), ring-polymorphic
+  single-step & multi-step implicit midpoint grid solvers (with a non-algebraic
+  Kepler/Josephson-shunted g(u)=u+sin(u) O(h^2) convergence witness), charge-controlled
+  nonlinear-capacitance Itoh-Abe discrete-gradient energy balance, zero-leakage g_min=0
+  T^2-horizon & graph-Poincare linear-T C^3 -> O(h^2) Taylor convergence), ring-polymorphic
   Setoid CW chain homotopy equivalence towers over smc_CommRingCore R (Int subdivided
   RP^2 torsion) & general-(n, E) Kirchhoff Matrix-Tree / two-tree effective-resistance
   ratio theory (KirchhoffMatrixTreeHomology), end-to-end HwGraphIr-to-UInt8 SKY130 positive-spacing

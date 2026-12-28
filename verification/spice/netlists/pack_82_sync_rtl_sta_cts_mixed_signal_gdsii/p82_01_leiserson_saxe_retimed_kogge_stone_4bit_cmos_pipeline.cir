@@ -1,5 +1,5 @@
 * B189_01: Physical 1.8V Static CMOS 4-Bit Kogge-Stone Parallel-Prefix Adder & Leiserson-Saxe Retimed Pipeline (100% PHYSICAL_COTS)
-* FieldLean v2.0.8 Module 189 (Pack 82) - Parts A-B, Theorems T189.1-T189.6
+* FieldLean v2.0.9 Module 189 (Pack 82) - Parts A-B, Theorems T189.1-T189.6
 * Zero behavioral/controlled/switch/coupled cards (0 B/E/G/H/F/S/W/K);
 * 100% transistor-level physical V, R, C, M static CMOS devices.
 *

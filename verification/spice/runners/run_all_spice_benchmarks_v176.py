@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Master parallel runner for the FieldLean v2.0.8 ngspice-39 benchmark suite (Packs 01–66 core cohort + standalone Packs 67–85).
+"""Master parallel runner for the FieldLean v2.0.9 ngspice-39 benchmark suite (Packs 01–66 core cohort + standalone Packs 67–85).
 
 Executes all 66 benchmark packs (324 netlists) concurrently, performs direct
 netlist element-card scrutiny classification (PHYSICAL_COTS / HYBRID_ANALOG / BEHAVIORAL_EMULATION),
@@ -315,7 +315,7 @@ def run_standalone_cots_pack(runner_py: str, cots_netlists_root: str) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Run FieldLean v2.0.8 SPICE benchmark packs (Packs 01–66 core cohort + standalone COTS packs)."
+        description="Run FieldLean v2.0.9 SPICE benchmark packs (Packs 01–66 core cohort + standalone COTS packs)."
     )
     parser.add_argument(
         "--root",
@@ -415,7 +415,7 @@ def main() -> None:
     ng_ver_str = next((l.strip() for l in ng_ver if "ngspice" in l.lower()), "ngspice-39")
 
     summary = {
-        "release": "v2.0.8",
+        "release": "v2.0.9",
         "simulator": ng_ver_str,
         "total_packs": len(pack_outputs),
         "total_netlists": total_cir,
@@ -476,7 +476,7 @@ def main() -> None:
 
         # 1. Dedicated Wave 12 SPICE Report (circuits_nonconservative_open_systems_spice_report.md)
         w12_lines = [
-            f"# FieldLean v2.0.8 — Wave 12 (`M153–M160`, `Packs 43–50`) Conservation-Breaking `ngspice-39` Verification Report (`{n_pass}/{n_total} PASS`)",
+            f"# FieldLean v2.0.9 — Wave 12 (`M153–M160`, `Packs 43–50`) Conservation-Breaking `ngspice-39` Verification Report (`{n_pass}/{n_total} PASS`)",
             "",
             f"- **Simulator:** `{ng_ver_str}`",
             f"- **Packs 01–66 Cohort Result:** **`{n_pass} / {n_total} PASS ({100.0*n_pass/max(n_total,1):.1f}%)`** across **`{len(pack_outputs)}` parallel packs** covering **`{len(covered_m)} / 176` `M`-modules** (`M01–M176` + `S27`)",
@@ -522,7 +522,7 @@ def main() -> None:
             f.write("\n".join(w12_lines) + "\n")
 
         w13_lines = [
-            f"# FieldLean v2.0.8 — Wave 13 (`M161–M172`, `Packs 51–62`) Standout Non-Textbook `100% PHYSICAL_COTS` `ngspice-39` Verification Report (`{n_pass}/{n_total} PASS`)",
+            f"# FieldLean v2.0.9 — Wave 13 (`M161–M172`, `Packs 51–62`) Standout Non-Textbook `100% PHYSICAL_COTS` `ngspice-39` Verification Report (`{n_pass}/{n_total} PASS`)",
             "",
             f"- **Simulator:** `{ng_ver_str}`",
             f"- **Packs 01–66 Cohort Result:** **`{n_pass} / {n_total} PASS ({100.0*n_pass/max(n_total,1):.1f}%)`** across **`{len(pack_outputs)}` parallel packs** covering **`{len(covered_m)} / 176` `M`-modules** (`M01–M176` + `S27`)",
@@ -558,7 +558,7 @@ def main() -> None:
 
         # 2. Master Full-Suite Report (SPICE_BENCHMARK_REPORT.md)
         lines = [
-            "# FieldLean `v2.0.8` — `ngspice-39` Benchmark & Element-Card Scrutiny Report",
+            "# FieldLean `v2.0.9` — `ngspice-39` Benchmark & Element-Card Scrutiny Report",
             "",
             f"- **Simulator:** `{ng_ver_str}` (industrial Berkeley SPICE3f5 / XSPICE engine)",
             f"- **Coverage:** **{n_pass}/{n_total} PASS ({100.0*n_pass/max(n_total,1):.1f}%)** across **{len(covered_m)}/176 `M`-modules** (+ `S27`) in **{len(pack_outputs)} parallel packs**",
@@ -626,7 +626,7 @@ def main() -> None:
     comb_packs = len(pack_outputs) + len(standalone_outputs)
     comb_pass = n_pass + ext_pass
     comb_total = n_total + ext_cir
-    print(f"COMPLETED FieldLean v2.0.8 (Packs 01-66): {n_pass}/{n_total} PASS (Wave 12: {w12_pass}/{w12_total} PASS, Wave 13: {w13_pass}/{w13_total} PASS) | {len(covered_m)}/176 M-modules | {wall_s:.2f}s")
+    print(f"COMPLETED FieldLean v2.0.9 (Packs 01-66): {n_pass}/{n_total} PASS (Wave 12: {w12_pass}/{w12_total} PASS, Wave 13: {w13_pass}/{w13_total} PASS) | {len(covered_m)}/176 M-modules | {wall_s:.2f}s")
     if standalone_outputs:
         print(f"COMPLETED STANDALONE COTS PACKS ({len(standalone_outputs)} packs): {ext_pass}/{ext_cir} PASS ({ext_cots}/{ext_cir} PHYSICAL_COTS)")
         print(f"COMBINED SUITE TOTAL ({comb_packs} packs): {comb_pass}/{comb_total} PASS")

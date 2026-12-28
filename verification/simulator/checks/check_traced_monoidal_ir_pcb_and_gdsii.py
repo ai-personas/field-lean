@@ -1,5 +1,5 @@
 """
-FieldLean Module 188 (`v2.0.8`) — 50-Theorem Multi-Field, Channel-Routing, Binary GDSII & LVS Oracle
+FieldLean Module 188 (`v2.0.9`) — 50-Theorem Multi-Field, Channel-Routing, Binary GDSII & LVS Oracle
 `simulator/checks/check_traced_monoidal_ir_pcb_and_gdsii.py` (`Theorems T188.1–T188.50`)
 
 Audits all 50 zero-axiom theorems of Module 188 (Universal Compositional Monoidal Hardware IR &

@@ -1,5 +1,5 @@
 * B188_02: Martin-Sedra Stray-Free Switched-Capacitor Filter & Sky130-Scaled CMOS Gm-C Filter (100% PHYSICAL_COTS)
-* FieldLean v2.0.8 Module 188 (Pack 81) - Part B, Theorems T188.9-T188.10
+* FieldLean v2.0.9 Module 188 (Pack 81) - Part B, Theorems T188.9-T188.10
 * Zero behavioral/controlled/switch/coupled/subcircuit cards (0 B/E/G/H/F/S/W/K/X);
 * 100% flat physical V, I, R, C, D, Q, M devices.
 *

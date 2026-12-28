@@ -42,7 +42,7 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\footnotesize\textit{Non-Perturbative Y-Delta-K4 Boundary Tomography (M162) (\texttt{Wave 13}, \texttt{FieldLean v2.0.8})}}
+\fancyhead[L]{\footnotesize\textit{Non-Perturbative Y-Delta-K4 Boundary Tomography (M162) (\texttt{Wave 13}, \texttt{FieldLean v2.0.9})}}
 \fancyhead[R]{\footnotesize\textit{Standalone Technical Report}}
 \fancyfoot[C]{\footnotesize\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
@@ -67,7 +67,7 @@
 
 \title{\vspace{-10pt}\textbf{\Large Non-Perturbative $Y$--$\Delta$--$K_4$ Boundary Tomography: Universal \texttt{M100} Outer-Cloak Cancellation, the 3rd-Order Euler--Kennelly Stealth Ray, 5th-Order Shattering, and 6-Parameter Star-Null Inversion}\vspace{-4pt}}
 \author{\textbf{Ramesh Ganesan}\\
-\small FieldLean (\texttt{v2.0.8}) --- Axiomatic Multiphysics Circuit Theory: Module~\texttt{M162} (\texttt{Pack 52})\\
+\small FieldLean (\texttt{v2.0.9}) --- Axiomatic Multiphysics Circuit Theory: Module~\texttt{M162} (\texttt{Pack 52})\\
 \footnotesize 2{{,}}935 Lines Stock \texttt{Init}-Only Lean~4.15.0 $\cdot$ 56 Zero-Axiom Theorems (12 Public + 44 Private) $\cdot$ 4/4 \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39}\vspace{-6pt}}
 \date{December 14, 2026}
 
@@ -75,14 +75,14 @@
 \maketitle
 
 \begin{abstract}\noindent
-Kennelly's 1899 $Y$--$\Delta$ transformation renders linear 3-terminal Star ($Y$) and Delta ($\Delta$) resistor networks indistinguishable from boundary Dirichlet-to-Neumann (DtN) measurements. Module~\texttt{M162} of \emph{FieldLean} (\texttt{v2.0.8}, 2{{,}}935 lines, 56 zero-axiom theorems: 12 public \texttt{\#print axioms} audits and 44 private lemmas over constructive \texttt{OrderedField F}) breaks this barrier non-perturbatively via a 4-point Dirichlet cross-modulation functional $\mathcal{X}_k$ and dual Neumann voltage cross-modulation $\mathcal{Z}_{ij}$. We prove $\mathcal{X}_k^\Delta \equiv 0$ for arbitrary nonlinear $\Delta$ networks and $\mathcal{Z}_{ij}^Y \equiv 0$ for arbitrary nonlinear Stars, yielding universal cancellation of arbitrary nonlinear outer $\Delta$-cloaks in $K_4 = Y \oplus \Delta^{\mathrm{cloak}}$. For cubic Stars, we discover an exact 1D 3rd-order Euler--Kennelly stealth ray $b_i = \lambda g_i^2/(g_j+g_k)$ where $\mathcal{X}_k^{Y,(3)}\equiv 0$, then prove unconditional 5th-order and finite-amplitude rational shattering alongside closed-form 6-parameter Virtual-Ground Star-Null inversion. All 4/4 \texttt{100\% PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} benchmarks (\texttt{Pack 52}) pass with max error $6.94\times 10^{-5}$ ($4.15\times 10^{-6}$ on 6-parameter inversion).
+Kennelly's 1899 $Y$--$\Delta$ transformation renders linear 3-terminal Star ($Y$) and Delta ($\Delta$) resistor networks indistinguishable from boundary Dirichlet-to-Neumann (DtN) measurements. Module~\texttt{M162} of \emph{FieldLean} (\texttt{v2.0.9}, 2{{,}}935 lines, 56 zero-axiom theorems: 12 public \texttt{\#print axioms} audits and 44 private lemmas over constructive \texttt{OrderedField F}) breaks this barrier non-perturbatively via a 4-point Dirichlet cross-modulation functional $\mathcal{X}_k$ and dual Neumann voltage cross-modulation $\mathcal{Z}_{ij}$. We prove $\mathcal{X}_k^\Delta \equiv 0$ for arbitrary nonlinear $\Delta$ networks and $\mathcal{Z}_{ij}^Y \equiv 0$ for arbitrary nonlinear Stars, yielding universal cancellation of arbitrary nonlinear outer $\Delta$-cloaks in $K_4 = Y \oplus \Delta^{\mathrm{cloak}}$. For cubic Stars, we discover an exact 1D 3rd-order Euler--Kennelly stealth ray $b_i = \lambda g_i^2/(g_j+g_k)$ where $\mathcal{X}_k^{Y,(3)}\equiv 0$, then prove unconditional 5th-order and finite-amplitude rational shattering alongside closed-form 6-parameter Virtual-Ground Star-Null inversion. All 4/4 \texttt{100\% PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} benchmarks (\texttt{Pack 52}) pass with max error $6.94\times 10^{-5}$ ($4.15\times 10^{-6}$ on 6-parameter inversion).
 \end{abstract}
 
 \section{Introduction and Constructive Discipline}
 \label{sec:intro}
 In linear Calderón boundary tomography, Kennelly's classical $Y$--$\Delta$ equivalence~\cite{Kennelly1899} creates a fundamental obstruction: any interior star node can be eliminated algebraically into an equivalent boundary triangle, hiding internal topology from all linear port measurements. Module~\texttt{M162} proves constructively over any \texttt{OrderedField F} that even minimal branch nonlinearity splits $Y$ and $\Delta$ cohomologically, strips arbitrary nonlinear outer $\Delta$-cloaks (\texttt{M100}) identically, and enables exact 6-parameter reconstruction.
 
-Module~\texttt{M162} adheres to two strict engineering and foundational invariants across the unified \texttt{FieldLean v2.0.8} repository (113 canonical \texttt{.lean} files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems verified at \texttt{trustLevel := 0}, 465/465 passing \texttt{ngspice-39} netlists across 85 packs):
+Module~\texttt{M162} adheres to two strict engineering and foundational invariants across the unified \texttt{FieldLean v2.0.9} repository (113 canonical \texttt{.lean} files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems verified at \texttt{trustLevel := 0}, 465/465 passing \texttt{ngspice-39} netlists across 85 packs):
 \begin{enumerate}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
   \item \textbf{Zero-Axiom Constructivism over \texttt{OrderedField F}:} Every public theorem compiles in stock Lean~4.15.0~\cite{deMoura2021} importing exclusively \texttt{Init} (zero \texttt{Mathlib}, zero \texttt{propext}, zero \texttt{Quot.sound}, zero \texttt{Classical.choice}, zero \texttt{sorryAx}, and zero warnings under \texttt{-DwarningAsError=true}). All physical laws emerge bottom-up from branch constitutive equations and Kirchhoff/Faraday coboundaries without postulating conservation laws or No-Go decrees.
   \item \textbf{100\% \texttt{PHYSICAL\_\allowbreak{}COTS} Benchtop Realizability:} All four verification netlists in \texttt{Pack 52} pass automated primitive-card scrutiny in \texttt{ngspice-39}~\cite{Ngspice2023} with zero \texttt{B/E/G/H/F/S/W} behavioral controlled sources outside \texttt{.control} blocks.
@@ -184,7 +184,7 @@ Table~\ref{tab:thm_ledger} enumerates all 12 public theorems exported by section
 
 \section{100\% \texttt{PHYSICAL\_\allowbreak{}COTS} \texttt{ngspice-39} Verification (\texttt{Pack 52})}
 \label{sec:spice}
-Every algebraic identity, threshold, and witness theorem in Module~\texttt{M162} is cross-checked against four standalone Tier-1 Direct COTS Benchtop netlists in \texttt{ngspice-39} (\texttt{Pack 52}). Table~\ref{tab:spice_bench} summarizes the exact theoretical predictions, simulated COTS measurements, relative errors/drifts, and pass statuses recorded in the \texttt{FieldLean v2.0.8} SPICE verification ledger (\texttt{verification/\allowbreak{}spice/\allowbreak{}reports/\allowbreak{}circuits\_\allowbreak{}chiral\_\allowbreak{}fluctuation\_\allowbreak{}cots\_\allowbreak{}spice\_\allowbreak{}report.md}).
+Every algebraic identity, threshold, and witness theorem in Module~\texttt{M162} is cross-checked against four standalone Tier-1 Direct COTS Benchtop netlists in \texttt{ngspice-39} (\texttt{Pack 52}). Table~\ref{tab:spice_bench} summarizes the exact theoretical predictions, simulated COTS measurements, relative errors/drifts, and pass statuses recorded in the \texttt{FieldLean v2.0.9} SPICE verification ledger (\texttt{verification/\allowbreak{}spice/\allowbreak{}reports/\allowbreak{}circuits\_\allowbreak{}chiral\_\allowbreak{}fluctuation\_\allowbreak{}cots\_\allowbreak{}spice\_\allowbreak{}report.md}).
 
 \begin{table*}[!htbp]
 \centering
@@ -207,9 +207,9 @@ Every algebraic identity, threshold, and witness theorem in Module~\texttt{M162}
 \end{tabularx}
 \end{table*}
 
-\section{Discussion and Unified \texttt{FieldLean v2.0.8} Integration}
+\section{Discussion and Unified \texttt{FieldLean v2.0.9} Integration}
 \label{sec:discussion}
-Module~\texttt{M162} demonstrates that frontier non-textbook circuit phenomena can be established simultaneously at the highest level of mathematical rigor---zero-axiom constructive proofs over an arbitrary \texttt{OrderedField F}---and at the benchtop hardware level using exclusively discrete, off-the-shelf components. Within the unified \texttt{FieldLean v2.0.8} repository (\texttt{FieldLean/All.lean}: 113 canonical files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems, 465/465 passing \texttt{ngspice-39} netlists across 85 packs), \texttt{M162} integrates seamlessly with the shared field-algebra, graph-cochain, and thermodynamic helper layers without introducing any external library dependencies or classical axioms.
+Module~\texttt{M162} demonstrates that frontier non-textbook circuit phenomena can be established simultaneously at the highest level of mathematical rigor---zero-axiom constructive proofs over an arbitrary \texttt{OrderedField F}---and at the benchtop hardware level using exclusively discrete, off-the-shelf components. Within the unified \texttt{FieldLean v2.0.9} repository (\texttt{FieldLean/All.lean}: 113 canonical files across 10 Lake libraries, 584{,}005 lines, 12{,}884 zero-axiom theorems, 465/465 passing \texttt{ngspice-39} netlists across 85 packs), \texttt{M162} integrates seamlessly with the shared field-algebra, graph-cochain, and thermodynamic helper layers without introducing any external library dependencies or classical axioms.
 
 \begin{thebibliography}{99}\footnotesize\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
 \bibitem{Kennelly1899} A.~E. Kennelly, ``The equivalence of triangles and three-pointed stars in conducting networks,'' \emph{Electr.\ World Eng.}, vol.~34, pp.~413--414, 1899.
@@ -218,5 +218,5 @@ Module~\texttt{M162} demonstrates that frontier non-textbook circuit phenomena c
 \end{thebibliography}
 
 
-\vspace{4pt}\noindent{\footnotesize\textit{Canonical FieldLean (\texttt{v2.0.8}) Repository \& Permanent Archive:} \texttt{https://github.com/ai-personas/field-lean} $\cdot$ Zenodo Concept DOI: \texttt{10.5281/zenodo.25278540} (archived DOI: \texttt{10.5281/zenodo.25698378}).}\par
+\vspace{4pt}\noindent{\footnotesize\textit{Canonical FieldLean (\texttt{v2.0.9}) Repository \& Permanent Archive:} \texttt{https://github.com/ai-personas/field-lean} $\cdot$ Zenodo Concept DOI: \texttt{10.5281/zenodo.25278540} (archived DOI: \texttt{10.5281/zenodo.25698378}).}\par
 \end{document}

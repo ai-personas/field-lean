@@ -38,9 +38,14 @@ Closes Frontier Gap 3 in zero-axiom stock Lean 4.15.0 (`Init`-only, `0` `simp`, 
 5. End-to-end constructive `C^3 ⟹ O(h^2)` Peano-kernel / FTC Taylor consistency bridge
    (`cmo_c2_midpoint_avg_error_ftc`, `cmo_c3_midpoint_deriv_error_ftc`,
    `itohAbe_midpoint_converges_of_c3_continuumMna`,
-   `itohAbe_midpoint_converges_unconditional_of_c3`), nonlinear cubic-branch `realExp`
-   witness (`twoNodeCubicExpGyrator_isContinuumMnaSolutionAuto`), and arbitrary-`N`-step
-   autonomous damped-spiral convergence witness (`twoNodeAutonomousSpiral_converges_order2`).
+   `itohAbe_midpoint_converges_unconditional_of_c3`), constructive multi-step Banach-Picard
+   grid integrator and `C^3 ⟹ O(h^2)` convergence (`solveItohAbeMidpointGrid_picard`,
+   `picardMidpointGrid_converges_unconditional_of_c3`,
+   `picardMidpointGrid_converges_of_c3_continuumMna`), nonlinear cubic-branch `realExp`
+   witness (`twoNodeCubicExpGyrator_isContinuumMnaSolutionAuto`), autonomous damped-spiral
+   witness (`twoNodeAutonomousSpiral_converges_order2`), and nonlinear Josephson-shunted
+   transcendental Kepler-midpoint Picard `O(h^2)` witness
+   (`realSin_abs_sub_le`, `twoNodeJosephsonPicard_converges_order2`).
 -/
 
 
@@ -6332,6 +6337,558 @@ theorem twoNodeAutonomousSpiral_converges_order2
   let T := realSub realOne realZero
   let errConst := realMul T (realMul (realInvPos realOne hOnePos) (realMul (realOfNat 2) mTruncSq))
   have hTNn : realZero ≤ᵣ T := realSub_nonneg_of_realLe _root_.AxiomaticCircuits.shared_754_realZero_le_one
+  have hConstNn : realZero ≤ᵣ errConst :=
+    realMul_nonneg hTNn
+      (realMul_nonneg ((cmo_pos_and_invPos_nonneg hOnePos).2)
+        (realMul_nonneg (_root_.AxiomaticCircuits.shared_161_realOfNat_nonneg 2) hmNn))
+  exact ⟨errConst, hConstNn, hConv⟩
+
+/-! ### Section 10: Constructive Multi-Step Banach–Picard Grid Convergence & Nonlinear Josephson-Shunted Kepler Witness -/
+
+private theorem cmo_realSin_abs_sub_le_of_le {a b : CauchyReal} (hab : a ≤ᵣ b) :
+    realAbs (realSub (realSin b) (realSin a)) ≤ᵣ realSub b a := by
+  have hCosUc :=
+    hasUniformDeriv_uniformlyContinuousOn_of_bound (M := 1) (hasUniformDeriv_cos a b)
+      (fun t _ _ =>
+        realLe_congr (realEquiv_symm (realAbs_neg (realSin t)))
+          _root_.AxiomaticCircuits.shared_18_cc_one_eq_realOfNat_one (realSin_abs_le_one t))
+  have hFtc := ftc_constructive hab (hasUniformDeriv_sin a b) hCosUc
+  have hIntBd := constructiveIntegral_abs_le hab hCosUc (fun t _ _ => realCos_abs_le_one t)
+  exact realLe_congr (realAbs_congr hFtc) (realOne_mul (realSub b a)) hIntBd
+
+private theorem cmo_realSin_sub_split (a b c : CauchyReal) :
+    realSub (realSin b) (realSin a) ≈ᵣ
+      realAdd (realSub (realSin b) (realSin c)) (realNeg (realSub (realSin a) (realSin c))) :=
+  _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
+    cmo_poly_seq_eq
+      (fun r => match r with
+        | 0 => (realSin b).seq n | 1 => (realSin a).seq n | _ => (realSin c).seq n)
+      (.sub (cmoPVar 0) (cmoPVar 1))
+      (.add (.sub (cmoPVar 0) (cmoPVar 2)) (.neg (.sub (cmoPVar 1) (cmoPVar 2)))) rfl)
+
+/-- **Global `1`-Lipschitz Continuity of `realSin` on `CauchyReal`**:
+    Proves `|sin y - sin x| ≤ᵣ |y - x|` constructively for all `x, y : CauchyReal` via
+    `ccRealMin`, `ftc_constructive`, and `realCos_abs_le_one` with zero trichotomy or LPO. -/
+theorem realSin_abs_sub_le (x y : CauchyReal) :
+    realAbs (realSub (realSin y) (realSin x)) ≤ᵣ realAbs (realSub y x) := by
+  have hy := cmo_realSin_abs_sub_le_of_le (cc_realMin_le_right x y)
+  have hx := cmo_realSin_abs_sub_le_of_le (cc_realMin_le_left x y)
+  have hSplit := cmo_realSin_sub_split x y (ccRealMin x y)
+  have hMinSum :
+      realAdd (realSub y (ccRealMin x y)) (realSub x (ccRealMin x y)) ≈ᵣ
+        realAbs (realSub y x) :=
+    _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n => by
+      let p := x.seq n
+      let q := y.seq n
+      show (q - (-(ratMax (-p) (-q)))) + (p - (-(ratMax (-p) (-q)))) = ratAbs (q - p)
+      unfold ratMax
+      cases instDecidableLeFieldLeanRat (-p) (-q) with
+      | isTrue hle =>
+          rw [neg_neg, sub_self, zero_add]
+          have hnn : (0 : FieldLeanRat) ≤ p - q := by
+            have hp := ord_add_le_add_right hle p
+            rwa [neg_add_cancel, add_comm (-q) p, ← sub_eq_add_neg] at hp
+          rw [ratAbs_sub_comm, ratAbs_of_nonneg hnn]
+      | isFalse hnot =>
+          rw [neg_neg, sub_self, add_zero]
+          have hle' : -q ≤ -p := by
+            cases OrderedField.lt_trichotomy (-p) (-q) with
+            | inl hlt => exact False.elim (hnot (le_of_lt hlt))
+            | inr hrest =>
+                cases hrest with
+                | inl heq => rw [heq]; exact le_refl _
+                | inr hgt => exact le_of_lt hgt
+          have hnn : (0 : FieldLeanRat) ≤ q - p := by
+            have hp := ord_add_le_add_right hle' q
+            rwa [neg_add_cancel, add_comm (-p) q, ← sub_eq_add_neg] at hp
+          rw [ratAbs_of_nonneg hnn])
+  exact realLe_trans (realLe_of_equiv (realAbs_congr hSplit))
+    (realLe_trans
+      (realAbs_add_le (realSub (realSin y) (realSin (ccRealMin x y)))
+        (realNeg (realSub (realSin x) (realSin (ccRealMin x y)))))
+      (realLe_congr
+        (realAdd_congr (realEquiv_refl _)
+          (realEquiv_symm (realAbs_neg (realSub (realSin x) (realSin (ccRealMin x y))))))
+        hMinSum
+        (realAdd_le_add hy hx)))
+
+/-- **Constructive Multi-Step Banach–Picard Implicit-Midpoint Grid Integrator**:
+    Recursively iterates `solveItohAbeMidpointStep_picard` across arbitrary step counts `n : Nat`
+    directly from initial state `u0` and sampled midpoint sources `cmoSampleSrcMid src t0 h n`. -/
+def solveItohAbeMidpointGrid_picard {V E : Nat}
+    (net : ContinuumMnaNetwork V E)
+    (hCapPos : RealPos net.capLower)
+    {h lipF : CauchyReal}
+    (hh : realZero ≤ᵣ h)
+    (hLip : IsPassiveCurrentLInfLipschitz net lipF)
+    (hStepCond : realMul h lipF ≤ᵣ net.capLower)
+    (src : Fin V → CauchyReal → CauchyReal)
+    (t0 : CauchyReal)
+    (u0 : Fin V → CauchyReal) : Nat → Fin V → CauchyReal
+  | 0 => u0
+  | n + 1 =>
+      (solveItohAbeMidpointStep_picard net hCapPos hh hLip hStepCond
+        (cmoSampleSrcMid src t0 h n)
+        (solveItohAbeMidpointGrid_picard net hCapPos hh hLip hStepCond src t0 u0 n)).1
+
+/-- Midpoint stage `uMid n` computed at step `n` by `solveItohAbeMidpointGrid_picard`. -/
+def solveItohAbeMidpointStage_picard {V E : Nat}
+    (net : ContinuumMnaNetwork V E)
+    (hCapPos : RealPos net.capLower)
+    {h lipF : CauchyReal}
+    (hh : realZero ≤ᵣ h)
+    (hLip : IsPassiveCurrentLInfLipschitz net lipF)
+    (hStepCond : realMul h lipF ≤ᵣ net.capLower)
+    (src : Fin V → CauchyReal → CauchyReal)
+    (t0 : CauchyReal)
+    (u0 : Fin V → CauchyReal)
+    (n : Nat) : Fin V → CauchyReal :=
+  (solveItohAbeMidpointStep_picard net hCapPos hh hLip hStepCond
+    (cmoSampleSrcMid src t0 h n)
+    (solveItohAbeMidpointGrid_picard net hCapPos hh hLip hStepCond src t0 u0 n)).2
+
+/-- Every step of `solveItohAbeMidpointGrid_picard` satisfies `IsItohAbeMidpointStep`. -/
+theorem solveItohAbeMidpointGrid_picard_step {V E : Nat}
+    (net : ContinuumMnaNetwork V E)
+    (hCapPos : RealPos net.capLower)
+    {h lipF : CauchyReal}
+    (hh : realZero ≤ᵣ h)
+    (hLip : IsPassiveCurrentLInfLipschitz net lipF)
+    (hStepCond : realMul h lipF ≤ᵣ net.capLower)
+    (src : Fin V → CauchyReal → CauchyReal)
+    (t0 : CauchyReal)
+    (u0 : Fin V → CauchyReal)
+    (n : Nat) :
+    IsItohAbeMidpointStep net h
+      (cmoSampleSrcMid src t0 h n)
+      (solveItohAbeMidpointGrid_picard net hCapPos hh hLip hStepCond src t0 u0 n)
+      (solveItohAbeMidpointGrid_picard net hCapPos hh hLip hStepCond src t0 u0 (n + 1))
+      (solveItohAbeMidpointStage_picard net hCapPos hh hLip hStepCond src t0 u0 n) :=
+  (solveItohAbeMidpointStep_picard_spec net hCapPos hh hLip hStepCond
+    (cmoSampleSrcMid src t0 h n)
+    (solveItohAbeMidpointGrid_picard net hCapPos hh hLip hStepCond src t0 u0 n)).1
+
+/-- **End-to-End Unconditional (`g_min = 0`) Multi-Step Banach–Picard `O(h^2)` Convergence**:
+    Combines `solveItohAbeMidpointGrid_picard` directly with
+    `itohAbe_midpoint_converges_unconditional_of_c3`, eliminating any externally supplied
+    discrete trajectory `uGrid`, midpoint witness `uMid`, or `hSteps` hypothesis whenever
+    `h * lipF ≤ᵣ net.capLower`. -/
+theorem picardMidpointGrid_converges_unconditional_of_c3 {V E : Nat}
+    (net : ContinuumMnaNetwork V E)
+    {src v v1 v2 v3 : Fin V → CauchyReal → CauchyReal}
+    {t0 t1 h lipF : CauchyReal}
+    {ω1 ω2 ω3 : Fin V → Nat → Nat}
+    {N : Nat}
+    {u0 : Fin V → CauchyReal}
+    (hCapPos : RealPos net.capLower)
+    (htPos : RealPos (realSub t1 t0))
+    (hhPos : RealPos h)
+    (hSol : IsContinuumMnaC3SolutionOn net src v v1 v2 v3 t0 t1 ω1 ω2 ω3)
+    (hLip : IsPassiveCurrentLInfLipschitz net lipF)
+    (hStepCond : realMul h lipF ≤ᵣ net.capLower)
+    (hGridEnd : cmoGridTime t0 h N ≤ᵣ t1)
+    (hInit : ∀ i : Fin V, u0 i ≈ᵣ v i t0) :
+    ∃ mTruncSq : CauchyReal,
+      realZero ≤ᵣ mTruncSq ∧
+      let uGrid := solveItohAbeMidpointGrid_picard net hCapPos
+        (cmo_pos_and_invPos_nonneg hhPos).1 hLip hStepCond src t0 u0
+      let T := realSub t1 t0
+      let errN : Fin V → CauchyReal :=
+        fun i => realSub (uGrid N i) (cmoSampleExactGrid v t0 h N i)
+      let hPow4 : CauchyReal := realMul (realMul h h) (realMul h h)
+      let errConst : CauchyReal :=
+        realMul (realMul T T)
+          (realMul (realInvPos net.capLower hCapPos) (realMul (realOfNat V) mTruncSq))
+      (cmoWeightedEnergy V net.cap errN ≤ᵣ realMul errConst hPow4) ∧
+      (realMul net.capLower (cmoDot V errN errN) ≤ᵣ realMul errConst hPow4) :=
+  itohAbe_midpoint_converges_unconditional_of_c3 net hCapPos htPos hhPos hSol hLip hGridEnd hInit
+    (fun n _ =>
+      solveItohAbeMidpointGrid_picard_step net hCapPos
+        (cmo_pos_and_invPos_nonneg hhPos).1 hLip hStepCond src t0 u0 n)
+
+/-- **End-to-End Damped Linear-in-`T` Multi-Step Banach–Picard `O(h^2)` Convergence**:
+    Combines `solveItohAbeMidpointGrid_picard` directly with
+    `itohAbe_midpoint_converges_of_c3_continuumMna`, proving global `O(h^4)` squared energy
+    and `l^2` convergence of the Picard-computed implicit-midpoint trajectory with zero
+    externally supplied `uGrid`, `uMid`, or `hSteps` hypothesis. -/
+theorem picardMidpointGrid_converges_of_c3_continuumMna {V E : Nat}
+    (net : ContinuumMnaNetwork V E)
+    {src v v1 v2 v3 : Fin V → CauchyReal → CauchyReal}
+    {t0 t1 h gMin lipF : CauchyReal}
+    {ω1 ω2 ω3 : Fin V → Nat → Nat}
+    {N : Nat}
+    {u0 : Fin V → CauchyReal}
+    (hCapPos : RealPos net.capLower)
+    (hgPos : RealPos gMin)
+    (htPos : RealPos (realSub t1 t0))
+    (hhPos : RealPos h)
+    (hSol : IsContinuumMnaC3SolutionOn net src v v1 v2 v3 t0 t1 ω1 ω2 ω3)
+    (hLip : IsPassiveCurrentLInfLipschitz net lipF)
+    (hLeak : ∀ i : Fin V, gMin ≤ᵣ net.nodalLeak i)
+    (hStepCond : realMul h lipF ≤ᵣ net.capLower)
+    (hGridEnd : cmoGridTime t0 h N ≤ᵣ t1)
+    (hInit : ∀ i : Fin V, u0 i ≈ᵣ v i t0) :
+    ∃ mTruncSq : CauchyReal,
+      realZero ≤ᵣ mTruncSq ∧
+      let uGrid := solveItohAbeMidpointGrid_picard net hCapPos
+        (cmo_pos_and_invPos_nonneg hhPos).1 hLip hStepCond src t0 u0
+      let T := realSub t1 t0
+      let errN : Fin V → CauchyReal :=
+        fun i => realSub (uGrid N i) (cmoSampleExactGrid v t0 h N i)
+      let hPow4 : CauchyReal := realMul (realMul h h) (realMul h h)
+      let errConst : CauchyReal :=
+        realMul T (realMul (realInvPos gMin hgPos) (realMul (realOfNat V) mTruncSq))
+      (realMul cmoTwo (cmoWeightedEnergy V net.cap errN) ≤ᵣ realMul errConst hPow4) ∧
+      (realMul (realMul cmoTwo net.capLower) (cmoDot V errN errN) ≤ᵣ realMul errConst hPow4) :=
+  itohAbe_midpoint_converges_of_c3_continuumMna net hgPos htPos hhPos hSol hLip hLeak
+    hGridEnd hInit
+    (fun n _ =>
+      solveItohAbeMidpointGrid_picard_step net hCapPos
+        (cmo_pos_and_invPos_nonneg hhPos).1 hLip hStepCond src t0 u0 n)
+
+/-! ### Witness 9C: Nonlinear Josephson-Shunted (`g(u) = u + sin u`) Multi-Step Picard `O(h^2)` Convergence -/
+
+def cmoSix : CauchyReal := realAdd cmoFour cmoTwo
+
+private theorem cmoSix_nonneg : realZero ≤ᵣ cmoSix :=
+  realLe_congr (realZero_add realZero) (realEquiv_refl cmoSix)
+    (realAdd_le_add cmoFour_nonneg cmoTwo_nonneg)
+
+/-- Transcendental passive Josephson-shunted resistive branch law `g(u) = u + sin(u)`,
+    whose implicit-midpoint KCL equation is a non-algebraic Kepler transcendental equation. -/
+def josephsonShuntBranchLaw (u : CauchyReal) : CauchyReal :=
+  realAdd u (realSin u)
+
+theorem josephsonShuntBranchLaw_monotone (u w : CauchyReal) :
+    realZero ≤ᵣ
+      realMul (realSub u w)
+        (realSub (josephsonShuntBranchLaw u) (josephsonShuntBranchLaw w)) := by
+  let du := realSub u w
+  let ds := realSub (realSin u) (realSin w)
+  have hSinLe : realAbs ds ≤ᵣ realAbs du := realSin_abs_sub_le w u
+  have hProdAbs : realAbs (realMul du ds) ≤ᵣ realMul du du := by
+    have h1 : realMul (realAbs du) (realAbs ds) ≤ᵣ realMul (realAbs du) (realAbs du) :=
+      realMul_le_mul_of_nonneg_left (realAbs_nonneg du) hSinLe
+    have hSqEq : realMul (realAbs du) (realAbs du) ≈ᵣ realMul du du :=
+      fun k => ⟨0, fun n _ => by
+        let q := du.seq n
+        show ratAbs ((ratAbs q * ratAbs q) - (q * q)) ≤ invSucc k
+        have hqNn : (0 : FieldLeanRat) ≤ q * q :=
+          (realOfRat_le_iff 0 (q * q)).mp
+            (realLe_congr (realEquiv_refl realZero)
+              (_root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun _ => rfl))
+              (realSq_nonneg (realOfRat q)))
+        rw [← ratAbs_mul, ratAbs_of_nonneg hqNn, sub_self, ratAbs_zero]
+        exact invSucc_nonneg k⟩
+    exact realLe_trans (realLe_of_equiv (realAbs_mul du ds))
+      (realLe_congr (realEquiv_refl _) hSqEq h1)
+  have hNegLe : realNeg (realMul du ds) ≤ᵣ realMul du du :=
+    realLe_trans
+      (realLe_congr (realEquiv_refl _) (realAbs_neg (realMul du ds))
+        (cmo_self_le_abs (realNeg (realMul du ds))))
+      hProdAbs
+  have hSumNn : realZero ≤ᵣ realAdd (realMul du du) (realMul du ds) :=
+    realLe_congr (realNeg_add_cancel (realMul du ds)) (realEquiv_refl _)
+      (realAdd_le_add hNegLe (realLe_refl (realMul du ds)))
+  have hId :
+      realAdd (realMul du du) (realMul du ds) ≈ᵣ
+        realMul du (realSub (josephsonShuntBranchLaw u) (josephsonShuntBranchLaw w)) :=
+    _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
+      cmo_poly_seq_eq
+        (fun r => match r with
+          | 0 => u.seq n | 1 => w.seq n
+          | 2 => (realSin u).seq n | _ => (realSin w).seq n)
+        (.add (.mul (.sub (cmoPVar 0) (cmoPVar 1)) (.sub (cmoPVar 0) (cmoPVar 1)))
+              (.mul (.sub (cmoPVar 0) (cmoPVar 1)) (.sub (cmoPVar 2) (cmoPVar 3))))
+        (.mul (.sub (cmoPVar 0) (cmoPVar 1))
+              (.sub (.add (cmoPVar 0) (cmoPVar 2)) (.add (cmoPVar 1) (cmoPVar 3)))) rfl)
+  exact realLe_congr (realEquiv_refl realZero) hId hSumNn
+
+theorem josephsonShuntBranchLaw_lip (u w : CauchyReal) :
+    realAbs (realSub (josephsonShuntBranchLaw u) (josephsonShuntBranchLaw w)) ≤ᵣ
+      realAdd (realAbs (realSub u w)) (realAbs (realSub u w)) := by
+  have hId :
+      realSub (josephsonShuntBranchLaw u) (josephsonShuntBranchLaw w) ≈ᵣ
+        realAdd (realSub u w) (realSub (realSin u) (realSin w)) :=
+    _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
+      cmo_poly_seq_eq
+        (fun r => match r with
+          | 0 => u.seq n | 1 => w.seq n
+          | 2 => (realSin u).seq n | _ => (realSin w).seq n)
+        (.sub (.add (cmoPVar 0) (cmoPVar 2)) (.add (cmoPVar 1) (cmoPVar 3)))
+        (.add (.sub (cmoPVar 0) (cmoPVar 1)) (.sub (cmoPVar 2) (cmoPVar 3))) rfl)
+  exact realLe_trans (realLe_of_equiv (realAbs_congr hId))
+    (realLe_trans (realAbs_add_le (realSub u w) (realSub (realSin u) (realSin w)))
+      (realAdd_le_add (realLe_refl _) (realSin_abs_sub_le w u)))
+
+/-- 2-node gyrator-coupled MNA network with nonlinear transcendental branch `g(u) = u + sin(u)`. -/
+def twoNodeJosephsonPicardNet : ContinuumMnaNetwork 2 1 where
+  graph := twoNodeGyratorGraph
+  cap := fun _ => realOne
+  capLower := realOne
+  gyrator := twoNodeSkewMat
+  branchLaw := fun _ u => josephsonShuntBranchLaw u
+  nodalLeak := fun _ => realOne
+  capLowerNonneg := _root_.AxiomaticCircuits.shared_754_realZero_le_one
+  capBoundedBelow := fun _ => realLe_refl realOne
+  gyratorSkew := twoNodeSkewMat_isSkew
+  branchCongr := fun _ _ _ h => realAdd_congr h (realSin_congr h)
+  branchMonotone := fun _ u w => josephsonShuntBranchLaw_monotone u w
+  nodalLeakNonneg := fun _ => _root_.AxiomaticCircuits.shared_754_realZero_le_one
+
+theorem twoNodeJosephsonPicardNet_isLipschitz :
+    IsPassiveCurrentLInfLipschitz twoNodeJosephsonPicardNet cmoSix where
+  lipNonneg := cmoSix_nonneg
+  lipBound := by
+    intro u w d _ huw i
+    let d0 := realSub (u cmoFin2Zero) (w cmoFin2Zero)
+    let d1 := realSub (u cmoFin2One) (w cmoFin2One)
+    let du := realSub (u cmoFin2Zero) (u cmoFin2One)
+    let dw := realSub (w cmoFin2Zero) (w cmoFin2One)
+    let gu := josephsonShuntBranchLaw du
+    let gw := josephsonShuntBranchLaw dw
+    let dg := realSub gu gw
+    have hDropEq : realSub du dw ≈ᵣ realAdd d0 (realNeg d1) :=
+      _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
+        cmo_poly_seq_eq
+          (fun r => match r with
+            | 0 => (u cmoFin2Zero).seq n | 1 => (u cmoFin2One).seq n
+            | 2 => (w cmoFin2Zero).seq n | _ => (w cmoFin2One).seq n)
+          (.sub (.sub (cmoPVar 0) (cmoPVar 1)) (.sub (cmoPVar 2) (cmoPVar 3)))
+          (.add (.sub (cmoPVar 0) (cmoPVar 2)) (.neg (.sub (cmoPVar 1) (cmoPVar 3)))) rfl)
+    have hDropBd : realAbs (realSub du dw) ≤ᵣ realAdd d d :=
+      realLe_trans (realLe_of_equiv (realAbs_congr hDropEq))
+        (realLe_trans (realAbs_add_le d0 (realNeg d1))
+          (realLe_congr
+            (realAdd_congr (realEquiv_refl _) (realEquiv_symm (realAbs_neg d1)))
+            (realEquiv_refl _)
+            (realAdd_le_add (huw cmoFin2Zero) (huw cmoFin2One))))
+    have hBranchBd : realAbs dg ≤ᵣ realAdd (realAdd d d) (realAdd d d) :=
+      realLe_trans (josephsonShuntBranchLaw_lip du dw) (realAdd_le_add hDropBd hDropBd)
+    have h6d : realAdd (realAdd d d) (realAdd (realAdd d d) (realAdd d d)) ≈ᵣ realMul cmoSix d :=
+      _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
+        cmo_poly_seq_eq (fun _ => d.seq n)
+          (.add (.add (cmoPVar 0) (cmoPVar 0))
+                (.add (.add (cmoPVar 0) (cmoPVar 0)) (.add (cmoPVar 0) (cmoPVar 0))))
+          (.mul (.add cmoPFour cmoPTwo) (cmoPVar 0)) rfl)
+    cases cmo_fin2_cases i with
+    | inl hi0 =>
+        rw [hi0]
+        have hEq0 :
+            realSub (mnaPassiveCurrent twoNodeJosephsonPicardNet u cmoFin2Zero)
+              (mnaPassiveCurrent twoNodeJosephsonPicardNet w cmoFin2Zero) ≈ᵣ
+            realAdd (realAdd d0 d1) dg :=
+          _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
+            cmo_poly_seq_eq
+              (fun k => match k with
+                | 0 => (u cmoFin2Zero).seq n | 1 => (u cmoFin2One).seq n
+                | 2 => (w cmoFin2Zero).seq n | 3 => (w cmoFin2One).seq n
+                | 4 => gu.seq n | _ => gw.seq n)
+              (.sub
+                (.add (.add (.add cmoPZero (.mul cmoPZero (cmoPVar 0))) (.mul cmoPOne (cmoPVar 1)))
+                      (.add (.mul cmoPOne (cmoPVar 0))
+                            (.add cmoPZero (.mul (.sub cmoPOne cmoPZero) (cmoPVar 4)))))
+                (.add (.add (.add cmoPZero (.mul cmoPZero (cmoPVar 2))) (.mul cmoPOne (cmoPVar 3)))
+                      (.add (.mul cmoPOne (cmoPVar 2))
+                            (.add cmoPZero (.mul (.sub cmoPOne cmoPZero) (cmoPVar 5))))))
+              (.add (.add (.sub (cmoPVar 0) (cmoPVar 2)) (.sub (cmoPVar 1) (cmoPVar 3)))
+                    (.sub (cmoPVar 4) (cmoPVar 5))) rfl)
+        have hLin0 : realAbs (realAdd d0 d1) ≤ᵣ realAdd d d :=
+          realLe_trans (realAbs_add_le d0 d1) (realAdd_le_add (huw cmoFin2Zero) (huw cmoFin2One))
+        exact realLe_trans (realLe_of_equiv (realAbs_congr hEq0))
+          (realLe_trans (realAbs_add_le (realAdd d0 d1) dg)
+            (realLe_congr (realEquiv_refl _) h6d (realAdd_le_add hLin0 hBranchBd)))
+    | inr hi1 =>
+        rw [hi1]
+        have hEq1 :
+            realSub (mnaPassiveCurrent twoNodeJosephsonPicardNet u cmoFin2One)
+              (mnaPassiveCurrent twoNodeJosephsonPicardNet w cmoFin2One) ≈ᵣ
+            realAdd (realAdd (realNeg d0) d1) (realNeg dg) :=
+          _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
+            cmo_poly_seq_eq
+              (fun k => match k with
+                | 0 => (u cmoFin2Zero).seq n | 1 => (u cmoFin2One).seq n
+                | 2 => (w cmoFin2Zero).seq n | 3 => (w cmoFin2One).seq n
+                | 4 => gu.seq n | _ => gw.seq n)
+              (.sub
+                (.add (.add (.add cmoPZero (.mul (.neg cmoPOne) (cmoPVar 0))) (.mul cmoPZero (cmoPVar 1)))
+                      (.add (.mul cmoPOne (cmoPVar 1))
+                            (.add cmoPZero (.mul (.sub cmoPZero cmoPOne) (cmoPVar 4)))))
+                (.add (.add (.add cmoPZero (.mul (.neg cmoPOne) (cmoPVar 2))) (.mul cmoPZero (cmoPVar 3)))
+                      (.add (.mul cmoPOne (cmoPVar 3))
+                            (.add cmoPZero (.mul (.sub cmoPZero cmoPOne) (cmoPVar 5))))))
+              (.add (.add (.neg (.sub (cmoPVar 0) (cmoPVar 2))) (.sub (cmoPVar 1) (cmoPVar 3)))
+                    (.neg (.sub (cmoPVar 4) (cmoPVar 5)))) rfl)
+        have hLin1 : realAbs (realAdd (realNeg d0) d1) ≤ᵣ realAdd d d :=
+          realLe_trans (realAbs_add_le (realNeg d0) d1)
+            (realLe_congr
+              (realAdd_congr (realEquiv_symm (realAbs_neg d0)) (realEquiv_refl _))
+              (realEquiv_refl _)
+              (realAdd_le_add (huw cmoFin2Zero) (huw cmoFin2One)))
+        exact realLe_trans (realLe_of_equiv (realAbs_congr hEq1))
+          (realLe_trans (realAbs_add_le (realAdd (realNeg d0) d1) (realNeg dg))
+            (realLe_congr
+              (realAdd_congr (realEquiv_refl _) (realEquiv_symm (realAbs_neg dg)))
+              h6d
+              (realAdd_le_add hLin1 hBranchBd)))
+
+/-- Exact `C^3` continuum trajectory `v(t) = (sin t, 0)` on `twoNodeJosephsonPicardNet`
+    with non-constant branch drop `Δv(t) = sin t` and nested `sin(sin t)` branch current. -/
+def twoNodeJosephsonExact (i : Fin 2) (t : CauchyReal) : CauchyReal :=
+  if i.val = 0 then realSin t else realZero
+
+def twoNodeJosephsonD1 (i : Fin 2) (t : CauchyReal) : CauchyReal :=
+  if i.val = 0 then realCos t else realZero
+
+def twoNodeJosephsonD2 (i : Fin 2) (t : CauchyReal) : CauchyReal :=
+  if i.val = 0 then realNeg (realSin t) else realZero
+
+def twoNodeJosephsonD3 (i : Fin 2) (t : CauchyReal) : CauchyReal :=
+  if i.val = 0 then realNeg (realCos t) else realZero
+
+def twoNodeJosephsonSource (i : Fin 2) (t : CauchyReal) : CauchyReal :=
+  let st := realSin t
+  let nl := realAdd (realAdd st st) (realSin st)
+  if i.val = 0 then realAdd (realCos t) nl
+  else realNeg nl
+
+theorem twoNodeJosephsonPicard_isC3Solution :
+    ∃ (ω1 ω2 ω3 : Fin 2 → Nat → Nat),
+      IsContinuumMnaC3SolutionOn
+        twoNodeJosephsonPicardNet
+        twoNodeJosephsonSource
+        twoNodeJosephsonExact twoNodeJosephsonD1 twoNodeJosephsonD2 twoNodeJosephsonD3
+        realZero realOne ω1 ω2 ω3 := by
+  let ωLin : Nat → Nat := fun k => k
+  refine
+    ⟨fun _ => ωLin, fun _ => ωLin, fun _ => ωLin,
+     { intervalOrd := _root_.AxiomaticCircuits.shared_754_realZero_le_one
+       hasDeriv1 := fun i => by
+         cases cmo_fin2_cases i with
+         | inl hi0 => rw [hi0]; exact hasUniformDeriv_sin realZero realOne
+         | inr hi1 => rw [hi1]; exact cmo_hasUniformDeriv_const_any realZero realZero realOne ωLin
+       hasDeriv2 := fun i => by
+         cases cmo_fin2_cases i with
+         | inl hi0 => rw [hi0]; exact hasUniformDeriv_cos realZero realOne
+         | inr hi1 => rw [hi1]; exact cmo_hasUniformDeriv_const_any realZero realZero realOne ωLin
+       hasDeriv3 := fun i => by
+         cases cmo_fin2_cases i with
+         | inl hi0 => rw [hi0]; exact hasUniformDeriv_neg (hasUniformDeriv_sin realZero realOne)
+         | inr hi1 => rw [hi1]; exact cmo_hasUniformDeriv_const_any realZero realZero realOne ωLin
+       kclOde := fun i t _ _ => by
+         let st := realSin t
+         let ct := realCos t
+         let sSub := realSin (realSub st realZero)
+         let sPure := realSin st
+         have hSinDiff : realSub sPure sSub ≈ᵣ realZero :=
+           _root_.AxiomaticCircuits.shared_274_cc_sub_eq_zero_of_equiv
+             (realSin_congr (realEquiv_symm (realSub_zero st)))
+         cases cmo_fin2_cases i with
+         | inl hi0 =>
+             rw [hi0]
+             have hId0 :
+                 realSub (realMul realOne ct)
+                   (realSub (twoNodeJosephsonSource cmoFin2Zero t)
+                     (mnaPassiveCurrent twoNodeJosephsonPicardNet
+                       (fun k => twoNodeJosephsonExact k t) cmoFin2Zero)) ≈ᵣ
+                 realNeg (realSub sPure sSub) :=
+               _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
+                 cmo_poly_seq_eq
+                   (fun r => match r with
+                     | 0 => st.seq n | 1 => ct.seq n | 2 => sPure.seq n | _ => sSub.seq n)
+                   (.sub
+                     (.mul cmoPOne (cmoPVar 1))
+                     (.sub
+                       (.add (cmoPVar 1) (.add (.add (cmoPVar 0) (cmoPVar 0)) (cmoPVar 2)))
+                       (.add
+                         (.add (.add cmoPZero (.mul cmoPZero (cmoPVar 0))) (.mul cmoPOne cmoPZero))
+                         (.add (.mul cmoPOne (cmoPVar 0))
+                               (.add cmoPZero
+                                     (.mul (.sub cmoPOne cmoPZero)
+                                           (.add (.sub (cmoPVar 0) cmoPZero) (cmoPVar 3))))))))
+                   (.neg (.sub (cmoPVar 2) (cmoPVar 3))) rfl)
+             exact _root_.AxiomaticCircuits.shared_797_cc_sub_zero_imp_equiv
+               (realEquiv_trans hId0
+                 (realEquiv_trans (realNeg_congr hSinDiff) realNeg_zero))
+         | inr hi1 =>
+             rw [hi1]
+             have hId1 :
+                 realSub (realMul realOne realZero)
+                   (realSub (twoNodeJosephsonSource cmoFin2One t)
+                     (mnaPassiveCurrent twoNodeJosephsonPicardNet
+                       (fun k => twoNodeJosephsonExact k t) cmoFin2One)) ≈ᵣ
+                 realSub sPure sSub :=
+               _root_.AxiomaticCircuits.shared_575_cc_realEquiv_of_seq_eq (fun n =>
+                 cmo_poly_seq_eq
+                   (fun r => match r with
+                     | 0 => st.seq n | 1 => sPure.seq n | _ => sSub.seq n)
+                   (.sub
+                     (.mul cmoPOne cmoPZero)
+                     (.sub
+                       (.neg (.add (.add (cmoPVar 0) (cmoPVar 0)) (cmoPVar 1)))
+                       (.add
+                         (.add (.add cmoPZero (.mul (.neg cmoPOne) (cmoPVar 0)))
+                               (.mul cmoPZero cmoPZero))
+                         (.add (.mul cmoPOne cmoPZero)
+                               (.add cmoPZero
+                                     (.mul (.sub cmoPZero cmoPOne)
+                                           (.add (.sub (cmoPVar 0) cmoPZero) (cmoPVar 2))))))))
+                   (.sub (cmoPVar 1) (cmoPVar 2)) rfl)
+             exact _root_.AxiomaticCircuits.shared_797_cc_sub_zero_imp_equiv
+               (realEquiv_trans hId1 hSinDiff) }⟩
+
+/-- **Non-Algebraic Nonlinear Multi-Step Banach–Picard `O(h^2)` Convergence Witness**:
+    For ANY step count `N : Nat` and ANY positive step size `h` with `6 · h ≤ᵣ 1` and
+    `N · h ≤ᵣ 1` (for instance `h = 1/(N + 6)`), the constructive Banach–Picard `realLim`
+    multi-step trajectory `solveItohAbeMidpointGrid_picard` on the transcendental
+    Josephson-shunted network `twoNodeJosephsonPicardNet` (`g(u) = u + sin u`, whose
+    implicit-midpoint stage obeys a Kepler transcendental equation with no algebraic
+    closed-form solution) converges globally at `O(h^2)` (`h^4` squared capacitive energy
+    and `l^2` error) to the exact continuum trajectory `(sin(N h), 0)`. -/
+theorem twoNodeJosephsonPicard_converges_order2
+    (N : Nat) {h : CauchyReal}
+    (hhPos : RealPos h)
+    (hStepCond : realMul h cmoSix ≤ᵣ realOne)
+    (hHorizon : realMul (realOfNat N) h ≤ᵣ realOne) :
+    let hOnePos : RealPos realOne := realPos_of_rat_pos (ratNatCast_pos 0)
+    let uGrid := solveItohAbeMidpointGrid_picard
+      twoNodeJosephsonPicardNet hOnePos
+      (cmo_pos_and_invPos_nonneg hhPos).1
+      twoNodeJosephsonPicardNet_isLipschitz
+      hStepCond
+      twoNodeJosephsonSource realZero (fun _ => realZero)
+    ∃ errConst : CauchyReal,
+      realZero ≤ᵣ errConst ∧
+      let errN : Fin 2 → CauchyReal := fun i =>
+        realSub (uGrid N i) (twoNodeJosephsonExact i (cmoGridTime realZero h N))
+      let hPow4 : CauchyReal := realMul (realMul h h) (realMul h h)
+      (realMul cmoTwo (cmoWeightedEnergy 2 twoNodeJosephsonPicardNet.cap errN) ≤ᵣ
+        realMul errConst hPow4) ∧
+      (realMul (realMul cmoTwo twoNodeJosephsonPicardNet.capLower) (cmoDot 2 errN errN) ≤ᵣ
+        realMul errConst hPow4) := by
+  intro hOnePos uGrid
+  obtain ⟨ω1, ω2, ω3, hC3⟩ := twoNodeJosephsonPicard_isC3Solution
+  have hGridEnd : cmoGridTime realZero h N ≤ᵣ realOne :=
+    realLe_congr (realEquiv_symm (realZero_add _)) (realEquiv_refl realOne) hHorizon
+  have hInit : ∀ i : Fin 2, (fun _ : Fin 2 => realZero) i ≈ᵣ twoNodeJosephsonExact i realZero := by
+    intro i
+    cases cmo_fin2_cases i with
+    | inl hi0 =>
+        rw [hi0]
+        show realZero ≈ᵣ realSin realZero
+        exact realEquiv_symm realSin_zero
+    | inr hi1 =>
+        rw [hi1]
+        exact realEquiv_refl realZero
+  obtain ⟨mTruncSq, hmNn, hConv⟩ := picardMidpointGrid_converges_of_c3_continuumMna
+    twoNodeJosephsonPicardNet hOnePos hOnePos cmoUnitIntervalPos hhPos hC3
+    twoNodeJosephsonPicardNet_isLipschitz
+    (fun _ => realLe_refl realOne)
+    hStepCond hGridEnd hInit
+  let T := realSub realOne realZero
+  let errConst := realMul T (realMul (realInvPos realOne hOnePos) (realMul (realOfNat 2) mTruncSq))
+  have hTNn : realZero ≤ᵣ T :=
+    realSub_nonneg_of_realLe _root_.AxiomaticCircuits.shared_754_realZero_le_one
   have hConstNn : realZero ≤ᵣ errConst :=
     realMul_nonneg hTNn
       (realMul_nonneg ((cmo_pos_and_invPos_nonneg hOnePos).2)
