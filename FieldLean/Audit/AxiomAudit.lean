@@ -669,6 +669,10 @@ end AxiomaticCircuits
 #print axioms AxiomaticCircuits.picardMidpointGrid_converges_unconditional_of_c3
 #print axioms AxiomaticCircuits.picardMidpointGrid_converges_of_c3_continuumMna
 #print axioms AxiomaticCircuits.twoNodeJosephsonPicard_converges_order2
+#print axioms AxiomaticCircuits.ratExpFast_one_eval_rfl
+#print axioms AxiomaticCircuits.cosTaylor_one_eval_rfl
+#print axioms AxiomaticCircuits.sinTaylor_half_eval_rfl
+#print axioms AxiomaticCircuits.twoNodeAutonomousMidpointGrid_step1_eval_rfl
 
 -- === CPP/ITP CW Kirchhoff-Hodge, Foundry GDSII & RV32I Pipeline Audit Remediation Flagship Audits ===
 #print axioms AxiomaticCircuits.CwKirchhoffHodge.chainHomotopyEquiv_induces_full_homology_bijection

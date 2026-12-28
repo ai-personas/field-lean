@@ -1,5 +1,6 @@
 import FieldLean.Algebra.SymmetricMonoidalCategory
 import FieldLean.Algebra.HochschildAndMultiSystem
+import FieldLean.Physics.CasimirHochschildCocycles
 import FieldLean.Hardware.UnifiedHardwareCompiler
 import FieldLean.Analysis.TrigonometryPi
 import FieldLean.Core.DiracSheafTheory

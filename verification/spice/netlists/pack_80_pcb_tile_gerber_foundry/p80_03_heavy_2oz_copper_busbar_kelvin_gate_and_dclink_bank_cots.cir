@@ -1,5 +1,5 @@
 * B187_03: 2oz Via-Stitched Heavy-Copper Busbar, TO-247-4 Kelvin Gate Drive & 4x DC-Link Bank (100% PHYSICAL_COTS)
-* FieldLean v2.0.9 Module 187 (Pack 80) - Part C, Theorems T187.11-T187.15
+* FieldLean v2.0.10 Module 187 (Pack 80) - Part C, Theorems T187.11-T187.15
 * Zero behavioral cards (0 B/E/G/H/F/S/W/X); pure physical V, I, R, L, C, D, M elements.
 *
 * Bench 1: 1 kW @ 48 V (20.833333 A) Multi-Layer 2 oz Copper Busbar (F.Cu + In2.Cu + B.Cu, w=15 mm, l=80 mm)

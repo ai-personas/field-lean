@@ -1,4 +1,4 @@
-# FieldLean v2.0.9 (Packs 01–42 Baseline Cohort: 224 Netlists) — SPICE Peer-Scrutiny & Non-Ideal Robustness Audit
+# FieldLean v2.0.10 (Packs 01–42 Baseline Cohort: 224 Netlists) — SPICE Peer-Scrutiny & Non-Ideal Robustness Audit
 
   - **Total Netlists Audited**: 224 .cir netlists across 42 packs (100% of [spice_benchmarks_v152_224netlists.zip](https://drive.google.com/file/d/1P72C8PkLTTr2NQxwSq93-1lEjCXSVNfr/view?usp=drivesdk))
   - **Nominal ngspice-39 Pass Rate**: 224/224 (100.0%)
@@ -10,7 +10,7 @@
 
 ## 1. Epistemic Boundary (Surviving Peer Review)
 
-To prevent conflating mathematical consistency with physical hardware validation, every netlist in this 224-netlist baseline cohort (and across all 465/465 netlists of the FieldLean v2.0.9 85-pack suite) is explicitly classified:
+To prevent conflating mathematical consistency with physical hardware validation, every netlist in this 224-netlist baseline cohort (and across all 465/465 netlists of the FieldLean v2.0.10 85-pack suite) is explicitly classified:
 
 1.  **PHYSICAL_COTS** netlists test genuine SPICE semiconductor/passive circuit physics (e.g., 1N4148 diode BICs, TL072 NGD chains, switched-capacitor charge-sharing balancers, RLC/coupled-inductor converters) and can be built directly on a breadboard/PCB.
 2.  **HYBRID_ANALOG** netlists model linearized active networks (e.g., op-amp NICs, gyrators, non-Hermitian asymmetric ladders) where real-world bandwidth, slew rate, and supply rails bound the operating window.

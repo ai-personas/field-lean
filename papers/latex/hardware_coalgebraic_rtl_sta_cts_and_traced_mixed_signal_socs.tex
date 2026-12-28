@@ -78,7 +78,7 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\footnotesize\itshape FieldLean (\texttt{v2.0.9}): Coalgebraic RTL, STA/CTS \& Mixed-Signal SoCs}
+\fancyhead[L]{\footnotesize\itshape FieldLean (\texttt{v2.0.10}): Coalgebraic RTL, STA/CTS \& Mixed-Signal SoCs}
 \fancyhead[R]{\footnotesize\itshape Journal Manuscript (Preprint)}
 \fancyfoot[C]{\footnotesize\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
@@ -103,7 +103,7 @@
 Specifications}
 
 \author{\textbf{Ramesh Ganesan}\\
-\footnotesize Independent Researcher $\cdot$ \textsc{FieldLean} Formalization Project (\texttt{v2.0.9})\\
+\footnotesize Independent Researcher $\cdot$ \textsc{FieldLean} Formalization Project (\texttt{v2.0.10})\\
 \footnotesize \url{https://github.com/ai-personas/field-lean} $\cdot$ Stock \texttt{Init}-Only Lean 4.15.0 (\texttt{trustLevel := 0}, \texttt{0} Axioms)}
 \date{\footnotesize December 26, 2026}
 
@@ -114,7 +114,7 @@ Specifications}
 \begin{abstract}
 Formal hardware verification frameworks such as Kami, K\^oika, Silver Oak/Cava, Vericert, and Bedrock2 certify register-transfer-level (RTL) semantics down to emitted Verilog, while silicon signoff relies on unverified C++
 engines (e.g., CIRCT, OpenSTA, TritonCTS, and custom P-cell generators) for FIRRTL-to-Verilog lowering, Static Timing Analysis (STA), Clock-Tree Synthesis (CTS), parasitic back-annotation, and mixed-signal System-on-Chip
-(SoC) integration. We close this gap inside \textsc{FieldLean} (\texttt{v2.0.9}), formalizing a zero-axiom, Mathlib-free coalgebraic RTL, physical-timing signoff, and universal traced-monoidal mixed-signal compiler stack
+(SoC) integration. We close this gap inside \textsc{FieldLean} (\texttt{v2.0.10}), formalizing a zero-axiom, Mathlib-free coalgebraic RTL, physical-timing signoff, and universal traced-monoidal mixed-signal compiler stack
 strictly in stock \texttt{Init}-only Lean 4.15.0 ($56{,}409$ lines across $21$ canonical files; $425$ public and $598$ private deduplicated theorems totaling $1{,}023$ theorems, $1{,}656$ definitions/structures, $0$ axioms,
 $0$ \texttt{simp}, $0$ \texttt{funext}), with the $3$-module core cluster ($39{,}929$ lines) independently re-typechecked via Pass-0 \texttt{Lean.Environment.replay} across $38{,}226$ raw transitive constants in $67.9\,\mathrm{s}$ ($0$ errors, $0$ axioms) and all $18$ SoC specification modules passing all $15$ Pass-5 hygiene gates across $18{,}205$ audited constants ($262/262$ \texttt{OfNat}, $36.0\,\mathrm{s}$).
 
@@ -156,7 +156,7 @@ kernels:
 \end{enumerate}
 
 \paragraph{Positioning Within the FieldLean Hardware Stack.}
-Within \textsc{FieldLean} (\texttt{v2.0.9})~\cite{FieldLean2026}, this paper complements two sibling manuscripts: (i) our physical BEOL layout and RISC-V pipeline manuscript~\cite{GanesanSky130Rv32i2026}, covering
+Within \textsc{FieldLean} (\texttt{v2.0.10})~\cite{FieldLean2026}, this paper complements two sibling manuscripts: (i) our physical BEOL layout and RISC-V pipeline manuscript~\cite{GanesanSky130Rv32i2026}, covering
 \lid{Sky130GdsiiCompiler\dt{}lean} (net-tagged Left-Edge routing, $140\,\mathrm{nm}$ SKY130 spacing DRC, $55\,\mathrm{nm}$ 4-sided via enclosure, tag-blind flood-fill LVS, and \texttt{List UInt8} Calma GDSII v6.0 round-trips)
 and \lid{Rv32iFiveStagePipeline\dt{}lean} (layered 40-instruction RV32I pipelines with sharp $n \le 3k$ non-livelock); and (ii) our discrete COTS-stock and guard-band PCB foundry compiler manuscript
 (\lid{CotsCatalogMonoidal\dt{}lean}, \lid{PcbTileGuardBandDrc\dt{}lean}). Whereas~\cite{GanesanSky130Rv32i2026} certifies 2-layer BEOL channel polygons and standalone RV32I microarchitectural liveness, the present paper
@@ -208,7 +208,7 @@ sorryAx = 0}, \texttt{0 simp}, \texttt{0 funext}), our contributions ($56{,}409$
 \textbf{Total Verified Manuscript Scope (\texttt{21} files)} & \textbf{Audited via \lid{DiscoveryCli.lean} ($1{,}023$ total theorems, \texttt{0} axioms, \texttt{0 simp}, \texttt{0 funext})} & \textbf{425} & \textbf{598} & \textbf{1{,}656} & \textbf{56{,}409} \\
 \bottomrule
 \end{tabularx}
-\caption{Exact on-disk module inventory for \textsc{FieldLean}'s coalgebraic RTL, STA/CTS signoff, and traced mixed-signal SoC compiler stack (\texttt{v2.0.9}, stock \texttt{Init}-only Lean 4.15.0; Defs counts \texttt{def}, \texttt{abbrev}, \texttt{structure}, \texttt{inductive}, and \texttt{class} declarations).}
+\caption{Exact on-disk module inventory for \textsc{FieldLean}'s coalgebraic RTL, STA/CTS signoff, and traced mixed-signal SoC compiler stack (\texttt{v2.0.10}, stock \texttt{Init}-only Lean 4.15.0; Defs counts \texttt{def}, \texttt{abbrev}, \texttt{structure}, \texttt{inductive}, and \texttt{class} declarations).}
 \label{tab:module_inventory}
 \end{table*}
 
@@ -667,7 +667,7 @@ CIRCT / FIRRTL~\cite{Izraelevitz2017,CIRCT2021} & C++ / MLIR & Unverified C++ & 
 OpenROAD / OpenSTA~\cite{Ajayi2019} & C++ / Tcl & Unverified C++ & Consumes synthesized V & Full NLDM/POCV (unver.) & TritonCTS + SPEF (unver.) & Digital P\&R $\to$ GDSII \\
 Commercial LEC + STA & Proprietary C++ & Unverified C++ & BDD/SAT Equivalence & Full AOCV\slsh{}POCV\slsh{}CCS & Commercial DME\slsh{}mesh CTS & Separate AMS SPICE flow \\
 \midrule
-\textbf{FieldLean (\textup{\fontseries{b}\ttfamily v2.0.9}, This Work)} & \textbf{Lean 4.15.0} & \textbf{Zero (\textup{\fontseries{b}\ttfamily Init})} & \textbf{Stream Coalgebra, FIRRTL $\leftrightarrow$ Verilog} & \textbf{NLDM, DAG Slack, OCV, Hold Cure} & \textbf{\lid{syncSpef\ub{}RcTree} SPEF, H-Tree\slsh{}DME, ICG} & \textbf{\texttt{FreeTracedSMC} Dual PCB + SKY130 GDSII} \\
+\textbf{FieldLean (\textup{\fontseries{b}\ttfamily v2.0.10}, This Work)} & \textbf{Lean 4.15.0} & \textbf{Zero (\textup{\fontseries{b}\ttfamily Init})} & \textbf{Stream Coalgebra, FIRRTL $\leftrightarrow$ Verilog} & \textbf{NLDM, DAG Slack, OCV, Hold Cure} & \textbf{\lid{syncSpef\ub{}RcTree} SPEF, H-Tree\slsh{}DME, ICG} & \textbf{\texttt{FreeTracedSMC} Dual PCB + SKY130 GDSII} \\
 \bottomrule
 \end{tabularx}
 \caption{Comparison of \textsc{FieldLean}'s coalgebraic RTL, STA/CTS signoff, and traced mixed-signal stack against formal hardware compilers and industrial/open-source EDA flows.}
@@ -719,7 +719,7 @@ specifications, independently replayed via Pass-0 \texttt{Lean.Environment.repla
 \section*{Statements and Declarations}
 
 \paragraph{Data and Artifact Availability.}
-All Lean 4.15.0 formalizations, zero-axiom kernel audit scripts, Python verification oracles, and \texttt{ngspice} benchmarks for \textsc{FieldLean} (\texttt{v2.0.9}) are publicly archived under the Apache-2.0 license at \url{https://github.com/ai-personas/field-lean}, Zenodo Release DOI \href{https://doi.org/10.5281/zenodo.25703444}{10.5281/zenodo.25703444} (Concept DOI \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}), and Software Heritage \texttt{\footnotesize swh:1:snp:\allowbreak{}4191b00e5bf32314\allowbreak{}558c3a81b0630cda\allowbreak{}6e5431d1}. All theorems, Pass-0 kernel replay, and zero-axiom audit gates are reproducible via \texttt{\footnotesize lake build \&\& bash verification/\allowbreak{}scripts/\allowbreak{}verify\ub{}zero\ub{}axioms.sh --unified --strict-audit --replay-kernel \&\& bash verification/\allowbreak{}scripts/\allowbreak{}verify\ub{}zero\ub{}axioms.sh --specs --strict-audit}.
+All Lean 4.15.0 formalizations, zero-axiom kernel audit scripts, Python verification oracles, and \texttt{ngspice} benchmarks for \textsc{FieldLean} (\texttt{v2.0.10}) are publicly archived under the Apache-2.0 license at \url{https://github.com/ai-personas/field-lean}, Zenodo Release DOI \href{https://doi.org/10.5281/zenodo.25703444}{10.5281/zenodo.25703444} (Concept DOI \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}), and Software Heritage \texttt{\footnotesize swh:1:snp:\allowbreak{}4191b00e5bf32314\allowbreak{}558c3a81b0630cda\allowbreak{}6e5431d1}. All theorems, Pass-0 kernel replay, and zero-axiom audit gates are reproducible via \texttt{\footnotesize lake build \&\& bash verification/\allowbreak{}scripts/\allowbreak{}verify\ub{}zero\ub{}axioms.sh --unified --strict-audit --replay-kernel \&\& bash verification/\allowbreak{}scripts/\allowbreak{}verify\ub{}zero\ub{}axioms.sh --specs --strict-audit}.
 
 \paragraph{Funding and Competing Interests.}
 This work received no external funding. The author declares no competing financial or non-financial interests.
@@ -771,11 +771,11 @@ W.~C.~Elmore, ``The transient response of damped linear networks with particular
 A.~Erbsen, S.~Gruetter, J.~Choi, C.~Wood, and A.~Chlipala, ``Integration verification across software and hardware for a simple embedded system,'' in \emph{Proc.\ 42nd ACM SIGPLAN PLDI}, 2021, pp.~604--619.
 
 \bibitem{FieldLean2026}
-R.~Ganesan, ``FieldLean (\texttt{v2.0.9}): Constructive Zero-Axiom Lean~4 Multiphysics \& Circuit Theory,'' GitHub \& Zenodo, \url{https://github.com/ai-personas/field-lean}, Release DOI:
+R.~Ganesan, ``FieldLean (\texttt{v2.0.10}): Constructive Zero-Axiom Lean~4 Multiphysics \& Circuit Theory,'' GitHub \& Zenodo, \url{https://github.com/ai-personas/field-lean}, Release DOI:
 \href{https://doi.org/10.5281/zenodo.25703444}{10.5281/zenodo.25703444}, Concept DOI: \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}, 2026.
 
 \bibitem{GanesanSky130Rv32i2026}
-R.~Ganesan, ``Verified silicon layout compilation and non-livelock RISC-V pipelines in zero-axiom Lean 4.15.0,'' \textsc{FieldLean} Technical Manuscript (\texttt{v2.0.9}), Dec.\ 2026.
+R.~Ganesan, ``Verified silicon layout compilation and non-livelock RISC-V pipelines in zero-axiom Lean 4.15.0,'' \textsc{FieldLean} Technical Manuscript (\texttt{v2.0.10}), Dec.\ 2026.
 
 \bibitem{GhicaJung2016}
 D.~R.~Ghica and A.~Jung, ``Categorical semantics of digital circuits,'' in \emph{Proc.\ FMCAD}, IEEE, 2016, pp.~41--48.

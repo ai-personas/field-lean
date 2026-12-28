@@ -1102,23 +1102,23 @@ theorem b11_universal_core_kirchhoff_weiljet_and_foundry
     Connects continuum Itoh–Abe nonlinear MNA `O(h²)` ODE convergence (`NonlinearMnaOde`) with
     constructive power-series special-angle `QuadExt FieldLeanRat d ↪ CauchyReal` `UOrderedFieldHom`
     bridges (`45°`, `30°`, `72°`, `36°`) (`0` lookup tables, `0` axioms). -/
-theorem b11_universal_core_special_angle_trig_and_mna_ode
-    (N_steps : Nat) {h : CauchyReal} (hhPos : RealPos h)
-    (hHorizon : realMul (realOfNat N_steps) h ≤ᵣ realOne) :
+theorem b11_universal_core_special_angle_trig_and_mna_ode :
     (∃ errConst : CauchyReal, realZero ≤ᵣ errConst ∧
-      let errN : Fin 2 → CauchyReal := fun i =>
-        realSub (twoNodeAutonomousMidpointGrid h N_steps i)
-          (twoNodeSpiralExact i (cmoGridTime realZero h N_steps))
-      let hPow4 : CauchyReal := realMul (realMul h h) (realMul h h)
-      (realMul cmoTwo (cmoWeightedEnergy 2 twoNodeAutonomousSpiralNet.cap errN) ≤ᵣ
-        realMul errConst hPow4) ∧
-      (realMul (realMul cmoTwo twoNodeAutonomousSpiralNet.capLower) (cmoDot 2 errN errN) ≤ᵣ
-        realMul errConst hPow4)) ∧
+      ∀ (N_steps : Nat) {h : CauchyReal} (_hhPos : RealPos h)
+        (_hHorizon : realMul (realOfNat N_steps) h ≤ᵣ realOne),
+        let errN : Fin 2 → CauchyReal := fun i =>
+          realSub (twoNodeAutonomousMidpointGrid h N_steps i)
+            (twoNodeSpiralExact i (cmoGridTime realZero h N_steps))
+        let hPow4 : CauchyReal := realMul (realMul h h) (realMul h h)
+        (realMul cmoTwo (cmoWeightedEnergy 2 twoNodeAutonomousSpiralNet.cap errN) ≤ᵣ
+          realMul errConst hPow4) ∧
+        (realMul (realMul cmoTwo twoNodeAutonomousSpiralNet.capLower) (cmoDot 2 errN errN) ≤ᵣ
+          realMul errConst hPow4)) ∧
     (uRatSqrt2ToCauchyRealOrderedFieldHom.fieldHom.ringHom.map.toFun cos45 ≈ᵣ realCos realPiDiv4) ∧
     (uRatSqrt3ToCauchyRealOrderedFieldHom.fieldHom.ringHom.map.toFun sin30 ≈ᵣ realSin realPiDiv6) ∧
     (uRatSqrt5ToCauchyRealOrderedFieldHom.fieldHom.ringHom.map.toFun cos72 ≈ᵣ realCos realTwoPiDiv5) ∧
     (uRatSqrt5ToCauchyRealOrderedFieldHom.fieldHom.ringHom.map.toFun (goldenPhi / 2) ≈ᵣ realCos realPiDiv5) :=
-  ⟨twoNodeAutonomousSpiral_converges_order2 N_steps hhPos hHorizon,
+  ⟨twoNodeAutonomousSpiral_converges_order2,
    quadExtRat2_cos45_eq_realCos_pi_div_four,
    quadExtRat3_sin30_eq_realSin_pi_div_six,
    quadExtRat5_cos72_eq_realCos_two_pi_div_five,
@@ -1140,5 +1140,14 @@ theorem b11_universal_core_continuum_physical_laws
    uRealCosSinAdditionLaw_witness.sin_halfPi,
    uRealIntercalationGibbsLaw_witness.ln_gibbs_upper x_pos hx_pos,
    uRealBertottiExcessLaw_witness.dissipation_nonneg v_mag⟩
+
+/-- Concrete `NonOrderedField` ground witness for the Eisenstein cyclotomic extension
+    `cas_j_EisensteinExt FieldLeanRat`, keeping `FieldLean.Analysis.RationalModel` free of
+    `FieldLean.Physics` imports while preserving full cross-module DAG connectivity. -/
+theorem b11_eisenstein_rat_nonOrderedField_witness :
+    ∃ (_ : NonOrderedField (cas_j_EisensteinExt FieldLeanRat)),
+      (cas_j_eisensteinOmega (F := FieldLeanRat)) * cas_j_eisensteinOmega +
+        cas_j_eisensteinOmega + 1 = 0 :=
+  ⟨inferInstance, rfl⟩
 
 end AxiomaticCircuits

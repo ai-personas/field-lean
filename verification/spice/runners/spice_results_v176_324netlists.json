@@ -1,5 +1,5 @@
 {
-  "release": "v2.0.9",
+  "release": "v2.0.10",
   "simulator": "** ngspice-39 : Circuit level simulation program (+ scipy DOP853 & exact complex MNA cross-verification)",
   "total_packs": 66,
   "total_netlists": 324,

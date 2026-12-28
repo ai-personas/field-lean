@@ -1,5 +1,6 @@
+import FieldLean.Core.Functors.CayleyDicksonAndJets
 import FieldLean.Algebra.OrderedAndFiniteFields
-import FieldLean.Physics.CasimirLevitationAndEpSensors
+import FieldLean.Algebra.HochschildAndMultiSystem
 
 set_option autoImplicit false
 
@@ -1957,12 +1958,11 @@ theorem flGcdAux_eq_flGcd_of_gt {k m n : Nat} (hk : m < k) :
 
 theorem field_lean_rat_ordered_field_nonvacuous :
     (∃ (_ : OrderedField FieldLeanRat)
-       (_ : NonOrderedField (ComplexExt FieldLeanRat))
-       (_ : NonOrderedField (cas_j_EisensteinExt FieldLeanRat)),
+       (_ : NonOrderedField (ComplexExt FieldLeanRat)),
        (0 : FieldLeanRat) < (1 : FieldLeanRat) / 3 ∧
        (⟨0, 1⟩ : ComplexExt FieldLeanRat) * ⟨0, 1⟩ = -1 ∧
        (0 : FieldLeanRat) < (3 : FieldLeanRat)) :=
-  ⟨inferInstance, inferInstance, inferInstance,
+  ⟨inferInstance, inferInstance,
    field_lean_rat_zero_lt_one_third,
    field_lean_rat_complex_i_sq,
    three_pos⟩

@@ -4,6 +4,18 @@ All notable changes to **Axiomatic Multiphysics Circuit Theory** are documented 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.10] - 2026-12-28
+
+### Changed
+- **Uniform Big-$O$ Quantifier Order on All $C^3 \implies O(h^2)$ Convergence Theorems (`FieldLean/Analysis/NonlinearMnaOde.lean`, `FieldLean/Synthesis/CategoricalStockSynthesis.lean`)**:
+  - Hoisted existential truncation and error constants (`∃ mTruncSq ≥ᵣ 0` / `∃ errConst ≥ᵣ 0`) outside `∀ (N : Nat) {h : CauchyReal} ...` across all eight $C^3 \implies O(h^2)$ theorems (`continuumMna_c3_induces_zeroLeakRun`, `continuumMna_c3_induces_convergenceRun`, `itohAbe_midpoint_converges_unconditional_of_c3`, `itohAbe_midpoint_converges_of_c3_continuumMna`, `twoNodeAutonomousSpiral_converges_order2`, `picardMidpointGrid_converges_unconditional_of_c3`, `picardMidpointGrid_converges_of_c3_continuumMna`, `twoNodeJosephsonPicard_converges_order2`) and `b11_universal_core_special_angle_trig_and_mna_ode`, certifying a single step-size- and grid-independent convergence constant uniformly over all `(N, h)`.
+- **Pure-Math Dependency Decoupling of `FieldLean/Analysis/` (`FieldLean/Analysis/RationalModel.lean`, `FieldLean/Synthesis/CategoricalStockSynthesis.lean`, `FieldLean/WeilJets/MultiSystemBaseChange.lean`)**:
+  - Removed `import FieldLean.Physics.CasimirLevitationAndEpSensors` from `RationalModel.lean` (replacing it with direct pure-math `Core`/`Algebra` imports and moving the `cas_j_EisensteinExt FieldLeanRat` witness to `CategoricalStockSynthesis.lean`), reducing `FieldLean.Analysis.NonlinearMnaOde`'s transitive closure strictly to `18` pure-math `Core`/`Algebra`/`Analysis` modules (`14,435` raw constants replayed in `41.3 s`, `Lean4Lean --fresh` in `156.4 s`, `0` errors, zero `Physics`/`Hardware`/`Circuits` imports) while preserving `0/15` Pass-5 strict-audit findings on `FieldLean.All` (`97,920` raw constants, `31,571` audited constants, `275,597` edges, `388/388` `OfNat`, `0` axioms).
+
+### Added
+- **Kernel-`rfl` Concrete Rational Evaluation Certificates (`FieldLean/Analysis/NonlinearMnaOde.lean`, `FieldLean/Audit/AxiomAudit.lean`)**:
+  - Added four zero-axiom definitional-equality (`rfl`) evaluation certificates (`ratExpFast_one_eval_rfl` $= 6241/2304$, `cosTaylor_one_eval_rfl` $= 13/24$, `sinTaylor_half_eval_rfl` $= 23/48$, and 1-step `CauchyReal` implicit-midpoint `twoNodeAutonomousMidpointGrid_step1_eval_rfl` $= (31/41, 8/41)$ at $h = 1/4$) with corresponding `#print axioms` checks (`417 + 16` total, all `0` axioms).
+
 ## [2.0.9] - 2026-12-27
 
 ### Added

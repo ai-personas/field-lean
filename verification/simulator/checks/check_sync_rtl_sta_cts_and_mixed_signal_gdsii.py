@@ -1,5 +1,5 @@
 """
-FieldLean Module 189 (`v2.0.9`) — 50-Theorem Multi-Field, Synchronous RTL (Verilog/FIRRTL),
+FieldLean Module 189 (`v2.0.10`) — 50-Theorem Multi-Field, Synchronous RTL (Verilog/FIRRTL),
 Static Timing Analysis (STA), Balanced H-Tree/DME CTS, SPEF/SDF, Scan DFT & Mixed-Signal GDSII Oracle
 `simulator/checks/check_sync_rtl_sta_cts_and_mixed_signal_gdsii.py` (`Theorems T189.1–T189.50`)
 

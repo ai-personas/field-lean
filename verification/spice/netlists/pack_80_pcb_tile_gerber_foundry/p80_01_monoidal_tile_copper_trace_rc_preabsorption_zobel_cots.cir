@@ -1,5 +1,5 @@
 * B187_01: Monoidal PCB Tile Cascade Copper Trace R/L/C Pre-Absorption & RF Pad Pre-Warping (100% PHYSICAL_COTS)
-* FieldLean v2.0.9 Module 187 (Pack 80) - Parts A-B, Theorems T187.1-T187.8
+* FieldLean v2.0.10 Module 187 (Pack 80) - Parts A-B, Theorems T187.1-T187.8
 * Zero behavioral cards (0 B/E/G/H/F/S/W/X); pure physical V, I, R, L, C elements.
 *
 * Bench 1: 4-Tile Cascaded 100-Ohm Zobel Bridged-T PCB with physical F.Cu copper trace

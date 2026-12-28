@@ -5490,146 +5490,155 @@ theorem continuumMna_c3_induces_zeroLeakRun_of_bounds {V E : Nat}
           (.mul (.mul (cmoPVar 0) (cmoPVar 0)) (.mul (cmoPVar 1) (cmoPVar 1))) rfl)
     exact realLe_congr hSqAbs hRhsSq (cmo_sq_le_sq_of_nonneg hAbsTauNn hTauAbsLe)
 
-/-- **Bound-Free `C^3 ⟹ IsItohAbeZeroLeakConvergenceRun` Synthesis**:
-    Automatically extracts compact-interval derivative bounds via `cmo_c3_compact_bounds`. -/
+/-- **Uniform Bound-Free `C^3 ⟹ IsItohAbeZeroLeakConvergenceRun` Synthesis**:
+    Automatically extracts compact-interval derivative bounds via `cmo_c3_compact_bounds`
+    and synthesizes a step-size- and grid-independent truncation constant `mTruncSq ≥ᵣ 0`
+    valid uniformly for all step counts `N`, step sizes `h > 0`, and midpoint grids. -/
 theorem continuumMna_c3_induces_zeroLeakRun {V E : Nat}
     (net : ContinuumMnaNetwork V E)
     {src v v1 v2 v3 : Fin V → CauchyReal → CauchyReal}
-    {t0 t1 h lipF : CauchyReal}
+    {t0 t1 lipF : CauchyReal}
     {ω1 ω2 ω3 : Fin V → Nat → Nat}
-    {N : Nat}
-    {uGrid uMid : Nat → Fin V → CauchyReal}
     (htPos : RealPos (realSub t1 t0))
-    (hhPos : RealPos h)
     (hSol : IsContinuumMnaC3SolutionOn net src v v1 v2 v3 t0 t1 ω1 ω2 ω3)
-    (hLip : IsPassiveCurrentLInfLipschitz net lipF)
-    (hGridEnd : cmoGridTime t0 h N ≤ᵣ t1)
-    (hInit : ∀ i : Fin V, uGrid 0 i ≈ᵣ v i t0)
-    (hSteps : ∀ n : Nat, n < N →
-      IsItohAbeMidpointStep net h (cmoSampleSrcMid src t0 h n) (uGrid n) (uGrid (n + 1)) (uMid n)) :
+    (hLip : IsPassiveCurrentLInfLipschitz net lipF) :
     ∃ mTruncSq : CauchyReal,
       realZero ≤ᵣ mTruncSq ∧
-      IsItohAbeZeroLeakConvergenceRun
-        net N h (realSub t1 t0) mTruncSq
-        (cmoSampleSrcMid src t0 h)
-        uGrid uMid
-        (cmoSampleExactGrid v t0 h)
-        (cmoSampleExactMidAvg v t0 h)
-        (cmoC3TruncResidual net v v1 t0 h hhPos) := by
+      ∀ (N : Nat) {h : CauchyReal} {uGrid uMid : Nat → Fin V → CauchyReal}
+        (hhPos : RealPos h)
+        (_hGridEnd : cmoGridTime t0 h N ≤ᵣ t1)
+        (_hInit : ∀ i : Fin V, uGrid 0 i ≈ᵣ v i t0)
+        (_hSteps : ∀ n : Nat, n < N →
+          IsItohAbeMidpointStep net h (cmoSampleSrcMid src t0 h n) (uGrid n) (uGrid (n + 1)) (uMid n)),
+        IsItohAbeZeroLeakConvergenceRun
+          net N h (realSub t1 t0) mTruncSq
+          (cmoSampleSrcMid src t0 h)
+          uGrid uMid
+          (cmoSampleExactGrid v t0 h)
+          (cmoSampleExactMidAvg v t0 h)
+          (cmoC3TruncResidual net v v1 t0 h hhPos) := by
   obtain ⟨capMax, B2, B3, hCapNn, hB2Nn, hB3Nn, hCapBd, hB2Bd, hB3Bd⟩ :=
     cmo_c3_compact_bounds net htPos hSol
-  have hRun := continuumMna_c3_induces_zeroLeakRun_of_bounds net hhPos hSol hLip
+  let mAmp := realAdd (realMul capMax (realMul cmoEighth B3)) (realMul lipF (realMul cmoQuarter B2))
+  refine ⟨realMul mAmp mAmp, realSq_nonneg mAmp, ?_⟩
+  intro N h uGrid uMid hhPos hGridEnd hInit hSteps
+  exact continuumMna_c3_induces_zeroLeakRun_of_bounds net hhPos hSol hLip
     hCapNn hB2Nn hB3Nn hCapBd hB2Bd hB3Bd hGridEnd hInit hSteps
-  exact ⟨_, hRun.truncNonneg, hRun⟩
 
-/-- **Bound-Free `C^3 ⟹ IsItohAbeConvergenceRun` Synthesis**:
-    Combines `continuumMna_c3_induces_zeroLeakRun` with per-node shunt coercivity `gMin ≤ᵣ nodalLeak`. -/
+/-- **Uniform Bound-Free `C^3 ⟹ IsItohAbeConvergenceRun` Synthesis**:
+    Combines `continuumMna_c3_induces_zeroLeakRun` with per-node shunt coercivity `gMin ≤ᵣ nodalLeak`,
+    yielding a single step-size- and grid-independent truncation constant `mTruncSq ≥ᵣ 0`. -/
 theorem continuumMna_c3_induces_convergenceRun {V E : Nat}
     (net : ContinuumMnaNetwork V E)
     {src v v1 v2 v3 : Fin V → CauchyReal → CauchyReal}
-    {t0 t1 h gMin lipF : CauchyReal}
+    {t0 t1 gMin lipF : CauchyReal}
     {ω1 ω2 ω3 : Fin V → Nat → Nat}
-    {N : Nat}
-    {uGrid uMid : Nat → Fin V → CauchyReal}
     (htPos : RealPos (realSub t1 t0))
-    (hhPos : RealPos h)
     (hSol : IsContinuumMnaC3SolutionOn net src v v1 v2 v3 t0 t1 ω1 ω2 ω3)
     (hLip : IsPassiveCurrentLInfLipschitz net lipF)
-    (hLeak : ∀ i : Fin V, gMin ≤ᵣ net.nodalLeak i)
-    (hGridEnd : cmoGridTime t0 h N ≤ᵣ t1)
-    (hInit : ∀ i : Fin V, uGrid 0 i ≈ᵣ v i t0)
-    (hSteps : ∀ n : Nat, n < N →
-      IsItohAbeMidpointStep net h (cmoSampleSrcMid src t0 h n) (uGrid n) (uGrid (n + 1)) (uMid n)) :
+    (hLeak : ∀ i : Fin V, gMin ≤ᵣ net.nodalLeak i) :
     ∃ mTruncSq : CauchyReal,
       realZero ≤ᵣ mTruncSq ∧
-      IsItohAbeConvergenceRun
-        net N h (realSub t1 t0) gMin mTruncSq
-        (cmoSampleSrcMid src t0 h)
-        uGrid uMid
-        (cmoSampleExactGrid v t0 h)
-        (cmoSampleExactMidAvg v t0 h)
-        (cmoC3TruncResidual net v v1 t0 h hhPos) := by
-  obtain ⟨mTruncSq, hmNn, hZ⟩ :=
-    continuumMna_c3_induces_zeroLeakRun net htPos hhPos hSol hLip hGridEnd hInit hSteps
+      ∀ (N : Nat) {h : CauchyReal} {uGrid uMid : Nat → Fin V → CauchyReal}
+        (hhPos : RealPos h)
+        (_hGridEnd : cmoGridTime t0 h N ≤ᵣ t1)
+        (_hInit : ∀ i : Fin V, uGrid 0 i ≈ᵣ v i t0)
+        (_hSteps : ∀ n : Nat, n < N →
+          IsItohAbeMidpointStep net h (cmoSampleSrcMid src t0 h n) (uGrid n) (uGrid (n + 1)) (uMid n)),
+        IsItohAbeConvergenceRun
+          net N h (realSub t1 t0) gMin mTruncSq
+          (cmoSampleSrcMid src t0 h)
+          uGrid uMid
+          (cmoSampleExactGrid v t0 h)
+          (cmoSampleExactMidAvg v t0 h)
+          (cmoC3TruncResidual net v v1 t0 h hhPos) := by
+  obtain ⟨mTruncSq, hmNn, hZAll⟩ :=
+    continuumMna_c3_induces_zeroLeakRun net htPos hSol hLip
+  refine ⟨mTruncSq, hmNn, ?_⟩
+  intro N h uGrid uMid hhPos hGridEnd hInit hSteps
+  have hZ := hZAll N hhPos hGridEnd hInit hSteps
   exact
-    ⟨mTruncSq, hmNn,
-      { stepNonneg := hZ.stepNonneg
-        truncNonneg := hZ.truncNonneg
-        horizonBound := hZ.horizonBound
-        leakCoercive := hLeak
-        initMatch := hZ.initMatch
-        discreteSteps := hZ.discreteSteps
-        exactMidpoint := hZ.exactMidpoint
-        exactConsistency := hZ.exactConsistency
-        localTruncOrder2 := hZ.localTruncOrder2 }⟩
+    { stepNonneg := hZ.stepNonneg
+      truncNonneg := hZ.truncNonneg
+      horizonBound := hZ.horizonBound
+      leakCoercive := hLeak
+      initMatch := hZ.initMatch
+      discreteSteps := hZ.discreteSteps
+      exactMidpoint := hZ.exactMidpoint
+      exactConsistency := hZ.exactConsistency
+      localTruncOrder2 := hZ.localTruncOrder2 }
 
-/-- **End-to-End Unconditional Zero-Leakage (`g_min = 0`) Global `O(h^2)` Convergence from `C^3`**:
-    Proves global `O(h^4)` squared energy and `l^2` convergence directly from `IsContinuumMnaC3SolutionOn`
-    and `IsPassiveCurrentLInfLipschitz` with zero `gMin` assumption and zero postulated `tau`. -/
+/-- **End-to-End Uniform Zero-Leakage (`g_min = 0`) Global `O(h^2)` Convergence from `C^3`**:
+    Produces a single `(N, h, uGrid)`-independent truncation constant `mTruncSq ≥ᵣ 0` proving
+    global `O(h^4)` squared energy and `l^2` convergence uniformly for all step counts `N`
+    and step sizes `h > 0` with `t0 + N h ≤ᵣ t1`, with zero `gMin` assumption. -/
 theorem itohAbe_midpoint_converges_unconditional_of_c3 {V E : Nat}
     (net : ContinuumMnaNetwork V E)
     {src v v1 v2 v3 : Fin V → CauchyReal → CauchyReal}
-    {t0 t1 h lipF : CauchyReal}
+    {t0 t1 lipF : CauchyReal}
     {ω1 ω2 ω3 : Fin V → Nat → Nat}
-    {N : Nat}
-    {uGrid uMid : Nat → Fin V → CauchyReal}
     (hCapPos : RealPos net.capLower)
     (htPos : RealPos (realSub t1 t0))
-    (hhPos : RealPos h)
     (hSol : IsContinuumMnaC3SolutionOn net src v v1 v2 v3 t0 t1 ω1 ω2 ω3)
-    (hLip : IsPassiveCurrentLInfLipschitz net lipF)
-    (hGridEnd : cmoGridTime t0 h N ≤ᵣ t1)
-    (hInit : ∀ i : Fin V, uGrid 0 i ≈ᵣ v i t0)
-    (hSteps : ∀ n : Nat, n < N →
-      IsItohAbeMidpointStep net h (cmoSampleSrcMid src t0 h n) (uGrid n) (uGrid (n + 1)) (uMid n)) :
+    (hLip : IsPassiveCurrentLInfLipschitz net lipF) :
     ∃ mTruncSq : CauchyReal,
       realZero ≤ᵣ mTruncSq ∧
-      let T := realSub t1 t0
-      let errN : Fin V → CauchyReal :=
-        fun i => realSub (uGrid N i) (cmoSampleExactGrid v t0 h N i)
-      let hPow4 : CauchyReal := realMul (realMul h h) (realMul h h)
-      let errConst : CauchyReal :=
-        realMul (realMul T T)
-          (realMul (realInvPos net.capLower hCapPos) (realMul (realOfNat V) mTruncSq))
-      (cmoWeightedEnergy V net.cap errN ≤ᵣ realMul errConst hPow4) ∧
-      (realMul net.capLower (cmoDot V errN errN) ≤ᵣ realMul errConst hPow4) := by
-  obtain ⟨mTruncSq, hmNn, hRun⟩ :=
-    continuumMna_c3_induces_zeroLeakRun net htPos hhPos hSol hLip hGridEnd hInit hSteps
-  exact ⟨mTruncSq, hmNn, itohAbe_midpoint_converges_unconditional_zero_leak net hCapPos hRun⟩
+      ∀ (N : Nat) {h : CauchyReal} {uGrid uMid : Nat → Fin V → CauchyReal}
+        (_hhPos : RealPos h)
+        (_hGridEnd : cmoGridTime t0 h N ≤ᵣ t1)
+        (_hInit : ∀ i : Fin V, uGrid 0 i ≈ᵣ v i t0)
+        (_hSteps : ∀ n : Nat, n < N →
+          IsItohAbeMidpointStep net h (cmoSampleSrcMid src t0 h n) (uGrid n) (uGrid (n + 1)) (uMid n)),
+        let T := realSub t1 t0
+        let errN : Fin V → CauchyReal :=
+          fun i => realSub (uGrid N i) (cmoSampleExactGrid v t0 h N i)
+        let hPow4 : CauchyReal := realMul (realMul h h) (realMul h h)
+        let errConst : CauchyReal :=
+          realMul (realMul T T)
+            (realMul (realInvPos net.capLower hCapPos) (realMul (realOfNat V) mTruncSq))
+        (cmoWeightedEnergy V net.cap errN ≤ᵣ realMul errConst hPow4) ∧
+        (realMul net.capLower (cmoDot V errN errN) ≤ᵣ realMul errConst hPow4) := by
+  obtain ⟨mTruncSq, hmNn, hRunAll⟩ :=
+    continuumMna_c3_induces_zeroLeakRun net htPos hSol hLip
+  exact ⟨mTruncSq, hmNn, fun N _ _ _ hhPos hGridEnd hInit hSteps =>
+    itohAbe_midpoint_converges_unconditional_zero_leak net hCapPos
+      (hRunAll N hhPos hGridEnd hInit hSteps)⟩
 
-/-- **End-to-End Damped Linear-in-`T` Global `O(h^2)` Convergence from `C^3`**:
-    Proves global `O(h^4)` squared energy and `l^2` convergence directly from `IsContinuumMnaC3SolutionOn`,
-    `IsPassiveCurrentLInfLipschitz`, and shunt coercivity `RealPos gMin`. -/
+/-- **End-to-End Uniform Damped Linear-in-`T` Global `O(h^2)` Convergence from `C^3`**:
+    Produces a single `(N, h, uGrid)`-independent truncation constant `mTruncSq ≥ᵣ 0` proving
+    global `O(h^4)` squared energy and `l^2` convergence uniformly for all `N` and `h > 0`
+    under shunt coercivity `RealPos gMin`. -/
 theorem itohAbe_midpoint_converges_of_c3_continuumMna {V E : Nat}
     (net : ContinuumMnaNetwork V E)
     {src v v1 v2 v3 : Fin V → CauchyReal → CauchyReal}
-    {t0 t1 h gMin lipF : CauchyReal}
+    {t0 t1 gMin lipF : CauchyReal}
     {ω1 ω2 ω3 : Fin V → Nat → Nat}
-    {N : Nat}
-    {uGrid uMid : Nat → Fin V → CauchyReal}
     (hgPos : RealPos gMin)
     (htPos : RealPos (realSub t1 t0))
-    (hhPos : RealPos h)
     (hSol : IsContinuumMnaC3SolutionOn net src v v1 v2 v3 t0 t1 ω1 ω2 ω3)
     (hLip : IsPassiveCurrentLInfLipschitz net lipF)
-    (hLeak : ∀ i : Fin V, gMin ≤ᵣ net.nodalLeak i)
-    (hGridEnd : cmoGridTime t0 h N ≤ᵣ t1)
-    (hInit : ∀ i : Fin V, uGrid 0 i ≈ᵣ v i t0)
-    (hSteps : ∀ n : Nat, n < N →
-      IsItohAbeMidpointStep net h (cmoSampleSrcMid src t0 h n) (uGrid n) (uGrid (n + 1)) (uMid n)) :
+    (hLeak : ∀ i : Fin V, gMin ≤ᵣ net.nodalLeak i) :
     ∃ mTruncSq : CauchyReal,
       realZero ≤ᵣ mTruncSq ∧
-      let T := realSub t1 t0
-      let errN : Fin V → CauchyReal :=
-        fun i => realSub (uGrid N i) (cmoSampleExactGrid v t0 h N i)
-      let hPow4 : CauchyReal := realMul (realMul h h) (realMul h h)
-      let errConst : CauchyReal :=
-        realMul T (realMul (realInvPos gMin hgPos) (realMul (realOfNat V) mTruncSq))
-      (realMul cmoTwo (cmoWeightedEnergy V net.cap errN) ≤ᵣ realMul errConst hPow4) ∧
-      (realMul (realMul cmoTwo net.capLower) (cmoDot V errN errN) ≤ᵣ realMul errConst hPow4) := by
-  obtain ⟨mTruncSq, hmNn, hRun⟩ :=
-    continuumMna_c3_induces_convergenceRun net htPos hhPos hSol hLip hLeak hGridEnd hInit hSteps
-  exact ⟨mTruncSq, hmNn, itohAbe_midpoint_converges_to_continuumMna net hgPos hRun⟩
+      ∀ (N : Nat) {h : CauchyReal} {uGrid uMid : Nat → Fin V → CauchyReal}
+        (_hhPos : RealPos h)
+        (_hGridEnd : cmoGridTime t0 h N ≤ᵣ t1)
+        (_hInit : ∀ i : Fin V, uGrid 0 i ≈ᵣ v i t0)
+        (_hSteps : ∀ n : Nat, n < N →
+          IsItohAbeMidpointStep net h (cmoSampleSrcMid src t0 h n) (uGrid n) (uGrid (n + 1)) (uMid n)),
+        let T := realSub t1 t0
+        let errN : Fin V → CauchyReal :=
+          fun i => realSub (uGrid N i) (cmoSampleExactGrid v t0 h N i)
+        let hPow4 : CauchyReal := realMul (realMul h h) (realMul h h)
+        let errConst : CauchyReal :=
+          realMul T (realMul (realInvPos gMin hgPos) (realMul (realOfNat V) mTruncSq))
+        (realMul cmoTwo (cmoWeightedEnergy V net.cap errN) ≤ᵣ realMul errConst hPow4) ∧
+        (realMul (realMul cmoTwo net.capLower) (cmoDot V errN errN) ≤ᵣ realMul errConst hPow4) := by
+  obtain ⟨mTruncSq, hmNn, hRunAll⟩ :=
+    continuumMna_c3_induces_convergenceRun net htPos hSol hLip hLeak
+  exact ⟨mTruncSq, hmNn, fun N _ _ _ hhPos hGridEnd hInit hSteps =>
+    itohAbe_midpoint_converges_to_continuumMna net hgPos
+      (hRunAll N hhPos hGridEnd hInit hSteps)⟩
 
 /-! ### Witness 9A: Nonlinear Cubic-Branch (`g(u) = u + u^3`) Transcendental Trajectory with `RealPos` Drop -/
 
@@ -6280,27 +6289,43 @@ def twoNodeAutonomousMidpointGrid (h : CauchyReal) : Nat → Fin 2 → CauchyRea
 def twoNodeAutonomousMidpointStage (h : CauchyReal) (n : Nat) : Fin 2 → CauchyReal :=
   (twoNodeSpiralStep h (twoNodeAutonomousMidpointGrid h n)).2
 
-/-- **Non-Trivial Multi-Step Autonomous Damped-Spiral `O(h^2)` Convergence Witness**:
-    For ANY step count `N : Nat` and ANY positive step size `h` with `N · h ≤ᵣ 1`
-    (for instance `h = 1/(N + 1)`), the autonomous (`s ≡ 0`) multi-step implicit-midpoint
-    trajectory `twoNodeAutonomousMidpointGrid h N` starting from `(1, 0)` converges globally
-    at `O(h^2)` (`h^4` squared capacitive energy and `l^2` error) to the exact transcendental
-    damped-spiral continuum trajectory `(e^{-N h} cos(N h), e^{-N h} sin(N h))`. -/
-theorem twoNodeAutonomousSpiral_converges_order2
-    (N : Nat) {h : CauchyReal}
-    (hhPos : RealPos h)
-    (hHorizon : realMul (realOfNat N) h ≤ᵣ realOne) :
+/-- **Uniform Multi-Step Autonomous Damped-Spiral `O(h^2)` Convergence Witness**:
+    Produces a single `(N, h)`-independent constant `errConst ≥ᵣ 0` such that for ANY
+    step count `N : Nat` and ANY positive step size `h` with `N · h ≤ᵣ 1` (for instance
+    `h = 1/(N + 1)`), the autonomous (`s ≡ 0`) multi-step implicit-midpoint trajectory
+    `twoNodeAutonomousMidpointGrid h N` starting from `(1, 0)` converges globally at
+    uniform `O(h^2)` (`h^4` squared capacitive energy and `l^2` error) to the exact
+    transcendental damped-spiral continuum trajectory `(e^{-N h} cos(N h), e^{-N h} sin(N h))`. -/
+theorem twoNodeAutonomousSpiral_converges_order2 :
     ∃ errConst : CauchyReal,
       realZero ≤ᵣ errConst ∧
-      let errN : Fin 2 → CauchyReal := fun i =>
-        realSub (twoNodeAutonomousMidpointGrid h N i)
-          (twoNodeSpiralExact i (cmoGridTime realZero h N))
-      let hPow4 : CauchyReal := realMul (realMul h h) (realMul h h)
-      (realMul cmoTwo (cmoWeightedEnergy 2 twoNodeAutonomousSpiralNet.cap errN) ≤ᵣ
-        realMul errConst hPow4) ∧
-      (realMul (realMul cmoTwo twoNodeAutonomousSpiralNet.capLower) (cmoDot 2 errN errN) ≤ᵣ
-        realMul errConst hPow4) := by
+      ∀ (N : Nat) {h : CauchyReal}
+        (_hhPos : RealPos h)
+        (_hHorizon : realMul (realOfNat N) h ≤ᵣ realOne),
+        let errN : Fin 2 → CauchyReal := fun i =>
+          realSub (twoNodeAutonomousMidpointGrid h N i)
+            (twoNodeSpiralExact i (cmoGridTime realZero h N))
+        let hPow4 : CauchyReal := realMul (realMul h h) (realMul h h)
+        (realMul cmoTwo (cmoWeightedEnergy 2 twoNodeAutonomousSpiralNet.cap errN) ≤ᵣ
+          realMul errConst hPow4) ∧
+        (realMul (realMul cmoTwo twoNodeAutonomousSpiralNet.capLower) (cmoDot 2 errN errN) ≤ᵣ
+          realMul errConst hPow4) := by
   obtain ⟨ω1, ω2, ω3, hC3⟩ := twoNodeAutonomousSpiral_isC3Solution
+  let hOnePos : RealPos realOne := realPos_of_rat_pos (ratNatCast_pos 0)
+  obtain ⟨mTruncSq, hmNn, hConvAll⟩ := itohAbe_midpoint_converges_of_c3_continuumMna
+    twoNodeAutonomousSpiralNet
+    hOnePos cmoUnitIntervalPos hC3
+    twoNodeAutonomousSpiralNet_isLipschitz
+    (fun _ => realLe_refl realOne)
+  let T := realSub realOne realZero
+  let errConst := realMul T (realMul (realInvPos realOne hOnePos) (realMul (realOfNat 2) mTruncSq))
+  have hTNn : realZero ≤ᵣ T := realSub_nonneg_of_realLe _root_.AxiomaticCircuits.shared_754_realZero_le_one
+  have hConstNn : realZero ≤ᵣ errConst :=
+    realMul_nonneg hTNn
+      (realMul_nonneg ((cmo_pos_and_invPos_nonneg hOnePos).2)
+        (realMul_nonneg (_root_.AxiomaticCircuits.shared_161_realOfNat_nonneg 2) hmNn))
+  refine ⟨errConst, hConstNn, ?_⟩
+  intro N h hhPos hHorizon
   have hhNn : realZero ≤ᵣ h := (cmo_pos_and_invPos_nonneg hhPos).1
   have hGridEnd : cmoGridTime realZero h N ≤ᵣ realOne :=
     realLe_congr (realEquiv_symm (realZero_add _)) (realEquiv_refl realOne) hHorizon
@@ -6327,21 +6352,7 @@ theorem twoNodeAutonomousSpiral_converges_order2
         (twoNodeAutonomousMidpointGrid h (n + 1))
         (twoNodeAutonomousMidpointStage h n) :=
     fun n _ => twoNodeSpiralStep_isMidpointStep hhNn (twoNodeAutonomousMidpointGrid h n)
-  let hOnePos : RealPos realOne := realPos_of_rat_pos (ratNatCast_pos 0)
-  obtain ⟨mTruncSq, hmNn, hConv⟩ := itohAbe_midpoint_converges_of_c3_continuumMna
-    twoNodeAutonomousSpiralNet
-    hOnePos cmoUnitIntervalPos hhPos hC3
-    twoNodeAutonomousSpiralNet_isLipschitz
-    (fun _ => realLe_refl realOne)
-    hGridEnd hInit hSteps
-  let T := realSub realOne realZero
-  let errConst := realMul T (realMul (realInvPos realOne hOnePos) (realMul (realOfNat 2) mTruncSq))
-  have hTNn : realZero ≤ᵣ T := realSub_nonneg_of_realLe _root_.AxiomaticCircuits.shared_754_realZero_le_one
-  have hConstNn : realZero ≤ᵣ errConst :=
-    realMul_nonneg hTNn
-      (realMul_nonneg ((cmo_pos_and_invPos_nonneg hOnePos).2)
-        (realMul_nonneg (_root_.AxiomaticCircuits.shared_161_realOfNat_nonneg 2) hmNn))
-  exact ⟨errConst, hConstNn, hConv⟩
+  exact hConvAll N hhPos hGridEnd hInit hSteps
 
 /-! ### Section 10: Constructive Multi-Step Banach–Picard Grid Convergence & Nonlinear Josephson-Shunted Kepler Witness -/
 
@@ -6468,83 +6479,83 @@ theorem solveItohAbeMidpointGrid_picard_step {V E : Nat}
     (cmoSampleSrcMid src t0 h n)
     (solveItohAbeMidpointGrid_picard net hCapPos hh hLip hStepCond src t0 u0 n)).1
 
-/-- **End-to-End Unconditional (`g_min = 0`) Multi-Step Banach–Picard `O(h^2)` Convergence**:
-    Combines `solveItohAbeMidpointGrid_picard` directly with
-    `itohAbe_midpoint_converges_unconditional_of_c3`, eliminating any externally supplied
-    discrete trajectory `uGrid`, midpoint witness `uMid`, or `hSteps` hypothesis whenever
-    `h * lipF ≤ᵣ net.capLower`. -/
+/-- **End-to-End Uniform Unconditional (`g_min = 0`) Multi-Step Banach–Picard `O(h^2)` Convergence**:
+    Produces a single `(N, h, u0)`-independent truncation constant `mTruncSq ≥ᵣ 0` such that
+    for all `N`, `h > 0` with `h * lipF ≤ᵣ net.capLower` and `t0 + N h ≤ᵣ t1`, and any
+    initial vector `u0 ≈ᵣ v(t0)`, the constructive Picard trajectory `solveItohAbeMidpointGrid_picard`
+    converges globally at uniform `O(h^2)` with zero externally supplied discrete grid witnesses. -/
 theorem picardMidpointGrid_converges_unconditional_of_c3 {V E : Nat}
     (net : ContinuumMnaNetwork V E)
     {src v v1 v2 v3 : Fin V → CauchyReal → CauchyReal}
-    {t0 t1 h lipF : CauchyReal}
+    {t0 t1 lipF : CauchyReal}
     {ω1 ω2 ω3 : Fin V → Nat → Nat}
-    {N : Nat}
-    {u0 : Fin V → CauchyReal}
     (hCapPos : RealPos net.capLower)
     (htPos : RealPos (realSub t1 t0))
-    (hhPos : RealPos h)
     (hSol : IsContinuumMnaC3SolutionOn net src v v1 v2 v3 t0 t1 ω1 ω2 ω3)
-    (hLip : IsPassiveCurrentLInfLipschitz net lipF)
-    (hStepCond : realMul h lipF ≤ᵣ net.capLower)
-    (hGridEnd : cmoGridTime t0 h N ≤ᵣ t1)
-    (hInit : ∀ i : Fin V, u0 i ≈ᵣ v i t0) :
+    (hLip : IsPassiveCurrentLInfLipschitz net lipF) :
     ∃ mTruncSq : CauchyReal,
       realZero ≤ᵣ mTruncSq ∧
-      let uGrid := solveItohAbeMidpointGrid_picard net hCapPos
-        (cmo_pos_and_invPos_nonneg hhPos).1 hLip hStepCond src t0 u0
-      let T := realSub t1 t0
-      let errN : Fin V → CauchyReal :=
-        fun i => realSub (uGrid N i) (cmoSampleExactGrid v t0 h N i)
-      let hPow4 : CauchyReal := realMul (realMul h h) (realMul h h)
-      let errConst : CauchyReal :=
-        realMul (realMul T T)
-          (realMul (realInvPos net.capLower hCapPos) (realMul (realOfNat V) mTruncSq))
-      (cmoWeightedEnergy V net.cap errN ≤ᵣ realMul errConst hPow4) ∧
-      (realMul net.capLower (cmoDot V errN errN) ≤ᵣ realMul errConst hPow4) :=
-  itohAbe_midpoint_converges_unconditional_of_c3 net hCapPos htPos hhPos hSol hLip hGridEnd hInit
-    (fun n _ =>
+      ∀ (N : Nat) {h : CauchyReal} {u0 : Fin V → CauchyReal}
+        (hhPos : RealPos h)
+        (hStepCond : realMul h lipF ≤ᵣ net.capLower)
+        (_hGridEnd : cmoGridTime t0 h N ≤ᵣ t1)
+        (_hInit : ∀ i : Fin V, u0 i ≈ᵣ v i t0),
+        let uGrid := solveItohAbeMidpointGrid_picard net hCapPos
+          (cmo_pos_and_invPos_nonneg hhPos).1 hLip hStepCond src t0 u0
+        let T := realSub t1 t0
+        let errN : Fin V → CauchyReal :=
+          fun i => realSub (uGrid N i) (cmoSampleExactGrid v t0 h N i)
+        let hPow4 : CauchyReal := realMul (realMul h h) (realMul h h)
+        let errConst : CauchyReal :=
+          realMul (realMul T T)
+            (realMul (realInvPos net.capLower hCapPos) (realMul (realOfNat V) mTruncSq))
+        (cmoWeightedEnergy V net.cap errN ≤ᵣ realMul errConst hPow4) ∧
+        (realMul net.capLower (cmoDot V errN errN) ≤ᵣ realMul errConst hPow4) := by
+  obtain ⟨mTruncSq, hmNn, hConvAll⟩ :=
+    itohAbe_midpoint_converges_unconditional_of_c3 net hCapPos htPos hSol hLip
+  exact ⟨mTruncSq, hmNn, fun N _ u0 hhPos hStepCond hGridEnd hInit =>
+    hConvAll N hhPos hGridEnd hInit (fun n _ =>
       solveItohAbeMidpointGrid_picard_step net hCapPos
-        (cmo_pos_and_invPos_nonneg hhPos).1 hLip hStepCond src t0 u0 n)
+        (cmo_pos_and_invPos_nonneg hhPos).1 hLip hStepCond src t0 u0 n)⟩
 
-/-- **End-to-End Damped Linear-in-`T` Multi-Step Banach–Picard `O(h^2)` Convergence**:
-    Combines `solveItohAbeMidpointGrid_picard` directly with
-    `itohAbe_midpoint_converges_of_c3_continuumMna`, proving global `O(h^4)` squared energy
-    and `l^2` convergence of the Picard-computed implicit-midpoint trajectory with zero
-    externally supplied `uGrid`, `uMid`, or `hSteps` hypothesis. -/
+/-- **End-to-End Uniform Damped Linear-in-`T` Multi-Step Banach–Picard `O(h^2)` Convergence**:
+    Produces a single `(N, h, u0)`-independent truncation constant `mTruncSq ≥ᵣ 0` proving
+    global `O(h^4)` squared energy and `l^2` convergence uniformly across all `N`, `h > 0`
+    (`h * lipF ≤ᵣ net.capLower`, `t0 + N h ≤ᵣ t1`), and `u0 ≈ᵣ v(t0)`. -/
 theorem picardMidpointGrid_converges_of_c3_continuumMna {V E : Nat}
     (net : ContinuumMnaNetwork V E)
     {src v v1 v2 v3 : Fin V → CauchyReal → CauchyReal}
-    {t0 t1 h gMin lipF : CauchyReal}
+    {t0 t1 gMin lipF : CauchyReal}
     {ω1 ω2 ω3 : Fin V → Nat → Nat}
-    {N : Nat}
-    {u0 : Fin V → CauchyReal}
     (hCapPos : RealPos net.capLower)
     (hgPos : RealPos gMin)
     (htPos : RealPos (realSub t1 t0))
-    (hhPos : RealPos h)
     (hSol : IsContinuumMnaC3SolutionOn net src v v1 v2 v3 t0 t1 ω1 ω2 ω3)
     (hLip : IsPassiveCurrentLInfLipschitz net lipF)
-    (hLeak : ∀ i : Fin V, gMin ≤ᵣ net.nodalLeak i)
-    (hStepCond : realMul h lipF ≤ᵣ net.capLower)
-    (hGridEnd : cmoGridTime t0 h N ≤ᵣ t1)
-    (hInit : ∀ i : Fin V, u0 i ≈ᵣ v i t0) :
+    (hLeak : ∀ i : Fin V, gMin ≤ᵣ net.nodalLeak i) :
     ∃ mTruncSq : CauchyReal,
       realZero ≤ᵣ mTruncSq ∧
-      let uGrid := solveItohAbeMidpointGrid_picard net hCapPos
-        (cmo_pos_and_invPos_nonneg hhPos).1 hLip hStepCond src t0 u0
-      let T := realSub t1 t0
-      let errN : Fin V → CauchyReal :=
-        fun i => realSub (uGrid N i) (cmoSampleExactGrid v t0 h N i)
-      let hPow4 : CauchyReal := realMul (realMul h h) (realMul h h)
-      let errConst : CauchyReal :=
-        realMul T (realMul (realInvPos gMin hgPos) (realMul (realOfNat V) mTruncSq))
-      (realMul cmoTwo (cmoWeightedEnergy V net.cap errN) ≤ᵣ realMul errConst hPow4) ∧
-      (realMul (realMul cmoTwo net.capLower) (cmoDot V errN errN) ≤ᵣ realMul errConst hPow4) :=
-  itohAbe_midpoint_converges_of_c3_continuumMna net hgPos htPos hhPos hSol hLip hLeak
-    hGridEnd hInit
-    (fun n _ =>
+      ∀ (N : Nat) {h : CauchyReal} {u0 : Fin V → CauchyReal}
+        (hhPos : RealPos h)
+        (hStepCond : realMul h lipF ≤ᵣ net.capLower)
+        (_hGridEnd : cmoGridTime t0 h N ≤ᵣ t1)
+        (_hInit : ∀ i : Fin V, u0 i ≈ᵣ v i t0),
+        let uGrid := solveItohAbeMidpointGrid_picard net hCapPos
+          (cmo_pos_and_invPos_nonneg hhPos).1 hLip hStepCond src t0 u0
+        let T := realSub t1 t0
+        let errN : Fin V → CauchyReal :=
+          fun i => realSub (uGrid N i) (cmoSampleExactGrid v t0 h N i)
+        let hPow4 : CauchyReal := realMul (realMul h h) (realMul h h)
+        let errConst : CauchyReal :=
+          realMul T (realMul (realInvPos gMin hgPos) (realMul (realOfNat V) mTruncSq))
+        (realMul cmoTwo (cmoWeightedEnergy V net.cap errN) ≤ᵣ realMul errConst hPow4) ∧
+        (realMul (realMul cmoTwo net.capLower) (cmoDot V errN errN) ≤ᵣ realMul errConst hPow4) := by
+  obtain ⟨mTruncSq, hmNn, hConvAll⟩ :=
+    itohAbe_midpoint_converges_of_c3_continuumMna net hgPos htPos hSol hLip hLeak
+  exact ⟨mTruncSq, hmNn, fun N _ u0 hhPos hStepCond hGridEnd hInit =>
+    hConvAll N hhPos hGridEnd hInit (fun n _ =>
       solveItohAbeMidpointGrid_picard_step net hCapPos
-        (cmo_pos_and_invPos_nonneg hhPos).1 hLip hStepCond src t0 u0 n)
+        (cmo_pos_and_invPos_nonneg hhPos).1 hLip hStepCond src t0 u0 n)⟩
 
 /-! ### Witness 9C: Nonlinear Josephson-Shunted (`g(u) = u + sin u`) Multi-Step Picard `O(h^2)` Convergence -/
 
@@ -6837,37 +6848,52 @@ theorem twoNodeJosephsonPicard_isC3Solution :
              exact _root_.AxiomaticCircuits.shared_797_cc_sub_zero_imp_equiv
                (realEquiv_trans hId1 hSinDiff) }⟩
 
-/-- **Non-Algebraic Nonlinear Multi-Step Banach–Picard `O(h^2)` Convergence Witness**:
-    For ANY step count `N : Nat` and ANY positive step size `h` with `6 · h ≤ᵣ 1` and
-    `N · h ≤ᵣ 1` (for instance `h = 1/(N + 6)`), the constructive Banach–Picard `realLim`
-    multi-step trajectory `solveItohAbeMidpointGrid_picard` on the transcendental
-    Josephson-shunted network `twoNodeJosephsonPicardNet` (`g(u) = u + sin u`, whose
-    implicit-midpoint stage obeys a Kepler transcendental equation with no algebraic
-    closed-form solution) converges globally at `O(h^2)` (`h^4` squared capacitive energy
-    and `l^2` error) to the exact continuum trajectory `(sin(N h), 0)`. -/
-theorem twoNodeJosephsonPicard_converges_order2
-    (N : Nat) {h : CauchyReal}
-    (hhPos : RealPos h)
-    (hStepCond : realMul h cmoSix ≤ᵣ realOne)
-    (hHorizon : realMul (realOfNat N) h ≤ᵣ realOne) :
-    let hOnePos : RealPos realOne := realPos_of_rat_pos (ratNatCast_pos 0)
-    let uGrid := solveItohAbeMidpointGrid_picard
-      twoNodeJosephsonPicardNet hOnePos
-      (cmo_pos_and_invPos_nonneg hhPos).1
-      twoNodeJosephsonPicardNet_isLipschitz
-      hStepCond
-      twoNodeJosephsonSource realZero (fun _ => realZero)
+/-- **Uniform Non-Algebraic Nonlinear Multi-Step Banach–Picard `O(h^2)` Convergence Witness**:
+    Produces a single `(N, h)`-independent constant `errConst ≥ᵣ 0` such that for ANY step
+    count `N : Nat` and ANY positive step size `h` with `6 · h ≤ᵣ 1` and `N · h ≤ᵣ 1`
+    (for instance `h = 1/(N + 6)`), the constructive Banach–Picard `realLim` multi-step
+    trajectory `solveItohAbeMidpointGrid_picard` on the transcendental Josephson-shunted
+    network `twoNodeJosephsonPicardNet` (`g(u) = u + sin u`, driven by the manufactured
+    smooth forcing `twoNodeJosephsonSource`, whose implicit-midpoint stage obeys a Kepler
+    transcendental equation with no algebraic closed-form solution) converges globally at
+    uniform `O(h^2)` (`h^4` squared capacitive energy and `l^2` error) to `(sin(N h), 0)`. -/
+theorem twoNodeJosephsonPicard_converges_order2 :
     ∃ errConst : CauchyReal,
       realZero ≤ᵣ errConst ∧
-      let errN : Fin 2 → CauchyReal := fun i =>
-        realSub (uGrid N i) (twoNodeJosephsonExact i (cmoGridTime realZero h N))
-      let hPow4 : CauchyReal := realMul (realMul h h) (realMul h h)
-      (realMul cmoTwo (cmoWeightedEnergy 2 twoNodeJosephsonPicardNet.cap errN) ≤ᵣ
-        realMul errConst hPow4) ∧
-      (realMul (realMul cmoTwo twoNodeJosephsonPicardNet.capLower) (cmoDot 2 errN errN) ≤ᵣ
-        realMul errConst hPow4) := by
-  intro hOnePos uGrid
+      ∀ (N : Nat) {h : CauchyReal}
+        (hhPos : RealPos h)
+        (hStepCond : realMul h cmoSix ≤ᵣ realOne)
+        (_hHorizon : realMul (realOfNat N) h ≤ᵣ realOne),
+        let hOnePos : RealPos realOne := realPos_of_rat_pos (ratNatCast_pos 0)
+        let uGrid := solveItohAbeMidpointGrid_picard
+          twoNodeJosephsonPicardNet hOnePos
+          (cmo_pos_and_invPos_nonneg hhPos).1
+          twoNodeJosephsonPicardNet_isLipschitz
+          hStepCond
+          twoNodeJosephsonSource realZero (fun _ => realZero)
+        let errN : Fin 2 → CauchyReal := fun i =>
+          realSub (uGrid N i) (twoNodeJosephsonExact i (cmoGridTime realZero h N))
+        let hPow4 : CauchyReal := realMul (realMul h h) (realMul h h)
+        (realMul cmoTwo (cmoWeightedEnergy 2 twoNodeJosephsonPicardNet.cap errN) ≤ᵣ
+          realMul errConst hPow4) ∧
+        (realMul (realMul cmoTwo twoNodeJosephsonPicardNet.capLower) (cmoDot 2 errN errN) ≤ᵣ
+          realMul errConst hPow4) := by
   obtain ⟨ω1, ω2, ω3, hC3⟩ := twoNodeJosephsonPicard_isC3Solution
+  let hOnePos : RealPos realOne := realPos_of_rat_pos (ratNatCast_pos 0)
+  obtain ⟨mTruncSq, hmNn, hConvAll⟩ := picardMidpointGrid_converges_of_c3_continuumMna
+    twoNodeJosephsonPicardNet hOnePos hOnePos cmoUnitIntervalPos hC3
+    twoNodeJosephsonPicardNet_isLipschitz
+    (fun _ => realLe_refl realOne)
+  let T := realSub realOne realZero
+  let errConst := realMul T (realMul (realInvPos realOne hOnePos) (realMul (realOfNat 2) mTruncSq))
+  have hTNn : realZero ≤ᵣ T :=
+    realSub_nonneg_of_realLe _root_.AxiomaticCircuits.shared_754_realZero_le_one
+  have hConstNn : realZero ≤ᵣ errConst :=
+    realMul_nonneg hTNn
+      (realMul_nonneg ((cmo_pos_and_invPos_nonneg hOnePos).2)
+        (realMul_nonneg (_root_.AxiomaticCircuits.shared_161_realOfNat_nonneg 2) hmNn))
+  refine ⟨errConst, hConstNn, ?_⟩
+  intro N h hhPos hStepCond hHorizon
   have hGridEnd : cmoGridTime realZero h N ≤ᵣ realOne :=
     realLe_congr (realEquiv_symm (realZero_add _)) (realEquiv_refl realOne) hHorizon
   have hInit : ∀ i : Fin 2, (fun _ : Fin 2 => realZero) i ≈ᵣ twoNodeJosephsonExact i realZero := by
@@ -6880,19 +6906,31 @@ theorem twoNodeJosephsonPicard_converges_order2
     | inr hi1 =>
         rw [hi1]
         exact realEquiv_refl realZero
-  obtain ⟨mTruncSq, hmNn, hConv⟩ := picardMidpointGrid_converges_of_c3_continuumMna
-    twoNodeJosephsonPicardNet hOnePos hOnePos cmoUnitIntervalPos hhPos hC3
-    twoNodeJosephsonPicardNet_isLipschitz
-    (fun _ => realLe_refl realOne)
-    hStepCond hGridEnd hInit
-  let T := realSub realOne realZero
-  let errConst := realMul T (realMul (realInvPos realOne hOnePos) (realMul (realOfNat 2) mTruncSq))
-  have hTNn : realZero ≤ᵣ T :=
-    realSub_nonneg_of_realLe _root_.AxiomaticCircuits.shared_754_realZero_le_one
-  have hConstNn : realZero ≤ᵣ errConst :=
-    realMul_nonneg hTNn
-      (realMul_nonneg ((cmo_pos_and_invPos_nonneg hOnePos).2)
-        (realMul_nonneg (_root_.AxiomaticCircuits.shared_161_realOfNat_nonneg 2) hmNn))
-  exact ⟨errConst, hConstNn, hConv⟩
+  exact hConvAll N hhPos hStepCond hGridEnd hInit
+
+/-- **Kernel-`rfl` Concrete Evaluation of Dyadic Range-Reduced `ratExpFast`**:
+    Evaluates `ratExpFast 1 1 3 = 6241 / 2304 ≈ 2.7088` directly inside Lean's kernel by `rfl`. -/
+theorem ratExpFast_one_eval_rfl :
+    ratExpFast (1 : FieldLeanRat) 1 3 = ⟨6241, 2304, Nat.succ_pos _, rfl⟩ := rfl
+
+/-- **Kernel-`rfl` Concrete Evaluation of `cosTaylor`**:
+    Evaluates `cosTaylor 1 2 = 13 / 24 ≈ 0.5417` directly inside Lean's kernel by `rfl`. -/
+theorem cosTaylor_one_eval_rfl :
+    cosTaylor (1 : FieldLeanRat) 2 = ⟨13, 24, Nat.succ_pos _, rfl⟩ := rfl
+
+/-- **Kernel-`rfl` Concrete Evaluation of `sinTaylor`**:
+    Evaluates `sinTaylor (1/2) 1 = 23 / 48 ≈ 0.4792` directly inside Lean's kernel by `rfl`. -/
+theorem sinTaylor_half_eval_rfl :
+    sinTaylor (natFrac (F := FieldLeanRat) 1 2) 1 = ⟨23, 48, Nat.succ_pos _, rfl⟩ := rfl
+
+/-- **Kernel-`rfl` Concrete Evaluation of `CauchyReal` Multi-Step Implicit-Midpoint ODE**:
+    Evaluates 1 implicit-midpoint step (`h = 1/4`) of the autonomous damped-spiral ODE
+    `twoNodeAutonomousMidpointGrid` from `(1, 0)` at `.seq 0` to exact reduced rationals
+    `(31/41, 8/41) ≈ (0.7561, 0.1951)` (vs. exact `e^{-1/4}(cos(1/4), sin(1/4)) ≈ (0.7548, 0.1927)`)
+    directly inside Lean's kernel by pure definitional equality (`rfl`, `0` axioms). -/
+theorem twoNodeAutonomousMidpointGrid_step1_eval_rfl :
+    ((twoNodeAutonomousMidpointGrid (realOfRat (natFrac 1 4)) 1 cmoFin2Zero).seq 0,
+     (twoNodeAutonomousMidpointGrid (realOfRat (natFrac 1 4)) 1 cmoFin2One).seq 0) =
+    (⟨31, 41, Nat.succ_pos _, rfl⟩, ⟨8, 41, Nat.succ_pos _, rfl⟩) := rfl
 
 end AxiomaticCircuits

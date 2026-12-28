@@ -2,7 +2,7 @@
 
 Deduplicated second-order Weil jet (`k[ε]/(ε³)`) prolongations, local-ring units, multi-system base change, and topological jet crossings ([Conference Manuscript](../../../papers/latex/weiljets_second_order_jet_autodiff_and_topological_sensitivity.tex)).
 
-- **Aggregate Metrics (`23` Lean files):** `22,482` lines · `307` public theorems · `77` private theorems · `363` definitions/structures · **`0` axioms**
+- **Aggregate Metrics (`23` Lean files):** `22,483` lines · `307` public theorems · `77` private theorems · `363` definitions/structures · **`0` axioms**
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
 | Canonical Lean File | Lines | Public Thms | Private Thms | Defs | Overview |
@@ -20,7 +20,7 @@ Deduplicated second-order Weil jet (`k[ε]/(ε³)`) prolongations, local-ring un
 | [`LinkFiltrationCpaJet.lean`](../../../FieldLean/WeilJets/LinkFiltrationCpaJet.lean) | `267` | `5` | `2` | `0` | Cross05: Hopf, Borromean, Whitehead & N-Loop Brunnian Inductive Links × `Lift06`/`Lift07` Weil 2-Jet… |
 | [`LocalRingUnits.lean`](../../../FieldLean/WeilJets/LocalRingUnits.lean) | `750` | `29` | `6` | `10` | Lift01 — Core Ring, Additive Cancellation, and Weil 2-Jet Local-Ring Unit Inversion Covers 41 order-free… |
 | [`MosfetQuantumThermalJet.lean`](../../../FieldLean/WeilJets/MosfetQuantumThermalJet.lean) | `918` | `8` | `2` | `8` | Lift08: Multi-Carrier Lifting of Electro-Thermo-Magnetic, Quantum-ETM & OmniPhysical Steps Covers all 25… |
-| [`MultiSystemBaseChange.lean`](../../../FieldLean/WeilJets/MultiSystemBaseChange.lean) | `8,336` | `80` | `36` | `153` | AUTO-DISCOVERED MULTI-SYSTEM THEOREMS (`FieldLean.DiscoveredTheorems`) Generated from the live output of… |
+| [`MultiSystemBaseChange.lean`](../../../FieldLean/WeilJets/MultiSystemBaseChange.lean) | `8,337` | `80` | `36` | `153` | AUTO-DISCOVERED MULTI-SYSTEM THEOREMS (`FieldLean.DiscoveredTheorems`) Generated from the live output of… |
 | [`NilpotentVaractorCurvature.lean`](../../../FieldLean/WeilJets/NilpotentVaractorCurvature.lean) | `599` | `15` | `1` | `3` | `FieldLean.Emergent.Lift02` Multiplicative cancellation, cubic varactor factorization, square identities… |
 | [`PfaffianWeylNullConeJet.lean`](../../../FieldLean/WeilJets/PfaffianWeylNullConeJet.lean) | `548` | `8` | `0` | `15` | FieldLean.Emergent.Cross06 Cross-domain synthesis linking: - `M191.T06` & `M191.T16` (3D Weyl semimetal null… |
 | [`ProjectiveDustTorsionJet.lean`](../../../FieldLean/WeilJets/ProjectiveDustTorsionJet.lean) | `397` | `6` | `1` | `8` | `FieldLean.Emergent.Cross02` Cross-domain synthesis linking: - `M191.T01` / `M191.T11` (`RP²` & `RP^N`… |

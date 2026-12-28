@@ -1,7 +1,7 @@
 # `FieldLean.Synthesis.CategoricalStockSynthesis`
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Synthesis/CategoricalStockSynthesis.lean`](../../../FieldLean/Synthesis/CategoricalStockSynthesis.lean)
-- **Verified Metrics:** `1,144` lines · `40` public theorems · `0` private theorems · `17` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
+- **Verified Metrics:** `1,153` lines · `41` public theorems · `0` private theorems · `17` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
 - **Companion Artifacts:** [Conference Manuscript](../../../papers/latex/algebra_setoid_monoidal_categories_and_hochschild_cohomology.tex)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
@@ -9,7 +9,7 @@
 
 B11 Categorical Stock Hub Wave 2/3 Slice 16 categorical COTS-stock integration hub connecting `M186` stock functors (`cotsCat_stockRealizationFunctor`), `UniversalMath`, `M190`, `M167`, `M51` bridge rectifier conservation, `FieldLeanRat`, `Categorical.lean` Hochschild `H²(A, M)` setoid quotient, and
 
-## Public Zero-Axiom Theorems (`40`)
+## Public Zero-Axiom Theorems (`41`)
 
 | Line | Theorem | Summary |
 | :---: | :--- | :--- |
@@ -53,3 +53,4 @@ B11 Categorical Stock Hub Wave 2/3 Slice 16 categorical COTS-stock integration h
 | [`L1072`](../../../FieldLean/Synthesis/CategoricalStockSynthesis.lean#L1072) | `b11_universal_core_kirchhoff_weiljet_and_foundry` | **Universal Zero-Axiom Cross-Domain Synthesis I (`b11_universal_core_kirchhoff_weiljet_and_foundry`)**: Connects standalone discrete/algebraic/hardware domain… |
 | [`L1105`](../../../FieldLean/Synthesis/CategoricalStockSynthesis.lean#L1105) | `b11_universal_core_special_angle_trig_and_mna_ode` | **Universal Zero-Axiom Cross-Domain Synthesis II (`b11_universal_core_special_angle_trig_and_mna_ode`)**: Connects continuum Itoh–Abe nonlinear MNA `O(h²)`… |
 | [`L1131`](../../../FieldLean/Synthesis/CategoricalStockSynthesis.lean#L1131) | `b11_universal_core_continuum_physical_laws` | **Universal Zero-Axiom Cross-Domain Synthesis III (`b11_universal_core_continuum_physical_laws`)**: Connects all five Setoid-congruent constructive continuum… |
+| [`L1147`](../../../FieldLean/Synthesis/CategoricalStockSynthesis.lean#L1147) | `b11_eisenstein_rat_nonOrderedField_witness` | Concrete `NonOrderedField` ground witness for the Eisenstein cyclotomic extension `cas_j_EisensteinExt FieldLeanRat`, keeping… |

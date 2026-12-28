@@ -1,7 +1,7 @@
 # `FieldLean.Analysis.NonlinearMnaOde`
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Analysis/NonlinearMnaOde.lean`](../../../FieldLean/Analysis/NonlinearMnaOde.lean)
-- **Verified Metrics:** `6,898` lines · `63` public theorems · `68` private theorems · `111` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
+- **Verified Metrics:** `6,936` lines · `67` public theorems · `68` private theorems · `111` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
 - **Companion Artifacts:** [Conference Manuscript](../../../papers/latex/analysis_constructive_real_analysis_and_nonlinear_mna_ode.tex)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
@@ -9,7 +9,7 @@
 
 Constructive Multi-Node MNA Continuum ODE & Itoh-Abe Discrete-Gradient Convergence Closes Frontier Gap 3 in zero-axiom stock Lean 4.15.0 (`Init`-only, `0` `simp`, `0` `funext`): 1. Multi-node `CauchyReal` incidence calculus, exact Tellegen coboundary-divergence duality (`mnaReal_tellegen_adjoint`, `mnaReal_tellegen_orthog`), and skew-symmetric multi-port
 
-## Public Zero-Axiom Theorems (`63`)
+## Public Zero-Axiom Theorems (`67`)
 
 | Line | Theorem | Summary |
 | :---: | :--- | :--- |
@@ -57,22 +57,26 @@ Constructive Multi-Node MNA Continuum ODE & Itoh-Abe Discrete-Gradient Convergen
 | [`L4895`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L4895) | `cmo_c3_midpoint_deriv_error_ftc` | **Constructive `C^3` Peano-Kernel / FTC Midpoint Derivative Error Bound**: For any `C^3` function on `[t0, t1]` (`f, f1, f2, f3`) with `\|f3(t)\| ≤ᵣ B3` and… |
 | [`L5207`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L5207) | `cmo_c3_compact_bounds` | Automatic compact-interval bound extraction for `net.cap`, `v^{(2)}`, and `v^{(3)}` from `IsContinuumMnaC3SolutionOn` via Bishop–Bridges Proposition 5.4. |
 | [`L5242`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L5242) | `continuumMna_c3_induces_zeroLeakRun_of_bounds` | **Explicit-Bound `C^3 ⟹ IsItohAbeZeroLeakConvergenceRun` Consistency Synthesis**: Produces `IsItohAbeZeroLeakConvergenceRun` with exact truncation amplitude… |
-| [`L5495`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L5495) | `continuumMna_c3_induces_zeroLeakRun` | **Bound-Free `C^3 ⟹ IsItohAbeZeroLeakConvergenceRun` Synthesis**: Automatically extracts compact-interval derivative bounds via `cmo_c3_compact_bounds`. |
-| [`L5527`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L5527) | `continuumMna_c3_induces_convergenceRun` | **Bound-Free `C^3 ⟹ IsItohAbeConvergenceRun` Synthesis**: Combines `continuumMna_c3_induces_zeroLeakRun` with per-node shunt coercivity `gMin ≤ᵣ nodalLeak`. |
-| [`L5569`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L5569) | `itohAbe_midpoint_converges_unconditional_of_c3` | **End-to-End Unconditional Zero-Leakage (`g_min = 0`) Global `O(h^2)` Convergence from `C^3`**: Proves global `O(h^4)` squared energy and `l^2` convergence… |
-| [`L5603`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L5603) | `itohAbe_midpoint_converges_of_c3_continuumMna` | **End-to-End Damped Linear-in-`T` Global `O(h^2)` Convergence from `C^3`**: Proves global `O(h^4)` squared energy and `l^2` convergence directly from… |
-| [`L5658`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L5658) | `cubicResistorLaw_monotone` | — |
-| [`L5774`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L5774) | `twoNodeCubicExpGyrator_isContinuumMnaSolutionAuto` | — |
-| [`L5838`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L5838) | `twoNodeAutonomousSpiralNet_isLipschitz` | — |
-| [`L5998`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L5998) | `twoNodeAutonomousSpiral_isC3Solution` | — |
-| [`L6218`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L6218) | `twoNodeSpiralStep_isMidpointStep` | — |
-| [`L6289`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L6289) | `twoNodeAutonomousSpiral_converges_order2` | **Non-Trivial Multi-Step Autonomous Damped-Spiral `O(h^2)` Convergence Witness**: For ANY step count `N : Nat` and ANY positive step size `h` with… |
-| [`L6372`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L6372) | `realSin_abs_sub_le` | **Global `1`-Lipschitz Continuity of `realSin` on `CauchyReal`**: Proves `\|sin y - sin x\| ≤ᵣ \|y - x\|` constructively for all `x, y : CauchyReal` via… |
-| [`L6451`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L6451) | `solveItohAbeMidpointGrid_picard_step` | Every step of `solveItohAbeMidpointGrid_picard` satisfies `IsItohAbeMidpointStep`. |
-| [`L6476`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L6476) | `picardMidpointGrid_converges_unconditional_of_c3` | **End-to-End Unconditional (`g_min = 0`) Multi-Step Banach–Picard `O(h^2)` Convergence**: Combines `solveItohAbeMidpointGrid_picard` directly with… |
-| [`L6514`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L6514) | `picardMidpointGrid_converges_of_c3_continuumMna` | **End-to-End Damped Linear-in-`T` Multi-Step Banach–Picard `O(h^2)` Convergence**: Combines `solveItohAbeMidpointGrid_picard` directly with… |
-| [`L6562`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L6562) | `josephsonShuntBranchLaw_monotone` | — |
-| [`L6607`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L6607) | `josephsonShuntBranchLaw_lip` | — |
-| [`L6639`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L6639) | `twoNodeJosephsonPicardNet_isLipschitz` | — |
-| [`L6755`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L6755) | `twoNodeJosephsonPicard_isC3Solution` | — |
-| [`L6848`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L6848) | `twoNodeJosephsonPicard_converges_order2` | **Non-Algebraic Nonlinear Multi-Step Banach–Picard `O(h^2)` Convergence Witness**: For ANY step count `N : Nat` and ANY positive step size `h` with… |
+| [`L5497`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L5497) | `continuumMna_c3_induces_zeroLeakRun` | **Uniform Bound-Free `C^3 ⟹ IsItohAbeZeroLeakConvergenceRun` Synthesis**: Automatically extracts compact-interval derivative bounds via… |
+| [`L5531`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L5531) | `continuumMna_c3_induces_convergenceRun` | **Uniform Bound-Free `C^3 ⟹ IsItohAbeConvergenceRun` Synthesis**: Combines `continuumMna_c3_induces_zeroLeakRun` with per-node shunt coercivity… |
+| [`L5575`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L5575) | `itohAbe_midpoint_converges_unconditional_of_c3` | **End-to-End Uniform Zero-Leakage (`g_min = 0`) Global `O(h^2)` Convergence from `C^3`**: Produces a single `(N, h, uGrid)`-independent truncation constant… |
+| [`L5611`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L5611) | `itohAbe_midpoint_converges_of_c3_continuumMna` | **End-to-End Uniform Damped Linear-in-`T` Global `O(h^2)` Convergence from `C^3`**: Produces a single `(N, h, uGrid)`-independent truncation constant… |
+| [`L5667`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L5667) | `cubicResistorLaw_monotone` | — |
+| [`L5783`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L5783) | `twoNodeCubicExpGyrator_isContinuumMnaSolutionAuto` | — |
+| [`L5847`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L5847) | `twoNodeAutonomousSpiralNet_isLipschitz` | — |
+| [`L6007`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L6007) | `twoNodeAutonomousSpiral_isC3Solution` | — |
+| [`L6227`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L6227) | `twoNodeSpiralStep_isMidpointStep` | — |
+| [`L6299`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L6299) | `twoNodeAutonomousSpiral_converges_order2` | **Uniform Multi-Step Autonomous Damped-Spiral `O(h^2)` Convergence Witness**: Produces a single `(N, h)`-independent constant `errConst ≥ᵣ 0` such that for… |
+| [`L6383`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L6383) | `realSin_abs_sub_le` | **Global `1`-Lipschitz Continuity of `realSin` on `CauchyReal`**: Proves `\|sin y - sin x\| ≤ᵣ \|y - x\|` constructively for all `x, y : CauchyReal` via… |
+| [`L6462`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L6462) | `solveItohAbeMidpointGrid_picard_step` | Every step of `solveItohAbeMidpointGrid_picard` satisfies `IsItohAbeMidpointStep`. |
+| [`L6487`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L6487) | `picardMidpointGrid_converges_unconditional_of_c3` | **End-to-End Uniform Unconditional (`g_min = 0`) Multi-Step Banach–Picard `O(h^2)` Convergence**: Produces a single `(N, h, u0)`-independent truncation… |
+| [`L6525`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L6525) | `picardMidpointGrid_converges_of_c3_continuumMna` | **End-to-End Uniform Damped Linear-in-`T` Multi-Step Banach–Picard `O(h^2)` Convergence**: Produces a single `(N, h, u0)`-independent truncation constant… |
+| [`L6573`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L6573) | `josephsonShuntBranchLaw_monotone` | — |
+| [`L6618`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L6618) | `josephsonShuntBranchLaw_lip` | — |
+| [`L6650`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L6650) | `twoNodeJosephsonPicardNet_isLipschitz` | — |
+| [`L6766`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L6766) | `twoNodeJosephsonPicard_isC3Solution` | — |
+| [`L6860`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L6860) | `twoNodeJosephsonPicard_converges_order2` | **Uniform Non-Algebraic Nonlinear Multi-Step Banach–Picard `O(h^2)` Convergence Witness**: Produces a single `(N, h)`-independent constant `errConst ≥ᵣ 0`… |
+| [`L6913`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L6913) | `ratExpFast_one_eval_rfl` | **Kernel-`rfl` Concrete Evaluation of Dyadic Range-Reduced `ratExpFast`**: Evaluates `ratExpFast 1 1 3 = 6241 / 2304 ≈ 2.7088` directly inside Lean's kernel… |
+| [`L6918`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L6918) | `cosTaylor_one_eval_rfl` | **Kernel-`rfl` Concrete Evaluation of `cosTaylor`**: Evaluates `cosTaylor 1 2 = 13 / 24 ≈ 0.5417` directly inside Lean's kernel by `rfl`. |
+| [`L6923`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L6923) | `sinTaylor_half_eval_rfl` | **Kernel-`rfl` Concrete Evaluation of `sinTaylor`**: Evaluates `sinTaylor (1/2) 1 = 23 / 48 ≈ 0.4792` directly inside Lean's kernel by `rfl`. |
+| [`L6931`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L6931) | `twoNodeAutonomousMidpointGrid_step1_eval_rfl` | **Kernel-`rfl` Concrete Evaluation of `CauchyReal` Multi-Step Implicit-Midpoint ODE**: Evaluates 1 implicit-midpoint step (`h = 1/4`) of the autonomous… |
