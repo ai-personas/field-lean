@@ -7,7 +7,7 @@
 [![Sync Zenodo & SWH](https://github.com/ai-personas/field-lean/actions/workflows/sync-zenodo-swh-citation.yml/badge.svg)](https://github.com/ai-personas/field-lean/actions/workflows/sync-zenodo-swh-citation.yml)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-A zero-axiom, `Init`-only **Lean 4.15.0** formalization anchored by a self-contained `15`-module (`15,575`-line) **Universal Zero-Axiom Setoid Core, Companion Reflective Automation, and 15-Gate Kernel-Reflection Auditor**, stress-tested across `100` downstream multi-domain client modules (`113` canonical `.lean` DAG files, `587,068` lines, `31,571` audited library constants + `18,249` hardware-spec constants, `0` kernel axioms: `0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 funext`) plus `2` optional `MetaM` reflective automation modules (`FieldLeanAutomation`, emitting `0`-axiom kernel proofs).
+A zero-axiom, `Init`-only **Lean 4.15.0** formalization anchored by a self-contained `15`-module (`15,579`-line) **Universal Zero-Axiom Setoid Core, Companion Reflective Automation, and 15-Gate Kernel-Reflection Auditor**, stress-tested across `100` downstream multi-domain client modules (`113` canonical `.lean` DAG files, `587,068` lines, `31,571` audited library constants + `18,249` hardware-spec constants, `0` kernel axioms: `0 propext`, `0 Quot.sound`, `0 Classical.choice`, `0 funext`) plus `2` optional `MetaM` reflective automation modules (`FieldLeanAutomation`, emitting `0`-axiom kernel proofs).
 
 ## Quick Start
 
