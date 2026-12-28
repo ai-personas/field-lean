@@ -14,8 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - Verified independently via Pass-0 `Lean.Environment.replay` (`52,734` Analysis-cluster raw constants in `80.6 s`; `97,915` full-DAG raw constants in `149.4 s`, `0` errors), external `Lean4Lean --fresh` (`FieldLean.Analysis.NonlinearMnaOde` in `181.2 s`, `0` errors), all `15/15` Pass-5 strict kernel gates (`0` findings), and all `12` static/semantic gates.
 
 ### Changed
-- **Paper #2 Springer JAR Revision & ORCID Archival Metadata (`papers/latex/analysis_constructive_real_analysis_and_nonlinear_mna_ode.tex`, `CITATION.cff`, `README.md`, `papers/MANIFEST.md`, `docs/THEOREM_INDEX.md`)**:
-  - Upgraded Paper #2 (`analysis_constructive_real_analysis_and_nonlinear_mna_ode.tex`) with exact `realExpFast` degree reduction (`cae_deg(B,n)` vs. unit-ball `32n + 37`), certified rational enclosures ($\pi \in [3.14, 3.15]$, $\ln 2 \ge 7/12$), verbatim `derivUniformModulus` and multi-step Banach–Picard / Kepler listings (removing Paper #1 `UniversalCoreBridge` overlap), explicit 1-step non-quadratic vs. linear-capacitance $O(h^2)$ scope boundaries, fair related-work comparisons (`Boldo2013Wave` JAR 2013, Mathlib `IsPicardLindelof`, C-CoRN bundled $f'$), Analysis-cluster-focused audit benchmarks (`38,007` L, `848` pub / `513` priv / `478` defs), and `64/64` exact source line citations.
+- **ORCID Citation Metadata & Metric Synchronization (`CITATION.cff`, `README.md`, `FieldLean/README.md`, `docs/THEOREM_INDEX.md`)**:
   - Added author ORCID (`0009-0008-6528-1487`) to `CITATION.cff` and synchronized all `v2.0.9` metrics (`587,016` L DAG / `588,010` L total, `8,477` public + `4,494` private = `12,971` theorems, `31,566` unified constants, `275,559` edges, `413 + 16` `#print axioms` checks).
 
 ## [2.0.8] - 2026-12-27
@@ -31,8 +30,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - Expanded `Suite D` ring profiler to `13/13` zero-axiom profiled proofs (covering all `5` native Core replays and `with hCongr`).
 
 ### Changed
-- **Direct Lewis (CPP 2019) Comparison & Manuscript Synchronization (`Paper #1`, `README.md`, `FieldLean/README.md`, `docs/THEOREM_INDEX.md`, `papers/MANIFEST.md`, `CITATION.cff`)**:
-  - Added a direct quantitative comparison in Paper #1 §3.2 contrasting our constructive zero-axiom `TropicalAndPadic.lean` (`Init`-only, explicit `(d, c)` avoiding LPO, kernel `rfl` on $\sqrt{2}\in\mathbb{Z}_7$ and $\sqrt{17}\in\mathbb{Z}_2$) against Lewis's CPP 2019 Mathlib Hensel development (~`4,500` L total / ~`400` L Hensel, classical `propext`/`Quot.sound`/`Classical.choice`, `rfl` blocked), and synchronized all `v2.0.8` metrics (`15,571` L featured suite, `586,455` L DAG / `587,449` L total, `8,468` public + `4,491` private = `12,959` theorems, `260/260` law structures, `409 + 16` `#print axioms` checks).
+- **Repository Metric Synchronization (`README.md`, `FieldLean/README.md`, `docs/THEOREM_INDEX.md`, `CITATION.cff`)**:
+  - Synchronized all `v2.0.8` metrics (`15,571` L featured suite, `586,455` L DAG / `587,449` L total, `8,468` public + `4,491` private = `12,959` theorems, `260/260` law structures, `409 + 16` `#print axioms` checks).
 
 ## [2.0.7] - 2026-12-27
 
@@ -43,9 +42,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 - **Zero Auto-Dedup Identifiers in Universal Core (`FieldLean/Core/`)**:
   - Renamed all `18` legacy auto-dedup `shared_<num>_*` helper theorems in `GrothendieckAndLocalization.lean` (`4`) and `CayleyDicksonAndJets.lean` (`14`)—and all callers across `21` files—to idiomatic `uNat_*` / `uInt_*` / `uUInt8_*` / `uList_*` names (`0` `shared_<num>_*` identifiers remain anywhere in `FieldLean/Core/`, `UniversalCoreBridge.lean`, or `FieldLean/Automation/`).
-- **Exact Suite C Output Label & Manuscript Algorithmic Deep-Dives (`verification/benchmarks/run_audit_benchmarks.py`, Paper #1)**:
-  - Aligned Suite C's `--agnostic-only` terminal output to report `other8AgnosticGates=0` (`0/8` false positives across the 8 remaining project-agnostic hygiene gates alongside the 2 genuine upstream `Std` defects and 9 leaf API endpoints).
-  - Updated canonical Paper #1 and ITP 2027 submission package (`v2.0.7`: `15,321` L featured suite, `31,544` unified + `18,249` spec audited constants, `97,859` raw constants verified by Pass-0 replay in `149.7 s` and external `Lean4Lean --fresh` in `471.7 s`, `0` errors) with sharper algorithmic deep-dives on $\mathbb{Z}_p$-native general-valuation Hensel, elaboration-time `Type v` `u_ring_auto`/`u_ring_rw`, and `canonDefEqType` + $O(1)$-stack iterative `Nat.brecOn` `OfNat` checking.
+- **Exact Suite C Output Label & Metric Synchronization (`verification/benchmarks/run_audit_benchmarks.py`, `README.md`, `docs/THEOREM_INDEX.md`, `CITATION.cff`)**:
+  - Aligned Suite C's `--agnostic-only` terminal output to report `other8AgnosticGates=0` (`0/8` false positives across the 8 remaining project-agnostic hygiene gates alongside the 2 genuine upstream `Std` defects and 9 leaf API endpoints) and synchronized `v2.0.7` metrics (`31,544` unified + `18,249` spec audited constants, `97,859` raw constants verified by Pass-0 replay in `149.7 s` and external `Lean4Lean --fresh` in `471.7 s`, `0` errors).
 
 ## [2.0.6] - 2026-12-27
 
@@ -59,16 +57,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - Added `--agnostic-only` to [`DiscoveryCli.lean`](../FieldLean/Audit/DiscoveryCli.lean) (`2,036` lines) to run strictly the `11` project-agnostic Pass-5 kernel gates (Gates 1–10 and 12) for arbitrary third-party Lean 4 libraries while bypassing the `4` configurable library-policy gates (Gates 11 and 13–15), wired into `Suite C` (`Std.Sat.CNF`, `Std.Sat.AIG`, `Std.Data.HashMap`: `32.9 s`, `2` real upstream Lean 4.15.0 bugs detected, `0` false positives across remaining agnostic hygiene gates).
 
 ### Changed
-- **Repository & Canonical Paper #1 Synchronization (`README.md`, `FieldLean/README.md`, `docs/THEOREM_INDEX.md`, `papers/MANIFEST.md`, `CITATION.cff`, Paper #1)**:
-  - Synchronized all live `v2.0.6` metrics (`115` files / `587,104` lines across `12` Lake libraries [`11` canonical DAG + `1` `FieldLeanAutomation`], `8,461` public [`8,452` DAG + `9` automation] + `4,491` private = `12,952` theorems, `31,541` unified + `18,246` spec audited constants, `97,852` raw constants replayed in `149.7 s` and externally checked by `Lean4Lean --fresh` in `470.9 s` with `0` errors, `407 + 10` `#print axioms` checks) and aligned AI methodology disclosures across `README.md`, `CITATION.cff`, and Paper #1.
+- **Repository Metric Synchronization (`README.md`, `FieldLean/README.md`, `docs/THEOREM_INDEX.md`, `CITATION.cff`)**:
+  - Synchronized all live `v2.0.6` metrics (`115` files / `587,104` lines across `12` Lake libraries [`11` canonical DAG + `1` `FieldLeanAutomation`], `8,461` public [`8,452` DAG + `9` automation] + `4,491` private = `12,952` theorems, `31,541` unified + `18,246` spec audited constants, `97,852` raw constants replayed in `149.7 s` and externally checked by `Lean4Lean --fresh` in `470.9 s` with `0` errors, `407 + 10` `#print axioms` checks) and aligned AI methodology disclosures across `README.md` and `CITATION.cff`.
 
 ## [2.0.5] - 2026-12-27
 
 ### Fixed
 - **CI Static Guard Alignment (`.github/workflows/verify-lean.yml`)**:
   - Updated the inline `allow_partial` / `allow_print_axioms` allowlists in `.github/workflows/verify-lean.yml` to include `FieldLean/Automation/URingAuto.lean` and `FieldLean/Automation/URingAutoTests.lean`, matching `verification/scripts/verify_bottom_up_zero_postulation.py` so `Verify Lean 4.15.0` CI passes cleanly on `main`.
-- **Exact Manuscript Line Citation & Secondary Documentation Synchronization**:
-  - Updated `URingAuto.lean:71--582` → `URingAuto.lean:83--582` (exact start of `reifyRingExpr`) in Paper #1 so `81/81` explicit `File.lean:line` citations hit their exact target declarations.
+- **Secondary Documentation Synchronization (`FieldLean/README.md`, `CITATION.cff`, `.github/SECURITY.md`)**:
   - Synchronized [`FieldLean/README.md`](../FieldLean/README.md), [`CITATION.cff`](../CITATION.cff) abstract, and [`.github/SECURITY.md`](../.github/SECURITY.md) with the live `115`-file (`113` DAG + `2` `FieldLeanAutomation`), `11`-library, `31,513`-constant, `388/388` `OfNat`, `401 + 8` `#print axioms`, `261/261` law-structure, `Lean4Lean`-verified metrics.
 
 ## [2.0.4] - 2026-12-27
@@ -82,7 +79,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 - **Renamed Companion Automation Library (`FieldLean/Tactics/` → `FieldLean/Automation/`, `FieldLeanTactics` → `FieldLeanAutomation`)**:
-  - Aligned directory, namespace (`FieldLean.Automation`), Lake library, benchmark harness (`Suite D`), static audit allowlists, `docs/THEOREM_INDEX.md` (`8,445` canonical DAG + `7` automation = `8,452` public theorems across `115` files / `586,222` lines), and Paper #1 (also disabling `--` monospace ligatures in LaTeX so CLI flags render as exact `--`).
+  - Aligned directory, namespace (`FieldLean.Automation`), Lake library, benchmark harness (`Suite D`), static audit allowlists, and `docs/THEOREM_INDEX.md` (`8,445` canonical DAG + `7` automation = `8,452` public theorems across `115` files / `586,222` lines).
 
 ## [2.0.3] - 2026-12-27
 
@@ -95,8 +92,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 - **Gate 12 Soundness Hardening (`FieldLean/Audit/DiscoveryCli.lean`)**:
   - Deleted the name-based `isNatCastHelperName` shortcut completely and replaced it with sound $O(1)$-stack iterative concrete reduction for `Nat.brecOn`, `Nat.rec`, `Nat.casesOn`, `PProd` projections, `Bool.casesOn`, and `ite`/`dite`, plus `--audit-prefix` for third-party `Std.*` auditing (`388/388` unified + `263/263` spec `OfNat` verified with `0` violations, catching `Bad.natCast` bypasses).
-- **Exact Manuscript & Index Synchronization (`papers/latex/core_universal_zero_axiom_setoid_mathematics_and_kernel_audit.tex`, `docs/THEOREM_INDEX.md`)**:
-  - Synchronized all theorem counts (`8,445` canonical DAG + `4` tactic benchmarks = `8,449` public), all live timings, verbatim Listing 4, and all `45/45` Lean line citations in Paper #1 (`0` LaTeX warnings, `0.00 pt` overfull).
+- **Theorem Index Synchronization (`docs/THEOREM_INDEX.md`)**:
+  - Synchronized all theorem counts (`8,445` canonical DAG + `4` tactic benchmarks = `8,449` public) and live verification timings.
 
 ## [2.0.2] - 2026-12-27
 
