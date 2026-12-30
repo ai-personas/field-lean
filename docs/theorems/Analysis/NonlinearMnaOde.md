@@ -1,7 +1,7 @@
 # `FieldLean.Analysis.NonlinearMnaOde`
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Analysis/NonlinearMnaOde.lean`](../../../FieldLean/Analysis/NonlinearMnaOde.lean)
-- **Verified Metrics:** `6,936` lines · `67` public theorems · `68` private theorems · `111` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
+- **Verified Metrics:** `10,799` lines · `78` public theorems · `121` private theorems · `157` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
 - **Companion Artifacts:** [Conference Manuscript](../../../papers/latex/analysis_constructive_real_analysis_and_nonlinear_mna_ode.tex)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
@@ -9,7 +9,7 @@
 
 Constructive Multi-Node MNA Continuum ODE & Itoh-Abe Discrete-Gradient Convergence Closes Frontier Gap 3 in zero-axiom stock Lean 4.15.0 (`Init`-only, `0` `simp`, `0` `funext`): 1. Multi-node `CauchyReal` incidence calculus, exact Tellegen coboundary-divergence duality (`mnaReal_tellegen_adjoint`, `mnaReal_tellegen_orthog`), and skew-symmetric multi-port
 
-## Public Zero-Axiom Theorems (`67`)
+## Public Zero-Axiom Theorems (`78`)
 
 | Line | Theorem | Summary |
 | :---: | :--- | :--- |
@@ -80,3 +80,14 @@ Constructive Multi-Node MNA Continuum ODE & Itoh-Abe Discrete-Gradient Convergen
 | [`L6918`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L6918) | `cosTaylor_one_eval_rfl` | **Kernel-`rfl` Concrete Evaluation of `cosTaylor`**: Evaluates `cosTaylor 1 2 = 13 / 24 ≈ 0.5417` directly inside Lean's kernel by `rfl`. |
 | [`L6923`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L6923) | `sinTaylor_half_eval_rfl` | **Kernel-`rfl` Concrete Evaluation of `sinTaylor`**: Evaluates `sinTaylor (1/2) 1 = 23 / 48 ≈ 0.4792` directly inside Lean's kernel by `rfl`. |
 | [`L6931`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L6931) | `twoNodeAutonomousMidpointGrid_step1_eval_rfl` | **Kernel-`rfl` Concrete Evaluation of `CauchyReal` Multi-Step Implicit-Midpoint ODE**: Evaluates 1 implicit-midpoint step (`h = 1/4`) of the autonomous… |
+| [`L7051`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L7051) | `picardMidpointGrid_converges_unconditional_explicit_of_c3` | **Explicit Computable-Constant Multi-Step Banach–Picard `O(h^2)` Convergence (Zero-Leakage)**: Proves global `O(h^4)` squared energy and `l^2` convergence… |
+| [`L7088`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L7088) | `picardMidpointGrid_converges_explicit_of_c3` | **Explicit Computable-Constant Multi-Step Banach–Picard `O(h^2)` Convergence (Damped Linear-`T`)**: Proves global `O(h^4)` squared energy and `l^2`… |
+| [`L7850`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L7850) | `continuumMna_picard_existence_and_unique` | **Constructive Zero-Axiom Multi-Node Nonlinear Picard–Lindelöf Continuum MNA ODE Existence & Uniqueness**: For ANY `ContinuumMnaNetwork V E` with… |
+| [`L7973`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L7973) | `twoNodeAutonomousJosephson_picard_existence_and_decay` | **Unforced Autonomous Nonlinear Josephson-Shunted Continuum Existence, Uniqueness & Energy Decay**: With **zero forcing** (`src ≡ 0`, zero manufactured… |
+| [`L8996`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L8996) | `continuumMna_picard_global_existence_and_unique` | **Global Multi-Node Nonlinear Picard–Lindelöf Continuum MNA ODE Existence & Uniqueness** (Zero Axioms, Zero Trichotomy, Arbitrary Compact Horizon `[t0, t1]`)… |
+| [`L9076`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L9076) | `twoNodeAutonomousJosephson_global_picard_existence_and_decay` | **Arbitrary-Horizon Unforced Autonomous Nonlinear Josephson-Shunted Continuum Witness**: For **EVERY** positive horizon `T > 0` (`hTPos : RealPos T` — e.g.… |
+| [`L10179`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L10179) | `solveItohAbeMidpointStep_stiff_spec` | **Unconditional Existence & Uniqueness Specification for `solveItohAbeMidpointStep_stiff`**: Certifies that for EVERY `h ≥ᵣ 0` (arbitrarily stiff… |
+| [`L10452`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L10452) | `solveItohAbeMidpointGrid_stiff_step` | — |
+| [`L10469`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L10469) | `stiffMidpointGrid_converges_unconditional_explicit_of_c3` | **Unconditional Stiff Explicit-Constant Global `O(h^2)` Convergence (Zero-Leakage, Any `h > 0`)**: Completely eliminates the `h · lipF ≤ C_min` ceiling from… |
+| [`L10504`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L10504) | `stiffMidpointGrid_converges_explicit_of_c3` | **Unconditional Stiff Explicit-Constant Global `O(h^2)` Convergence (Damped Linear-`T`, Any `h > 0`)**: Completely eliminates the `h · lipF ≤ C_min` ceiling… |
+| [`L10594`](../../../FieldLean/Analysis/NonlinearMnaOde.lean#L10594) | `twoNodeAutonomousJosephson_global_c3_and_unconditional_stiff_order2` | **Constructive `C¹ → C² → C³` Regularity Bootstrapping & Unforced Autonomous Nonlinear Josephson Global Unconditional Stiff `O(h²)` Convergence Capstone**… |

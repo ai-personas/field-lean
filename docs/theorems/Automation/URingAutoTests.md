@@ -1,14 +1,14 @@
 # `FieldLean.Automation.URingAutoTests`
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Automation/URingAutoTests.lean`](../../../FieldLean/Automation/URingAutoTests.lean)
-- **Verified Metrics:** `242` lines · `14` public theorems · `0` private theorems · `2` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
+- **Verified Metrics:** `256` lines · `15` public theorems · `0` private theorems · `2` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
 ## Module Overview
 
 FieldLean.Automation.URingAutoTests — Verification & Zero-Axiom Audit of `u_ring_auto` & `u_ring_rw` Certifies both top-level reflective ring normalization (`by u_ring_auto`) and deep zero-axiom Setoid subterm rewriting inside compound `Prop` and `Type v` goals (`by u_ring_rw [lhs => rhs]`), verifying via `#print axioms` that **every** proved theorem and…
 
-## Public Zero-Axiom Theorems (`14`)
+## Public Zero-Axiom Theorems (`15`)
 
 | Line | Theorem | Summary |
 | :---: | :--- | :--- |
@@ -26,3 +26,4 @@ FieldLean.Automation.URingAutoTests — Verification & Zero-Axiom Audit of `u_ri
 | [`L181`](../../../FieldLean/Automation/URingAutoTests.lean#L181) | `uRingAuto_coreReplay_quat_euler4` | Exact replay of `CayleyDicksonAndJets.uQuat_mul_conj_and_euler_four_square` on native `UQuat` (8 vars, 5 equations across `UQuatSetoid` + norm; Core: 7 L… |
 | [`L192`](../../../FieldLean/Automation/URingAutoTests.lean#L192) | `uRingAuto_coreReplay_oct_alternativity` | Exact replay of `CayleyDicksonAndJets.uOct_left_and_right_alternativity` on native `UOct` (16 vars, 24 `S.equiv` component equations across `UOctSetoid`… |
 | [`L201`](../../../FieldLean/Automation/URingAutoTests.lean#L201) | `uRingAuto_coreReplay_oct_degen_graves8` | Exact replay of `CayleyDicksonAndJets.uOct_degen_graves_eight_square` on native `UOct` (16 vars, 9 equations incl. 8-square norm; Core: 16 L manual AST+proof… |
+| [`L228`](../../../FieldLean/Automation/URingAutoTests.lean#L228) | `uRingRw_cauchy_schwarz_2d` | **Constructive 2D Cauchy–Schwarz Inequality (`u_ring_rw` inside `USetoidOrderedField.le`)**: Proves `0 ≤ (a² + b²)(c² + d²) - (ac + bd)²` in 2 lines by… |

@@ -789,6 +789,23 @@ def prof_user_congr_type {S : SetoidCarrier.{u}}
 #print axioms prof_user_congr_type
 """,
     ),
+    (
+        "u_ring_rw_cs2d",
+        PROFILER_HEADER
+        + """
+theorem prof_u_ring_rw_cs2d {S : SetoidCarrier.{u}}
+    (F : USetoidOrderedField.{u, v} S) (a b c d : S.Carrier) :
+    F.le F.zero
+      (F.sub (F.mul (F.add (F.mul a a) (F.mul b b)) (F.add (F.mul c c) (F.mul d d)))
+             (F.mul (F.add (F.mul a c) (F.mul b d)) (F.add (F.mul a c) (F.mul b d)))) := by
+  u_ring_rw [F.sub (F.mul (F.add (F.mul a a) (F.mul b b)) (F.add (F.mul c c) (F.mul d d)))
+                   (F.mul (F.add (F.mul a c) (F.mul b d)) (F.add (F.mul a c) (F.mul b d))) =>
+             F.mul (F.sub (F.mul a d) (F.mul b c)) (F.sub (F.mul a d) (F.mul b c))]
+  exact uOrderedField_sq_nonneg F (F.sub (F.mul a d) (F.mul b c))
+
+#print axioms prof_u_ring_rw_cs2d
+""",
+    ),
 ]
 
 
@@ -815,11 +832,121 @@ def run_suite_ring_profiler(tmp: pathlib.Path) -> bool:
     return all_ok
 
 
+def run_suite_carry_ablation(tmp: pathlib.Path) -> bool:
+    print("=== [Suite E] Algorithmic Ablation: Carry-Tree vs. Naive Right-Fold & Graded-Lex vs. Insertion-Sort Scaling ===")
+    # Compares our purely functional O(|p||q| log |p|) binary carry-tree + O(|q|) graded-lex scaling
+    # (`uSignedPolyMul`) against (1) naive right-fold O(|p|^2 |q|) (`mulNaiveFold`) and
+    # (2) naive insertion-sort scaling + right-fold (`mulNaiveIns`) on identical normalized polynomials
+    # inside stock Lean 4.15.0's kernel (`Eq.refl`, zero axioms).
+    ablation_hdr = """import FieldLean.Core.Normalizers
+set_option profiler true
+set_option maxRecDepth 2000000
+set_option maxHeartbeats 20000000
+open FieldLean.Core
+
+def mkLinearPoly : Nat → Nat → List (Bool × Nat × List Nat)
+  | 0, _ => []
+  | n + 1, off => (false, 0, [off]) :: mkLinearPoly n (off + 1)
+
+def uSignedPolyMulNaiveLeftAcc :
+    List (Bool × Nat × List Nat) → List (Bool × Nat × List Nat) →
+    List (Bool × Nat × List Nat) → List (Bool × Nat × List Nat)
+  | [], _, acc => acc
+  | (neg, k, m) :: ps, q, acc =>
+      uSignedPolyMulNaiveLeftAcc ps q (uSignedPolyAdd acc (uSignedPolyScale neg k m q))
+
+def uSignedPolyMulNaiveLeft (p q : List (Bool × Nat × List Nat)) :
+    List (Bool × Nat × List Nat) :=
+  uSignedPolyMulNaiveLeftAcc p q []
+
+def uSignedPolyMulNaiveFold :
+    List (Bool × Nat × List Nat) → List (Bool × Nat × List Nat) → List (Bool × Nat × List Nat)
+  | [], _ => []
+  | (neg, k, m) :: ps, q =>
+      uSignedPolyAdd (uSignedPolyScale neg k m q) (uSignedPolyMulNaiveFold ps q)
+
+def uSignedPolyScaleNaiveIns (neg : Bool) (k : Nat) (m : List Nat) :
+    List (Bool × Nat × List Nat) → List (Bool × Nat × List Nat)
+  | [] => []
+  | (neg', k', m') :: rest =>
+      uSignedPolyAdd [(xor neg neg', k * k' + k + k', uMonomMul m m')]
+        (uSignedPolyScaleNaiveIns neg k m rest)
+
+def uSignedPolyMulNaiveIns :
+    List (Bool × Nat × List Nat) → List (Bool × Nat × List Nat) → List (Bool × Nat × List Nat)
+  | [], _ => []
+  | (neg, k, m) :: ps, q =>
+      uSignedPolyAdd (uSignedPolyScaleNaiveIns neg k m q) (uSignedPolyMulNaiveIns ps q)
+
+def prodLen (f : List (Bool × Nat × List Nat) → List (Bool × Nat × List Nat) → List (Bool × Nat × List Nat))
+    (n : Nat) : Nat :=
+  (f (mkLinearPoly n 0) (mkLinearPoly n n)).length
+"""
+    sizes = [16, 24, 32, 48]
+    all_ok = True
+    modes = [
+        ("carry_tree", "uSignedPolyMul"),
+        ("left_fold", "uSignedPolyMulNaiveLeft"),
+        ("right_fold", "uSignedPolyMulNaiveFold"),
+        ("naive_ins", "uSignedPolyMulNaiveIns"),
+    ]
+    for n in sizes:
+        row_times = {}
+        for mode, fn in modes:
+            src = tmp / f"Abl_{mode}_{n}.lean"
+            code = ablation_hdr + f"\ntheorem chk_{mode}_{n} : prodLen {fn} {n} = {n * n} := rfl\n#print axioms chk_{mode}_{n}\n"
+            src.write_text(code, encoding="utf-8")
+            rc, out, wall = run_cmd(["lean", "--tstack=131072", str(src)], env=lean_env([]))
+            m_tc = re.search(r"type checking\s+([0-9.]+(?:ms|s))", out)
+            zero_ax = "does not depend on any axioms" in out
+            ok = (rc == 0) and zero_ax
+            all_ok = all_ok and ok
+            row_times[mode] = (m_tc.group(1) if m_tc else f"{wall:.2f}s", ok)
+        print(
+            f"  disjoint n={n:2d} ({n*n:4d} terms): "
+            f"carry_tree={row_times['carry_tree'][0]:>8s} | "
+            f"left_fold={row_times['left_fold'][0]:>8s} | "
+            f"right_fold={row_times['right_fold'][0]:>8s} | "
+            f"naive_ins={row_times['naive_ins'][0]:>8s} | "
+            f"all_zero_ax={all(v[1] for v in row_times.values())}"
+        )
+
+    # Also test overlapping/interleaved algebraic squares: (sum_{i=0}^{n-1} x_i)^2 - (sum_{i=0}^{n-1} x_i)^2 = 0
+    for n in [16, 24, 32]:
+        row_times = {}
+        for mode, fn in modes:
+            src = tmp / f"AblSq_{mode}_{n}.lean"
+            code = ablation_hdr + (
+                f"\ntheorem chk_sq_{mode}_{n} : "
+                f"uSignedPolyAdd ({fn} (mkLinearPoly {n} 0) (mkLinearPoly {n} 0)) "
+                f"(uSignedPolyNeg ({fn} (mkLinearPoly {n} 0) (mkLinearPoly {n} 0))) = [] := rfl\n"
+                f"#print axioms chk_sq_{mode}_{n}\n"
+            )
+            src.write_text(code, encoding="utf-8")
+            rc, out, wall = run_cmd(["lean", "--tstack=131072", str(src)], env=lean_env([]))
+            m_tc = re.search(r"type checking\s+([0-9.]+(?:ms|s))", out)
+            zero_ax = "does not depend on any axioms" in out
+            ok = (rc == 0) and zero_ax
+            all_ok = all_ok and ok
+            row_times[mode] = (m_tc.group(1) if m_tc else f"{wall:.2f}s", ok)
+        print(
+            f"  overlap  n={n:2d} ({n*(n+1)//2:3d} uniq):  "
+            f"carry_tree={row_times['carry_tree'][0]:>8s} | "
+            f"left_fold={row_times['left_fold'][0]:>8s} | "
+            f"right_fold={row_times['right_fold'][0]:>8s} | "
+            f"naive_ins={row_times['naive_ins'][0]:>8s} | "
+            f"all_zero_ax={all(v[1] for v in row_times.values())}"
+        )
+
+    print(f"  => Suite E Summary: {'PASS' if all_ok else 'FAIL'} (carry-tree vs. naive-fold/insertion-sort kernel ablation, 0 axioms).\n")
+    return all_ok
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--suite",
-        choices=["all", "mutants", "ext_corpus", "lean_std", "ring_profiler"],
+        choices=["all", "mutants", "ext_corpus", "lean_std", "ring_profiler", "carry_ablation"],
         default="all",
     )
     parser.add_argument("--keep-tmp", action="store_true")
@@ -842,6 +969,8 @@ def main() -> int:
             ok = ok and run_suite_lean_std()
         if args.suite in ("all", "ring_profiler"):
             ok = ok and run_suite_ring_profiler(tmp_dir)
+        if args.suite in ("all", "carry_ablation"):
+            ok = ok and run_suite_carry_ablation(tmp_dir)
     finally:
         if not args.keep_tmp:
             shutil.rmtree(tmp_dir, ignore_errors=True)

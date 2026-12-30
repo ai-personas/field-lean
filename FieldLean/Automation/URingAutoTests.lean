@@ -222,6 +222,19 @@ def uRingRw_user_congr_type_witness {S : SetoidCarrier.{u}}
              R.add (R.mul a a) (R.mul b b)] with hCongr
   exact hw
 
+/-- **Constructive 2D Cauchy–Schwarz Inequality (`u_ring_rw` inside `USetoidOrderedField.le`)**:
+    Proves `0 ≤ (a² + b²)(c² + d²) - (ac + bd)²` in 2 lines by rewriting the RHS to `(ad - bc)²`
+    via `u_ring_rw` and closing with `uOrderedField_sq_nonneg` (`0` axioms, `0` trichotomy). -/
+theorem uRingRw_cauchy_schwarz_2d {S : SetoidCarrier.{u}}
+    (F : USetoidOrderedField.{u, v} S) (a b c d : S.Carrier) :
+    F.le F.zero
+      (F.sub (F.mul (F.add (F.mul a a) (F.mul b b)) (F.add (F.mul c c) (F.mul d d)))
+             (F.mul (F.add (F.mul a c) (F.mul b d)) (F.add (F.mul a c) (F.mul b d)))) := by
+  u_ring_rw [F.sub (F.mul (F.add (F.mul a a) (F.mul b b)) (F.add (F.mul c c) (F.mul d d)))
+                   (F.mul (F.add (F.mul a c) (F.mul b d)) (F.add (F.mul a c) (F.mul b d))) =>
+             F.mul (F.sub (F.mul a d) (F.mul b c)) (F.sub (F.mul a d) (F.mul b c))]
+  exact uOrderedField_sq_nonneg F (F.sub (F.mul a d) (F.mul b c))
+
 #print axioms uRingAuto_gauss_cubic_right_assoc
 #print axioms uRingAuto_gauss_cubic_left_assoc
 #print axioms uRingAuto_brahmagupta_fibonacci
@@ -238,5 +251,6 @@ def uRingRw_user_congr_type_witness {S : SetoidCarrier.{u}}
 #print axioms uRingAuto_coreReplay_oct_alternativity
 #print axioms uRingAuto_coreReplay_oct_degen_graves8
 #print axioms uRingRw_user_congr_type_witness
+#print axioms uRingRw_cauchy_schwarz_2d
 
 end FieldLean.Automation.Tests
