@@ -150,6 +150,8 @@ This paper presents the architecture, formalization techniques, and empirical ev
 
 \begin{table*}[t]
 \centering
+\caption{Exact module inventory and verified metrics of the 9-file constructive analysis and nonlinear MNA ODE suite in \textsc{FieldLean} (\texttt{v2.0.11}, measured directly on Lean 4.15.0 sources under \lid{FieldLean/}; Defs counts named \texttt{def}, \texttt{abbrev}, \texttt{structure}, \texttt{inductive}, and \texttt{class} declarations).}
+\label{tab:modules}
 \scriptsize
 \renewcommand{\arraystretch}{1.15}
 \begin{tabularx}{\textwidth}{@{}l Y r r r r@{}}
@@ -169,8 +171,6 @@ This paper presents the architecture, formalization techniques, and empirical ev
 \textbf{Total Continuum \& ODE Suite} & \textbf{Pass-0 \texttt{Lean.Environment.replay} + external \texttt{Lean4Lean} (\texttt{0} ax, \texttt{0} \texttt{simp}, \texttt{0} \texttt{funext})} & \textbf{863} & \textbf{566} & \textbf{524} & \textbf{41{,}908} \\
 \bottomrule
 \end{tabularx}
-\caption{Exact module inventory and verified metrics of the 9-file constructive analysis and nonlinear MNA ODE suite in \textsc{FieldLean} (\texttt{v2.0.11}, measured directly on Lean 4.15.0 sources under \lid{FieldLean/}; Defs counts \texttt{def}, \texttt{abbrev}, \texttt{structure}, \texttt{inductive}, \texttt{class}, and \texttt{instance} declarations).}
-\label{tab:modules}
 \end{table*}
 
 % =============================================================================
@@ -673,6 +673,8 @@ Rather than relying on manual \texttt{\#print axioms} spot checks alone, our 9-f
 
 \begin{table*}[t]
 \centering
+\caption{Comparison of \textsc{FieldLean}'s zero-axiom constructive analysis and MNA ODE stack against established real-analysis, ODE, and PDE-discretization formalizations in Lean 4, Coq, and Isabelle/HOL.}
+\label{tab:compare}
 \scriptsize
 \renewcommand{\arraystretch}{1.14}
 \begin{tabularx}{\textwidth}{@{}l c Y c c Y Y@{}}
@@ -691,12 +693,12 @@ Makarov--Spitters~\cite{MakarovSpitters2013} & Coq & Constructive (C-CoRN) & Con
 \textbf{FieldLean (\textup{\fontseries{b}\ttfamily v2.0.11})} & \textbf{Lean 4} & \textbf{Zero (\textup{\fontseries{b}\ttfamily Init}-only)} & \textbf{Constr.} & \textbf{Yes} & \textbf{Global $(V,E)$ MNA Picard--Lindel\"of + $C^1\!\to\!C^3$ bootstrap + Itoh--Abe gap} & \textbf{Yes (unconditional stiff damped-monotone $O(h^2)$, explicit \textup{\fontseries{b}\ttfamily Type} consts, any $h>0$)} \\
 \bottomrule
 \end{tabularx}
-\caption{Comparison of \textsc{FieldLean}'s zero-axiom constructive analysis and MNA ODE stack against established real-analysis, ODE, and PDE-discretization formalizations in Lean 4, Coq, and Isabelle/HOL.}
-\label{tab:compare}
 \end{table*}
 
 \begin{table}[t]
 \centering
+\caption{Live Pass-0 C++ kernel-replay timings (\texttt{Lean.Environment.replay}), independent external-kernel \texttt{Lean4Lean -{}-fresh} timings, and audited metrics for the 9-file Analysis and nonlinear MNA ODE suite.}
+\label{tab:audit}
 \scriptsize
 \renewcommand{\arraystretch}{1.08}
 \begin{tabularx}{\columnwidth}{@{}Y r@{}}
@@ -717,8 +719,6 @@ Axioms / \texttt{noncomputable} / \texttt{simp} & \textbf{0} / \textbf{0} / \tex
 Full-DAG (\lid{FieldLean.All}, 140 mods) & 33{,}920 audited: \textbf{0} err, \textbf{0/15} gates \\
 \bottomrule
 \end{tabularx}
-\caption{Live Pass-0 C++ kernel-replay timings (\texttt{Lean.Environment.replay}), independent external-kernel \texttt{Lean4Lean -{}-fresh} timings, and audited metrics for the 9-file Analysis and nonlinear MNA ODE suite.}
-\label{tab:audit}
 \end{table}
 
 Table~\ref{tab:compare} contrasts \textsc{FieldLean} with eight real-analysis, ODE, and numerical-discretization formalizations across Lean 4, Coq, and Isabelle/HOL, and Table~\ref{tab:audit} reports the live dual-kernel audit metrics for the 9-file Analysis cluster. To our knowledge, \textsc{FieldLean} is the first formal library in any proof assistant that simultaneously achieves (i) zero kernel axioms (zero \texttt{Quot.sound}, \texttt{propext}, and \texttt{Classical.choice}), (ii) automated Bishop--Bridges Prop.~5.4 derivative continuity, (iii) global arbitrary-horizon multi-node $(V,E)$ nonlinear MNA Picard--Lindel\"of continuum existence (via trichotomy-free seam gluing), IVP uniqueness, and 1-step non-quadratic Itoh--Abe energy separation, and (iv) global $O(h^2)$ implicit-midpoint convergence with explicit computable \texttt{Type}-level error constants across zero-leakage, graph-Poincar\'e, Banach--Picard, and unconditional stiff damped-monotone trajectories (for every $h > 0$, including constructively $C^1 \to C^3$-bootstrapped unforced autonomous Josephson dynamics for every $T > 0$).

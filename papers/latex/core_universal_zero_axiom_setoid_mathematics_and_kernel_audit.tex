@@ -150,6 +150,8 @@ Choosing a strictly pure-CIC, zero-axiom discipline over Bishop setoids~\cite{Bi
 
 \begin{table*}[t]
 \centering
+\caption{Exact per-file inventory of the $13$-module Universal Zero-Axiom Mathematical Core, Cross-Domain Bridge, and companion \texttt{FieldLeanAutomation} library in \textsc{FieldLean} (\texttt{v2.0.11}), synchronized with \lid{docs/THEOREM\_INDEX.md}. Defs counts named \texttt{def}, \texttt{partial def}, \texttt{abbrev}, \texttt{structure}, \texttt{inductive}, and \texttt{class} declarations.}
+\label{tab:core_modules}
 \scriptsize
 \renewcommand{\arraystretch}{1.06}
 \begin{tabularx}{\textwidth}{@{}l Y r r r r@{}}
@@ -176,8 +178,6 @@ Choosing a strictly pure-CIC, zero-axiom discipline over Bishop setoids~\cite{Bi
 \textbf{Combined Featured Stack (13 files)} & \textbf{Pure-CIC constructive algebra + dual-tier reflective automation (\texttt{0} axioms, \texttt{Lean4Lean} PASS)} & \textbf{220} & \textbf{65} & \textbf{543} & \textbf{12{,}772} \\
 \bottomrule
 \end{tabularx}
-\caption{Exact per-file inventory of the $13$-module Universal Zero-Axiom Mathematical Core, Cross-Domain Bridge, and companion \texttt{FieldLeanAutomation} library in \textsc{FieldLean} (\texttt{v2.0.11}), synchronized with \lid{docs/THEOREM\_INDEX.md}. Defs counts named \texttt{def}, \texttt{partial def}, \texttt{abbrev}, \texttt{structure}, \texttt{inductive}, and \texttt{class} declarations.}
-\label{tab:core_modules}
 \end{table*}
 
 \paragraph{Contributions.}
@@ -267,6 +267,7 @@ Table~\ref{tab:core_modules} inventories all $13$ modules ($12{,}772$ lines), an
 \subsection{Why Avoid \texttt{Quot.sound}? A Minimal Computational-Canonicity Stall}
 
 In Lean~4's quotient model~\cite{Mathlib2020}, \texttt{Quot.lift f h (Quot.mk r a)} reduces definitionally on ground constructors and compiled \texttt{\#eval} erases \texttt{Quot.sound}. However, \texttt{Quot.ind} eliminates only into \texttt{Prop}, and transporting any \texttt{Type}-valued witness or algebraic carrier across a \texttt{Quot.sound} proof via \texttt{Eq.rec} stalls kernel reduction (\texttt{\#reduce}/\texttt{rfl}) as a permanently neutral term:
+\par\noindent\begin{minipage}{\linewidth}
 \begin{lstlisting}[aboveskip=2pt,belowskip=2pt]
 def pairRel (a b : Nat × Nat) : Prop := a.1 + b.2 = b.1 + a.2
 def QInt := Quot pairRel
@@ -279,6 +280,7 @@ def stuck : PosRep (Quot.mk pairRel (3, 2)) :=
          ⟨(2, 1), rfl, Nat.lt_succ_self 1⟩ q_eq
 -- #reduce stuck.1 ==> (Eq.rec ⟨(2, 1), _⟩ q_eq).1  (stuck!)
 \end{lstlisting}
+\end{minipage}\par
 Whenever a constructive algebraic structure bundles \texttt{Type}-valued data---such as explicit positivity witnesses, computable reciprocals, Cauchy moduli, or $p$-adic root sequences---transporting that structure across a quotient equality destroys definitional computation inside the kernel.
 
 \subsection{Choice-Free Setoid Ambient Base and Full Algebraic SIP Transport}
@@ -685,6 +687,8 @@ Tables~\ref{tab:ring_scaling}, \ref{tab:carry_ablation}, and~\ref{tab:mathlib_co
 
 \begin{table}[t]
 \centering
+\caption{Live Lean~4.15.0 profiler timings (\texttt{set\_option profiler true}) across all $14$ Suite~D proofs (\lid{u\ub{}ring} HOAS vs.\ \lid{u\ub{}ring\ub{}auto} and \lid{u\ub{}ring\ub{}rw}). Every proof emits a pure \texttt{Init}-only term depending on \textbf{0 axioms} (verified by \texttt{\#print axioms} and \texttt{Lean4Lean}).}
+\label{tab:ring_scaling}
 \scriptsize
 \setlength{\tabcolsep}{2.4pt}
 \renewcommand{\arraystretch}{1.04}
@@ -708,12 +712,12 @@ Core: \lid{UOct} Degen-8 (16L$\to$1w) & 16/9 & 2.21\,s & 0\,ms & 2.86\,s \\
 Core: \lid{UOct} alt.\ (53L$\to$1w) & 16/24 & 9.56\,s & 0\,ms & 9.43\,s \\
 \bottomrule
 \end{tabularx}
-\caption{Live Lean~4.15.0 profiler timings (\texttt{set\_option profiler true}) across all $14$ Suite~D proofs (\lid{u\ub{}ring} HOAS vs.\ \lid{u\ub{}ring\ub{}auto} and \lid{u\ub{}ring\ub{}rw}). Every proof emits a pure \texttt{Init}-only term depending on \textbf{0 axioms} (verified by \texttt{\#print axioms} and \texttt{Lean4Lean}).}
-\label{tab:ring_scaling}
 \end{table}
 
 \begin{table}[t]
 \centering
+\caption{Suite~E $4$-way in-kernel multiplication ablation (\texttt{0} axioms): Okasaki \textbf{Carry} (\lid{uSignedPolyMul}) vs.\ tail-recursive \textbf{L-Fold}, ascending best-case \textbf{R-Fold}, and insertion-sort scaling (\textbf{Ins-Sort}).}
+\label{tab:carry_ablation}
 \scriptsize
 \setlength{\tabcolsep}{2.4pt}
 \renewcommand{\arraystretch}{1.04}
@@ -731,12 +735,12 @@ Overlap sq.\ $n=24$ ($300$ uniq) & \textbf{1.83\,s} & 4.07\,s & 2.15\,s & 2.63\,
 Overlap sq.\ $n=32$ ($528$ uniq) & \textbf{3.54\,s} & 9.56\,s & 4.70\,s & 5.54\,s \\
 \bottomrule
 \end{tabularx}
-\caption{Suite~E $4$-way in-kernel multiplication ablation (\texttt{0} axioms): Okasaki \textbf{Carry} (\lid{uSignedPolyMul}) vs.\ tail-recursive \textbf{L-Fold}, ascending best-case \textbf{R-Fold}, and insertion-sort scaling (\textbf{Ins-Sort}).}
-\label{tab:carry_ablation}
 \end{table}
 
 \begin{table*}[t]
 \centering
+\caption{Head-to-head Lean~4.15.0 profiler comparison (\lid{compare\ub{}mathlib\ub{}ring.py}, theorem-isolated \texttt{set\_option profiler true}) between \textsc{FieldLean}'s zero-axiom Setoid reflective \lid{u\ub{}ring\ub{}auto} (single-word proof, $0\,\mathrm{ms}$ TCI) and Mathlib~v4.15.0's classical proof-producing \texttt{ring} (\texttt{Quot} denotes \texttt{Quot.sound}; explicit \texttt{dsimp}+\texttt{refine} on the $9$- and $24$-equation octonion identities).}
+\label{tab:mathlib_compare}
 \scriptsize
 \setlength{\tabcolsep}{3.0pt}
 \renewcommand{\arraystretch}{1.04}
@@ -753,8 +757,6 @@ Degen--Graves $8$-sq ($16$v, $9$ eqs) & 2.18\,s & 2.82\,s & \textbf{0} (CIC) & 7
 Octonion alt+anti ($16$v, $24$ eqs) & 9.66\,s & 9.74\,s & \textbf{0} (CIC) & 7.06\,s & 10.4\,ms & 588\,ms & \texttt{propext, Quot} \\
 \bottomrule
 \end{tabularx}
-\caption{Head-to-head Lean~4.15.0 profiler comparison (\lid{compare\ub{}mathlib\ub{}ring.py}, theorem-isolated \texttt{set\_option profiler true}) between \textsc{FieldLean}'s zero-axiom Setoid reflective \lid{u\ub{}ring\ub{}auto} (single-word proof, $0\,\mathrm{ms}$ TCI) and Mathlib~v4.15.0's classical proof-producing \texttt{ring} (\texttt{Quot} denotes \texttt{Quot.sound}; explicit \texttt{dsimp}+\texttt{refine} on the $9$- and $24$-equation octonion identities).}
-\label{tab:mathlib_compare}
 \end{table*}
 
 \subsection{Zero-Axiom Dual-Kernel Verification}
@@ -767,6 +769,8 @@ To guarantee that our $13$-module stack is strictly axiom-free and independent o
 
 \begin{table}[t]
 \centering
+\caption{Live build, stock \texttt{Lean.Environment.replay}, and independent external-kernel \texttt{Lean4Lean} verification metrics for the $13$-module stack on stock Lean~4.15.0 (\texttt{-DwarningAsError=true}).}
+\label{tab:verification}
 \scriptsize
 \renewcommand{\arraystretch}{1.05}
 \begin{tabularx}{\columnwidth}{@{}Y r r@{}}
@@ -781,8 +785,6 @@ Pass-0 \texttt{Environment.replay}: \lid{UniversalCoreBridge} & 39{,}388 raw con
 Kernel axioms / \texttt{simp} / \texttt{funext} (math stack) & 13 featured mods & \textbf{0 / 0 / 0} \\
 \bottomrule
 \end{tabularx}
-\caption{Live build, stock \texttt{Lean.Environment.replay}, and independent external-kernel \texttt{Lean4Lean} verification metrics for the $13$-module stack on stock Lean~4.15.0 (\texttt{-DwarningAsError=true}).}
-\label{tab:verification}
 \end{table}
 
 % =============================================================================
@@ -791,6 +793,8 @@ Kernel axioms / \texttt{simp} / \texttt{funext} (math stack) & 13 featured mods 
 
 \begin{table*}[t]
 \centering
+\caption{Comparison of \textsc{FieldLean}'s $13$-module Universal Zero-Axiom Mathematical Core and reflective ring tactics against major dependently typed algebraic frameworks.}
+\label{tab:related_compare}
 \scriptsize
 \renewcommand{\arraystretch}{1.07}
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.65cm} c Y Y Y Y@{}}
@@ -806,8 +810,6 @@ C-CoRN / MathClasses~\cite{CruzFilipe2004,SpittersVanDerWeegen2011} & Coq & Cons
 \textbf{FieldLean Core (\texttt{v2.0.11})} & \textbf{Lean 4} & \textbf{Zero axioms (\texttt{Init}-only, \texttt{0 simp}, \texttt{0 funext})} & \textbf{Choice-free algebraic Setoid SIP up to \lid{UCauchy\allowbreak{}CompleteField} (\texttt{rfl})} & \textbf{12-level hierarchy, 4 towers ($\mathbb{Z}$, $\mathbb{F}_{p^2}$, $\mathbb{C},\mathbb{H},\mathbb{O}$, $J^k$, $\mathbb{T}$, $\mathbb{Z}_p$-native Hensel $\sqrt{2},\sqrt{17}$, $\mathbb{Q}_p$), Maslov} & \textbf{Carry-tree graded-lex normalizers + \lid{u\ub{}ring} HOAS + \lid{u\ub{}ring\ub{}auto}/\lid{u\ub{}ring\ub{}rw ... with hCongr} (\texttt{0} ax)} \\
 \bottomrule
 \end{tabularx}
-\caption{Comparison of \textsc{FieldLean}'s $13$-module Universal Zero-Axiom Mathematical Core and reflective ring tactics against major dependently typed algebraic frameworks.}
-\label{tab:related_compare}
 \end{table*}
 
 \subsection{Related Work}
