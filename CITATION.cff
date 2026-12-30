@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software, Lean 4 formalization, or SPICE verification suite, please cite it using the metadata below."
 type: software
 title: "FieldLean: Constructive Zero-Axiom Lean 4 Multiphysics & Circuit Theory, ngspice-39 Hardware Suite, and Discrete-Gradient Simulator"
-version: "2.0.10"
+version: "2.0.11"
 date-released: "2026-12-28"
 doi: "10.5281/zenodo.25704535"
 identifiers:

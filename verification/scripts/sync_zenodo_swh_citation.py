@@ -6,7 +6,7 @@ Supports:
   - Fast every-commit CI contract verification:
       python3 scripts/sync_zenodo_swh_citation.py --check-contract [--check-live-apis]
   - Post-release / manual archival synchronization:
-      python3 scripts/sync_zenodo_swh_citation.py --tag v2.0.10 [--trigger-swh] [--dry-run]
+      python3 scripts/sync_zenodo_swh_citation.py --tag v2.0.11 [--trigger-swh] [--dry-run]
 """
 
 from __future__ import annotations
@@ -381,7 +381,7 @@ def update_github_release_notes(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Verify or sync Zenodo DOI & Software Heritage SWHID.")
-    parser.add_argument("--tag", help="GitHub Release tag (e.g. v2.0.10)")
+    parser.add_argument("--tag", help="GitHub Release tag (e.g. v2.0.11)")
     parser.add_argument("--check-contract", action="store_true", help="Fast CI contract verification across CITATION.cff, lakefile.toml, and README.md")
     parser.add_argument("--check-live-apis", action="store_true", help="With --check-contract, perform read-only DataCite & SWH probes")
     parser.add_argument("--concept-doi", default=CONCEPT_DOI_DEFAULT)

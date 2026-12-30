@@ -76,7 +76,7 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\footnotesize\itshape FieldLean (\texttt{v2.0.10}): Zero-Axiom Constructive Real Analysis \& Nonlinear MNA ODEs}
+\fancyhead[L]{\footnotesize\itshape FieldLean (\texttt{v2.0.11}): Zero-Axiom Constructive Real Analysis \& Nonlinear MNA ODEs}
 \fancyhead[R]{\footnotesize\itshape Journal Manuscript (Preprint)}
 \fancyfoot[C]{\footnotesize\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
@@ -111,7 +111,7 @@
 \large Bishop--Bridges Automatic Derivative Continuity, Clamped-Integral Transcendentals, and Charge-Controlled Itoh--Abe Discrete-Gradient Integration}
 
 \author{\textbf{Ramesh Ganesan} {\footnotesize (\texttt{aipersonas.compute@gmail.com} $\cdot$ ORCID: \href{https://orcid.org/0009-0008-6528-1487}{0009-0008-6528-1487})}\\
-\footnotesize Independent Researcher $\cdot$ \textsc{FieldLean} Formalization Project (\texttt{v2.0.10}) $\cdot$ \url{https://github.com/ai-personas/field-lean}\\
+\footnotesize Independent Researcher $\cdot$ \textsc{FieldLean} Formalization Project (\texttt{v2.0.11}) $\cdot$ \url{https://github.com/ai-personas/field-lean}\\
 \footnotesize Stock \texttt{Init}-Only Lean 4.15.0 (\texttt{Lean.Environment.replay}, \texttt{0 propext}, \texttt{0 Quot.sound}, \texttt{0 Classical.choice}, \texttt{0 sorryAx})}
 \date{\vspace{-0.6em}\footnotesize December 29, 2026}
 
@@ -120,7 +120,7 @@
 \thispagestyle{plain}
 
 \begin{abstract}
-Mainstream real-analysis and ordinary differential equation (ODE) libraries rely on classical axioms (\texttt{propext}, \texttt{Quot.sound}, \texttt{Classical.choice}), hiding convergence moduli and stalling kernel reduction across quotient casts. We present the 9-module ($41{,}908$-line, $1{,}429$-theorem) constructive continuum and nonlinear circuit-ODE stack of \textsc{FieldLean} (\texttt{v2.0.10}) over stock \texttt{Init}-only Lean~4.15.0 with zero axioms, zero \texttt{noncomputable}, zero \texttt{simp}, and zero \texttt{funext}. Over reduced rationals (\FieldLeanRat), $\mathbb{Q}(\sqrt{2},\sqrt{3},\sqrt{5})$, and Cauchy reals (\CauchyReal) with \texttt{Type}-valued \RealPos, we build dyadic \lid{realExpFast}, certified $\pi \in [3.14, 3.15]$, $1$-Lipschitz $\sin/\cos$, trichotomy-free clamped-integral \lid{realLnPos} ($\ln 2 \rge 7/12$, powering Gibbs/Landauer/Carnot bounds), and automated Bishop--Bridges Prop.~5.4 derivative continuity yielding bound-free FTC~I--II. For arbitrary $(V,E)$ Modified Nodal Analysis (MNA) networks with gyrators and monotone branches, we prove Gr\"onwall-free $L^2_C$ uniqueness, global multi-node Picard--Lindel\"of existence via seam gluing, 1-step non-quadratic Itoh--Abe balance vs.\ a quartic midpoint gap of $8$, an \textbf{unconditional damped-monotone stiff implicit-midpoint solver} removing $h L_F \rle C_{\min}$, and \textbf{constructive $C^1 \to C^3$ bootstrapping} yielding unforced autonomous Josephson $O(h^2)$ convergence for \emph{every} $T>0$ and $h>0$ ($14{,}754$ ODE constants replayed in $47.3\,\mathrm{s}$ and verified by \texttt{Lean4Lean} in $169.8\,\mathrm{s}$, $0$ errors).
+Mainstream real-analysis and ordinary differential equation (ODE) libraries rely on classical axioms (\texttt{propext}, \texttt{Quot.sound}, \texttt{Classical.choice}), hiding convergence moduli and stalling kernel reduction across quotient casts. We present the 9-module ($41{,}908$-line, $1{,}429$-theorem) constructive continuum and nonlinear circuit-ODE stack of \textsc{FieldLean} (\texttt{v2.0.11}) over stock \texttt{Init}-only Lean~4.15.0 with zero axioms, zero \texttt{noncomputable}, zero \texttt{simp}, and zero \texttt{funext}. Over reduced rationals (\FieldLeanRat), $\mathbb{Q}(\sqrt{2},\sqrt{3},\sqrt{5})$, and Cauchy reals (\CauchyReal) with \texttt{Type}-valued \RealPos, we build dyadic \lid{realExpFast}, certified $\pi \in [3.14, 3.15]$, $1$-Lipschitz $\sin/\cos$, trichotomy-free clamped-integral \lid{realLnPos} ($\ln 2 \rge 7/12$, powering Gibbs/Landauer/Carnot bounds), and automated Bishop--Bridges Prop.~5.4 derivative continuity yielding bound-free FTC~I--II. For arbitrary $(V,E)$ Modified Nodal Analysis (MNA) networks with gyrators and monotone branches, we prove Gr\"onwall-free $L^2_C$ uniqueness, global multi-node Picard--Lindel\"of existence via seam gluing, 1-step non-quadratic Itoh--Abe balance vs.\ a quartic midpoint gap of $8$, an \textbf{unconditional damped-monotone stiff implicit-midpoint solver} removing $h L_F \rle C_{\min}$, and \textbf{constructive $C^1 \to C^3$ bootstrapping} yielding unforced autonomous Josephson $O(h^2)$ convergence for \emph{every} $T>0$ and $h>0$ ($14{,}754$ ODE constants replayed in $47.3\,\mathrm{s}$ and verified by \texttt{Lean4Lean} in $169.8\,\mathrm{s}$, $0$ errors).
 
 \vspace{4pt}\noindent\textbf{Keywords:} Constructive real analysis, Lean~4, Bishop--Bridges calculus, modified nodal analysis, discrete-gradient integrators, ODE convergence, zero-axiom verification.
 \end{abstract}
@@ -139,7 +139,7 @@ In widely used proof-assistant libraries, this entire stack rests on classical f
 \end{enumerate}
 
 \paragraph{Contributions.}
-This paper presents the architecture, formalization techniques, and empirical evaluation of the \lid{FieldLean/Analysis/} tower and \lid{FieldLean/Synthesis/ContinuumEquivalence.lean} bridge inside \textsc{FieldLean} (\texttt{v2.0.10})~\cite{FieldLean2026}. Built from scratch exclusively on Lean 4.15.0's \texttt{Init} prelude~\cite{deMoura2021} with \texttt{-DwarningAsError=true} and independently replayed via Pass-0 \texttt{Lean.Environment.replay} to depend on \emph{zero axioms} (\texttt{propext = Quot.sound = Classical.choice = sorryAx = 0}, plus zero \texttt{simp} and zero \texttt{funext}), our contributions are fivefold:
+This paper presents the architecture, formalization techniques, and empirical evaluation of the \lid{FieldLean/Analysis/} tower and \lid{FieldLean/Synthesis/ContinuumEquivalence.lean} bridge inside \textsc{FieldLean} (\texttt{v2.0.11})~\cite{FieldLean2026}. Built from scratch exclusively on Lean 4.15.0's \texttt{Init} prelude~\cite{deMoura2021} with \texttt{-DwarningAsError=true} and independently replayed via Pass-0 \texttt{Lean.Environment.replay} to depend on \emph{zero axioms} (\texttt{propext = Quot.sound = Classical.choice = sorryAx = 0}, plus zero \texttt{simp} and zero \texttt{funext}), our contributions are fivefold:
 \begin{enumerate}
   \item \textbf{Choice-Free Setoid Continuum Tower (\S\ref{sec:tower}):} A complete constructive pipeline $\FieldLeanRat \hookrightarrow \mathbb{Q}(\sqrt{d}) \hookrightarrow \CauchyReal$ using fuel-halving Euclidean reduction, \texttt{Type}-valued positivity (\RealPos), computable reciprocals (\lid{realInvPos}), explicit sequential limits (\lid{realLim}), and universe-polymorphic Setoid field homomorphisms (\lid{SetoidOrderedFieldHom}).
   \item \textbf{Adaptive Transcendentals, Dyadic Range Reduction, and Trichotomy-Free $\ln$ (\S\ref{sec:transcend}):} Adaptive-degree Taylor \lid{realExp} paired with dyadic repeated-squaring \lid{realExpFast}, hyperbolic $\sinh/\cosh/\tanh$, bisection-certified $\pi$ with adaptive Taylor $\sin/\cos$, and a clamped-integral logarithm \lid{realLnPos} on $(0,\infty)$ that eliminates constructive order trichotomy ($x < 1 \lor x = 1 \lor x > 1$) while proving exact mutual inverses with $\exp$.
@@ -169,7 +169,7 @@ This paper presents the architecture, formalization techniques, and empirical ev
 \textbf{Total Continuum \& ODE Suite} & \textbf{Pass-0 \texttt{Lean.Environment.replay} + external \texttt{Lean4Lean} (\texttt{0} ax, \texttt{0} \texttt{simp}, \texttt{0} \texttt{funext})} & \textbf{863} & \textbf{566} & \textbf{524} & \textbf{41{,}908} \\
 \bottomrule
 \end{tabularx}
-\caption{Exact module inventory and verified metrics of the 9-file constructive analysis and nonlinear MNA ODE suite in \textsc{FieldLean} (\texttt{v2.0.10}, measured directly on Lean 4.15.0 sources under \lid{FieldLean/}; Defs counts \texttt{def}, \texttt{abbrev}, \texttt{structure}, \texttt{inductive}, \texttt{class}, and \texttt{instance} declarations).}
+\caption{Exact module inventory and verified metrics of the 9-file constructive analysis and nonlinear MNA ODE suite in \textsc{FieldLean} (\texttt{v2.0.11}, measured directly on Lean 4.15.0 sources under \lid{FieldLean/}; Defs counts \texttt{def}, \texttt{abbrev}, \texttt{structure}, \texttt{inductive}, \texttt{class}, and \texttt{instance} declarations).}
 \label{tab:modules}
 \end{table*}
 
@@ -688,7 +688,7 @@ C-CoRN~\cite{CruzFilipe2004} & Coq & Constructive (Setoid) & Constr. & Bundled $
 Coq Stdlib Reals~\cite{Semeria2020} & Coq & Constructive Cauchy & Constr. & No & Constructive Cauchy foundation & No \\
 Makarov--Spitters~\cite{MakarovSpitters2013} & Coq & Constructive (C-CoRN) & Constr. & No & Local scalar Picard ODE existence & No (local Picard) \\
 \midrule
-\textbf{FieldLean (\textup{\fontseries{b}\ttfamily v2.0.10})} & \textbf{Lean 4} & \textbf{Zero (\textup{\fontseries{b}\ttfamily Init}-only)} & \textbf{Constr.} & \textbf{Yes} & \textbf{Global $(V,E)$ MNA Picard--Lindel\"of + $C^1\!\to\!C^3$ bootstrap + Itoh--Abe gap} & \textbf{Yes (unconditional stiff damped-monotone $O(h^2)$, explicit \textup{\fontseries{b}\ttfamily Type} consts, any $h>0$)} \\
+\textbf{FieldLean (\textup{\fontseries{b}\ttfamily v2.0.11})} & \textbf{Lean 4} & \textbf{Zero (\textup{\fontseries{b}\ttfamily Init}-only)} & \textbf{Constr.} & \textbf{Yes} & \textbf{Global $(V,E)$ MNA Picard--Lindel\"of + $C^1\!\to\!C^3$ bootstrap + Itoh--Abe gap} & \textbf{Yes (unconditional stiff damped-monotone $O(h^2)$, explicit \textup{\fontseries{b}\ttfamily Type} consts, any $h>0$)} \\
 \bottomrule
 \end{tabularx}
 \caption{Comparison of \textsc{FieldLean}'s zero-axiom constructive analysis and MNA ODE stack against established real-analysis, ODE, and PDE-discretization formalizations in Lean 4, Coq, and Isabelle/HOL.}
@@ -701,7 +701,7 @@ Makarov--Spitters~\cite{MakarovSpitters2013} & Coq & Constructive (C-CoRN) & Con
 \renewcommand{\arraystretch}{1.08}
 \begin{tabularx}{\columnwidth}{@{}Y r@{}}
 \toprule
-\textbf{Analysis-Cluster Benchmark (FieldLean \textup{\fontseries{b}\ttfamily v2.0.10})} & \textbf{Verified Result} \\
+\textbf{Analysis-Cluster Benchmark (FieldLean \textup{\fontseries{b}\ttfamily v2.0.11})} & \textbf{Verified Result} \\
 \midrule
 Toolchain \& build flags & Lean 4.15.0 (\texttt{-DwarningAsError=true}) \\
 9-file Analysis \& ODE suite & 41{,}908\,L $\cdot$ 863 pub / 566 priv / 524 defs \\
@@ -800,7 +800,7 @@ L.~de~Moura and S.~Ullrich, ``The Lean 4 theorem prover and programming language
 C.~A.~Desoer and E.~S.~Kuh, \emph{Basic Circuit Theory}. New York: McGraw-Hill, 1969.
 
 \bibitem{FieldLean2026}
-R.~Ganesan, ``FieldLean (\texttt{v2.0.10}): Constructive Zero-Axiom Lean~4 Multiphysics \& Circuit Theory,'' GitHub \& Zenodo, \url{https://github.com/ai-personas/field-lean}, Release DOI: \href{https://doi.org/10.5281/zenodo.25704535}{10.5281/zenodo.25704535}, Concept DOI: \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}, 2026.
+R.~Ganesan, ``FieldLean (\texttt{v2.0.11}): Constructive Zero-Axiom Lean~4 Multiphysics \& Circuit Theory,'' GitHub \& Zenodo, \url{https://github.com/ai-personas/field-lean}, Release DOI: \href{https://doi.org/10.5281/zenodo.25704535}{10.5281/zenodo.25704535}, Concept DOI: \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}, 2026.
 
 \bibitem{Gonzalez1996}
 O.~Gonzalez, ``Time integration and discrete Hamiltonian systems,'' \emph{J.\ Nonlinear Sci.}, vol.~6, pp.~449--467, 1996.

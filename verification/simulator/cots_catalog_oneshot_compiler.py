@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""FieldLean v2.0.10 (Module 186) — Deterministic Zero-Iteration One-Go Categorical COTS-Stock Circuit Compiler.
+"""FieldLean v2.0.11 (Module 186) — Deterministic Zero-Iteration One-Go Categorical COTS-Stock Circuit Compiler.
 
 Pure closed-form algebraic circuit synthesis grounded in the zero-axiom Lean 4.15.0 theorems of Module 186:
   - T186.1–T186.3, T186.46, T186.47: COTS Stock Catalog Monoidal Embedding, Matched Redheffer Zero-Backaction
@@ -1437,7 +1437,7 @@ def run_self_audit(
         raise AssertionError(f"Pass-1 compiler self-audit failed checks: {failed}")
 
     report = {
-        "module": "FieldLean v2.0.10 Module 186 — One-Go Categorical COTS-Stock Compiler",
+        "module": "FieldLean v2.0.11 Module 186 — One-Go Categorical COTS-Stock Compiler",
         "status": "PASS",
         "compiler_spice_iterations": 0,
         "compile_time_ms": compiled["compile_time_ms"],

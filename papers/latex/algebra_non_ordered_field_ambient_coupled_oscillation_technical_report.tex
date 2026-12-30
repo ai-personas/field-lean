@@ -53,7 +53,7 @@
 \title{\vspace{-1.0em}\textbf{Emergent Non-Ordered Field Ambient-Coupled Oscillation and\\
 Ambient-Coupled Energy Generation in Constructive Zero-Axiom Lean~4}}
 
-\author{\textbf{Ramesh Ganesan} {\footnotesize (\texttt{aipersonas.compute@gmail.com})} --- \texttt{FieldLean} (\texttt{v2.0.10} / Module~176)\\
+\author{\textbf{Ramesh Ganesan} {\footnotesize (\texttt{aipersonas.compute@gmail.com})} --- \texttt{FieldLean} (\texttt{v2.0.11} / Module~176)\\
 \small Stock Lean~4.15.0 (\texttt{Init}-only, \texttt{-DwarningAsError=true}, Zero Kernel Axioms) $\cdot$ \texttt{ngspice-39} Pack~66 (\texttt{6/6 PASS})}
 
 \date{December 15, 2026}
@@ -78,7 +78,7 @@ In Module~175 of the \textsc{AxiomaticCircuits} formalization~\cite{AxiomaticCir
 \end{equation}
 Because $0/0 = 0$ by total convention while $z \neq 0 \Rightarrow a^2 + b^2 > 0$ via proposition-valued trichotomy (\leanid{OrderedField.\allowbreak lt\ld trichotomy}), $\ComplexExt\,F$ forms a constructive field without \leanid{DecidableEq\,F} or \leanid{Classical.\allowbreak choice}, and provably admits no compatible $\OrderedField$ structure because $i^2 + 1^2 = 0$.
 
-Module~176 (\texttt{FieldLean v2.0.10}) investigates the dynamical, electromagnetic, and thermodynamic consequences of crossing the boundary from $\OrderedField\,F$ into $\NonOrderedField\,K$. Across \texttt{10} self-contained parts totaling \texttt{11,808} lines and \texttt{556} zero-axiom theorems (\texttt{308} public + \texttt{248} private), integrated within the \texttt{M01}--\texttt{M176} multiphysics circuit track (\texttt{262,355} lines, \texttt{6,769} theorems) of the canonical \texttt{FieldLean v2.0.10} repository (\texttt{113} canonical \texttt{.lean} files across \texttt{10} Lake libraries, \texttt{584,005} lines, \texttt{12,884} deduplicated zero-axiom theorems), we establish three unifying principles:
+Module~176 (\texttt{FieldLean v2.0.11}) investigates the dynamical, electromagnetic, and thermodynamic consequences of crossing the boundary from $\OrderedField\,F$ into $\NonOrderedField\,K$. Across \texttt{10} self-contained parts totaling \texttt{11,808} lines and \texttt{556} zero-axiom theorems (\texttt{308} public + \texttt{248} private), integrated within the \texttt{M01}--\texttt{M176} multiphysics circuit track (\texttt{262,355} lines, \texttt{6,769} theorems) of the canonical \texttt{FieldLean v2.0.11} repository (\texttt{113} canonical \texttt{.lean} files across \texttt{10} Lake libraries, \texttt{584,005} lines, \texttt{12,884} deduplicated zero-axiom theorems), we establish three unifying principles:
 \begin{enumerate}
 \setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
   \item \textbf{Algebraic Emergence of Autonomous Rotation:} Breaking order compatibility unlocks non-trivial solutions to $u^2 + 1 = 0$ and isotropic null vectors $z_1^2 + z_2^2 = 0$ ($z_1, z_2 \neq 0$), both in characteristic-$5$ finite logic ($\GFfive$) and in continuous quadrature phasor space ($\ComplexExt\,F$).
@@ -537,7 +537,7 @@ For every $\OrderedField\,F$, with zero kernel axioms, the ordered-field extinct
 \setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}
 
 \bibitem{AxiomaticCircuitsV175}
-R.~Ganesan, ``Constructive Non-Ordered Field Algebra, Total Choice-Free Complex Inversion, Sesquilinear Tellegen--Poynting Splitting, and Smith-Chart Unitarity in Zero-Axiom Lean~4 (\texttt{Module\ld 175}),'' \emph{FieldLean Technical Preprint (\texttt{v2.0.10})}, Dec.\ 2026.
+R.~Ganesan, ``Constructive Non-Ordered Field Algebra, Total Choice-Free Complex Inversion, Sesquilinear Tellegen--Poynting Splitting, and Smith-Chart Unitarity in Zero-Axiom Lean~4 (\texttt{Module\ld 175}),'' \emph{FieldLean Technical Preprint (\texttt{v2.0.11})}, Dec.\ 2026.
 
 \bibitem{Tellegen1948}
 B.~D.~H. Tellegen, ``The gyrator, a new electric network element,'' \emph{Philips Res.\ Rep.}, vol.~3, pp.~81--101, Apr.\ 1948.
@@ -567,13 +567,13 @@ J.~Schindler, A.~Li, M.~C. Zheng, F.~M. Ellis, and T.~Kottos, ``Experimental stu
 S.~Assawaworrarit, X.~Yu, and S.~Fan, ``Robust wireless power transfer using a nonlinear parity--time-symmetric circuit,'' \emph{Nature}, vol.~546, no.~7658, pp.~387--390, Jun.\ 2017.
 
 \bibitem{AxiomaticCircuitsM173}
-R.~Ganesan, ``Self-Dual Zero-Casimir Persistent DC Circulation and Hidden $SO(2)$ Angular-Momentum Breaking (\texttt{Module\ld 173}, Pack~63),'' \emph{FieldLean Technical Report (\texttt{v2.0.10})}, Dec.\ 2026.
+R.~Ganesan, ``Self-Dual Zero-Casimir Persistent DC Circulation and Hidden $SO(2)$ Angular-Momentum Breaking (\texttt{Module\ld 173}, Pack~63),'' \emph{FieldLean Technical Report (\texttt{v2.0.11})}, Dec.\ 2026.
 
 \bibitem{AxiomaticCircuitsM174}
-R.~Ganesan, ``Parametric Self-Start Threshold $m > 2/Q$ vs.\ Closed Self-Pump Back-Action Dichotomy (\texttt{M174}, Pack~64),'' \emph{FieldLean Technical Report (\texttt{v2.0.10})}, Dec.\ 2026.
+R.~Ganesan, ``Parametric Self-Start Threshold $m > 2/Q$ vs.\ Closed Self-Pump Back-Action Dichotomy (\texttt{M174}, Pack~64),'' \emph{FieldLean Technical Report (\texttt{v2.0.11})}, Dec.\ 2026.
 
 \end{thebibliography}
 
 
-\vspace{4pt}\noindent{\footnotesize\textit{Canonical FieldLean (\texttt{v2.0.10}) Repository \& Permanent Archive:} \texttt{https://github.com/ai-personas/field-lean} $\cdot$ Zenodo Concept DOI: \texttt{10.5281/zenodo.25278540} (archived DOI: \texttt{10.5281/zenodo.25704535}).}\par
+\vspace{4pt}\noindent{\footnotesize\textit{Canonical FieldLean (\texttt{v2.0.11}) Repository \& Permanent Archive:} \texttt{https://github.com/ai-personas/field-lean} $\cdot$ Zenodo Concept DOI: \texttt{10.5281/zenodo.25278540} (archived DOI: \texttt{10.5281/zenodo.25704535}).}\par
 \end{document}

@@ -77,7 +77,7 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\footnotesize\itshape FieldLean (\texttt{v2.0.10}): Verified SkyWater SKY130 Layout \& Calma GDSII v6.0 Compiler}
+\fancyhead[L]{\footnotesize\itshape FieldLean (\texttt{v2.0.11}): Verified SkyWater SKY130 Layout \& Calma GDSII v6.0 Compiler}
 \fancyhead[R]{\footnotesize\itshape Journal Manuscript (Preprint)}
 \fancyfoot[C]{\footnotesize\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
@@ -100,7 +100,7 @@
 \large End-to-End Clique-Optimal Channel Routing, Official SkyWater SKY130 Per-Mask DRC ($140/170\,\mathrm{nm}$), Tag-Blind Geometric LVS, and Binary \texttt{UInt8} Mask Round-Trips}
 
 \author{\textbf{Ramesh Ganesan} {\footnotesize (\texttt{aipersonas.compute@gmail.com} $\cdot$ ORCID: \href{https://orcid.org/0009-0008-6528-1487}{0009-0008-6528-1487})}\\
-\footnotesize Independent Researcher $\cdot$ \textsc{FieldLean} Formalization Project (\texttt{v2.0.10})\\
+\footnotesize Independent Researcher $\cdot$ \textsc{FieldLean} Formalization Project (\texttt{v2.0.11})\\
 \footnotesize \url{https://github.com/ai-personas/field-lean} $\cdot$ Stock \texttt{Init}-Only Lean 4.15.0 (\texttt{trustLevel := 0}, \texttt{0} Axioms)}
 \date{\footnotesize December 28, 2026}
 
@@ -111,7 +111,7 @@
 \begin{abstract}
 Formal hardware verification frameworks traditionally terminate at register-transfer-level (RTL) Verilog emission, leaving physical channel routing, foundry Design-Rule Checking (DRC), Layout-Versus-Schematic (LVS) connectivity extraction, and binary mask serialization (Calma GDSII v6.0) to unverified C++/Python Electronic Design Automation (EDA) scripts. Bridging this physical back-end gap inside a theorem prover faces three acute pitfalls: (i)~flat-layer DRC predicates collapse `(layer, datatype)` mask pairs that share a GDSII layer number in real Process Design Kits (PDKs)---such as SkyWater SKY130 \texttt{met1.drawing} \texttt{(68, 20)} and \texttt{via.drawing} \texttt{(68, 44)}---and under-approximate stricter cut-spacing rules ($170\,\mathrm{nm}$ on \texttt{via} vs.\ $140\,\mathrm{nm}$ on \texttt{met1}/\texttt{met2}); (ii)~metadata-aware LVS predicates that inspect logical \texttt{netId} fields fail to detect physical shorts or missing vias once binary GDSII serialization erases net IDs; and (iii)~disconnected phase proofs fail to compose track routing, mask geometry, and binary \texttt{UInt8} serialization into a single end-to-end compiler theorem.
 
-We close all three gaps inside \textsc{FieldLean} (\texttt{v2.0.10}), presenting a $4$-module ($34{,}014$-line, $229$ public and $503$ private deduplicated theorems, $924$ definitions) physical layout and binary foundry codec stack built strictly over stock \texttt{Init}-only Lean 4.15.0 with \emph{zero kernel axioms} (\texttt{0 propext}, \texttt{0 Quot.sound}, \texttt{0 Classical.choice}, \texttt{0 funext}, \texttt{0 simp}). Our top-level compiler (\lid{compileUnroutedMultiPinToOfficialSky130Gdsii}) lowers unrouted two-sided multi-pin boundary netlists (\lid{List BoundaryPinNet}) end-to-end through a multiset-preserving Hashimoto--Stevens Left-Edge track allocator, maps geometry onto official SkyWater SKY130 drawing masks \texttt{(68, 20)}, \texttt{(68, 44)}, and \texttt{(69, 20)}, and emits raw \texttt{List UInt8} Calma GDSII v6.0 binary streams. A single unified theorem (\lid{compileUnroutedMultiPinToOfficialSky130Gdsii\ub{}end\ub{}to\ub{}end\ub{}verified}) simultaneously certifies critical-column clique-density track optimality (minimum channel height), true per-mask positive-spacing DRC ($140\,\mathrm{nm}$ on \texttt{met1}/\texttt{met2} and $170\,\mathrm{nm}$ on \texttt{via}), $55\,\mathrm{nm}$ 4-sided metal via enclosure, $100\%$ terminal pin coverage, tag-blind \texttt{(layer, datatype)} flood-fill LVS isomorphism proved directly on decoded \texttt{.netId = 0} GDSII polygons matching injective $9$-character hexadecimal \texttt{PROPVALUE} attributes, even record framing, and unconditional \lid{parseStrictGdsiiUInt8Stream} round-trip recovery---complemented by a companion theorem for braided shared-column Vertical Constraint Graph (VCG) channels, kernel-\texttt{rfl} IBM Excess-64 \texttt{REAL8} \texttt{UNITS} ($10^{-3}, 10^{-9}$) and $D_4$ \texttt{STRANS} codecs, Kahn/dogleg VCG cycle breaking, and executable Bellman--Ford retiming. All $31{,}498$ raw transitive constants of \lid{Sky130GdsiiCompiler} pass Pass-0 \texttt{Lean.Environment.replay} ($51.5\,\mathrm{s}$, $0$ errors), independent external-kernel \texttt{Lean4Lean -{}-fresh} checking ($166.8\,\mathrm{s}$, $0$ errors), and $27$ repository hygiene gates, while emitted \texttt{.gds} files across $4$--$64$ multi-pin nets ($22$--$448$ polygons, $2.5$--$37.8\,\mathrm{KB}$) pass an independent Python Calma GDSII v6.0 binary parser and geometric SKY130 DRC/LVS oracle.
+We close all three gaps inside \textsc{FieldLean} (\texttt{v2.0.11}), presenting a $4$-module ($34{,}014$-line, $229$ public and $503$ private deduplicated theorems, $924$ definitions) physical layout and binary foundry codec stack built strictly over stock \texttt{Init}-only Lean 4.15.0 with \emph{zero kernel axioms} (\texttt{0 propext}, \texttt{0 Quot.sound}, \texttt{0 Classical.choice}, \texttt{0 funext}, \texttt{0 simp}). Our top-level compiler (\lid{compileUnroutedMultiPinToOfficialSky130Gdsii}) lowers unrouted two-sided multi-pin boundary netlists (\lid{List BoundaryPinNet}) end-to-end through a multiset-preserving Hashimoto--Stevens Left-Edge track allocator, maps geometry onto official SkyWater SKY130 drawing masks \texttt{(68, 20)}, \texttt{(68, 44)}, and \texttt{(69, 20)}, and emits raw \texttt{List UInt8} Calma GDSII v6.0 binary streams. A single unified theorem (\lid{compileUnroutedMultiPinToOfficialSky130Gdsii\ub{}end\ub{}to\ub{}end\ub{}verified}) simultaneously certifies critical-column clique-density track optimality (minimum channel height), true per-mask positive-spacing DRC ($140\,\mathrm{nm}$ on \texttt{met1}/\texttt{met2} and $170\,\mathrm{nm}$ on \texttt{via}), $55\,\mathrm{nm}$ 4-sided metal via enclosure, $100\%$ terminal pin coverage, tag-blind \texttt{(layer, datatype)} flood-fill LVS isomorphism proved directly on decoded \texttt{.netId = 0} GDSII polygons matching injective $9$-character hexadecimal \texttt{PROPVALUE} attributes, even record framing, and unconditional \lid{parseStrictGdsiiUInt8Stream} round-trip recovery---complemented by a companion theorem for braided shared-column Vertical Constraint Graph (VCG) channels, kernel-\texttt{rfl} IBM Excess-64 \texttt{REAL8} \texttt{UNITS} ($10^{-3}, 10^{-9}$) and $D_4$ \texttt{STRANS} codecs, Kahn/dogleg VCG cycle breaking, and executable Bellman--Ford retiming. All $31{,}498$ raw transitive constants of \lid{Sky130GdsiiCompiler} pass Pass-0 \texttt{Lean.Environment.replay} ($51.5\,\mathrm{s}$, $0$ errors), independent external-kernel \texttt{Lean4Lean -{}-fresh} checking ($166.8\,\mathrm{s}$, $0$ errors), and $27$ repository hygiene gates, while emitted \texttt{.gds} files across $4$--$64$ multi-pin nets ($22$--$448$ polygons, $2.5$--$37.8\,\mathrm{KB}$) pass an independent Python Calma GDSII v6.0 binary parser and geometric SKY130 DRC/LVS oracle.
 \end{abstract}
 
 \vspace{4pt}\noindent\textbf{Keywords:} Formal Hardware Verification; Lean~4; Silicon Layout Compilation; SkyWater SKY130 Per-Mask DRC; Tag-Blind Geometric LVS; Calma GDSII v6.0 Binary Serialization; Zero-Axiom Verification.
@@ -146,7 +146,7 @@ Extending mechanized proof all the way to foundry-ready GDSII byte streams expos
 \textbf{Total Layout \& Codec Stack (\texttt{4} files)} & \textbf{Pass-0 \texttt{Environment.replay}: $31{,}498$ raw consts ($51.5\,\mathrm{s}$); \texttt{Lean4Lean --fresh}: $166.8\,\mathrm{s}$ ($0$ err, $0$ ax)} & \textbf{229} & \textbf{503} & \textbf{924} & \textbf{34{,}014} \\
 \bottomrule
 \end{tabularx}
-\caption{Focused module inventory of \textsc{FieldLean}'s 4-file physical silicon layout and binary foundry codec stack (\texttt{v2.0.10}, measured directly on Lean 4.15.0 sources; Defs counts \texttt{def}, \texttt{abbrev}, \texttt{structure}, \texttt{inductive}, and \texttt{class} declarations).}
+\caption{Focused module inventory of \textsc{FieldLean}'s 4-file physical silicon layout and binary foundry codec stack (\texttt{v2.0.11}, measured directly on Lean 4.15.0 sources; Defs counts \texttt{def}, \texttt{abbrev}, \texttt{structure}, \texttt{inductive}, and \texttt{class} declarations).}
 \label{tab:hw_modules}
 \end{table*}
 
@@ -190,7 +190,7 @@ Extending mechanized proof all the way to foundry-ready GDSII byte streams expos
 \end{figure*}
 
 \paragraph{Contributions.}
-Within \textsc{FieldLean} (\texttt{v2.0.10})~\cite{FieldLean2026}, we resolve all four challenges inside stock \texttt{Init}-only Lean 4.15.0~\cite{deMoura2021} (\texttt{-DwarningAsError=true}) at strictly \emph{zero kernel axioms}. Table~\ref{tab:hw_modules} summarizes our focused $4$-module ($34{,}014$-line) layout and codec stack, and Figure~\ref{fig:arch} illustrates the end-to-end pipeline. Specifically:
+Within \textsc{FieldLean} (\texttt{v2.0.11})~\cite{FieldLean2026}, we resolve all four challenges inside stock \texttt{Init}-only Lean 4.15.0~\cite{deMoura2021} (\texttt{-DwarningAsError=true}) at strictly \emph{zero kernel axioms}. Table~\ref{tab:hw_modules} summarizes our focused $4$-module ($34{,}014$-line) layout and codec stack, and Figure~\ref{fig:arch} illustrates the end-to-end pipeline. Specifically:
 \begin{enumerate}
   \item \textbf{Multiset-Preserving Clique-Optimal Channel Routing, VCG Cycle Breaking, and Retiming (\S\ref{sec:routing}):} We prove exact predicate-multiset conservation and Hashimoto--Stevens critical-column clique-density optimality (minimum track count / channel height) for net-tagged Left-Edge routing, deduplicated zero-span pin emission, Kahn VCG topological ordering, Deutsch 1-track dogleg cycle splitting, and Bellman--Ford clock-period retiming feasibility.
   \item \textbf{Official SkyWater SKY130 \texttt{(layer, datatype)} Lowering and True Per-Mask $140/170\,\mathrm{nm}$ DRC (\S\ref{sec:drc}):} We formalize \lid{OfficialPdkMaskMap} and lower channel geometry onto authentic SKY130 drawing masks \texttt{(68, 20)}, \texttt{(68, 44)}, and \texttt{(69, 20)}, proving per-mask pairwise clearance of $\ge 140\,\mathrm{nm}$ on \texttt{met1}/\texttt{met2}, $\ge 170\,\mathrm{nm}$ on \texttt{via}, $55\,\mathrm{nm}$ 4-sided metal enclosure (rule \texttt{via.4a}), and $100\%$ terminal pin coverage.
@@ -549,7 +549,7 @@ Full \lid{FieldLean.All} (140 files, Pass-0) & 111{,}662 raw & 487.0\,s (0 err) 
 Full \lid{FieldLean.All} (unified 15 + 12 gates) & 33{,}807 / 290{,}598 & 0 ax / 0/27 find. \\
 \bottomrule
 \end{tabularx}
-\caption{Live dual-kernel verification (\texttt{Lean.Environment.replay} and independent \texttt{Lean4Lean -{}-fresh}) plus 15-gate Pass-5 and 12-gate static audit results (\texttt{v2.0.10}).}
+\caption{Live dual-kernel verification (\texttt{Lean.Environment.replay} and independent \texttt{Lean4Lean -{}-fresh}) plus 15-gate Pass-5 and 12-gate static audit results (\texttt{v2.0.11}).}
 \label{tab:replay_bench}
 \end{table}
 
@@ -569,7 +569,7 @@ Silver Oak / Cava~\cite{Blaxill2023} & Coq & Classical/Stdlib & Structural place
 Vericert~\cite{Herklotz2021} & Coq & CompCert axioms & None (C-to-Verilog HLS) & No & No & No \\
 Lakeroad / Calyx~\cite{Smith2024,Nigam2021} & Racket / SMT / Rust & Unverified / SMT & FPGA DSP LUT mapping / control IR & No & No & No \\
 \midrule
-\textbf{FieldLean (\textup{\fontseries{b}\ttfamily v2.0.10})} & \textbf{Lean 4.15.0} & \textbf{Zero (\textup{\fontseries{b}\ttfamily Init})} & \textbf{Clique-optimal Left-Edge + VCG} & \textbf{SKY130 $140/170\,\mathrm{nm}$ + $55\,\mathrm{nm}$} & \textbf{Erased \textup{\fontseries{b}\ttfamily .netId=0} LVS} & \textbf{Calma v6.0 \textup{\fontseries{b}\ttfamily UInt8}} \\
+\textbf{FieldLean (\textup{\fontseries{b}\ttfamily v2.0.11})} & \textbf{Lean 4.15.0} & \textbf{Zero (\textup{\fontseries{b}\ttfamily Init})} & \textbf{Clique-optimal Left-Edge + VCG} & \textbf{SKY130 $140/170\,\mathrm{nm}$ + $55\,\mathrm{nm}$} & \textbf{Erased \textup{\fontseries{b}\ttfamily .netId=0} LVS} & \textbf{Calma v6.0 \textup{\fontseries{b}\ttfamily UInt8}} \\
 \bottomrule
 \end{tabularx}
 \caption{Comparison of \textsc{FieldLean}'s verified SKY130 layout and GDSII v6.0 compiler against open-source physical EDA toolchains and mechanized hardware compilers.}
@@ -647,7 +647,7 @@ L.~de~Moura and S.~Ullrich, ``The Lean 4 theorem prover and programming language
 D.~N.~Deutsch, ``A `dogleg' channel router,'' in \emph{Proc.\ 13th Design Automation Conference (DAC)}, 1976, pp.~425--433.
 
 \bibitem{FieldLean2026}
-R.~Ganesan, ``FieldLean (\texttt{v2.0.10}): Constructive Zero-Axiom Lean~4 Multiphysics \& Circuit Theory,'' GitHub \& Zenodo, \url{https://github.com/ai-personas/field-lean}, Release DOI: \href{https://doi.org/10.5281/zenodo.25704535}{10.5281/\allowbreak{}zenodo.25704535}, Concept DOI: \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/\allowbreak{}zenodo.25278540}, 2026.
+R.~Ganesan, ``FieldLean (\texttt{v2.0.11}): Constructive Zero-Axiom Lean~4 Multiphysics \& Circuit Theory,'' GitHub \& Zenodo, \url{https://github.com/ai-personas/field-lean}, Release DOI: \href{https://doi.org/10.5281/zenodo.25704535}{10.5281/\allowbreak{}zenodo.25704535}, Concept DOI: \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/\allowbreak{}zenodo.25278540}, 2026.
 
 \bibitem{HashimotoStevens1971}
 A.~Hashimoto and J.~Stevens, ``Wire routing by optimizing channel assignment within large apertures,'' in \emph{Proc.\ 8th Design Automation Workshop (DAC)}, 1971, pp.~155--169.

@@ -1,4 +1,4 @@
-# FieldLean v2.0.10 (Packs 01–42 Baseline Cohort: 224 Netlists) — Bench-Reality Hardware-Error SPICE Validation Report
+# FieldLean v2.0.11 (Packs 01–42 Baseline Cohort: 224 Netlists) — Bench-Reality Hardware-Error SPICE Validation Report
 
 Every single `.cir` netlist (224/224 across all 42 packs) was re-simulated live in ngspice-39 (672 total runs in 106.9 s) with **physical COTS hardware errors injected directly into the circuit topology**:
 

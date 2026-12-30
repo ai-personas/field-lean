@@ -3,7 +3,7 @@ pack_81_traced_ir_pcb_and_gdsii_spice.py
 
 Executes COTS & Open-PDK `Sky130A` `ngspice-39` Pack 81 (`B188_01`..`B188_10`) for
 FieldLean Module 188's Universal Compositional Monoidal Hardware IR & Dual PCB-Gerber +
-`Sky130A` CMOS Binary `GDSII` Foundry Compiler (`v2.0.10`, Theorems `T188.1-T188.50`),
+`Sky130A` CMOS Binary `GDSII` Foundry Compiler (`v2.0.11`, Theorems `T188.1-T188.50`),
 strictly audits `100% PHYSICAL_COTS` compliance (zero `B/E/G/H/F/S/W/K` behavioral,
 controlled-source, ideal-switch, or coupled-inductor cards; pure physical `V, I, R, L,
 C, D, Q, M` devices across all hierarchical `.subckt` expansions), and cross-verifies
@@ -1809,7 +1809,7 @@ def run_ngspice_netlist(cir_path: Path) -> dict[str, float]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="FieldLean Pack 81 (Module 188 v2.0.10) PHYSICAL_COTS ngspice-39 + scipy.linalg MNA Runner"
+        description="FieldLean Pack 81 (Module 188 v2.0.11) PHYSICAL_COTS ngspice-39 + scipy.linalg MNA Runner"
     )
     parser.add_argument(
         "--summary-out",
@@ -1927,7 +1927,7 @@ def main(argv: list[str] | None = None) -> int:
     assert abs(m10["RESULT_B188_10_CMP_LATCH_BIT_SKY130"] - 1.0) < 1.0e-6
 
     out_payload = {
-        "pack": "Pack 81 (Module 188 v2.0.10)",
+        "pack": "Pack 81 (Module 188 v2.0.11)",
         "status": "10/10 PASS",
         "scrutiny_tier": "100% PHYSICAL_COTS",
         "forbidden_behavioral_cards": 0,
@@ -1937,7 +1937,7 @@ def main(argv: list[str] | None = None) -> int:
     }
     args.summary_out.write_text(json.dumps(out_payload, indent=2) + "\n")
     print(
-        f"PACK 81 (MODULE 188 v2.0.10) NGSPICE-39 + SCIPY.LINALG MNA: 10/10 PASS | "
+        f"PACK 81 (MODULE 188 v2.0.11) NGSPICE-39 + SCIPY.LINALG MNA: 10/10 PASS | "
         f"100% PHYSICAL_COTS | {total_prim_devices} expanded physical devices {agg_breakdown} | "
         f"0 B/E/G/H/F/S/W/K cards"
     )

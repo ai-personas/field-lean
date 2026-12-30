@@ -397,7 +397,7 @@ def test_turnkey_and_ci_audit_guards_catch_all_regressions(tmp_path: Path) -> No
         )
         (hw_dir / "TurnkeyPcbaFoundryCodecs.lean").write_text(
             'def g := "%TF.GenerationSoftware,FieldLean,TurnkeyPcbaCompiler,2.0.10*%"\n'
-            'def d := "; DRILL FILE {FieldLean Zero-Axiom Turnkey PCBA Compiler v2.0.10}"\n'
+            'def d := "; DRILL FILE {FieldLean Zero-Axiom Turnkey PCBA Compiler v2.0.11}"\n'
             "def r (b nid : Nat) := netStarBranchResMohm b nid\n"
             "def f (w h : Nat) := smemaFiducialCentersUm w h\n",
             encoding="utf-8",
