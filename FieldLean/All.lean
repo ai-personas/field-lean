@@ -4,6 +4,7 @@ import FieldLean.Algebra.OrderedAndFiniteFields
 import FieldLean.Algebra.SymmetricMonoidalCategory
 import FieldLean.Algebra.MultivariatePolynomial
 import FieldLean.Algebra.HochschildAndMultiSystem
+import FieldLean.Algebra.SetoidCategoriesPadicAndSpinRotors
 import FieldLean.Circuits.ElectrodynamicConservation
 import FieldLean.Circuits.ThreePhaseAndPowerStages
 import FieldLean.Circuits.TopolectricAndWaveguides
@@ -44,9 +45,29 @@ import FieldLean.Analysis.ExponentialHyperbolic
 import FieldLean.Analysis.TrigonometryPi
 import FieldLean.Analysis.RiemannIntegralFTC
 import FieldLean.Analysis.ThermodynamicBounds
+import FieldLean.Analysis.ConstructiveHyperbolicGronwallAndQuadrature
 import FieldLean.Hardware.GdsiiGerberVerilogCodecs
 import FieldLean.Hardware.Sky130GdsiiCompiler
 import FieldLean.Hardware.Rv32iFiveStagePipeline
+import FieldLean.Hardware.TurnkeyPcbaFoundryCodecs
+import FieldLean.Hardware.TurnkeyPcbaQuotientLvs
+import FieldLean.Hardware.TurnkeyPcbaComplexSystems
+import FieldLean.Hardware.TurnkeyPcbaProofBasedPhysicsCertification
+import FieldLean.Hardware.TurnkeyPcbaCategoricalArchitecture
+import FieldLean.Hardware.TurnkeyPcbaBaseSystemSignoff
+import FieldLean.Hardware.TurnkeyPcbaPwmAndCostSignoff
+import FieldLean.Hardware.TurnkeyPcbaDaqSystemSignoff
+import FieldLean.Hardware.TurnkeyPcbaCascadedAfeSignoff
+import FieldLean.Hardware.TurnkeyPcbaSystemSignoff
+import FieldLean.Hardware.TurnkeyPcbaMathematicalFoundations
+import FieldLean.Hardware.VerifiedSiliconAndTimingFoundations
+import FieldLean.Hardware.SiliconGdsiiRv32iAndNldmFoundations
+import FieldLean.Hardware.AnalogFeedbackAndPowerFoundations
+import FieldLean.Hardware.TurnkeyPcbaReflectionAndDataAcceleration
+import FieldLean.Hardware.TurnkeyPcbaBuildAccelerationDrc
+import FieldLean.Synthesis.ContinuumDiracAndSymplecticMna
+import FieldLean.Synthesis.KirchhoffThermalAndFrobeniusBist
+import FieldLean.Synthesis.WeilJetScatteringHomologyAndPowerSynthesis
 import FieldLean.Analysis.NonlinearMnaOde
 import FieldLean.Topology.KirchhoffMatrixTreeHomology
 import FieldLean.Audit.AxiomAudit
@@ -1360,6 +1381,171 @@ theorem field_lean_all_radiative_cooling_and_opposite_open_port_closure
   ⟨(rsw_subambient_daytime_cooling_iff_solar_below_window_margin P).1,
    b01_universal_core_open_port_opposite_cascade_lossless (K := F)
      Bl alpha_S T_H T_C⟩
+
+/-- **Unified Zero-Axiom Parametric Requirement + Input-Catalog Turnkey PCBA Compiler Root Closure
+    (`field_lean_all_turnkey_pcba_compiler_zero_axiom_closure`)**:
+    Connects the active production Turnkey PCBA compiler pipeline (`TurnkeyPcbaCatalog`,
+    `TurnkeyPcbaSynthesis`, `TurnkeyPcbaLayoutLvs`, `TurnkeyPcbaFoundryCodecs`,
+    `TurnkeyPcbaComplexSystems`, `TurnkeyPcbaQuotientLvs`, `TurnkeyPcbaBuildAccelerationDrc`,
+    and the 5 split signoff modules) — multi-stage categorical feeder consolidation, 7-gate
+    industry DFM/DFA/SMEMA/LVS/PI signoff, 41-component multi-rail industrial DAQ, 39-component
+    cascaded Notch+Sallen-Key, and 31-component dual-channel PWM certificates, 9-layer Gerber X2,
+    explicit-decimal Excellon, JLCPCB BOM/CPL, and AST-identical post-layout SPICE — into `FieldLean.All`. -/
+theorem field_lean_all_turnkey_pcba_compiler_zero_axiom_closure
+    (catalog : List TurnkeyPcba.OrderableCotsPart)
+    (sys : TurnkeyPcba.SystemGraphSpec)
+    (bundle : TurnkeyPcba.TurnkeyFoundryBundle)
+    (hCompile : TurnkeyPcba.compileComplexSystemWithCatalog catalog sys = some bundle) :
+    TurnkeyPcba.validCatalogInputBool catalog = true ∧
+    TurnkeyPcba.checkIndustryAboveAndBeyondSignoffBool bundle.routedBoard = true ∧
+    TurnkeyPcba.checkBoardProofBasedPhysicsBool sys bundle.routedBoard = true ∧
+    bundle.spiceElementRefList = bundle.bomDesignatorList ∧
+    (∀ sys0, sys0 ∈ TurnkeyPcba.allTenCanonicalBoardSystems →
+      ∃ b0,
+        TurnkeyPcba.compileComplexSystemWithCatalog TurnkeyPcba.verifiedJlcpcbCatalog sys0 = some b0 ∧
+        TurnkeyPcba.checkIndustryAboveAndBeyondSignoffBool b0.routedBoard = true ∧
+        TurnkeyPcba.checkBoardProofBasedPhysicsBool sys0 b0.routedBoard = true) := by
+  rcases TurnkeyPcba.compileComplexSystemWithCatalog_end_to_end_verified catalog sys bundle hCompile with
+    ⟨hCat, _, _, _, hSig, hPhys, _, hSpice, _, _⟩
+  exact ⟨hCat, hSig, hPhys, hSpice, TurnkeyPcba.canonicalBoards_proofBased_physics_certified⟩
+
+/-- **Hardened Turnkey PCBA Soundness, Proof-Based Physics & Multi-Stage Closure
+    (`field_lean_all_turnkey_pcba_hardened_soundness_closure`)**:
+    Certifies the tightened end-to-end production guarantees on any `b : RoutedPcbaBoard`:
+    1. Live runtime millimeter formatter `fastUmToMmString` is roundtrip-exact on `b.boardWUm < 10 m`,
+    2. 100% of emitted `F_SilkS.gto` overlay strokes & `B_SilkS.gbo` strokes lie inside DRC-checked envelopes,
+    3. Every THT `GND` pad `p ∈ b.worldPads` preserves 4 intact `500 µm` cardinal copper thermal-relief spokes,
+    4. Serialized `CPL_JLCPCB.csv` rows are bijective with SMD-only components on `b`,
+    5. Multi-stage validation on `b.schem` enforces deep child-stage electrical checks, AND
+    6. Proof-based physics certification (`checkBoardProofBasedPhysicsBool b`) certifies electro-thermal
+       Banach contraction, Lyapunov LC overshoot, Middlebrook Buck→LDO 6 dB stability, and Bode LDO damping (`0` axioms). -/
+theorem field_lean_all_turnkey_pcba_hardened_soundness_closure
+    (sys : TurnkeyPcba.SystemGraphSpec) (b : TurnkeyPcba.RoutedPcbaBoard) (yLo yHi xLo xHi : Int) :
+    (b.boardWUm < 10000000 →
+      TurnkeyPcba.parseUmFromMmDec3 (TurnkeyPcba.fastUmToMmString b.boardWUm) = some b.boardWUm) ∧
+    (∀ seg, seg ∈ TurnkeyPcba.topSilkOverlaySegs b.placedComps →
+      ∃ bx, bx ∈ TurnkeyPcba.topSilkOverlayBoxes b.placedComps ∧
+        TurnkeyPcba.boxContainedBool (TurnkeyPcba.segBoundingBox seg) bx = true) ∧
+    (∀ seg, seg ∈ TurnkeyPcba.botSilkscreenSegs b.boardWUm →
+      TurnkeyPcba.boxContainedBool (TurnkeyPcba.segBoundingBox seg) (TurnkeyPcba.botSilkTextBox b.boardWUm) = true) ∧
+    (∀ p, p ∈ b.worldPads → ∀ cut, cut ∈ TurnkeyPcba.thtGndThermalReliefBoxes p →
+      TurnkeyPcba.boxDisjointBool { x1 := p.cxUm - 249, y1 := yLo, x2 := p.cxUm + 249, y2 := yHi } cut = true ∧
+      TurnkeyPcba.boxDisjointBool { x1 := xLo, y1 := p.cyUm - 249, x2 := xHi, y2 := p.cyUm + 249 } cut = true) ∧
+    ((TurnkeyPcba.emitJlcpcbCplCsvRows b).length =
+      (b.placedComps.filter (fun pc => pc.compInst.part.footprint.isSmdAssembly)).length) ∧
+    (∀ p0 id r, TurnkeyPcba.checkSystemGraphElectricalTargetBool b.schem (.subLdoPostRail p0 id r) = true →
+      TurnkeyPcba.checkSystemGraphElectricalTargetBool b.schem p0 = true ∧
+      TurnkeyPcba.checkGluedSubLdoStageElectricalBool b.schem ("S" ++ toString id ++ "_") r = true) ∧
+    (TurnkeyPcba.checkIndustryAboveAndBeyondSignoffBool b = true →
+      TurnkeyPcba.checkBoardProofBasedPhysicsBool sys b = true →
+      (∀ n, n ∈ b.schem.nets → n.netId ≠ 0 →
+        1 ≤ (b.worldPads.filter (fun p => p.netId == n.netId)).length →
+        n.iPeakMa * (2 * TurnkeyPcba.netStarBranchResMohm b n.netId) ≤
+          (if Nat.ble (n.vPeakMv * 15) 45000 then 45000 else n.vPeakMv * 15) ∧
+        TurnkeyPcba.netExtractedTraceResMohm b n.netId ≤
+          (b.worldPads.filter (fun p => p.netId == n.netId)).length * TurnkeyPcba.netStarBranchResMohm b n.netId) ∧
+      (∀ u vRef fSw rHi rLo,
+        u ∈ b.schem.components → u.part.category = .syncBuckReg vRef fSw rHi rLo →
+        let rMax := if Nat.ble rLo rHi then rHi else rLo
+        let k10 : FieldLeanRat := _root_.AxiomaticCircuits.smc_natCastField 10
+        let k1000 : FieldLeanRat := k10 * (k10 * k10)
+        ∃ f : (TurnkeyPcba.ContractiveStabilityUCat FieldLeanRat).Hom () (),
+          f.kappa = _root_.AxiomaticCircuits.smc_natCastField u.part.rThetaJaCPerW *
+            ((_root_.AxiomaticCircuits.smc_natCastField u.iOpPeakMa / k1000) *
+             (_root_.AxiomaticCircuits.smc_natCastField u.iOpPeakMa / k1000)) *
+            (_root_.AxiomaticCircuits.smc_natCastField rMax / k1000) *
+            (_root_.AxiomaticCircuits.smc_natCastField 4 / k1000) ∧
+          f.kappa ≤ 1 / 2)) ∧
+    (∀ m1 m2 : TurnkeyPcba.SkuMask,
+      TurnkeyPcba.skuMaskSubset (TurnkeyPcba.skuMaskUnion m1 m2) b.schem.costVal.activeSkus ↔
+        (TurnkeyPcba.skuMaskSubset m1 b.schem.costVal.activeSkus ∧
+         TurnkeyPcba.skuMaskSubset m2 b.schem.costVal.activeSkus)) :=
+  ⟨fun hLt => TurnkeyPcba.fastUmToMmString_roundtrip_and_injective.1 hLt,
+   TurnkeyPcba.topSilkOverlaySegs_contained_in_topSilkOverlayBoxes b.placedComps,
+   TurnkeyPcba.botSilkscreenSegs_contained_in_botSilkTextBox b.boardWUm,
+   fun p _ => TurnkeyPcba.thtGndThermalReliefBoxes_preserve_four_500um_spokes p yLo yHi xLo xHi,
+   (TurnkeyPcba.emitJlcpcbCplCsvRows_serialized_smd_bijection b).1,
+   (TurnkeyPcba.checkSystemGraphElectricalTargetBool_sound_for_all_stages b.schem).1,
+   fun hSig hPhys =>
+     ⟨(TurnkeyPcba.routedBoard_complete_proofBased_signoff_closure (F := FieldLeanRat) sys b hSig hPhys).1,
+      fun u vRef fSw rHi rLo hu huCat =>
+        let ⟨f, hEq, hLe, _⟩ :=
+          (TurnkeyPcba.checkBoardProofBasedPhysicsBool_inhabits_contractive_and_portHamiltonian_cats
+            (F := FieldLeanRat) sys b hPhys).1 u vRef fSw rHi rLo hu huCat
+        ⟨f, hEq, hLe⟩⟩,
+   fun m1 m2 => (TurnkeyPcba.skuMask_bicartesian_universal_laws_of_uAdjunctions m1 m2 b.schem.costVal.activeSkus).1⟩
+
+/-- **Standalone Cross-Domain Mathematical Foundations Library Root Closure
+    (`field_lean_all_cross_domain_mathematical_foundations_closure`)**:
+    Connects the standalone mathematical & physical foundation libraries
+    (`TurnkeyPcbaMathematicalFoundations`, `VerifiedSiliconAndTimingFoundations`,
+    `AnalogFeedbackAndPowerFoundations`, `ContinuumDiracAndSymplecticMna`, and
+    `KirchhoffThermalAndFrobeniusBist` — research theorem libraries distinct from the executable
+    PCBA/SKY130 compiler codegen DAG) into `FieldLean.All`. -/
+theorem field_lean_all_cross_domain_mathematical_foundations_closure
+    {K : Type u} [NonOrderedField K]
+    (rot : TurnkeyPcba.Rot90) (dx dy : Int)
+    (fetch : Nat → Option VerifiedFoundry.Rv32iFullInst) (p : VerifiedFoundry.ForwardPipeState)
+    {R0 Z1 Z2 : K} (hDual : Z1 * Z2 = R0 * R0)
+    (hDen : TurnkeyPcba.bridgedTDrivingPointDen R0 Z1 Z2 R0 ≠ 0)
+    (h2 : RealPos continuumRealTwo)
+    (obs ref : GF5 × GF5) :
+    (let p1 := TurnkeyPcba.rotatePt90 rot dx dy
+     let p2 := TurnkeyPcba.rotatePt90 rot p1.1 p1.2
+     let p3 := TurnkeyPcba.rotatePt90 rot p2.1 p2.2
+     TurnkeyPcba.rotatePt90 rot p3.1 p3.2 = (dx, dy)) ∧
+    (VerifiedFoundry.stepForwardPipe fetch (VerifiedFoundry.stepForwardPipe fetch p)).stalls ≤ p.stalls + 1 ∧
+    TurnkeyPcba.bridgedTInputImpedance R0 Z1 Z2 R0 = R0 ∧
+    (realExp (realNeg (realLnPos continuumRealTwo h2)) ≈ᵣ continuumRealHalf) ∧
+    (ugf25DiscreteGF5BistSignature obs ref = GF5.z0 ↔ obs = ref) :=
+  ⟨TurnkeyPcba.rotatePt90_fourfold_identity rot dx dy,
+   (VerifiedFoundry.stepForwardPipe_nonload_zero_stall_and_interlock_refractory fetch p).2.2.2.2.2,
+   TurnkeyPcba.zobel_bridged_t_input_impedance_invariance hDual hDen,
+   (realExp_neg_lnPos_two_half h2).1,
+   ugf25_discrete_gf5_bist_signature_zero_iff_eq obs ref⟩
+
+/-- **Standalone Extended Cross-Domain Synthesis Library Root Closure
+    (`field_lean_all_extended_synthesis_closure`)**:
+    Connects the standalone research theorem libraries (`SiliconGdsiiRv32iAndNldmFoundations`,
+    `SetoidCategoriesPadicAndSpinRotors`, `ConstructiveHyperbolicGronwallAndQuadrature`, and
+    `WeilJetScatteringHomologyAndPowerSynthesis` — kept cleanly separated from the executable
+    Turnkey PCBA / SKY130 compiler codegen pipeline) into `FieldLean.All` (`0` axioms). -/
+theorem field_lean_all_extended_synthesis_closure
+    {F : Type u} [OrderedField F]
+    (u v : F)
+    (n : Nat)
+    (uReal : CauchyReal)
+    (A : Fin n → Fin n → F) (hTri : CwKirchhoffHodge.isTriangularMat n A) :
+    syncSta_nldmW00 u v + syncSta_nldmW01 u v +
+      syncSta_nldmW10 u v + syncSta_nldmW11 u v = (1 : F) ∧
+    uBinomFinSum n (fun k => FieldLean.Core.uChoose n k) = 2 ^ n ∧
+    (realAdd realOne uReal ≤ᵣ realExp uReal) ∧
+    CwKirchhoffHodge.detMat n A = CwKirchhoffHodge.diagProdMat n A :=
+  ⟨(syncSta_nldm_weights_nonneg_and_partition_of_unity (F := F) u v).1,
+   uChoose_pascal_symmetry_and_row_power_two_sum.2.2.2 n,
+   realExp_one_add_le_and_bregman_exponential_nonneg.1 uReal,
+   CwKirchhoffHodge.detMat_triangular_eq_diagonal_product n A hTri⟩
+
+/-- **Unified Turnkey PCBA Build-Time Acceleration Root Closure
+    (`field_lean_all_build_acceleration_closure`)**:
+    Connects `TurnkeyPcbaQuotientLvs`, `TurnkeyPcbaReflectionAndDataAcceleration`, and
+    `TurnkeyPcbaBuildAccelerationDrc` (genuine production merge-sort sweep-line DRC + `O(M log M)`
+    coloring/spanning-forest certified LVS + unified single-routing 7-gate signoff) directly into
+    `FieldLean.All` (`0` axioms). -/
+theorem field_lean_all_build_acceleration_closure
+    (b1 b2 : TurnkeyPcba.Box2DUm)
+    (m : TurnkeyPcba.SkuMask) (w1 w2 : TurnkeyPcba.CompactSkuWord)
+    (xs : List (Nat × TurnkeyPcba.Box2DUm)) (board : TurnkeyPcba.RoutedPcbaBoard) :
+    TurnkeyPcba.boxDisjointBool b1 b2 = TurnkeyPcba.boxDisjointBool b2 b1 ∧
+    TurnkeyPcba.skuMaskEquiv (TurnkeyPcba.decodeSkuMaskWord (TurnkeyPcba.encodeSkuMaskWord m)) m ∧
+    (TurnkeyPcba.checkTaggedLayerDisjoint xs = true →
+      TurnkeyPcba.checkPairwiseDiffNetDisjoint xs = true) ∧
+    (TurnkeyPcba.checkUnifiedFastSevenGatesBool board = true →
+      TurnkeyPcba.checkIndustryAboveAndBeyondSignoffBool board = true) :=
+  ⟨TurnkeyPcba.boxDisjointBool_symm b1 b2,
+   (TurnkeyPcba.compactBitMask_encode_decode_skuMaskEquiv m w1 w2).2.2,
+   fun hSw => (TurnkeyPcba.productionSweepLine_certifies_pairwise_diffNet_drc xs hSw).2,
+   TurnkeyPcba.unified_fast_seven_gate_certifies_industry_signoff board⟩
 
 #check @FieldLean.Core.transport_forall_iff
 #check @FieldLean.Core.transport_exists_iff

@@ -20,7 +20,10 @@ import subprocess
 from pathlib import Path
 
 import numpy as np
-import scipy.linalg as la
+try:
+    import scipy.linalg as la
+except ImportError:
+    import _numpy_linalg_compat as la  # type: ignore
 
 HERE = Path(__file__).resolve().parent
 PACK_DIR = HERE.parent / "netlists" / "pack_78_categorical_casimir_cohomology"

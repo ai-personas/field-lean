@@ -635,6 +635,9 @@ def main() -> None:
     print(f"Scrutiny Packs 01-66 ({total_cir}): {suite_scrutiny}")
     print(f"Bench Tiers: T1={t1}, T2={t2}, T3={t3}")
 
+    if comb_total == 0:
+        print("ERROR: 0 SPICE benchmarks discovered (refusing vacuous 0/0 pass).", file=sys.stderr)
+        sys.exit(1)
     if n_pass < n_total or ext_pass < ext_cir:
         sys.exit(1)
 

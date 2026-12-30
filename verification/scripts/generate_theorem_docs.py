@@ -27,11 +27,11 @@ DOMAINS = [
     ("Analysis", "FieldLeanAnalysis", "Zero-axiom `Init`-only constructive real analysis (`FieldLeanRat`, `CauchyReal`, `realExp`, `realPi`, clamped `realLnPos`, Bishop–Bridges Prop. 5.4, FTC I–II), multi-node nonlinear MNA ODE convergence, and bottom-up thermodynamic bounds"),
     ("Circuits", "FieldLeanCircuits", "Electrodynamic conservation, passivity/Foster/reciprocity, three-phase & power stages, switched-capacitor & metamaterials, topolectric waveguides, energy harvesting, graph-Hodge synthesis, superconducting braiding, industrial magnetics, charge/flux braids, and open-system dichotomies"),
     ("Physics", "FieldLeanPhysics", "Idealized algebraic and lumped-network models (with `CauchyReal` Gibbs/Padé bounds) for capacitive-deionization port cascades, `GF5` polyphase electrode commutation, lumped radiative and transient Manley–Rowe electrothermal networks, Redheffer/Schur 2-/3-cocycles & `EP_n` Jordan resolvents, and lumped photovoltaic multi-port suites"),
-    ("Hardware", "FieldLeanHardware", "Monoidal COTS stock synthesis, zero-DRC PCB tiles, traced monoidal RTL routing, synchronous stream coalgebras, GDSII v6.0 / RS-274X Gerber / RV32I binary codecs, verified SKY130 BEOL DRC & tag-blind LVS silicon compiler, and non-livelock 40-instruction RV32I 5-stage pipeline"),
+    ("Hardware", "FieldLeanHardware", "Monoidal COTS stock synthesis, zero-DRC PCB tiles, traced monoidal RTL routing, synchronous stream coalgebras, GDSII v6.0 / RS-274X Gerber / RV32I binary codecs, verified SKY130 BEOL DRC & tag-blind LVS silicon compiler, non-livelock 40-instruction RV32I 5-stage pipeline, Turnkey PCBA cost-optimal synthesis / proof-based physics certification / categorical architecture / foundry signoff, plus 4 standalone mathematical/silicon foundation modules"),
     ("Topology", "FieldLeanTopology", "Ring-polymorphic Setoid CW chain homotopy (`Int` subdivided `RP^2` torsion), general-`(n, E)` Kirchhoff Matrix-Tree Theorem & two-tree effective resistance, higher-dimensional links/sheaves/fractons, and polytopes/octonions/arbitrary-`L` Haah cubic codes"),
     ("Synthesis", "FieldLeanSynthesis", "Cross-domain synthesis bridges uniting algebra, continuum analysis, circuits, physics, topology, and hardware compilation inside `FieldLean/All.lean`"),
     ("WeilJets", "FieldLeanWeilJets", "Deduplicated second-order Weil jet (`k[ε]/(ε³)`) prolongations, local-ring units, multi-system base change, and topological jet crossings"),
-    ("Audit", "FieldLean", "Repository-wide zero-axiom `#print axioms` spot checks (`AxiomAudit.lean`) and `trustLevel := 0` kernel reflection + Pass-5 proof-term hygiene CLI (`DiscoveryCli.lean`)"),
+    ("Audit", "FieldLean", "Repository-wide zero-axiom `#print axioms` spot checks (`AxiomAudit.lean`), `trustLevel := 0` kernel reflection + Pass-5 proof-term hygiene CLI (`DiscoveryCli.lean`), and Turnkey PCBA manufacturing artifact CLI (`TurnkeyPcbaCli.lean`)"),
     ("Automation", "FieldLeanAutomation", "Optional elaboration-time `MetaM` reflective automation (`URingAuto.lean`: `u_ring_auto` + `u_ring_rw`, `URingAutoTests.lean`) outside `FieldLeanCore` and `FieldLean/All.lean` emitting zero-axiom kernel proofs"),
 ]
 
@@ -89,6 +89,7 @@ COMPANION_LINKS: dict[str, list[tuple[str, str]]] = {
     ],
     "FieldLean/Hardware/Sky130GdsiiCompiler.lean": [
         ("Conference Manuscript", "papers/latex/hardware_verified_sky130_gdsii_compiler_and_rv32i_pipeline.tex"),
+        ("Official SKY130 GDSII & Multi-Scale Oracle", "verification/simulator/checks/check_lean_sky130_official_gdsii_tapeout.py"),
         ("GDSII/Gerber Round-Trip Oracle", "verification/simulator/checks/check_lean_gds_gerber_roundtrip.py"),
     ],
     "FieldLean/Hardware/Rv32iFiveStagePipeline.lean": [
@@ -1098,9 +1099,9 @@ def generate_all() -> dict[pathlib.Path, str]:
     files_out: dict[pathlib.Path, str] = {}
     domain_stats: dict[str, list[dict]] = {}
 
-    # Parse all 115 .lean files (113 canonical Init-only DAG files + 2 FieldLeanAutomation files)
+    # Parse all 144 .lean files (142 canonical Init-only files + 2 FieldLeanAutomation files)
     all_lean = sorted(FIELD_LEAN.rglob("*.lean"))
-    assert len(all_lean) == 115, f"Expected 115 .lean files, found {len(all_lean)}"
+    assert len(all_lean) == 144, f"Expected 144 .lean files, found {len(all_lean)}"
 
     all_root_info = parse_lean_file(FIELD_LEAN / "All.lean")
     specs_infos = [parse_lean_file(p) for p in sorted((FIELD_LEAN / "Hardware/Specs").glob("*.lean"))]
@@ -1122,7 +1123,7 @@ def generate_all() -> dict[pathlib.Path, str]:
             if dom == "Hardware":
                 files_out[THEOREMS_DIR / "Hardware" / "Specs.md"] = render_group_md(
                     "Formal Hardware & SoC Specifications (`FieldLean/Hardware/Specs/`)",
-                    "Three shared IR bases (`PcbTileIrBase`, `TracedRtlIrBase`, `SyncStreamIrBase`) and `15` formal mixed-signal, power, RF, RV32I, and 3D-IC SoC specifications (`18,249` audited constants, `115,577` edges, `0` axioms; [RTL/STA/SoC Manuscript](../../../papers/latex/hardware_coalgebraic_rtl_sta_cts_and_traced_mixed_signal_socs.tex) · [COTS/PCB Manuscript](../../../papers/latex/hardware_monoidal_cots_stock_and_zero_drc_pcb_gerber_compiler.tex) · [3D-IC Manuscript](../../../papers/latex/synthesis_3dic_thue_morse_tsv_and_topological_foundry_bridge.tex)).",
+                    "Three shared IR bases (`PcbTileIrBase`, `TracedRtlIrBase`, `SyncStreamIrBase`) and `15` formal mixed-signal, power, RF, RV32I, and 3D-IC SoC specifications (`16,895` audited constants, `111,125` edges, `0` axioms; [RTL/STA/SoC Manuscript](../../../papers/latex/hardware_coalgebraic_rtl_sta_cts_and_traced_mixed_signal_socs.tex) · [COTS/PCB Manuscript](../../../papers/latex/hardware_monoidal_cots_stock_and_zero_drc_pcb_gerber_compiler.tex) · [3D-IC Manuscript](../../../papers/latex/synthesis_3dic_thue_morse_tsv_and_topological_foundry_bridge.tex)).",
                     specs_infos,
                 )
 
@@ -1146,7 +1147,7 @@ def generate_all() -> dict[pathlib.Path, str]:
     idx: list[str] = [
         f"# FieldLean `v{repo_ver}` — Domain-First Master Theorem Index",
         "",
-        f"**`{len(all_infos)}` Lean 4.15.0 Files (`{len(dag_infos)}` Canonical `Init`-Only DAG + `2` Companion `MetaM` Automation Modules) · `{tot_lines:,}` Lines (`{dag_lines:,}` DAG) · `{tot_pub:,}` Public (`{dag_pub:,}` DAG) + `{tot_priv:,}` Private = `{tot_pub + tot_priv:,}` Theorems · `0` Axioms (`propext = Quot.sound = Classical.choice = sorryAx = 0`) · `Lean4Lean` Independently Verified · `4`-Flag Strict Kernel Audit · `12`-Gate Zero-Postulation Audit · `30` `pytest` Suites · `85` SPICE Packs (`465/465 PASS`) · `67` LaTeX Manuscripts**",
+        f"**`{len(all_infos)}` Lean 4.15.0 Files (`{len(dag_infos)}` Canonical `Init`-Only Files + `2` Companion `MetaM` Automation Modules) · `{tot_lines:,}` Lines (`{dag_lines:,}` Canonical) · `{tot_pub:,}` Public (`{dag_pub:,}` Canonical) + `{tot_priv:,}` Private = `{tot_pub + tot_priv:,}` Theorems · `0` Axioms (`propext = Quot.sound = Classical.choice = sorryAx = 0`) · `Lean4Lean` Independently Verified · `4`-Flag Strict Kernel Audit · `12`-Gate Zero-Postulation Audit · `32` `pytest` Suites · `85` SPICE Packs (`465/465 PASS`) · `67` LaTeX Manuscripts**",
         "",
         "> Auto-synchronized with the live `FieldLean/` tree via [`verification/scripts/generate_theorem_docs.py`](../verification/scripts/generate_theorem_docs.py).",
         "",
@@ -1154,10 +1155,10 @@ def generate_all() -> dict[pathlib.Path, str]:
         "",
         "| Metric | Verified Value |",
         "| :--- | :--- |",
-        f"| **Canonical Proof Architecture** | Single deduplicated `{len(dag_infos)}`-file Lean 4.15.0 `import` DAG rooted at [`FieldLean/All.lean`](../FieldLean/All.lean) (`Init`-only, zero Mathlib, `-DwarningAsError=true --tstack=131072`) + `2` companion `FieldLeanAutomation` modules (`u_ring_auto` + `u_ring_rw`, zero axioms) |",
-        f"| **Theorem & Constant Footprint** | `{tot_pub:,}` public (`{dag_pub:,}` DAG + `{tot_pub - dag_pub:,}` automation verification) + `{tot_priv:,}` private = `{tot_pub + tot_priv:,}` deduplicated theorems (`{tot_defs:,}` defs/structures; `31,566` unified + `18,249` hardware-spec kernel-audited constants across `275,559` + `115,577` internal dependency edges) across `12` Lake libraries (`11` canonical DAG + `FieldLeanAutomation`) |",
-        "| **Zero-Axiom & Anti-Smuggling Audit** | `0` axioms (Pass-0 `Lean.Environment.replay` of `97,915` raw constants in `149.4 s` + independent external-kernel `Lean4Lean --fresh` verification of `FieldLean.All` in `471.7 s` via [`verify_lean4lean.sh`](../verification/scripts/verify_lean4lean.sh) + `trustLevel := 0` reflection in [`DiscoveryCli.lean`](../FieldLean/Audit/DiscoveryCli.lean) with all 4 strict flags `--strict-audit --strict-private-dups --strict-semantic-walls --strict-global-arith --replay-kernel` and `--agnostic-only`), `0` findings across all `15` Pass-5 kernel gates (`11` project-agnostic + `4` policy; `388/388` + `263/263` symbolic `OfNat` instances verified), `413` + `16` `#print axioms` spot checks in [`AxiomAudit.lean`](../FieldLean/Audit/AxiomAudit.lean)/[`URingAutoTests.lean`](../FieldLean/Automation/URingAutoTests.lean), and `12`-gate audit (`260/260` law structures PASS) verified by [`verify_bottom_up_zero_postulation.py`](../verification/scripts/verify_bottom_up_zero_postulation.py) |",
-        "| **Python Simulator & Oracles** | `30` `pytest` verification suites (`533/533 PASS` in [`verification/simulator/checks/`](../verification/simulator/checks/)) |",
+        f"| **Canonical Proof Architecture** | Single deduplicated `140`-module Lean 4.15.0 `import` DAG rooted at [`FieldLean/All.lean`](../FieldLean/All.lean) + `2` CLI executables (`DiscoveryCli`, `TurnkeyPcbaCli`, `142` `Init`-only files total; zero Mathlib, `-DwarningAsError=true --tstack=131072`) + `2` companion `FieldLeanAutomation` modules (`u_ring_auto` + `u_ring_rw`, zero axioms) |",
+        f"| **Theorem & Constant Footprint** | `{tot_pub:,}` public (`{dag_pub:,}` canonical + `{tot_pub - dag_pub:,}` automation verification) + `{tot_priv:,}` private = `{tot_pub + tot_priv:,}` deduplicated theorems (`{tot_defs:,}` defs/structures; `33,807` unified + `16,895` hardware-spec kernel-audited constants across `290,598` + `111,125` internal dependency edges) across `12` Lake libraries (`11` canonical + `FieldLeanAutomation`) + `2` CLI executables |",
+        "| **Zero-Axiom & Anti-Smuggling Audit** | `0` axioms (Pass-0 `Lean.Environment.replay` of `111,662` constants across `140` modules with `missing=0, unsafeAudited=0` + independent external-kernel `Lean4Lean --fresh` verification via [`verify_lean4lean.sh`](../verification/scripts/verify_lean4lean.sh) + `trustLevel := 0` reflection in [`DiscoveryCli.lean`](../FieldLean/Audit/DiscoveryCli.lean) with Pass-4 shortest-path culprit tracing, unconditional `unsafe`/`partial`/`opaque` gate, and all strict flags `--strict-audit --strict-private-dups --strict-semantic-walls --strict-global-arith --replay-kernel` and `--agnostic-only`), `0` findings across all `15` Pass-5 kernel gates (`11` project-agnostic + `4` policy; `388/388` + `158/158` symbolic `OfNat` instances verified), `770` + `16` `#print axioms` spot checks in [`AxiomAudit.lean`](../FieldLean/Audit/AxiomAudit.lean)/[`URingAutoTests.lean`](../FieldLean/Automation/URingAutoTests.lean), and `12`-gate audit (`267/267` law structures PASS, Gate 11 `0` errors) verified by [`verify_bottom_up_zero_postulation.py`](../verification/scripts/verify_bottom_up_zero_postulation.py) |",
+        "| **Python Simulator & Oracles** | `32` `pytest` verification suites in [`verification/simulator/checks/`](../verification/simulator/checks/) (including 14-board Turnkey PCBA E2E/multi-corner SPICE and SKY130 GDSII tapeout oracles) |",
         "| **Hardware SPICE Suite (`ngspice`)** | `85` packs (`465/465 PASS`: `349` `PHYSICAL_COTS`, `50` `HYBRID_ANALOG`, `66` `BEHAVIORAL_EMUL`) in [`verification/spice/`](../verification/spice/) |",
         "| **LaTeX Manuscripts** | `67` self-contained vector-`TikZ` `.tex` sources in [`papers/MANIFEST.md`](../papers/MANIFEST.md) (incl. `12` full formal-methods & domain manuscripts across all `9` `FieldLean/` domains: [`Core/`](../papers/latex/core_universal_zero_axiom_setoid_mathematics_and_kernel_audit.tex), [`Algebra/`](../papers/latex/algebra_setoid_monoidal_categories_and_hochschild_cohomology.tex), [`Analysis/`](../papers/latex/analysis_constructive_real_analysis_and_nonlinear_mna_ode.tex), [`Topology/`](../papers/latex/topology_kirchhoff_matrix_tree_and_cw_chain_homotopy.tex), [`WeilJets/`](../papers/latex/weiljets_second_order_jet_autodiff_and_topological_sensitivity.tex), [`Hardware/`](../papers/latex/hardware_verified_sky130_gdsii_compiler_and_rv32i_pipeline.tex) [`×3`], [`Physics/`](../papers/latex/physics_redheffer_hochschild_cocycles_and_ep_petermann_bounds.tex) [`×2`], [`Synthesis/`](../papers/latex/synthesis_3dic_thue_morse_tsv_and_topological_foundry_bridge.tex) & [`Circuits/`](../papers/latex/circuits_topolectric_cpa_calderon_cloaking_and_ising_machines.tex)) |",
         "| **Interactive Browser Labs** | `12` HTML5 browser simulators ([`web/index.html`](../web/index.html)) |",
@@ -1187,7 +1188,7 @@ def generate_all() -> dict[pathlib.Path, str]:
             )
 
     idx.append(
-        f"| [`All.lean`](../FieldLean/All.lean) | `FieldLean` | `1` | `{all_root_info['lines']:,}` | `{len(all_root_info['pub_thms']):,}` | `{all_root_info['priv_count']:,}` | Unified single-DAG root importing all 112 downstream modules (`0` axioms) |"
+        f"| [`All.lean`](../FieldLean/All.lean) | `FieldLean` | `1` | `{all_root_info['lines']:,}` | `{len(all_root_info['pub_thms']):,}` | `{all_root_info['priv_count']:,}` | Unified single-DAG root importing all 139 downstream modules (`0` axioms) |"
     )
     idx.append(
         f"| **Total** | **`12` Lake Libraries (`11` DAG + `1` Auto)** | **`{len(all_infos)}`** | **`{tot_lines:,}`** | **`{tot_pub:,}`** | **`{tot_priv:,}`** | **Complete zero-axiom `FieldLean` repository (`{len(dag_infos)}` `Init`-only DAG + `2` `FieldLeanAutomation`)** |"

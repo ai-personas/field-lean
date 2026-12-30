@@ -4753,5 +4753,2079 @@ theorem demoStrictGdsLibrary_roundtrip :
        | head => cases hr with | head => rfl | tail _ h0 => nomatch h0
        | tail _ h0 => nomatch h0)⟩
 
+/-! ## Part 9: End-to-End Official SkyWater SKY130 `(68,20)/(68,44)/(69,20)` Tapeout Compiler
+    Unifies unrouted multi-pin netlists, clique-optimal Left-Edge & shared-column VCG track routing,
+    official SkyWater SKY130 `(layer, datatype)` mask pairs (`met1.drawing = (68, 20)`,
+    `via.drawing = (68, 44)`, `met2.drawing = (69, 20)`), true per-mask positive-spacing DRC
+    (`140 nm` on M1/M2 and `170 nm` on Via), 4-sided `55 nm` via enclosure, tag-blind
+    `(layer, datatype)` geometric LVS, verified `GdsReal8` `UNITS`, and byte-exact `List UInt8`
+    Calma GDSII v6.0 serialization in single end-to-end theorems. -/
+
+/-- IBM Excess-64 `GdsReal8` encoding of `10^-3` user units per micron (`0x3E4189374BC6A7EF`). -/
+def gdsReal8UserUnit_1e_minus_3 : GdsReal8 :=
+  ⟨false, ⟨0x3E, by decide⟩,
+   ⟨0x41, by decide⟩, ⟨0x89, by decide⟩, ⟨0x37, by decide⟩, ⟨0x4B, by decide⟩,
+   ⟨0xC6, by decide⟩, ⟨0xA7, by decide⟩, ⟨0xEF, by decide⟩⟩
+
+/-- IBM Excess-64 `GdsReal8` encoding of `10^-9` meters (`1 nm`) per database unit (`0x3944B82FA09B5A51`). -/
+def gdsReal8DbUnit_1e_minus_9 : GdsReal8 :=
+  ⟨false, ⟨0x39, by decide⟩,
+   ⟨0x44, by decide⟩, ⟨0xB8, by decide⟩, ⟨0x2F, by decide⟩, ⟨0xA0, by decide⟩,
+   ⟨0x9B, by decide⟩, ⟨0x5A, by decide⟩, ⟨0x51, by decide⟩⟩
+
+/-- Exact kernel-`rfl` certificate proving that `sGdsUnitsRec` is produced directly by the verified
+    8-byte IBM Excess-64 `encodeGdsReal8Bytes` encoder on `(10^-3, 10^-9)`. -/
+theorem sGdsUnitsRec_from_verified_real8 :
+    [0x00, 0x14, 0x03, 0x05] ++
+      (encodeGdsReal8Bytes gdsReal8UserUnit_1e_minus_3).map UInt8.toNat ++
+      (encodeGdsReal8Bytes gdsReal8DbUnit_1e_minus_9).map UInt8.toNat =
+    sGdsUnitsRec := rfl
+
+/-- Official foundry PDK `(layer, datatype)` mask pair mapping for `M1`, `M2`, and `Via`. -/
+structure OfficialPdkMaskMap where
+  layerM1  : Nat
+  dtM1     : Nat
+  layerM2  : Nat
+  dtM2     : Nat
+  layerVia : Nat
+  dtVia    : Nat
+deriving Repr, DecidableEq
+
+/-- Well-formedness of an official PDK `(layer, datatype)` mask table: pairwise distinct
+    `(layer, datatype)` pairs (allowing `layerM1 = layerVia = 68` when `dtM1 ≠ dtVia`) and
+    signed 16-bit GDSII bounds (`< 32768`). -/
+structure ValidOfficialPdkMaskMap (pdk : OfficialPdkMaskMap) : Prop where
+  m1_ne_m2_pair  : pdk.layerM1 ≠ pdk.layerM2 ∨ pdk.dtM1 ≠ pdk.dtM2
+  m1_ne_via_pair : pdk.layerM1 ≠ pdk.layerVia ∨ pdk.dtM1 ≠ pdk.dtVia
+  m2_ne_via_pair : pdk.layerM2 ≠ pdk.layerVia ∨ pdk.dtM2 ≠ pdk.dtVia
+  layerM1_i16    : pdk.layerM1 < 32768
+  dtM1_i16       : pdk.dtM1 < 32768
+  layerM2_i16    : pdk.layerM2 < 32768
+  dtM2_i16       : pdk.dtM2 < 32768
+  layerVia_i16   : pdk.layerVia < 32768
+  dtVia_i16      : pdk.dtVia < 32768
+
+/-- Official SkyWater SKY130 open-source PDK GDSII drawing mask pairs:
+    `met1.drawing = (68, 20)`, `met2.drawing = (69, 20)`, `via.drawing = (68, 44)`. -/
+def sky130OfficialPdkMasks : OfficialPdkMaskMap where
+  layerM1  := 68
+  dtM1     := 20
+  layerM2  := 69
+  dtM2     := 20
+  layerVia := 68
+  dtVia    := 44
+
+theorem sky130OfficialPdkMasks_valid : ValidOfficialPdkMaskMap sky130OfficialPdkMasks where
+  m1_ne_m2_pair  := Or.inl (by decide)
+  m1_ne_via_pair := Or.inr (by decide)
+  m2_ne_via_pair := Or.inl (by decide)
+  layerM1_i16    := by decide
+  dtM1_i16       := by decide
+  layerM2_i16    := by decide
+  dtM2_i16       := by decide
+  layerVia_i16   := by decide
+  dtVia_i16      := by decide
+
+/-- Lower an internal channel rectangle onto official PDK `(layer, datatype)` mask pairs,
+    preserving `.netId` and all physical nanometer coordinates `(xLo, yLo, xHi, yHi)`. -/
+def lowerRectToOfficialMask (grid : DrcChannelGridSpec) (pdk : OfficialPdkMaskMap)
+    (r : PlacedRect) : PlacedRect :=
+  if r.layer == grid.layerM1 then
+    { r with layer := pdk.layerM1, datatype := pdk.dtM1 }
+  else if r.layer == grid.layerM2 then
+    { r with layer := pdk.layerM2, datatype := pdk.dtM2 }
+  else
+    { r with layer := pdk.layerVia, datatype := pdk.dtVia }
+
+/-- Filter a polygon list to a single GDSII `(layer, datatype)` mask pair. -/
+def filterMaskPair (layer dt : Nat) (rects : List PlacedRect) : List PlacedRect :=
+  rects.filter (fun r => (r.layer == layer) && (r.datatype == dt))
+
+/-- True per-mask positive-spacing DRC: enforces `grid.minSpaceM1` (`140 nm`) on `(layerM1, dtM1)`,
+    `grid.minSpaceM2` (`140 nm`) on `(layerM2, dtM2)`, `grid.minSpaceVia` (`170 nm`) on
+    `(layerVia, dtVia)`, and forbids unmapped `(layer, datatype)` pairs. -/
+def OfficialPerMaskDrcClear (grid : DrcChannelGridSpec) (pdk : OfficialPdkMaskMap)
+    (rects : List PlacedRect) : Prop :=
+  drcPairwiseClear grid.minSpaceM1  (filterMaskPair pdk.layerM1  pdk.dtM1  rects) ∧
+  drcPairwiseClear grid.minSpaceM2  (filterMaskPair pdk.layerM2  pdk.dtM2  rects) ∧
+  drcPairwiseClear grid.minSpaceVia (filterMaskPair pdk.layerVia pdk.dtVia rects) ∧
+  (∀ r ∈ rects,
+    (r.layer = pdk.layerM1 ∧ r.datatype = pdk.dtM1) ∨
+    (r.layer = pdk.layerM2 ∧ r.datatype = pdk.dtM2) ∨
+    (r.layer = pdk.layerVia ∧ r.datatype = pdk.dtVia))
+
+/-- Tag-blind same-mask `(layer, datatype)` geometric overlap/touch (NEVER reads `.netId`). -/
+def rectsSameMaskTouchBlind (a b : PlacedRect) : Bool :=
+  (a.layer == b.layer) && (a.datatype == b.datatype) &&
+  Nat.ble a.xLo b.xHi && Nat.ble b.xLo a.xHi &&
+  Nat.ble a.yLo b.yHi && Nat.ble b.yLo a.yHi
+
+/-- Tag-blind `(layer, datatype)` via-cut test (NEVER reads `.netId`). -/
+def isOfficialViaMaskBlind (pdk : OfficialPdkMaskMap) (r : PlacedRect) : Bool :=
+  (r.layer == pdk.layerVia) && (r.datatype == pdk.dtVia)
+
+/-- Tag-blind physical adjacency across official `(layer, datatype)` masks (NEVER reads `.netId`). -/
+def rectsOfficialViaAdjBlind (pdk : OfficialPdkMaskMap) (a b : PlacedRect) : Bool :=
+  rectsSameMaskTouchBlind a b ||
+  ((isOfficialViaMaskBlind pdk a || isOfficialViaMaskBlind pdk b) &&
+   Nat.ble a.xLo b.xHi && Nat.ble b.xLo a.xHi &&
+   Nat.ble a.yLo b.yHi && Nat.ble b.yLo a.yHi)
+
+/-- Tag-blind pure geometric polygon equality (reads ONLY `(layer, datatype, xLo, yLo, xHi, yHi)`, NEVER `.netId`). -/
+def rectGeomEqBlind (a b : PlacedRect) : Bool :=
+  (a.layer == b.layer) && (a.datatype == b.datatype) &&
+  (a.xLo == b.xLo) && (a.yLo == b.yLo) &&
+  (a.xHi == b.xHi) && (a.yHi == b.yHi)
+
+/-- Tag-blind BFS frontier expansion across official `(layer, datatype)` masks (NEVER reads `.netId`). -/
+def expandOfficialBlindFrontier (pdk : OfficialPdkMaskMap) (rects : List PlacedRect) :
+    Nat → List PlacedRect → List PlacedRect
+  | 0, frontier => frontier
+  | fuel + 1, frontier =>
+    let next := rects.filter (fun q =>
+      frontier.any (fun f => rectsOfficialViaAdjBlind pdk f q) ||
+      frontier.any (fun f => rectGeomEqBlind f q))
+    expandOfficialBlindFrontier pdk rects fuel next
+
+/-- Tag-blind geometric reachability over official `(layer, datatype)` masks (NEVER reads `.netId`). -/
+def geomOfficialMaskReachableBlind (pdk : OfficialPdkMaskMap) (rects : List PlacedRect)
+    (a b : PlacedRect) : Bool :=
+  (expandOfficialBlindFrontier pdk rects rects.length [a]).any (fun r => rectGeomEqBlind r b)
+
+/-- Structural uppercase hex digit (`'0'..'9'`, `'A'..'F'`) for `n < 16`. -/
+def hexNibChar (n : Nat) : Char :=
+  if n < 10 then Char.ofNat (48 + n) else Char.ofNat (55 + n)
+
+/-- Structural hex nibble decoder inverting `hexNibChar`. -/
+def decodeHexNibChar (c : Char) : Nat :=
+  if c.toNat < 58 then c.toNat - 48 else c.toNat - 55
+
+/-- Fixed-width `k`-nibble little-endian hex encoder (zero `Nat.repr` opacity). -/
+def encodeHexNibbles : Nat → Nat → List Char
+  | 0, _ => []
+  | k + 1, v => hexNibChar (emod v 16) :: encodeHexNibbles k (ediv v 16)
+
+/-- Fixed-width hex decoder inverting `encodeHexNibbles`. -/
+def decodeHexNibbles : List Char → Nat
+  | [] => 0
+  | c :: cs => decodeHexNibChar c + 16 * decodeHexNibbles cs
+
+/-- Fixed 9-character injective ASCII GDSII `PROPVALUE` label `"N" ++ 8 hex nibbles`. -/
+def encodeNetPropHex32 (nid : Nat) : List Char :=
+  'N' :: encodeHexNibbles 8 nid
+
+/-- Wrap an official-mask `PlacedRect` into `StrictGdsRect` (`PROPATTR 1`, 9-char `PROPVALUE`, `.netId := 0`). -/
+def officialRectToStrictGds (r : PlacedRect) : StrictGdsRect where
+  rect     := { r with netId := 0 }
+  propAttr := 1
+  propVal  := encodeNetPropHex32 r.netId
+
+private theorem encodeHexNibbles_length : ∀ (k v : Nat), (encodeHexNibbles k v).length = k
+  | 0, _ => rfl
+  | k + 1, v => congrArg Nat.succ (encodeHexNibbles_length k (ediv v 16))
+
+private theorem hexNibChar_ascii_bounds {u : Nat} (hu : u < 16) :
+    0 < (hexNibChar u).toNat ∧ (hexNibChar u).toNat < 256 ∧ decodeHexNibChar (hexNibChar u) = u := by
+  revert hu
+  cases u with | zero => intro _; decide | succ u =>
+  cases u with | zero => intro _; decide | succ u =>
+  cases u with | zero => intro _; decide | succ u =>
+  cases u with | zero => intro _; decide | succ u =>
+  cases u with | zero => intro _; decide | succ u =>
+  cases u with | zero => intro _; decide | succ u =>
+  cases u with | zero => intro _; decide | succ u =>
+  cases u with | zero => intro _; decide | succ u =>
+  cases u with | zero => intro _; decide | succ u =>
+  cases u with | zero => intro _; decide | succ u =>
+  cases u with | zero => intro _; decide | succ u =>
+  cases u with | zero => intro _; decide | succ u =>
+  cases u with | zero => intro _; decide | succ u =>
+  cases u with | zero => intro _; decide | succ u =>
+  cases u with | zero => intro _; decide | succ u =>
+  cases u with | zero => intro _; decide | succ u =>
+  intro h; exact False.elim (Nat.not_lt_of_ge (Nat.le_add_left 16 u) h)
+
+private theorem encodeHexNibbles_chars_valid :
+    ∀ (k v : Nat) (c : Char), c ∈ encodeHexNibbles k v → 0 < c.toNat ∧ c.toNat < 256
+  | 0, _, _, h => nomatch h
+  | k + 1, v, c, hc => by
+    cases hc with
+    | head =>
+      have hb := hexNibChar_ascii_bounds (emod_lt v 16 (by decide))
+      exact ⟨hb.1, hb.2.1⟩
+    | tail _ htl => exact encodeHexNibbles_chars_valid k (ediv v 16) c htl
+
+theorem encodeNetPropHex32_validAscii (nid : Nat) :
+    ValidGdsAsciiString (encodeNetPropHex32 nid) := by
+  refine ⟨?_, ?_⟩
+  · unfold encodeNetPropHex32
+    change 4 + ((encodeHexNibbles 8 nid).length + 1) + 1 < 65536
+    rw [encodeHexNibbles_length 8 nid]
+    decide
+  · intro c hc
+    cases hc with
+    | head => decide
+    | tail _ htl => exact encodeHexNibbles_chars_valid 8 nid c htl
+
+private def pow16 : Nat → Nat
+  | 0 => 1
+  | k + 1 => 16 * pow16 k
+
+private theorem decodeHexNibbles_encode :
+    ∀ (k v : Nat), v < pow16 k → decodeHexNibbles (encodeHexNibbles k v) = v
+  | 0, v, hv => by
+    dsimp only [pow16] at hv
+    cases v with
+    | zero => rfl
+    | succ m => exact False.elim (Nat.not_lt_of_ge (Nat.succ_le_succ (Nat.zero_le m)) hv)
+  | k + 1, v, hv => by
+    dsimp only [encodeHexNibbles, decodeHexNibbles]
+    have hNib := (hexNibChar_ascii_bounds (emod_lt v 16 (by decide))).2.2
+    rw [hNib]
+    have hDivLt : ediv v 16 < pow16 k := by
+      have hmul : 16 * ediv v 16 ≤ v := by
+        have hle : 16 * ediv v 16 ≤ 16 * ediv v 16 + emod v 16 := Nat.le_add_right _ _
+        rwa [ediv_mod_spec v 16 (by decide)] at hle
+      cases Nat.lt_or_ge (ediv v 16) (pow16 k) with
+      | inl hlt => exact hlt
+      | inr hge =>
+        have hbig : 16 * pow16 k ≤ 16 * ediv v 16 := Nat.mul_le_mul_left 16 hge
+        exact False.elim (Nat.not_lt_of_ge (Nat.le_trans hbig hmul) hv)
+    rw [decodeHexNibbles_encode k (ediv v 16) hDivLt,
+        Nat.add_comm (emod v 16) (16 * ediv v 16),
+        ediv_mod_spec v 16 (by decide)]
+
+theorem encodeNetPropHex32_inj {a b : Nat} (ha : a < 4294967296) (hb : b < 4294967296) :
+    encodeNetPropHex32 a = encodeNetPropHex32 b ↔ a = b := by
+  refine ⟨fun h => ?_, fun h => congrArg encodeNetPropHex32 h⟩
+  injection h with _ htl
+  have h16 : pow16 8 = 4294967296 := rfl
+  have da := decodeHexNibbles_encode 8 a (h16.symm ▸ ha)
+  have db := decodeHexNibbles_encode 8 b (h16.symm ▸ hb)
+  rw [← da, ← db, htl]
+
+/-- Physical Calma GDSII v6.0 signed 32-bit coordinate & `netId` bound for a boundary channel. -/
+def ChannelFitsGdsI32 (grid : DrcChannelGridSpec) (numTracks : Nat)
+    (nets : List BoundaryPinNet) : Prop :=
+  grid.wWire + grid.minSpaceM2 ≤ grid.colPitchX ∧
+  grid.yBase + (numTracks + 1) * grid.trkPitchY + grid.wWire < 2147483648 ∧
+  (∀ net ∈ nets, net.netId < 4294967296 ∧
+    ∀ p ∈ net.pins, p.xCol * grid.colPitchX + grid.wWire < 2147483648)
+
+private theorem pair_eq_false_of_or_ne {l1 d1 l2 d2 : Nat} (h : l1 ≠ l2 ∨ d1 ≠ d2) :
+    ((l1 == l2) && (d1 == d2)) = false := by
+  cases hl : (l1 == l2) with
+  | false => rfl
+  | true =>
+    cases hd : (d1 == d2) with
+    | false => rfl
+    | true =>
+      cases h with
+      | inl hneL => exact False.elim (hneL (vfg_nat_eq_of_beq hl))
+      | inr hneD => exact False.elim (hneD (vfg_nat_eq_of_beq hd))
+
+private theorem lowerRect_kind_classify (grid : DrcChannelGridSpec) (hg : ValidDrcChannelGrid grid)
+    (pdk : OfficialPdkMaskMap) (r : PlacedRect)
+    (hLayer : r.layer = grid.layerM1 ∨ r.layer = grid.layerM2 ∨ r.layer = grid.layerViaCut) :
+    let lr := lowerRectToOfficialMask grid pdk r
+    lr.netId = r.netId ∧
+    lr.xLo = r.xLo ∧ lr.yLo = r.yLo ∧ lr.xHi = r.xHi ∧ lr.yHi = r.yHi ∧
+    ((r.layer = grid.layerM1 ∧ lr.layer = pdk.layerM1 ∧ lr.datatype = pdk.dtM1) ∨
+     (r.layer = grid.layerM2 ∧ lr.layer = pdk.layerM2 ∧ lr.datatype = pdk.dtM2) ∨
+     (r.layer = grid.layerViaCut ∧ lr.layer = pdk.layerVia ∧ lr.datatype = pdk.dtVia)) := by
+  unfold lowerRectToOfficialMask
+  cases hLayer with
+  | inl h1 =>
+    rw [h1, vfg_nat_beq_refl grid.layerM1, if_pos rfl]
+    exact ⟨rfl, rfl, rfl, rfl, rfl, Or.inl ⟨rfl, rfl, rfl⟩⟩
+  | inr h23 =>
+    cases h23 with
+    | inl h2 =>
+      have hne12 : (grid.layerM2 == grid.layerM1) = false :=
+        vfg_nat_beq_false_of_ne (fun e => hg.m1_ne_m2 e.symm)
+      rw [h2, hne12, if_neg Bool.false_ne_true, vfg_nat_beq_refl grid.layerM2, if_pos rfl]
+      exact ⟨rfl, rfl, rfl, rfl, rfl, Or.inr (Or.inl ⟨rfl, rfl, rfl⟩)⟩
+    | inr h3 =>
+      have hne13 : (grid.layerViaCut == grid.layerM1) = false :=
+        vfg_nat_beq_false_of_ne (fun e => hg.m1_ne_via e.symm)
+      have hne23 : (grid.layerViaCut == grid.layerM2) = false :=
+        vfg_nat_beq_false_of_ne (fun e => hg.m2_ne_via e.symm)
+      rw [h3, hne13, if_neg Bool.false_ne_true, hne23, if_neg Bool.false_ne_true]
+      exact ⟨rfl, rfl, rfl, rfl, rfl, Or.inr (Or.inr ⟨rfl, rfl, rfl⟩)⟩
+
+private theorem emitted_rect_layer_dt_wf (grid : DrcChannelGridSpec) (numTracks : Nat)
+    {assigned : List (BoundaryPinNet × Nat)}
+    (hSelf : ∀ entry ∈ assigned,
+      entry.1.pins ≠ [] ∧ entry.2 < numTracks ∧ VfgNoDup (entry.1.pins.map BoundaryPin.xCol))
+    {r : PlacedRect}
+    (hr : r ∈ emitBoundaryChannelRects grid numTracks assigned) :
+    (r.layer = grid.layerM1 ∨ r.layer = grid.layerM2 ∨ r.layer = grid.layerViaCut) ∧
+    r.datatype = grid.datatype ∧
+    r.xLo ≤ r.xHi ∧ r.yLo ≤ r.yHi := by
+  obtain ⟨e, he, hk⟩ := (mem_emitBoundaryChannelRects_iff grid numTracks r).mp hr
+  obtain ⟨hne, htr, _⟩ := hSelf e he
+  cases hk with
+  | inl ht =>
+    have hwf := boundaryTrunk_wf grid e.2 e.1 hne
+    rw [ht]; exact ⟨Or.inr (Or.inl rfl), rfl, hwf.1, hwf.2⟩
+  | inr hp =>
+    obtain ⟨p, _, hps⟩ := hp
+    cases hps with
+    | inl hs =>
+      have hwf := boundaryStub_wf grid numTracks e.2 e.1.netId htr p
+      rw [hs]; exact ⟨Or.inl rfl, rfl, hwf.1, hwf.2⟩
+    | inr hv =>
+      have hwf := boundaryVia_wf grid e.1.netId p.xCol (trackY grid e.2)
+      rw [hv]; exact ⟨Or.inr (Or.inr rfl), rfl, hwf.1, hwf.2⟩
+
+private theorem official_via_adj_commutes (grid : DrcChannelGridSpec) (hg : ValidDrcChannelGrid grid)
+    (pdk : OfficialPdkMaskMap) (hpdk : ValidOfficialPdkMaskMap pdk)
+    {a b : PlacedRect}
+    (ha : a.layer = grid.layerM1 ∨ a.layer = grid.layerM2 ∨ a.layer = grid.layerViaCut)
+    (hb : b.layer = grid.layerM1 ∨ b.layer = grid.layerM2 ∨ b.layer = grid.layerViaCut) :
+    rectsOfficialViaAdjBlind pdk (lowerRectToOfficialMask grid pdk a)
+      (lowerRectToOfficialMask grid pdk b) =
+    rectsAdjViaCutBlind grid.layerViaCut a b := by
+  obtain ⟨_, haX0, haY0, haX1, haY1, haK⟩ := lowerRect_kind_classify grid hg pdk a ha
+  obtain ⟨_, hbX0, hbY0, hbX1, hbY1, hbK⟩ := lowerRect_kind_classify grid hg pdk b hb
+  unfold rectsOfficialViaAdjBlind rectsSameMaskTouchBlind isOfficialViaMaskBlind
+    rectsAdjViaCutBlind rectsTouchOrOverlapBlind
+  rw [haX0, haY0, haX1, haY1, hbX0, hbY0, hbX1, hbY1]
+  have hSameMask :
+      (((lowerRectToOfficialMask grid pdk a).layer == (lowerRectToOfficialMask grid pdk b).layer) &&
+       ((lowerRectToOfficialMask grid pdk a).datatype == (lowerRectToOfficialMask grid pdk b).datatype)) =
+      (a.layer == b.layer) := by
+    cases haK with
+    | inl ha1 =>
+      rw [ha1.1, ha1.2.1, ha1.2.2]
+      cases hbK with
+      | inl hb1 =>
+        rw [hb1.1, hb1.2.1, hb1.2.2, vfg_nat_beq_refl, vfg_nat_beq_refl, vfg_nat_beq_refl]; rfl
+      | inr hb23 =>
+        cases hb23 with
+        | inl hb2 =>
+          rw [hb2.1, hb2.2.1, hb2.2.2, pair_eq_false_of_or_ne hpdk.m1_ne_m2_pair,
+              vfg_nat_beq_false_of_ne hg.m1_ne_m2]
+        | inr hb3 =>
+          rw [hb3.1, hb3.2.1, hb3.2.2, pair_eq_false_of_or_ne hpdk.m1_ne_via_pair,
+              vfg_nat_beq_false_of_ne hg.m1_ne_via]
+    | inr ha23 =>
+      cases ha23 with
+      | inl ha2 =>
+        rw [ha2.1, ha2.2.1, ha2.2.2]
+        cases hbK with
+        | inl hb1 =>
+          have hsym : pdk.layerM2 ≠ pdk.layerM1 ∨ pdk.dtM2 ≠ pdk.dtM1 :=
+            match hpdk.m1_ne_m2_pair with
+            | Or.inl h => Or.inl (fun e => h e.symm)
+            | Or.inr h => Or.inr (fun e => h e.symm)
+          rw [hb1.1, hb1.2.1, hb1.2.2, pair_eq_false_of_or_ne hsym,
+              vfg_nat_beq_false_of_ne (fun e => hg.m1_ne_m2 e.symm)]
+        | inr hb23 =>
+          cases hb23 with
+          | inl hb2 =>
+            rw [hb2.1, hb2.2.1, hb2.2.2, vfg_nat_beq_refl, vfg_nat_beq_refl, vfg_nat_beq_refl]; rfl
+          | inr hb3 =>
+            rw [hb3.1, hb3.2.1, hb3.2.2, pair_eq_false_of_or_ne hpdk.m2_ne_via_pair,
+                vfg_nat_beq_false_of_ne hg.m2_ne_via]
+      | inr ha3 =>
+        rw [ha3.1, ha3.2.1, ha3.2.2]
+        cases hbK with
+        | inl hb1 =>
+          have hsym : pdk.layerVia ≠ pdk.layerM1 ∨ pdk.dtVia ≠ pdk.dtM1 :=
+            match hpdk.m1_ne_via_pair with
+            | Or.inl h => Or.inl (fun e => h e.symm)
+            | Or.inr h => Or.inr (fun e => h e.symm)
+          rw [hb1.1, hb1.2.1, hb1.2.2, pair_eq_false_of_or_ne hsym,
+              vfg_nat_beq_false_of_ne (fun e => hg.m1_ne_via e.symm)]
+        | inr hb23 =>
+          cases hb23 with
+          | inl hb2 =>
+            have hsym : pdk.layerVia ≠ pdk.layerM2 ∨ pdk.dtVia ≠ pdk.dtM2 :=
+              match hpdk.m2_ne_via_pair with
+              | Or.inl h => Or.inl (fun e => h e.symm)
+              | Or.inr h => Or.inr (fun e => h e.symm)
+            rw [hb2.1, hb2.2.1, hb2.2.2, pair_eq_false_of_or_ne hsym,
+                vfg_nat_beq_false_of_ne (fun e => hg.m2_ne_via e.symm)]
+          | inr hb3 =>
+            rw [hb3.1, hb3.2.1, hb3.2.2, vfg_nat_beq_refl, vfg_nat_beq_refl, vfg_nat_beq_refl]; rfl
+  have hViaA :
+      (((lowerRectToOfficialMask grid pdk a).layer == pdk.layerVia) &&
+       ((lowerRectToOfficialMask grid pdk a).datatype == pdk.dtVia)) =
+      (a.layer == grid.layerViaCut) := by
+    cases haK with
+    | inl ha1 =>
+      rw [ha1.1, ha1.2.1, ha1.2.2, pair_eq_false_of_or_ne hpdk.m1_ne_via_pair,
+          vfg_nat_beq_false_of_ne hg.m1_ne_via]
+    | inr ha23 =>
+      cases ha23 with
+      | inl ha2 =>
+        rw [ha2.1, ha2.2.1, ha2.2.2, pair_eq_false_of_or_ne hpdk.m2_ne_via_pair,
+            vfg_nat_beq_false_of_ne hg.m2_ne_via]
+      | inr ha3 =>
+        rw [ha3.1, ha3.2.1, ha3.2.2, vfg_nat_beq_refl, vfg_nat_beq_refl, vfg_nat_beq_refl]; rfl
+  have hViaB :
+      (((lowerRectToOfficialMask grid pdk b).layer == pdk.layerVia) &&
+       ((lowerRectToOfficialMask grid pdk b).datatype == pdk.dtVia)) =
+      (b.layer == grid.layerViaCut) := by
+    cases hbK with
+    | inl hb1 =>
+      rw [hb1.1, hb1.2.1, hb1.2.2, pair_eq_false_of_or_ne hpdk.m1_ne_via_pair,
+          vfg_nat_beq_false_of_ne hg.m1_ne_via]
+    | inr hb23 =>
+      cases hb23 with
+      | inl hb2 =>
+        rw [hb2.1, hb2.2.1, hb2.2.2, pair_eq_false_of_or_ne hpdk.m2_ne_via_pair,
+            vfg_nat_beq_false_of_ne hg.m2_ne_via]
+      | inr hb3 =>
+        rw [hb3.1, hb3.2.1, hb3.2.2, vfg_nat_beq_refl, vfg_nat_beq_refl, vfg_nat_beq_refl]; rfl
+  rw [hSameMask, hViaA, hViaB]
+
+private theorem official_mask_eq_layer_of_grid (grid : DrcChannelGridSpec) (hg : ValidDrcChannelGrid grid)
+    (pdk : OfficialPdkMaskMap) (hpdk : ValidOfficialPdkMaskMap pdk)
+    {a b : PlacedRect}
+    (ha : a.layer = grid.layerM1 ∨ a.layer = grid.layerM2 ∨ a.layer = grid.layerViaCut)
+    (hb : b.layer = grid.layerM1 ∨ b.layer = grid.layerM2 ∨ b.layer = grid.layerViaCut)
+    (hL : (lowerRectToOfficialMask grid pdk a).layer = (lowerRectToOfficialMask grid pdk b).layer)
+    (hD : (lowerRectToOfficialMask grid pdk a).datatype = (lowerRectToOfficialMask grid pdk b).datatype) :
+    a.layer = b.layer := by
+  obtain ⟨_, _, _, _, _, haK⟩ := lowerRect_kind_classify grid hg pdk a ha
+  obtain ⟨_, _, _, _, _, hbK⟩ := lowerRect_kind_classify grid hg pdk b hb
+  cases haK with
+  | inl ha1 =>
+    cases hbK with
+    | inl hb1 => exact ha1.1.trans hb1.1.symm
+    | inr hb23 =>
+      cases hb23 with
+      | inl hb2 =>
+        cases hpdk.m1_ne_m2_pair with
+        | inl h => exact False.elim (h (ha1.2.1.symm.trans (hL.trans hb2.2.1)))
+        | inr h => exact False.elim (h (ha1.2.2.symm.trans (hD.trans hb2.2.2)))
+      | inr hb3 =>
+        cases hpdk.m1_ne_via_pair with
+        | inl h => exact False.elim (h (ha1.2.1.symm.trans (hL.trans hb3.2.1)))
+        | inr h => exact False.elim (h (ha1.2.2.symm.trans (hD.trans hb3.2.2)))
+  | inr ha23 =>
+    cases ha23 with
+    | inl ha2 =>
+      cases hbK with
+      | inl hb1 =>
+        cases hpdk.m1_ne_m2_pair with
+        | inl h => exact False.elim (h (hb1.2.1.symm.trans (hL.symm.trans ha2.2.1)))
+        | inr h => exact False.elim (h (hb1.2.2.symm.trans (hD.symm.trans ha2.2.2)))
+      | inr hb23 =>
+        cases hb23 with
+        | inl hb2 => exact ha2.1.trans hb2.1.symm
+        | inr hb3 =>
+          cases hpdk.m2_ne_via_pair with
+          | inl h => exact False.elim (h (ha2.2.1.symm.trans (hL.trans hb3.2.1)))
+          | inr h => exact False.elim (h (ha2.2.2.symm.trans (hD.trans hb3.2.2)))
+    | inr ha3 =>
+      cases hbK with
+      | inl hb1 =>
+        cases hpdk.m1_ne_via_pair with
+        | inl h => exact False.elim (h (hb1.2.1.symm.trans (hL.symm.trans ha3.2.1)))
+        | inr h => exact False.elim (h (hb1.2.2.symm.trans (hD.symm.trans ha3.2.2)))
+      | inr hb23 =>
+        cases hb23 with
+        | inl hb2 =>
+          cases hpdk.m2_ne_via_pair with
+          | inl h => exact False.elim (h (hb2.2.1.symm.trans (hL.symm.trans ha3.2.1)))
+          | inr h => exact False.elim (h (hb2.2.2.symm.trans (hD.symm.trans ha3.2.2)))
+        | inr hb3 => exact ha3.1.trans hb3.1.symm
+
+private theorem list_any_map_p9 {α β : Type} (f : α → β) (P : β → Bool) :
+    ∀ (xs : List α), (xs.map f).any P = xs.any (fun x => P (f x))
+  | [] => rfl
+  | x :: tl => by
+    dsimp only [List.map, List.any]
+    cases P (f x) with
+    | true => rfl
+    | false => exact list_any_map_p9 f P tl
+
+private theorem list_filter_map_p9 {α β : Type} (f : α → β) (P : β → Bool) :
+    ∀ (xs : List α), (xs.map f).filter P = (xs.filter (fun x => P (f x))).map f
+  | [] => rfl
+  | x :: tl => by
+    dsimp only [List.map, List.filter]
+    cases P (f x) with
+    | true => exact congrArg (List.cons (f x)) (list_filter_map_p9 f P tl)
+    | false => exact list_filter_map_p9 f P tl
+
+private theorem mem_map_iff_p9 {α β : Type} (f : α → β) {y : β} :
+    ∀ {xs : List α}, y ∈ xs.map f ↔ ∃ x ∈ xs, f x = y
+  | [] => Iff.intro (fun h => nomatch h) (fun ⟨_, h, _⟩ => nomatch h)
+  | x :: tl => by
+    dsimp only [List.map]
+    refine ⟨?_, ?_⟩
+    · intro h
+      cases h with
+      | head => exact ⟨x, List.Mem.head _, rfl⟩
+      | tail _ htl =>
+        obtain ⟨z, hz, heq⟩ := (mem_map_iff_p9 f).mp htl
+        exact ⟨z, List.Mem.tail _ hz, heq⟩
+    · intro ⟨z, hz, heq⟩
+      cases hz with
+      | head => rw [← heq]; exact List.Mem.head _
+      | tail _ htl => exact List.Mem.tail _ ((mem_map_iff_p9 f).mpr ⟨z, htl, heq⟩)
+
+private theorem expandOfficialBlindFrontier_eraseNetId (pdk : OfficialPdkMaskMap)
+    (rects : List PlacedRect) :
+    ∀ (fuel : Nat) (frontier : List PlacedRect),
+      expandOfficialBlindFrontier pdk (rects.map (fun r => { r with netId := 0 })) fuel
+        (frontier.map (fun r => { r with netId := 0 })) =
+      (expandOfficialBlindFrontier pdk rects fuel frontier).map (fun r => { r with netId := 0 })
+  | 0, _ => rfl
+  | fuel + 1, frontier => by
+    unfold expandOfficialBlindFrontier
+    have hFilter :
+        (rects.map (fun r => { r with netId := 0 })).filter (fun q =>
+          (frontier.map (fun r => { r with netId := 0 })).any (fun f => rectsOfficialViaAdjBlind pdk f q) ||
+          (frontier.map (fun r => { r with netId := 0 })).any (fun f => rectGeomEqBlind f q)) =
+        (rects.filter (fun q =>
+          frontier.any (fun f => rectsOfficialViaAdjBlind pdk f q) ||
+          frontier.any (fun f => rectGeomEqBlind f q))).map (fun r => { r with netId := 0 }) := by
+      rw [list_filter_map_p9]
+      have hcongr : ∀ (xs : List PlacedRect),
+          xs.filter (fun q =>
+            (frontier.map (fun r => { r with netId := 0 })).any
+              (fun f => rectsOfficialViaAdjBlind pdk f { q with netId := 0 }) ||
+            (frontier.map (fun r => { r with netId := 0 })).any
+              (fun f => rectGeomEqBlind f { q with netId := 0 })) =
+          xs.filter (fun q =>
+            frontier.any (fun f => rectsOfficialViaAdjBlind pdk f q) ||
+            frontier.any (fun f => rectGeomEqBlind f q)) := by
+        intro xs
+        induction xs with
+        | nil => rfl
+        | cons x tl ih =>
+          dsimp only [List.filter]
+          rw [list_any_map_p9, list_any_map_p9]
+          have hPredEq :
+              ((frontier.any fun x_1 =>
+                  rectsOfficialViaAdjBlind pdk { x_1 with netId := 0 } { x with netId := 0 }) ||
+               (frontier.any fun x_1 =>
+                  rectGeomEqBlind { x_1 with netId := 0 } { x with netId := 0 })) =
+              ((frontier.any fun f => rectsOfficialViaAdjBlind pdk f x) ||
+               (frontier.any fun f => rectGeomEqBlind f x)) := rfl
+          rw [hPredEq]
+          cases (frontier.any (fun f => rectsOfficialViaAdjBlind pdk f x) ||
+                 frontier.any (fun f => rectGeomEqBlind f x)) with
+          | true => exact congrArg (List.cons x) ih
+          | false => exact ih
+      rw [hcongr]
+    rw [hFilter]
+    exact expandOfficialBlindFrontier_eraseNetId pdk rects fuel _
+
+/-- Unconditional net-ID erasure invariance: `geomOfficialMaskReachableBlind` returns the exact
+    same `Bool` after zeroing `.netId := 0` on every polygon (as in GDSII binary streams). -/
+theorem geomOfficialMaskReachableBlind_eraseNetId (pdk : OfficialPdkMaskMap)
+    (rects : List PlacedRect) (a b : PlacedRect) :
+    geomOfficialMaskReachableBlind pdk (rects.map (fun r => { r with netId := 0 }))
+      { a with netId := 0 } { b with netId := 0 } =
+    geomOfficialMaskReachableBlind pdk rects a b := by
+  unfold geomOfficialMaskReachableBlind
+  rw [vfgListLengthMap _ rects]
+  have hexp := expandOfficialBlindFrontier_eraseNetId pdk rects rects.length [a]
+  dsimp only [List.map] at hexp
+  rw [hexp, list_any_map_p9]
+  rfl
+
+private theorem rectGeomEqBlind_refl (r : PlacedRect) : rectGeomEqBlind r r = true := by
+  unfold rectGeomEqBlind
+  rw [vfg_nat_beq_refl, vfg_nat_beq_refl, vfg_nat_beq_refl,
+      vfg_nat_beq_refl, vfg_nat_beq_refl, vfg_nat_beq_refl]
+  rfl
+
+private theorem rectGeomEqBlind_lower_eq_beq (grid : DrcChannelGridSpec) (hg : ValidDrcChannelGrid grid)
+    (pdk : OfficialPdkMaskMap) (hpdk : ValidOfficialPdkMaskMap pdk)
+    (numTracks : Nat) (assigned : List (BoundaryPinNet × Nat))
+    (hvalid : ValidBoundaryAssignment grid numTracks assigned)
+    {a b : PlacedRect}
+    (ha : a ∈ emitBoundaryChannelRects grid numTracks assigned)
+    (hb : b ∈ emitBoundaryChannelRects grid numTracks assigned) :
+    rectGeomEqBlind (lowerRectToOfficialMask grid pdk a)
+      (lowerRectToOfficialMask grid pdk b) = (a == b) := by
+  cases decEq a b with
+  | isTrue heq =>
+    subst heq
+    rw [rectGeomEqBlind_refl, vfg_placedRect_beq_refl]
+  | isFalse hne =>
+    have hRhs : (a == b) = false := decide_eq_false hne
+    rw [hRhs]
+    cases hG : rectGeomEqBlind (lowerRectToOfficialMask grid pdk a)
+        (lowerRectToOfficialMask grid pdk b) with
+    | false => rfl
+    | true =>
+      unfold rectGeomEqBlind at hG
+      obtain ⟨h5, hyHiB⟩ := _root_.AxiomaticCircuits.shared_644_vfg_bool_and_elim hG
+      obtain ⟨h4, hxHiB⟩ := _root_.AxiomaticCircuits.shared_644_vfg_bool_and_elim h5
+      obtain ⟨h3, hyLoB⟩ := _root_.AxiomaticCircuits.shared_644_vfg_bool_and_elim h4
+      obtain ⟨h2, hxLoB⟩ := _root_.AxiomaticCircuits.shared_644_vfg_bool_and_elim h3
+      obtain ⟨hLB, hDB⟩  := _root_.AxiomaticCircuits.shared_644_vfg_bool_and_elim h2
+      obtain ⟨hSelf, hPair, _⟩ := hvalid
+      obtain ⟨haL, haDt, haXwf, haYwf⟩ := emitted_rect_layer_dt_wf grid numTracks hSelf ha
+      obtain ⟨hbL, hbDt, _, _⟩ := emitted_rect_layer_dt_wf grid numTracks hSelf hb
+      obtain ⟨_, haX0, haY0, haX1, haY1, _⟩ := lowerRect_kind_classify grid hg pdk a haL
+      obtain ⟨_, hbX0, hbY0, hbX1, hbY1, _⟩ := lowerRect_kind_classify grid hg pdk b hbL
+      have hLayerEq : a.layer = b.layer :=
+        official_mask_eq_layer_of_grid grid hg pdk hpdk haL hbL
+          (vfg_nat_eq_of_beq hLB) (vfg_nat_eq_of_beq hDB)
+      have hDtEq : a.datatype = b.datatype := haDt.trans hbDt.symm
+      have hX0Eq : a.xLo = b.xLo := haX0.symm.trans ((vfg_nat_eq_of_beq hxLoB).trans hbX0)
+      have hY0Eq : a.yLo = b.yLo := haY0.symm.trans ((vfg_nat_eq_of_beq hyLoB).trans hbY0)
+      have hX1Eq : a.xHi = b.xHi := haX1.symm.trans ((vfg_nat_eq_of_beq hxHiB).trans hbX1)
+      have hY1Eq : a.yHi = b.yHi := haY1.symm.trans ((vfg_nat_eq_of_beq hyHiB).trans hbY1)
+      have hNetEq : a.netId = b.netId := by
+        cases decEq a.netId b.netId with
+        | isTrue h => exact h
+        | isFalse hNetNe =>
+          obtain ⟨e1, he1, hak⟩ := (mem_emitBoundaryChannelRects_iff grid numTracks a).mp ha
+          obtain ⟨e2, he2, hbk⟩ := (mem_emitBoundaryChannelRects_iff grid numTracks b).mp hb
+          have haId := boundary_rect_netId_of_kind grid numTracks e1 hak
+          have hbId := boundary_rect_netId_of_kind grid numTracks e2 hbk
+          have heNe : e1 ≠ e2 := fun e =>
+            hNetNe (haId.trans ((congrArg (fun z => z.1.netId) e).trans hbId.symm))
+          have hP := hPair e1 he1 e2 he2 heNe
+          have hsep := boundary_rects_sep_pair grid hg numTracks
+            (hSelf e1 he1).2.1 (hSelf e2 he2).2.1 (hSelf e1 he1).1 (hSelf e2 he2).1
+            hP.2.1 hP.2.2 hak hbk
+          exact False.elim (lvs_no_overlap_of_manhattan_spacing (minDrcSpace grid) a b
+            (validDrcGrid_minSpace_pos grid hg) hsep
+            ⟨hLayerEq, hX1Eq ▸ haXwf, hX0Eq ▸ haXwf, hY1Eq ▸ haYwf, hY0Eq ▸ haYwf⟩)
+      have hEq : a = b := by
+        cases a; cases b
+        dsimp only at hLayerEq hDtEq hNetEq hX0Eq hY0Eq hX1Eq hY1Eq
+        subst hLayerEq hDtEq hNetEq hX0Eq hY0Eq hX1Eq hY1Eq
+        rfl
+      exact False.elim (hne hEq)
+
+private theorem expandOfficialBlindFrontier_lower_commutes
+    (grid : DrcChannelGridSpec) (hg : ValidDrcChannelGrid grid)
+    (pdk : OfficialPdkMaskMap) (hpdk : ValidOfficialPdkMaskMap pdk)
+    (numTracks : Nat) (assigned : List (BoundaryPinNet × Nat))
+    (hvalid : ValidBoundaryAssignment grid numTracks assigned) :
+    let rects := emitBoundaryChannelRects grid numTracks assigned
+    ∀ (fuel : Nat) (frontier : List PlacedRect),
+      (∀ f ∈ frontier, f ∈ rects) →
+      expandOfficialBlindFrontier pdk (rects.map (lowerRectToOfficialMask grid pdk)) fuel
+        (frontier.map (lowerRectToOfficialMask grid pdk)) =
+      (expandBlindFrontier grid.layerViaCut rects fuel frontier).map
+        (lowerRectToOfficialMask grid pdk)
+  | 0, _, _ => rfl
+  | fuel + 1, frontier, hfr => by
+    let rects := emitBoundaryChannelRects grid numTracks assigned
+    let lower := lowerRectToOfficialMask grid pdk
+    unfold expandOfficialBlindFrontier expandBlindFrontier
+    have hAnyAdj : ∀ (q : PlacedRect), q ∈ rects →
+        ∀ (fr : List PlacedRect), (∀ f ∈ fr, f ∈ rects) →
+          (fr.map lower).any (fun lf => rectsOfficialViaAdjBlind pdk lf (lower q)) =
+          fr.any (fun f => rectsAdjViaCutBlind grid.layerViaCut f q) := by
+      intro q hq fr
+      induction fr with
+      | nil => intro _; rfl
+      | cons f tl ih =>
+        intro hsub
+        dsimp only [List.map, List.any]
+        have hfL := (emitted_rect_layer_dt_wf grid numTracks hvalid.1 (hsub f (List.Mem.head _))).1
+        have hqL := (emitted_rect_layer_dt_wf grid numTracks hvalid.1 hq).1
+        rw [official_via_adj_commutes grid hg pdk hpdk hfL hqL]
+        cases rectsAdjViaCutBlind grid.layerViaCut f q with
+        | true => rfl
+        | false => exact ih (fun x hx => hsub x (List.Mem.tail _ hx))
+    have hAnyEq : ∀ (q : PlacedRect), q ∈ rects →
+        ∀ (fr : List PlacedRect), (∀ f ∈ fr, f ∈ rects) →
+          (fr.map lower).any (fun lf => rectGeomEqBlind lf (lower q)) =
+          fr.any (fun f => f == q) := by
+      intro q hq fr
+      induction fr with
+      | nil => intro _; rfl
+      | cons f tl ih =>
+        intro hsub
+        dsimp only [List.map, List.any]
+        rw [rectGeomEqBlind_lower_eq_beq grid hg pdk hpdk numTracks assigned hvalid
+              (hsub f (List.Mem.head _)) hq]
+        cases (f == q) with
+        | true => rfl
+        | false => exact ih (fun x hx => hsub x (List.Mem.tail _ hx))
+    have hFilter :
+        ∀ (xs : List PlacedRect), (∀ q ∈ xs, q ∈ rects) →
+          (xs.map lower).filter (fun lq =>
+            (frontier.map lower).any (fun lf => rectsOfficialViaAdjBlind pdk lf lq) ||
+            (frontier.map lower).any (fun lf => rectGeomEqBlind lf lq)) =
+          (xs.filter (fun q =>
+            frontier.any (fun f => rectsAdjViaCutBlind grid.layerViaCut f q) ||
+            frontier.any (fun f => f == q))).map lower := by
+      intro xs
+      induction xs with
+      | nil => intro _; rfl
+      | cons q tl ih =>
+        intro hxs
+        have hqIn := hxs q (List.Mem.head _)
+        dsimp only [List.map, List.filter]
+        rw [hAnyAdj q hqIn frontier hfr, hAnyEq q hqIn frontier hfr]
+        cases (frontier.any (fun f => rectsAdjViaCutBlind grid.layerViaCut f q) ||
+               frontier.any (fun f => f == q)) with
+        | true =>
+          exact congrArg (List.cons (lower q)) (ih (fun x hx => hxs x (List.Mem.tail _ hx)))
+        | false => exact ih (fun x hx => hxs x (List.Mem.tail _ hx))
+    rw [hFilter rects (fun q hq => hq)]
+    exact expandOfficialBlindFrontier_lower_commutes grid hg pdk hpdk numTracks assigned hvalid
+      fuel _ (fun q hq => (_root_.AxiomaticCircuits.shared_598_mem_of_mem_filter hq).1)
+
+private theorem expandBlindFrontier_subset_p9 (layerViaCut : Nat) (rects : List PlacedRect) :
+    ∀ (fuel : Nat) (frontier : List PlacedRect),
+      (∀ f ∈ frontier, f ∈ rects) →
+      ∀ r ∈ expandBlindFrontier layerViaCut rects fuel frontier, r ∈ rects
+  | 0, _, hfr, r, hr => hfr r hr
+  | fuel + 1, _, _, r, hr =>
+    expandBlindFrontier_subset_p9 layerViaCut rects fuel _
+      (fun _ hq => (_root_.AxiomaticCircuits.shared_598_mem_of_mem_filter hq).1) r hr
+
+private theorem geomOfficialMaskReachableBlind_lower_commutes
+    (grid : DrcChannelGridSpec) (hg : ValidDrcChannelGrid grid)
+    (pdk : OfficialPdkMaskMap) (hpdk : ValidOfficialPdkMaskMap pdk)
+    (numTracks : Nat) (assigned : List (BoundaryPinNet × Nat))
+    (hvalid : ValidBoundaryAssignment grid numTracks assigned)
+    {a b : PlacedRect}
+    (ha : a ∈ emitBoundaryChannelRects grid numTracks assigned)
+    (hb : b ∈ emitBoundaryChannelRects grid numTracks assigned) :
+    geomOfficialMaskReachableBlind pdk
+      ((emitBoundaryChannelRects grid numTracks assigned).map (lowerRectToOfficialMask grid pdk))
+      (lowerRectToOfficialMask grid pdk a) (lowerRectToOfficialMask grid pdk b) =
+    geomViaCutReachableBlind grid.layerViaCut
+      (emitBoundaryChannelRects grid numTracks assigned) a b := by
+  let rects := emitBoundaryChannelRects grid numTracks assigned
+  let lower := lowerRectToOfficialMask grid pdk
+  unfold geomOfficialMaskReachableBlind geomViaCutReachableBlind
+  rw [vfgListLengthMap lower rects]
+  have hfr : ∀ f ∈ ([a] : List PlacedRect), f ∈ rects := fun f hf => by
+    cases hf with | head => exact ha | tail _ h0 => nomatch h0
+  have hexp := expandOfficialBlindFrontier_lower_commutes grid hg pdk hpdk numTracks assigned
+    hvalid rects.length [a] hfr
+  dsimp only [List.map] at hexp
+  rw [hexp]
+  have hSub := expandBlindFrontier_subset_p9 grid.layerViaCut rects rects.length [a] hfr
+  have hAny : ∀ (fr : List PlacedRect), (∀ r ∈ fr, r ∈ rects) →
+      (fr.map lower).any (fun lr => rectGeomEqBlind lr (lower b)) =
+      fr.any (fun r => r == b) := by
+    intro fr
+    induction fr with
+    | nil => intro _; rfl
+    | cons r tl ih =>
+      intro hs
+      dsimp only [List.map, List.any]
+      rw [rectGeomEqBlind_lower_eq_beq grid hg pdk hpdk numTracks assigned hvalid
+            (hs r (List.Mem.head _)) hb]
+      cases (r == b) with
+      | true => rfl
+      | false => exact ih (fun x hx => hs x (List.Mem.tail _ hx))
+  exact hAny _ hSub
+
+private def coordSeparatedP9 (sp : Nat) (a b : PlacedRect) : Prop :=
+  sp ≤ intervalGap1D a.xLo a.xHi b.xLo b.xHi ∨
+  sp ≤ intervalGap1D a.yLo a.yHi b.yLo b.yHi
+
+private theorem coordSep_x_left_p9 {d : Nat} {a b : PlacedRect} (h : a.xHi + d ≤ b.xLo) :
+    coordSeparatedP9 d a b := by
+  refine Or.inl ?_
+  unfold intervalGap1D
+  cases d with
+  | zero => exact Nat.zero_le _
+  | succ k =>
+    have hlt : a.xHi < b.xLo :=
+      Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right (Nat.succ_pos k)) h
+    rw [if_pos hlt]
+    exact _root_.AxiomaticCircuits.shared_512_w1a5_zn_le_sub_of_add_le
+      (by rw [Nat.add_comm (k + 1) a.xHi]; exact h)
+
+private theorem coordSep_x_right_p9 {d : Nat} {a b : PlacedRect}
+    (ha : a.xLo ≤ a.xHi) (hb : b.xLo ≤ b.xHi) (h : b.xHi + d ≤ a.xLo) :
+    coordSeparatedP9 d a b := by
+  refine Or.inl ?_
+  unfold intervalGap1D
+  cases d with
+  | zero => exact Nat.zero_le _
+  | succ k =>
+    have hlt2 : b.xHi < a.xLo :=
+      Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right (Nat.succ_pos k)) h
+    have hnot1 : ¬ (a.xHi < b.xLo) :=
+      Nat.not_lt_of_ge (Nat.le_trans hb (Nat.le_trans (Nat.le_of_lt hlt2) ha))
+    rw [if_neg hnot1, if_pos hlt2]
+    exact _root_.AxiomaticCircuits.shared_512_w1a5_zn_le_sub_of_add_le
+      (by rw [Nat.add_comm (k + 1) b.xHi]; exact h)
+
+private theorem coordSep_y_left_p9 {d : Nat} {a b : PlacedRect} (h : a.yHi + d ≤ b.yLo) :
+    coordSeparatedP9 d a b := by
+  refine Or.inr ?_
+  unfold intervalGap1D
+  cases d with
+  | zero => exact Nat.zero_le _
+  | succ k =>
+    have hlt : a.yHi < b.yLo :=
+      Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right (Nat.succ_pos k)) h
+    rw [if_pos hlt]
+    exact _root_.AxiomaticCircuits.shared_512_w1a5_zn_le_sub_of_add_le
+      (by rw [Nat.add_comm (k + 1) a.yHi]; exact h)
+
+private theorem coordSep_y_right_p9 {d : Nat} {a b : PlacedRect}
+    (ha : a.yLo ≤ a.yHi) (hb : b.yLo ≤ b.yHi) (h : b.yHi + d ≤ a.yLo) :
+    coordSeparatedP9 d a b := by
+  refine Or.inr ?_
+  unfold intervalGap1D
+  cases d with
+  | zero => exact Nat.zero_le _
+  | succ k =>
+    have hlt2 : b.yHi < a.yLo :=
+      Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right (Nat.succ_pos k)) h
+    have hnot1 : ¬ (a.yHi < b.yLo) :=
+      Nat.not_lt_of_ge (Nat.le_trans hb (Nat.le_trans (Nat.le_of_lt hlt2) ha))
+    rw [if_neg hnot1, if_pos hlt2]
+    exact _root_.AxiomaticCircuits.shared_512_w1a5_zn_le_sub_of_add_le
+      (by rw [Nat.add_comm (k + 1) b.yHi]; exact h)
+
+private def orderedLayerCoordClear (gridL sp : Nat) : List PlacedRect → Prop
+  | [] => True
+  | r :: rs =>
+    (∀ q ∈ rs, r.layer = gridL → q.layer = gridL → coordSeparatedP9 sp r q) ∧
+    orderedLayerCoordClear gridL sp rs
+
+private theorem orderedLayerCoordClear_append {gridL sp : Nat} :
+    ∀ {xs ys : List PlacedRect},
+      orderedLayerCoordClear gridL sp xs →
+      orderedLayerCoordClear gridL sp ys →
+      (∀ x ∈ xs, ∀ y ∈ ys, x.layer = gridL → y.layer = gridL → coordSeparatedP9 sp x y) →
+      orderedLayerCoordClear gridL sp (xs ++ ys)
+  | [], _, _, hys, _ => hys
+  | x :: xs, ys, ⟨hx, hxs⟩, hys, hcross => by
+    refine ⟨?_, orderedLayerCoordClear_append hxs hys
+      (fun a ha b hb => hcross a (List.Mem.tail _ ha) b hb)⟩
+    intro q hq hxL hqL
+    cases vfg_mem_append_iff.mp hq with
+    | inl h1 => exact hx q h1 hxL hqL
+    | inr h2 => exact hcross x (List.Mem.head _) q h2 hxL hqL
+
+private theorem drcPairwiseClear_filterMask_of_ordered
+    (grid : DrcChannelGridSpec) (pdk : OfficialPdkMaskMap)
+    (maskL maskDt gridL sp : Nat) :
+    ∀ (xs : List PlacedRect),
+      (∀ r ∈ xs,
+        let lr := lowerRectToOfficialMask grid pdk r
+        lr.xLo = r.xLo ∧ lr.yLo = r.yLo ∧ lr.xHi = r.xHi ∧ lr.yHi = r.yHi ∧
+        (((lr.layer == maskL) && (lr.datatype == maskDt)) = (r.layer == gridL))) →
+      orderedLayerCoordClear gridL sp xs →
+      drcPairwiseClear sp (filterMaskPair maskL maskDt (xs.map (lowerRectToOfficialMask grid pdk)))
+  | [], _, _ => True.intro
+  | r :: rs, hMask, ⟨hHead, hTail⟩ => by
+    unfold filterMaskPair at *
+    dsimp only [List.map, List.filter]
+    have hrM := hMask r (List.Mem.head _)
+    have hTailDrc := drcPairwiseClear_filterMask_of_ordered grid pdk maskL maskDt gridL sp rs
+      (fun x hx => hMask x (List.Mem.tail _ hx)) hTail
+    cases hKeep : (((lowerRectToOfficialMask grid pdk r).layer == maskL) &&
+                   ((lowerRectToOfficialMask grid pdk r).datatype == maskDt)) with
+    | false => exact hTailDrc
+    | true =>
+      refine ⟨?_, hTailDrc⟩
+      intro lq hlq
+      obtain ⟨hlqMap, hqKeep⟩ := _root_.AxiomaticCircuits.shared_598_mem_of_mem_filter hlq
+      obtain ⟨q, hqIn, hqEq⟩ := (mem_map_iff_p9 (lowerRectToOfficialMask grid pdk)).mp hlqMap
+      have hqM := hMask q (List.Mem.tail _ hqIn)
+      have hrL : r.layer = gridL := vfg_nat_eq_of_beq (hrM.2.2.2.2.symm.trans hKeep)
+      have hqL : q.layer = gridL :=
+        vfg_nat_eq_of_beq (hqM.2.2.2.2.symm.trans (hqEq.symm ▸ hqKeep))
+      have hSep := hHead q hqIn hrL hqL
+      unfold coordSeparatedP9 at hSep
+      rw [← hqEq]
+      refine Or.inr ?_
+      rw [hrM.1, hrM.2.1, hrM.2.2.1, hrM.2.2.2.1,
+          hqM.1, hqM.2.1, hqM.2.2.1, hqM.2.2.2.1]
+      exact hSep
+
+private theorem boundary_per_layer_sep_pair (grid : DrcChannelGridSpec)
+    (hg : ValidDrcChannelGrid grid)
+    (hPitchXM2 : grid.wWire + grid.minSpaceM2 ≤ grid.colPitchX)
+    (numTracks : Nat)
+    {t1 t2 : Nat} {net1 net2 : BoundaryPinNet}
+    (ht1 : t1 < numTracks) (ht2 : t2 < numTracks)
+    (hne1 : net1.pins ≠ []) (hne2 : net2.pins ≠ [])
+    (hSameTr : t1 = t2 →
+      rtl_intervalDisjoint grid.dMinCols
+        (pinsMinCol net1.pins, pinsMaxCol net1.pins)
+        (pinsMinCol net2.pins, pinsMaxCol net2.pins))
+    (hVcg : ∀ p1 ∈ net1.pins, ∀ p2 ∈ net2.pins, p1.xCol = p2.xCol →
+      (p1.side = .bot ∧ p2.side = .top ∧ t1 < t2) ∨
+      (p1.side = .top ∧ p2.side = .bot ∧ t2 < t1))
+    {r q : PlacedRect}
+    (hr : r = mkBoundaryTrunkM2 grid t1 net1 ∨
+      ∃ p1 ∈ net1.pins, r = mkBoundaryStubM1 grid numTracks t1 net1.netId p1 ∨
+        r = mkViaCutRect grid net1.netId p1.xCol (trackY grid t1))
+    (hq : q = mkBoundaryTrunkM2 grid t2 net2 ∨
+      ∃ p2 ∈ net2.pins, q = mkBoundaryStubM1 grid numTracks t2 net2.netId p2 ∨
+        q = mkViaCutRect grid net2.netId p2.xCol (trackY grid t2)) :
+    (r.layer = grid.layerM1 → q.layer = grid.layerM1 → coordSeparatedP9 grid.minSpaceM1 r q) ∧
+    (r.layer = grid.layerM2 → q.layer = grid.layerM2 → coordSeparatedP9 grid.minSpaceM2 r q) ∧
+    (r.layer = grid.layerViaCut → q.layer = grid.layerViaCut → coordSeparatedP9 grid.minSpaceVia r q) := by
+  have hM1SepX : ∀ {c1 c2 : Nat}, c1 < c2 →
+      c1 * grid.colPitchX + grid.wWire + grid.minSpaceM1 ≤ c2 * grid.colPitchX := fun hc =>
+    vfg_gap_of_pitch_drc hc hg.pitchX_drc
+  have hM2SepX : ∀ {c1 c2 : Nat}, c1 < c2 →
+      c1 * grid.colPitchX + grid.wWire + grid.minSpaceM2 ≤ c2 * grid.colPitchX := fun hc =>
+    vfg_gap_of_pitch_drc hc hPitchXM2
+  have hM2SepY : ∀ {a b : Nat}, a < b →
+      trackY grid a + grid.wWire + grid.minSpaceM2 ≤ trackY grid b := fun hab =>
+    vfg_track_gap_of_pitch_drc hab hg.pitchY_drc
+  have hM1SepY : ∀ {a b : Nat}, a < b →
+      trackY grid a + grid.wWire + grid.minSpaceM1 ≤ trackY grid b := fun hab =>
+    vfg_track_gap_of_pitch_drc hab hg.pitchY_m1_drc
+  have hViaSepX : ∀ {c1 c2 : Nat}, c1 < c2 →
+      c1 * grid.colPitchX + viaCutOffset grid + grid.viaCutSize + grid.minSpaceVia ≤
+        c2 * grid.colPitchX + viaCutOffset grid := fun hc =>
+    vfg_via_gap_of_pitch_drc hc hg.viaSpace_x_drc
+  have hViaSepY : ∀ {a b : Nat}, a < b →
+      trackY grid a + viaCutOffset grid + grid.viaCutSize + grid.minSpaceVia ≤
+        trackY grid b + viaCutOffset grid := fun {a b} hab => by
+    have h1 := vfg_via_gap_of_pitch_drc (off := viaCutOffset grid)
+      (Nat.succ_lt_succ hab) hg.viaSpace_y_drc
+    have h2 : grid.yBase + ((a + 1) * grid.trkPitchY + viaCutOffset grid + grid.viaCutSize + grid.minSpaceVia) ≤
+        grid.yBase + ((b + 1) * grid.trkPitchY + viaCutOffset grid) :=
+      Nat.add_le_add_left h1 grid.yBase
+    dsimp only [trackY]
+    rw [Nat.add_assoc grid.yBase ((a + 1) * grid.trkPitchY) (viaCutOffset grid),
+        Nat.add_assoc grid.yBase ((a + 1) * grid.trkPitchY + viaCutOffset grid) grid.viaCutSize,
+        Nat.add_assoc grid.yBase ((a + 1) * grid.trkPitchY + viaCutOffset grid + grid.viaCutSize) grid.minSpaceVia,
+        Nat.add_assoc grid.yBase ((b + 1) * grid.trkPitchY) (viaCutOffset grid)]
+    exact h2
+  rcases hr with hrT | ⟨p1, hp1, hrS | hrV⟩
+  · rcases hq with hqT | ⟨p2, _, hqS | hqV⟩
+    · rw [hrT, hqT]
+      refine ⟨fun h1 _ => False.elim (hg.m1_ne_m2 h1.symm), fun _ _ => ?_,
+              fun h3 _ => False.elim (hg.m2_ne_via h3)⟩
+      cases Nat.lt_or_ge t1 t2 with
+      | inl hlt => exact coordSep_y_left_p9 (hM2SepY hlt)
+      | inr hge =>
+        cases Nat.eq_or_lt_of_le hge with
+        | inr hgt =>
+          exact coordSep_y_right_p9 (Nat.le_add_right _ _) (Nat.le_add_right _ _) (hM2SepY hgt)
+        | inl heq =>
+          cases hSameTr heq.symm with
+          | inl hs1 =>
+            have hlt : pinsMaxCol net1.pins < pinsMinCol net2.pins :=
+              Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right hg.dMin_pos) hs1
+            exact coordSep_x_left_p9 (hM2SepX hlt)
+          | inr hs2 =>
+            have hlt : pinsMaxCol net2.pins < pinsMinCol net1.pins :=
+              Nat.lt_of_lt_of_le (Nat.lt_add_of_pos_right hg.dMin_pos) hs2
+            exact coordSep_x_right_p9 (boundaryTrunk_wf grid t1 net1 hne1).1
+              (boundaryTrunk_wf grid t2 net2 hne2).1 (hM2SepX hlt)
+    · rw [hrT, hqS]
+      exact ⟨fun h1 _ => False.elim (hg.m1_ne_m2 h1.symm),
+             fun _ h2 => False.elim (hg.m1_ne_m2 h2),
+             fun h3 _ => False.elim (hg.m2_ne_via h3)⟩
+    · rw [hrT, hqV]
+      exact ⟨fun h1 _ => False.elim (hg.m1_ne_m2 h1.symm),
+             fun _ h2 => False.elim (hg.m2_ne_via h2.symm),
+             fun h3 _ => False.elim (hg.m2_ne_via h3)⟩
+  · rcases hq with hqT | ⟨p2, hp2, hqS | hqV⟩
+    · rw [hrS, hqT]
+      exact ⟨fun _ h1 => False.elim (hg.m1_ne_m2 h1.symm),
+             fun h2 _ => False.elim (hg.m1_ne_m2 h2),
+             fun h3 _ => False.elim (hg.m1_ne_via h3)⟩
+    · rw [hrS, hqS]
+      refine ⟨fun _ _ => ?_, fun h2 _ => False.elim (hg.m1_ne_m2 h2),
+              fun h3 _ => False.elim (hg.m1_ne_via h3)⟩
+      cases Nat.lt_or_ge p1.xCol p2.xCol with
+      | inl hlt => exact coordSep_x_left_p9 (hM1SepX hlt)
+      | inr hge =>
+        cases Nat.eq_or_lt_of_le hge with
+        | inr hgt =>
+          exact coordSep_x_right_p9 (Nat.le_add_right _ _) (Nat.le_add_right _ _) (hM1SepX hgt)
+        | inl heq =>
+          rcases hVcg p1 hp1 p2 hp2 heq.symm with ⟨hs1, hs2, htlt⟩ | ⟨hs1, hs2, htgt⟩
+          · dsimp only [mkBoundaryStubM1]; rw [hs1, hs2]
+            exact coordSep_y_left_p9 (hM1SepY htlt)
+          · have hwf1 := (boundaryStub_wf grid numTracks t1 net1.netId ht1 p1).2
+            have hwf2 := (boundaryStub_wf grid numTracks t2 net2.netId ht2 p2).2
+            dsimp only [mkBoundaryStubM1] at hwf1 hwf2 ⊢
+            rw [hs1] at hwf1 ⊢; rw [hs2] at hwf2 ⊢
+            exact coordSep_y_right_p9 hwf1 hwf2 (hM1SepY htgt)
+    · rw [hrS, hqV]
+      exact ⟨fun _ h1 => False.elim (hg.m1_ne_via h1.symm),
+             fun h2 _ => False.elim (hg.m1_ne_m2 h2),
+             fun h3 _ => False.elim (hg.m1_ne_via h3)⟩
+  · rcases hq with hqT | ⟨p2, hp2, hqS | hqV⟩
+    · rw [hrV, hqT]
+      exact ⟨fun h1 _ => False.elim (hg.m1_ne_via h1.symm),
+             fun h2 _ => False.elim (hg.m2_ne_via h2.symm),
+             fun _ h3 => False.elim (hg.m2_ne_via h3)⟩
+    · rw [hrV, hqS]
+      exact ⟨fun h1 _ => False.elim (hg.m1_ne_via h1.symm),
+             fun h2 _ => False.elim (hg.m2_ne_via h2.symm),
+             fun _ h3 => False.elim (hg.m1_ne_via h3)⟩
+    · rw [hrV, hqV]
+      refine ⟨fun h1 _ => False.elim (hg.m1_ne_via h1.symm),
+              fun h2 _ => False.elim (hg.m2_ne_via h2.symm), fun _ _ => ?_⟩
+      cases Nat.lt_or_ge p1.xCol p2.xCol with
+      | inl hlt => exact coordSep_x_left_p9 (hViaSepX hlt)
+      | inr hge =>
+        cases Nat.eq_or_lt_of_le hge with
+        | inr hgt =>
+          exact coordSep_x_right_p9 (Nat.le_add_right _ _) (Nat.le_add_right _ _) (hViaSepX hgt)
+        | inl heq =>
+          rcases hVcg p1 hp1 p2 hp2 heq.symm with ⟨_, _, htlt⟩ | ⟨_, _, htgt⟩
+          · exact coordSep_y_left_p9 (hViaSepY htlt)
+          · exact coordSep_y_right_p9 (Nat.le_add_right _ _) (Nat.le_add_right _ _) (hViaSepY htgt)
+
+private theorem emitBoundaryNetPinRects_perLayerClear (grid : DrcChannelGridSpec)
+    (hg : ValidDrcChannelGrid grid) (numTracks trIdx netId : Nat) :
+    ∀ (ps : List BoundaryPin),
+      VfgNoDup (ps.map BoundaryPin.xCol) →
+      orderedLayerCoordClear grid.layerM1 grid.minSpaceM1
+        (emitBoundaryNetPinRects grid numTracks trIdx netId ps) ∧
+      orderedLayerCoordClear grid.layerM2 grid.minSpaceM2
+        (emitBoundaryNetPinRects grid numTracks trIdx netId ps) ∧
+      orderedLayerCoordClear grid.layerViaCut grid.minSpaceVia
+        (emitBoundaryNetPinRects grid numTracks trIdx netId ps)
+  | [], _ => ⟨True.intro, True.intro, True.intro⟩
+  | p :: ps, ⟨hHead, hRest⟩ => by
+    dsimp only [emitBoundaryNetPinRects]
+    obtain ⟨hR1, hR2, hR3⟩ :=
+      emitBoundaryNetPinRects_perLayerClear grid hg numTracks trIdx netId ps hRest
+    have hM1SepX : ∀ {c1 c2 : Nat}, c1 < c2 →
+        c1 * grid.colPitchX + grid.wWire + grid.minSpaceM1 ≤ c2 * grid.colPitchX := fun hc =>
+      vfg_gap_of_pitch_drc hc hg.pitchX_drc
+    have hViaSepX : ∀ {c1 c2 : Nat}, c1 < c2 →
+        c1 * grid.colPitchX + viaCutOffset grid + grid.viaCutSize + grid.minSpaceVia ≤
+          c2 * grid.colPitchX + viaCutOffset grid := fun hc =>
+      vfg_via_gap_of_pitch_drc hc hg.viaSpace_x_drc
+    refine ⟨⟨?_, ?_, hR1⟩, ⟨?_, ?_, hR2⟩, ⟨?_, ?_, hR3⟩⟩
+    · intro r hr _ hrL
+      cases hr with
+      | head => exact False.elim (hg.m1_ne_via hrL.symm)
+      | tail _ htl =>
+        obtain ⟨p2, hp2, hk⟩ := (mem_emitBoundaryNetPinRects_iff grid numTracks trIdx netId r).mp htl
+        have hne : p.xCol ≠ p2.xCol := hHead p2.xCol (list_mem_map_of_mem BoundaryPin.xCol hp2)
+        cases hk with
+        | inl hS =>
+          rw [hS]
+          cases Nat.lt_or_ge p.xCol p2.xCol with
+          | inl hlt => exact coordSep_x_left_p9 (hM1SepX hlt)
+          | inr hge =>
+            cases Nat.eq_or_lt_of_le hge with
+            | inl heq => exact False.elim (hne heq.symm)
+            | inr hgt =>
+              exact coordSep_x_right_p9 (Nat.le_add_right _ _) (Nat.le_add_right _ _) (hM1SepX hgt)
+        | inr hV => rw [hV] at hrL; exact False.elim (hg.m1_ne_via hrL.symm)
+    · intro _ _ hvcL _; exact False.elim (hg.m1_ne_via hvcL.symm)
+    · intro _ _ hsL _; exact False.elim (hg.m1_ne_m2 hsL)
+    · intro _ _ hvL _; exact False.elim (hg.m2_ne_via hvL.symm)
+    · intro _ _ hsL _; exact False.elim (hg.m1_ne_via hsL)
+    · intro r hr _ hrL
+      obtain ⟨p2, hp2, hk⟩ := (mem_emitBoundaryNetPinRects_iff grid numTracks trIdx netId r).mp hr
+      have hne : p.xCol ≠ p2.xCol := hHead p2.xCol (list_mem_map_of_mem BoundaryPin.xCol hp2)
+      cases hk with
+      | inl hS => rw [hS] at hrL; exact False.elim (hg.m1_ne_via hrL)
+      | inr hV =>
+        rw [hV]
+        cases Nat.lt_or_ge p.xCol p2.xCol with
+        | inl hlt => exact coordSep_x_left_p9 (hViaSepX hlt)
+        | inr hge =>
+          cases Nat.eq_or_lt_of_le hge with
+          | inl heq => exact False.elim (hne heq.symm)
+          | inr hgt =>
+            exact coordSep_x_right_p9 (Nat.le_add_right _ _) (Nat.le_add_right _ _) (hViaSepX hgt)
+
+private theorem emitBoundaryChannelRects_perLayerClear (grid : DrcChannelGridSpec)
+    (hg : ValidDrcChannelGrid grid)
+    (hPitchXM2 : grid.wWire + grid.minSpaceM2 ≤ grid.colPitchX)
+    (numTracks : Nat) :
+    ∀ (assigned : List (BoundaryPinNet × Nat)),
+      ValidBoundaryAssignment grid numTracks assigned →
+      orderedLayerCoordClear grid.layerM1 grid.minSpaceM1
+        (emitBoundaryChannelRects grid numTracks assigned) ∧
+      orderedLayerCoordClear grid.layerM2 grid.minSpaceM2
+        (emitBoundaryChannelRects grid numTracks assigned) ∧
+      orderedLayerCoordClear grid.layerViaCut grid.minSpaceVia
+        (emitBoundaryChannelRects grid numTracks assigned)
+  | [], _ => ⟨True.intro, True.intro, True.intro⟩
+  | (net, trIdx) :: rest, ⟨hSelf, hPair, hNoDup⟩ => by
+    have hRestValid : ValidBoundaryAssignment grid numTracks rest :=
+      ⟨fun e he => hSelf e (List.Mem.tail _ he),
+       fun e1 he1 e2 he2 => hPair e1 (List.Mem.tail _ he1) e2 (List.Mem.tail _ he2),
+       hNoDup.2⟩
+    obtain ⟨hRest1, hRest2, hRest3⟩ :=
+      emitBoundaryChannelRects_perLayerClear grid hg hPitchXM2 numTracks rest hRestValid
+    obtain ⟨hNe1, hTr1, hNodup1⟩ := hSelf (net, trIdx) (List.Mem.head _)
+    obtain ⟨hPin1, hPin2, hPin3⟩ :=
+      emitBoundaryNetPinRects_perLayerClear grid hg numTracks trIdx net.netId net.pins hNodup1
+    have hNet1 : orderedLayerCoordClear grid.layerM1 grid.minSpaceM1
+        (mkBoundaryTrunkM2 grid trIdx net ::
+          emitBoundaryNetPinRects grid numTracks trIdx net.netId net.pins) :=
+      ⟨fun _ _ htL _ => False.elim (hg.m1_ne_m2 htL.symm), hPin1⟩
+    have hNet2 : orderedLayerCoordClear grid.layerM2 grid.minSpaceM2
+        (mkBoundaryTrunkM2 grid trIdx net ::
+          emitBoundaryNetPinRects grid numTracks trIdx net.netId net.pins) := by
+      refine ⟨?_, hPin2⟩
+      intro r hr _ hrL
+      obtain ⟨_, _, hk⟩ := (mem_emitBoundaryNetPinRects_iff grid numTracks trIdx net.netId r).mp hr
+      cases hk with
+      | inl hS => rw [hS] at hrL; exact False.elim (hg.m1_ne_m2 hrL)
+      | inr hV => rw [hV] at hrL; exact False.elim (hg.m2_ne_via hrL.symm)
+    have hNet3 : orderedLayerCoordClear grid.layerViaCut grid.minSpaceVia
+        (mkBoundaryTrunkM2 grid trIdx net ::
+          emitBoundaryNetPinRects grid numTracks trIdx net.netId net.pins) :=
+      ⟨fun _ _ htL _ => False.elim (hg.m2_ne_via htL), hPin3⟩
+    have hCrossAll : ∀ x ∈ (mkBoundaryTrunkM2 grid trIdx net ::
+        emitBoundaryNetPinRects grid numTracks trIdx net.netId net.pins),
+        ∀ y ∈ emitBoundaryChannelRects grid numTracks rest,
+          (x.layer = grid.layerM1 → y.layer = grid.layerM1 → coordSeparatedP9 grid.minSpaceM1 x y) ∧
+          (x.layer = grid.layerM2 → y.layer = grid.layerM2 → coordSeparatedP9 grid.minSpaceM2 x y) ∧
+          (x.layer = grid.layerViaCut → y.layer = grid.layerViaCut → coordSeparatedP9 grid.minSpaceVia x y) := by
+      intro x hx y hy
+      obtain ⟨e2, he2, hyk⟩ := (mem_emitBoundaryChannelRects_iff grid numTracks y).mp hy
+      obtain ⟨hNe2, hTr2, _⟩ := hSelf e2 (List.Mem.tail _ he2)
+      have hP := hPair (net, trIdx) (List.Mem.head _) e2 (List.Mem.tail _ he2) (hNoDup.1 e2 he2)
+      have hxk : x = mkBoundaryTrunkM2 grid trIdx net ∨
+          ∃ p1 ∈ net.pins, x = mkBoundaryStubM1 grid numTracks trIdx net.netId p1 ∨
+            x = mkViaCutRect grid net.netId p1.xCol (trackY grid trIdx) := by
+        cases hx with
+        | head => exact Or.inl rfl
+        | tail _ htl =>
+          exact Or.inr ((mem_emitBoundaryNetPinRects_iff grid numTracks trIdx net.netId x).mp htl)
+      exact boundary_per_layer_sep_pair grid hg hPitchXM2 numTracks hTr1 hTr2 hNe1 hNe2
+        hP.2.1 hP.2.2 hxk hyk
+    exact ⟨orderedLayerCoordClear_append hNet1 hRest1 (fun x hx y hy => (hCrossAll x hx y hy).1),
+           orderedLayerCoordClear_append hNet2 hRest2 (fun x hx y hy => (hCrossAll x hx y hy).2.1),
+           orderedLayerCoordClear_append hNet3 hRest3 (fun x hx y hy => (hCrossAll x hx y hy).2.2)⟩
+
+/-- True per-mask DRC (`140 nm` `(68, 20)` M1, `140 nm` `(69, 20)` M2, `170 nm` `(68, 44)` Via)
+    on lowered official PDK polygons. -/
+theorem officialPerMaskDrcClear_of_validBoundary
+    (grid : DrcChannelGridSpec) (hg : ValidDrcChannelGrid grid)
+    (pdk : OfficialPdkMaskMap) (hpdk : ValidOfficialPdkMaskMap pdk)
+    (hPitchXM2 : grid.wWire + grid.minSpaceM2 ≤ grid.colPitchX)
+    (numTracks : Nat) (assigned : List (BoundaryPinNet × Nat))
+    (hvalid : ValidBoundaryAssignment grid numTracks assigned) :
+    OfficialPerMaskDrcClear grid pdk
+      ((emitBoundaryChannelRects grid numTracks assigned).map
+        (lowerRectToOfficialMask grid pdk)) := by
+  let rects := emitBoundaryChannelRects grid numTracks assigned
+  obtain ⟨hClr1, hClr2, hClr3⟩ :=
+    emitBoundaryChannelRects_perLayerClear grid hg hPitchXM2 numTracks assigned hvalid
+  have hSym21 : pdk.layerM2 ≠ pdk.layerM1 ∨ pdk.dtM2 ≠ pdk.dtM1 :=
+    match hpdk.m1_ne_m2_pair with
+    | Or.inl h => Or.inl (fun e => h e.symm)
+    | Or.inr h => Or.inr (fun e => h e.symm)
+  have hSym31 : pdk.layerVia ≠ pdk.layerM1 ∨ pdk.dtVia ≠ pdk.dtM1 :=
+    match hpdk.m1_ne_via_pair with
+    | Or.inl h => Or.inl (fun e => h e.symm)
+    | Or.inr h => Or.inr (fun e => h e.symm)
+  have hSym32 : pdk.layerVia ≠ pdk.layerM2 ∨ pdk.dtVia ≠ pdk.dtM2 :=
+    match hpdk.m2_ne_via_pair with
+    | Or.inl h => Or.inl (fun e => h e.symm)
+    | Or.inr h => Or.inr (fun e => h e.symm)
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · refine drcPairwiseClear_filterMask_of_ordered grid pdk pdk.layerM1 pdk.dtM1
+      grid.layerM1 grid.minSpaceM1 rects ?_ hClr1
+    intro r hr
+    obtain ⟨hL, _, _, _⟩ := emitted_rect_layer_dt_wf grid numTracks hvalid.1 hr
+    obtain ⟨_, hx0, hy0, hx1, hy1, hK⟩ := lowerRect_kind_classify grid hg pdk r hL
+    refine ⟨hx0, hy0, hx1, hy1, ?_⟩
+    cases hK with
+    | inl h1 => rw [h1.1, h1.2.1, h1.2.2, vfg_nat_beq_refl, vfg_nat_beq_refl, vfg_nat_beq_refl]; rfl
+    | inr h23 =>
+      cases h23 with
+      | inl h2 =>
+        rw [h2.1, h2.2.1, h2.2.2, pair_eq_false_of_or_ne hSym21,
+            vfg_nat_beq_false_of_ne (fun e => hg.m1_ne_m2 e.symm)]
+      | inr h3 =>
+        rw [h3.1, h3.2.1, h3.2.2, pair_eq_false_of_or_ne hSym31,
+            vfg_nat_beq_false_of_ne (fun e => hg.m1_ne_via e.symm)]
+  · refine drcPairwiseClear_filterMask_of_ordered grid pdk pdk.layerM2 pdk.dtM2
+      grid.layerM2 grid.minSpaceM2 rects ?_ hClr2
+    intro r hr
+    obtain ⟨hL, _, _, _⟩ := emitted_rect_layer_dt_wf grid numTracks hvalid.1 hr
+    obtain ⟨_, hx0, hy0, hx1, hy1, hK⟩ := lowerRect_kind_classify grid hg pdk r hL
+    refine ⟨hx0, hy0, hx1, hy1, ?_⟩
+    cases hK with
+    | inl h1 =>
+      rw [h1.1, h1.2.1, h1.2.2, pair_eq_false_of_or_ne hpdk.m1_ne_m2_pair,
+          vfg_nat_beq_false_of_ne hg.m1_ne_m2]
+    | inr h23 =>
+      cases h23 with
+      | inl h2 => rw [h2.1, h2.2.1, h2.2.2, vfg_nat_beq_refl, vfg_nat_beq_refl, vfg_nat_beq_refl]; rfl
+      | inr h3 =>
+        rw [h3.1, h3.2.1, h3.2.2, pair_eq_false_of_or_ne hSym32,
+            vfg_nat_beq_false_of_ne (fun e => hg.m2_ne_via e.symm)]
+  · refine drcPairwiseClear_filterMask_of_ordered grid pdk pdk.layerVia pdk.dtVia
+      grid.layerViaCut grid.minSpaceVia rects ?_ hClr3
+    intro r hr
+    obtain ⟨hL, _, _, _⟩ := emitted_rect_layer_dt_wf grid numTracks hvalid.1 hr
+    obtain ⟨_, hx0, hy0, hx1, hy1, hK⟩ := lowerRect_kind_classify grid hg pdk r hL
+    refine ⟨hx0, hy0, hx1, hy1, ?_⟩
+    cases hK with
+    | inl h1 =>
+      rw [h1.1, h1.2.1, h1.2.2, pair_eq_false_of_or_ne hpdk.m1_ne_via_pair,
+          vfg_nat_beq_false_of_ne hg.m1_ne_via]
+    | inr h23 =>
+      cases h23 with
+      | inl h2 =>
+        rw [h2.1, h2.2.1, h2.2.2, pair_eq_false_of_or_ne hpdk.m2_ne_via_pair,
+            vfg_nat_beq_false_of_ne hg.m2_ne_via]
+      | inr h3 => rw [h3.1, h3.2.1, h3.2.2, vfg_nat_beq_refl, vfg_nat_beq_refl, vfg_nat_beq_refl]; rfl
+  · intro lr hlr
+    obtain ⟨r, hr, heq⟩ := (mem_map_iff_p9 (lowerRectToOfficialMask grid pdk)).mp hlr
+    obtain ⟨hL, _, _, _⟩ := emitted_rect_layer_dt_wf grid numTracks hvalid.1 hr
+    obtain ⟨_, _, _, _, _, hK⟩ := lowerRect_kind_classify grid hg pdk r hL
+    rw [← heq]
+    cases hK with
+    | inl h1 => exact Or.inl h1.2
+    | inr h23 =>
+      cases h23 with
+      | inl h2 => exact Or.inr (Or.inl h2.2)
+      | inr h3 => exact Or.inr (Or.inr h3.2)
+
+private theorem pinsMinCol_mem_p9 :
+    ∀ {ps : List BoundaryPin}, ps ≠ [] → ∃ p ∈ ps, pinsMinCol ps = p.xCol
+  | [], h => False.elim (h rfl)
+  | [p], _ => ⟨p, List.Mem.head _, rfl⟩
+  | a :: b :: rest, _ => by
+    dsimp only [pinsMinCol]
+    cases Nat.ble a.xCol (pinsMinCol (b :: rest)) with
+    | true => exact ⟨a, List.Mem.head _, rfl⟩
+    | false =>
+      obtain ⟨p, hp, heq⟩ := pinsMinCol_mem_p9 (ps := b :: rest) (fun h => nomatch h)
+      exact ⟨p, List.Mem.tail _ hp, heq⟩
+
+private theorem pinsMaxCol_mem_p9 :
+    ∀ {ps : List BoundaryPin}, ps ≠ [] → ∃ p ∈ ps, pinsMaxCol ps = p.xCol
+  | [], h => False.elim (h rfl)
+  | [p], _ => ⟨p, List.Mem.head _, rfl⟩
+  | a :: b :: rest, _ => by
+    dsimp only [pinsMaxCol]
+    cases Nat.ble (pinsMaxCol (b :: rest)) a.xCol with
+    | true => exact ⟨a, List.Mem.head _, rfl⟩
+    | false =>
+      obtain ⟨p, hp, heq⟩ := pinsMaxCol_mem_p9 (ps := b :: rest) (fun h => nomatch h)
+      exact ⟨p, List.Mem.tail _ hp, heq⟩
+
+/-- Complete synthesized official-PDK GDSII v6.0 layout & binary byte stream output. -/
+structure SynthesizedOfficialSky130Gds where
+  numTracks     : Nat
+  assigned      : List (BoundaryPinNet × Nat)
+  officialRects : List PlacedRect
+  gdsStruct     : StrictGdsStructureSpec
+  gdsLib        : StrictGdsLibrarySpec
+  gdsBytes      : List UInt8
+deriving Repr, DecidableEq
+
+/-- Compile a track-assigned two-sided multi-pin VCG channel into official PDK `(layer, datatype)`
+    polygons, a strict Calma GDSII v6.0 library (`PROPATTR 1`, 9-char hex `PROPVALUE`), and a
+    raw `List UInt8` binary GDSII stream. -/
+def compileVcgChannelToOfficialSky130Gdsii
+    (grid : DrcChannelGridSpec) (pdk : OfficialPdkMaskMap)
+    (libName cellName : List Char)
+    (numTracks : Nat) (assigned : List (BoundaryPinNet × Nat)) : SynthesizedOfficialSky130Gds :=
+  let rawRects := emitBoundaryChannelRects grid numTracks assigned
+  let officialRects := rawRects.map (lowerRectToOfficialMask grid pdk)
+  let gdsStruct : StrictGdsStructureSpec :=
+    { name  := cellName
+      rects := officialRects.map officialRectToStrictGds
+      srefs := [] }
+  let gdsLib : StrictGdsLibrarySpec :=
+    { libName    := libName
+      structures := [gdsStruct] }
+  { numTracks     := numTracks
+    assigned      := assigned
+    officialRects := officialRects
+    gdsStruct     := gdsStruct
+    gdsLib        := gdsLib
+    gdsBytes      := compileStrictGdsiiUInt8Stream gdsLib }
+
+private theorem map_rect_officialRectToStrictGds :
+    ∀ (rs : List PlacedRect),
+      (rs.map officialRectToStrictGds).map StrictGdsRect.rect =
+      rs.map (fun r => { r with netId := 0 })
+  | [] => rfl
+  | r :: tl => by
+    dsimp only [List.map, officialRectToStrictGds]
+    exact congrArg (List.cons { r with netId := 0 }) (map_rect_officialRectToStrictGds tl)
+
+private theorem officialGdsLib_valid_of_fits
+    (grid : DrcChannelGridSpec) (hg : ValidDrcChannelGrid grid)
+    (pdk : OfficialPdkMaskMap) (hpdk : ValidOfficialPdkMaskMap pdk)
+    (libName cellName : List Char)
+    (hLib : ValidGdsAsciiString libName) (hCell : ValidGdsAsciiString cellName)
+    (numTracks : Nat) (assigned : List (BoundaryPinNet × Nat))
+    (hvalid : ValidBoundaryAssignment grid numTracks assigned)
+    (hFits : ChannelFitsGdsI32 grid numTracks (assigned.map Prod.fst)) :
+    ValidStrictGdsLibrary
+      (compileVcgChannelToOfficialSky130Gdsii grid pdk libName cellName numTracks assigned).gdsLib := by
+  refine ⟨hLib, ?_⟩
+  intro s hs
+  cases hs with
+  | tail _ h0 => nomatch h0
+  | head =>
+    refine ⟨hCell, ?_, fun _ h0 => nomatch h0⟩
+    intro sr hsr
+    obtain ⟨lr, hlr, hsrEq⟩ := (mem_map_iff_p9 officialRectToStrictGds).mp hsr
+    obtain ⟨r, hr, hlrEq⟩ := (mem_map_iff_p9 (lowerRectToOfficialMask grid pdk)).mp hlr
+    obtain ⟨hL, _, hxWf, hyWf⟩ := emitted_rect_layer_dt_wf grid numTracks hvalid.1 hr
+    obtain ⟨_, hx0, hy0, hx1, hy1, hK⟩ := lowerRect_kind_classify grid hg pdk r hL
+    have hMaskBounds : lr.layer < 32768 ∧ lr.datatype < 32768 := by
+      rw [← hlrEq]
+      cases hK with
+      | inl h1 => rw [h1.2.1, h1.2.2]; exact ⟨hpdk.layerM1_i16, hpdk.dtM1_i16⟩
+      | inr h23 =>
+        cases h23 with
+        | inl h2 => rw [h2.2.1, h2.2.2]; exact ⟨hpdk.layerM2_i16, hpdk.dtM2_i16⟩
+        | inr h3 => rw [h3.2.1, h3.2.2]; exact ⟨hpdk.layerVia_i16, hpdk.dtVia_i16⟩
+    obtain ⟨e, he, hk⟩ := (mem_emitBoundaryChannelRects_iff grid numTracks r).mp hr
+    obtain ⟨hneE, htrE, _⟩ := hvalid.1 e he
+    have heNet : e.1 ∈ assigned.map Prod.fst := list_mem_map_of_mem Prod.fst he
+    have hNetFits := hFits.2.2 e.1 heNet
+    have hTrkYHi : trackY grid e.2 + grid.wWire < 2147483648 := by
+      have hmul : (e.2 + 1) * grid.trkPitchY ≤ (numTracks + 1) * grid.trkPitchY :=
+        Nat.mul_le_mul_right grid.trkPitchY (Nat.succ_le_succ (Nat.le_of_lt htrE))
+      exact Nat.lt_of_le_of_lt
+        (Nat.add_le_add_right (Nat.add_le_add_left hmul grid.yBase) grid.wWire) hFits.2.1
+    have hViaXHi_le : ∀ (c : Nat),
+        c * grid.colPitchX + viaCutOffset grid + grid.viaCutSize ≤ c * grid.colPitchX + grid.wWire :=
+      fun c => by
+        rw [Nat.add_assoc]
+        exact Nat.add_le_add_left
+          (Nat.le_trans (Nat.le_add_right _ grid.viaEncM1) hg.viaOff_encM1_hi) _
+    have hViaYHi_le : trackY grid e.2 + viaCutOffset grid + grid.viaCutSize ≤
+        trackY grid e.2 + grid.wWire := by
+      rw [Nat.add_assoc]
+      exact Nat.add_le_add_left
+        (Nat.le_trans (Nat.le_add_right _ grid.viaEncM2) hg.viaOff_encM2_hi) _
+    have hCoordHi : r.xHi < 2147483648 ∧ r.yHi < 2147483648 := by
+      rcases hk with ht | ⟨p, hp, hs | hv⟩
+      · rw [ht]
+        obtain ⟨pm, hpm, hmaxEq⟩ := pinsMaxCol_mem_p9 hneE
+        dsimp only [mkBoundaryTrunkM2]
+        rw [hmaxEq]
+        exact ⟨hNetFits.2 pm hpm, hTrkYHi⟩
+      · rw [hs]
+        dsimp only [mkBoundaryStubM1]
+        refine ⟨hNetFits.2 p hp, ?_⟩
+        cases p.side with
+        | bot => exact hTrkYHi
+        | top => exact hFits.2.1
+      · rw [hv]
+        dsimp only [mkViaCutRect]
+        exact ⟨Nat.lt_of_le_of_lt (hViaXHi_le p.xCol) (hNetFits.2 p hp),
+               Nat.lt_of_le_of_lt hViaYHi_le hTrkYHi⟩
+    have hxLoLt : lr.xLo < 2147483648 := by
+      rw [← hlrEq, hx0]; exact Nat.lt_of_le_of_lt hxWf hCoordHi.1
+    have hyLoLt : lr.yLo < 2147483648 := by
+      rw [← hlrEq, hy0]; exact Nat.lt_of_le_of_lt hyWf hCoordHi.2
+    have hxHiLt : lr.xHi < 2147483648 := by rw [← hlrEq, hx1]; exact hCoordHi.1
+    have hyHiLt : lr.yHi < 2147483648 := by rw [← hlrEq, hy1]; exact hCoordHi.2
+    rw [← hsrEq]
+    exact ⟨hMaskBounds.1, hMaskBounds.2, hxLoLt, hyLoLt, hxHiLt, hyHiLt,
+           (by decide : 1 < 32768), encodeNetPropHex32_validAscii lr.netId⟩
+
+/-- **Theorem 9A (`compileVcgChannelToOfficialSky130Gdsii_end_to_end_verified`)**:
+    End-to-end verified compilation from a two-sided shared-column multi-pin VCG channel assignment
+    to official SkyWater SKY130 `(layer, datatype)` masks (`(68, 20)`, `(68, 44)`, `(69, 20)`)
+    and a raw `List UInt8` Calma GDSII v6.0 binary stream:
+    1. True per-mask DRC (`140 nm` M1, `140 nm` M2, `170 nm` Via),
+    2. 4-sided `55 nm` via enclosure on official masks,
+    3. 100% boundary terminal pin coverage on official `(layerM1, dtM1)`,
+    4. Tag-blind `(layer, datatype)` geometric LVS isomorphism on emitted polygons AND on
+       decoded `.netId = 0` GDSII polygons matching injective 9-char ASCII `PROPVALUE` records,
+    5. Even byte length and unconditional `parseStrictGdsiiUInt8Stream` binary round-trip. -/
+theorem compileVcgChannelToOfficialSky130Gdsii_end_to_end_verified
+    (grid : DrcChannelGridSpec) (hg : ValidDrcChannelGrid grid)
+    (pdk : OfficialPdkMaskMap) (hpdk : ValidOfficialPdkMaskMap pdk)
+    (libName cellName : List Char)
+    (hLib : ValidGdsAsciiString libName) (hCell : ValidGdsAsciiString cellName)
+    (numTracks : Nat) (assigned : List (BoundaryPinNet × Nat))
+    (hvalid : ValidBoundaryAssignment grid numTracks assigned)
+    (hFits : ChannelFitsGdsI32 grid numTracks (assigned.map Prod.fst)) :
+    let out := compileVcgChannelToOfficialSky130Gdsii grid pdk libName cellName numTracks assigned
+    OfficialPerMaskDrcClear grid pdk out.officialRects ∧
+    (∀ e ∈ out.assigned, ∀ p ∈ e.1.pins,
+      ∃ vc m1 m2 : PlacedRect,
+        vc ∈ out.officialRects ∧ m1 ∈ out.officialRects ∧ m2 ∈ out.officialRects ∧
+        vc.layer = pdk.layerVia ∧ vc.datatype = pdk.dtVia ∧
+        m1.layer = pdk.layerM1 ∧ m1.datatype = pdk.dtM1 ∧
+        m2.layer = pdk.layerM2 ∧ m2.datatype = pdk.dtM2 ∧
+        rectEnclosedBy vc m1 grid.viaEncM1 ∧ rectEnclosedBy vc m2 grid.viaEncM2) ∧
+    (∀ e ∈ out.assigned, ∀ p ∈ e.1.pins,
+      ∃ r ∈ out.officialRects,
+        r.layer = pdk.layerM1 ∧ r.datatype = pdk.dtM1 ∧ r.netId = e.1.netId ∧
+        pointInRect r (p.xCol * grid.colPitchX) (boundaryY grid out.numTracks p.side) = true) ∧
+    (∀ a b : PlacedRect, a ∈ out.officialRects → b ∈ out.officialRects →
+      (geomOfficialMaskReachableBlind pdk out.officialRects a b = true ↔ a.netId = b.netId)) ∧
+    (∀ sr1 ∈ out.gdsStruct.rects, ∀ sr2 ∈ out.gdsStruct.rects,
+      sr1.rect.netId = 0 ∧ sr2.rect.netId = 0 ∧
+      (geomOfficialMaskReachableBlind pdk (out.gdsStruct.rects.map StrictGdsRect.rect)
+        sr1.rect sr2.rect = true ↔ sr1.propVal = sr2.propVal)) ∧
+    out.gdsBytes.length % 2 = 0 ∧
+    parseStrictGdsiiUInt8Stream out.gdsBytes = some out.gdsLib := by
+  let out := compileVcgChannelToOfficialSky130Gdsii grid pdk libName cellName numTracks assigned
+  let rawRects := emitBoundaryChannelRects grid numTracks assigned
+  let lower := lowerRectToOfficialMask grid pdk
+  obtain ⟨_, hEncRaw, hPinRaw, hNoPhantom, hLvsRaw⟩ :=
+    boundary_channel_drc_enclosure_and_blind_lvs grid hg numTracks assigned hvalid
+  have hDrcOfficial : OfficialPerMaskDrcClear grid pdk out.officialRects :=
+    officialPerMaskDrcClear_of_validBoundary grid hg pdk hpdk hFits.1 numTracks assigned hvalid
+  have hEncOfficial : ∀ e ∈ out.assigned, ∀ p ∈ e.1.pins,
+      ∃ vc m1 m2 : PlacedRect,
+        vc ∈ out.officialRects ∧ m1 ∈ out.officialRects ∧ m2 ∈ out.officialRects ∧
+        vc.layer = pdk.layerVia ∧ vc.datatype = pdk.dtVia ∧
+        m1.layer = pdk.layerM1 ∧ m1.datatype = pdk.dtM1 ∧
+        m2.layer = pdk.layerM2 ∧ m2.datatype = pdk.dtM2 ∧
+        rectEnclosedBy vc m1 grid.viaEncM1 ∧ rectEnclosedBy vc m2 grid.viaEncM2 := by
+    intro e he p hp
+    let rVc := mkViaCutRect grid e.1.netId p.xCol (trackY grid e.2)
+    let rM1 := mkBoundaryStubM1 grid numTracks e.2 e.1.netId p
+    let rM2 := mkBoundaryTrunkM2 grid e.2 e.1
+    have hrVc : rVc ∈ rawRects :=
+      (mem_emitBoundaryChannelRects_iff grid numTracks rVc).mpr ⟨e, he, Or.inr ⟨p, hp, Or.inr rfl⟩⟩
+    have hrM1 : rM1 ∈ rawRects :=
+      (mem_emitBoundaryChannelRects_iff grid numTracks rM1).mpr ⟨e, he, Or.inr ⟨p, hp, Or.inl rfl⟩⟩
+    have hrM2 : rM2 ∈ rawRects :=
+      (mem_emitBoundaryChannelRects_iff grid numTracks rM2).mpr ⟨e, he, Or.inl rfl⟩
+    obtain ⟨hE1, hE2⟩ := hEncRaw e he p hp
+    obtain ⟨_, vcX0, vcY0, vcX1, vcY1, vcK⟩ :=
+      lowerRect_kind_classify grid hg pdk rVc (Or.inr (Or.inr rfl))
+    obtain ⟨_, m1X0, m1Y0, m1X1, m1Y1, m1K⟩ :=
+      lowerRect_kind_classify grid hg pdk rM1 (Or.inl rfl)
+    obtain ⟨_, m2X0, m2Y0, m2X1, m2Y1, m2K⟩ :=
+      lowerRect_kind_classify grid hg pdk rM2 (Or.inr (Or.inl rfl))
+    have hVcMask : (lower rVc).layer = pdk.layerVia ∧ (lower rVc).datatype = pdk.dtVia := by
+      rcases vcK with h1 | h2 | h3
+      · exact False.elim (hg.m1_ne_via h1.1.symm)
+      · exact False.elim (hg.m2_ne_via h2.1.symm)
+      · exact h3.2
+    have hM1Mask : (lower rM1).layer = pdk.layerM1 ∧ (lower rM1).datatype = pdk.dtM1 := by
+      rcases m1K with h1 | h2 | h3
+      · exact h1.2
+      · exact False.elim (hg.m1_ne_m2 h2.1)
+      · exact False.elim (hg.m1_ne_via h3.1)
+    have hM2Mask : (lower rM2).layer = pdk.layerM2 ∧ (lower rM2).datatype = pdk.dtM2 := by
+      rcases m2K with h1 | h2 | h3
+      · exact False.elim (hg.m1_ne_m2 h1.1.symm)
+      · exact h2.2
+      · exact False.elim (hg.m2_ne_via h3.1)
+    refine ⟨lower rVc, lower rM1, lower rM2,
+            list_mem_map_of_mem lower hrVc,
+            list_mem_map_of_mem lower hrM1,
+            list_mem_map_of_mem lower hrM2,
+            hVcMask.1, hVcMask.2, hM1Mask.1, hM1Mask.2, hM2Mask.1, hM2Mask.2, ?_, ?_⟩
+    · unfold rectEnclosedBy at hE1 ⊢
+      rw [vcX0, vcY0, vcX1, vcY1, m1X0, m1Y0, m1X1, m1Y1]; exact hE1
+    · unfold rectEnclosedBy at hE2 ⊢
+      rw [vcX0, vcY0, vcX1, vcY1, m2X0, m2Y0, m2X1, m2Y1]; exact hE2
+  have hPinOfficial : ∀ e ∈ out.assigned, ∀ p ∈ e.1.pins,
+      ∃ r ∈ out.officialRects,
+        r.layer = pdk.layerM1 ∧ r.datatype = pdk.dtM1 ∧ r.netId = e.1.netId ∧
+        pointInRect r (p.xCol * grid.colPitchX) (boundaryY grid out.numTracks p.side) = true := by
+    intro e he p hp
+    obtain ⟨r, hr, hrL, hrId, hPt⟩ := hPinRaw e he p hp
+    obtain ⟨hN, hx0, hy0, hx1, hy1, hK⟩ :=
+      lowerRect_kind_classify grid hg pdk r (Or.inl hrL)
+    have hM1 : (lower r).layer = pdk.layerM1 ∧ (lower r).datatype = pdk.dtM1 := by
+      rcases hK with h1 | h2 | h3
+      · exact h1.2
+      · exact False.elim (hg.m1_ne_m2 (hrL.symm.trans h2.1))
+      · exact False.elim (hg.m1_ne_via (hrL.symm.trans h3.1))
+    refine ⟨lower r, list_mem_map_of_mem lower hr, hM1.1, hM1.2, hN.trans hrId, ?_⟩
+    unfold pointInRect at hPt ⊢
+    rw [hx0, hy0, hx1, hy1]; exact hPt
+  have hLvsOfficial : ∀ a b : PlacedRect, a ∈ out.officialRects → b ∈ out.officialRects →
+      (geomOfficialMaskReachableBlind pdk out.officialRects a b = true ↔ a.netId = b.netId) := by
+    intro la lb hla hlb
+    obtain ⟨a, ha, haEq⟩ := (mem_map_iff_p9 lower).mp hla
+    obtain ⟨b, hb, hbEq⟩ := (mem_map_iff_p9 lower).mp hlb
+    obtain ⟨haN, _, _, _, _, _⟩ :=
+      lowerRect_kind_classify grid hg pdk a (emitted_rect_layer_dt_wf grid numTracks hvalid.1 ha).1
+    obtain ⟨hbN, _, _, _, _, _⟩ :=
+      lowerRect_kind_classify grid hg pdk b (emitted_rect_layer_dt_wf grid numTracks hvalid.1 hb).1
+    rw [← haEq, ← hbEq, haN, hbN]
+    change (geomOfficialMaskReachableBlind pdk (rawRects.map lower) (lower a) (lower b) = true ↔
+      a.netId = b.netId)
+    rw [geomOfficialMaskReachableBlind_lower_commutes grid hg pdk hpdk numTracks assigned hvalid ha hb]
+    exact hLvsRaw a b ha hb
+  have hNetBound : ∀ lr ∈ out.officialRects, lr.netId < 4294967296 := by
+    intro lr hlr
+    obtain ⟨r, hr, hlrEq⟩ := (mem_map_iff_p9 lower).mp hlr
+    obtain ⟨haN, _, _, _, _, _⟩ :=
+      lowerRect_kind_classify grid hg pdk r (emitted_rect_layer_dt_wf grid numTracks hvalid.1 hr).1
+    obtain ⟨e, he, hrId⟩ := hNoPhantom r hr
+    rw [← hlrEq, haN, hrId]
+    exact (hFits.2.2 e.1 (list_mem_map_of_mem Prod.fst he)).1
+  have hLvsDecoded : ∀ sr1 ∈ out.gdsStruct.rects, ∀ sr2 ∈ out.gdsStruct.rects,
+      sr1.rect.netId = 0 ∧ sr2.rect.netId = 0 ∧
+      (geomOfficialMaskReachableBlind pdk (out.gdsStruct.rects.map StrictGdsRect.rect)
+        sr1.rect sr2.rect = true ↔ sr1.propVal = sr2.propVal) := by
+    intro sr1 hsr1 sr2 hsr2
+    obtain ⟨lr1, hlr1, hEq1⟩ := (mem_map_iff_p9 officialRectToStrictGds).mp hsr1
+    obtain ⟨lr2, hlr2, hEq2⟩ := (mem_map_iff_p9 officialRectToStrictGds).mp hsr2
+    rw [← hEq1, ← hEq2]
+    refine ⟨rfl, rfl, ?_⟩
+    change (geomOfficialMaskReachableBlind pdk
+      ((out.officialRects.map officialRectToStrictGds).map StrictGdsRect.rect)
+      { lr1 with netId := 0 } { lr2 with netId := 0 } = true ↔
+      encodeNetPropHex32 lr1.netId = encodeNetPropHex32 lr2.netId)
+    rw [map_rect_officialRectToStrictGds, geomOfficialMaskReachableBlind_eraseNetId]
+    exact Iff.trans (hLvsOfficial lr1 lr2 hlr1 hlr2)
+      (encodeNetPropHex32_inj (hNetBound lr1 hlr1) (hNetBound lr2 hlr2)).symm
+  have hEvenBytes : out.gdsBytes.length % 2 = 0 := by
+    change ((compileStrictGdsiiBytes out.gdsLib).map byteToUInt8).length % 2 = 0
+    rw [vfgListLengthMap byteToUInt8]
+    exact compileStrictGdsiiBytes_even_length out.gdsLib
+  have hLibValid : ValidStrictGdsLibrary out.gdsLib :=
+    officialGdsLib_valid_of_fits grid hg pdk hpdk libName cellName hLib hCell
+      numTracks assigned hvalid hFits
+  have hZeroNet : ∀ s ∈ out.gdsLib.structures, ∀ r ∈ s.rects, r.rect.netId = 0 := by
+    intro s hs sr hsr
+    cases hs with
+    | tail _ h0 => nomatch h0
+    | head =>
+      obtain ⟨_, _, hEq⟩ := (mem_map_iff_p9 officialRectToStrictGds).mp hsr
+      rw [← hEq]; rfl
+  exact ⟨hDrcOfficial, hEncOfficial, hPinOfficial, hLvsOfficial, hLvsDecoded, hEvenBytes,
+         strict_gdsii_uint8_stream_roundtrip out.gdsLib hLibValid hZeroNet⟩
+
+/-! ### Part 9B: End-to-End Unrouted Multi-Pin Netlist → Clique-Optimal Left-Edge Router → Official SKY130 GDSII -/
+
+/-- Project an unrouted multi-pin `BoundaryPinNet` onto its horizontal `[pinsMinCol, pinsMaxCol]` span. -/
+def boundaryNetToInterval (net : BoundaryPinNet) : TaggedInterval where
+  netId := net.netId
+  xLo   := pinsMinCol net.pins
+  xHi   := pinsMaxCol net.pins
+
+/-- Locate the 0-indexed track where `assignTaggedLeftEdgeTracks` placed interval `iv`. -/
+def findTrackIndexOfInterval (iv : TaggedInterval) :
+    Nat → List (List TaggedInterval) → Nat
+  | _, [] => 0
+  | idx, tr :: rest =>
+    if tr.any (fun x => decide (x = iv)) then idx
+    else findTrackIndexOfInterval iv (idx + 1) rest
+
+/-- Well-formedness of an unrouted multi-pin boundary netlist: non-empty pins per net, distinct
+    pin columns across nets, and distinct `netId`s. -/
+def ValidUnroutedMultiPinNetlist (nets : List BoundaryPinNet) : Prop :=
+  (∀ net ∈ nets, net.pins ≠ [] ∧ VfgNoDup (net.pins.map BoundaryPin.xCol)) ∧
+  (∀ n1 ∈ nets, ∀ n2 ∈ nets, n1 ≠ n2 →
+    n1.netId ≠ n2.netId ∧
+    (∀ p1 ∈ n1.pins, ∀ p2 ∈ n2.pins, p1.xCol ≠ p2.xCol)) ∧
+  VfgNoDup nets
+
+/-- Compile an **unrouted** multi-pin boundary netlist end-to-end via clique-optimal
+    `assignTaggedLeftEdgeTracks` track allocation, official SkyWater SKY130 `(layer, datatype)`
+    mask lowering, and strict Calma GDSII v6.0 `List UInt8` binary serialization. -/
+def compileUnroutedMultiPinToOfficialSky130Gdsii
+    (grid : DrcChannelGridSpec) (pdk : OfficialPdkMaskMap)
+    (libName cellName : List Char)
+    (nets : List BoundaryPinNet) : SynthesizedOfficialSky130Gds :=
+  let ivs := nets.map boundaryNetToInterval
+  let tracks := assignTaggedLeftEdgeTracks grid.dMinCols ivs
+  let assigned := nets.map (fun net =>
+    (net, findTrackIndexOfInterval (boundaryNetToInterval net) 0 tracks))
+  compileVcgChannelToOfficialSky130Gdsii grid pdk libName cellName tracks.length assigned
+
+private def nthTrackOpt : Nat → List (List TaggedInterval) → Option (List TaggedInterval)
+  | _, [] => none
+  | 0, tr :: _ => some tr
+  | k + 1, _ :: rest => nthTrackOpt k rest
+
+private theorem findTrackIndex_spec (iv : TaggedInterval) :
+    ∀ (tracks : List (List TaggedInterval)) (base : Nat),
+      (∃ tr ∈ tracks, iv ∈ tr) →
+      base ≤ findTrackIndexOfInterval iv base tracks ∧
+      findTrackIndexOfInterval iv base tracks < base + tracks.length ∧
+      ∃ tr ∈ tracks,
+        nthTrackOpt (findTrackIndexOfInterval iv base tracks - base) tracks = some tr ∧ iv ∈ tr
+  | [], _, ⟨_, h, _⟩ => nomatch h
+  | tr :: rest, base, hex => by
+    dsimp only [findTrackIndexOfInterval, List.length]
+    cases hAny : tr.any (fun x => decide (x = iv)) with
+    | true =>
+      rw [if_pos rfl]
+      obtain ⟨x, hxIn, hxEqB⟩ := vfg_mem_of_list_any hAny
+      have hxEq : x = iv := of_decide_eq_true hxEqB
+      have hpos : base < base + (rest.length + 1) :=
+        Nat.lt_add_of_pos_right (Nat.succ_pos rest.length)
+      have hsub0 : base - base = 0 := _root_.AxiomaticCircuits.shared_942_nat_sub_self_zero base
+      refine ⟨Nat.le_refl base, hpos, tr, List.Mem.head _, ?_, hxEq ▸ hxIn⟩
+      rw [hsub0]; rfl
+    | false =>
+      rw [if_neg Bool.false_ne_true]
+      have hInRest : ∃ tr' ∈ rest, iv ∈ tr' := by
+        obtain ⟨tr', htr', hiv'⟩ := hex
+        cases htr' with
+        | head =>
+          have hTrue : tr.any (fun x => decide (x = iv)) = true :=
+            list_any_true_of_mem _ hiv' (decide_eq_true rfl)
+          rw [hTrue] at hAny; cases hAny
+        | tail _ htl => exact ⟨tr', htl, hiv'⟩
+      obtain ⟨hLe, hLt, tr', htr', hNth, hiv'⟩ := findTrackIndex_spec iv rest (base + 1) hInRest
+      let idx := findTrackIndexOfInterval iv (base + 1) rest
+      have hBaseLe : base ≤ idx := Nat.le_trans (Nat.le_succ base) hLe
+      have hBaseLt : idx < base + (rest.length + 1) := by
+        rw [Nat.add_assoc base 1 rest.length, Nat.add_comm 1 rest.length] at hLt
+        exact hLt
+      have hSubSucc : idx - base = (idx - (base + 1)) + 1 := by
+        have hEq : (idx - (base + 1)) + (base + 1) = idx := vfgNatSubAddCancel hLe
+        have hEq2 : ((idx - (base + 1)) + 1) + base = idx := by
+          rw [Nat.add_assoc, Nat.add_comm 1 base]; exact hEq
+        have hSub : (((idx - (base + 1)) + 1) + base) - base = idx - base :=
+          congrArg (fun z => z - base) hEq2
+        rw [_root_.AxiomaticCircuits.nat_add_sub_cancel ((idx - (base + 1)) + 1) base] at hSub
+        exact hSub.symm
+      refine ⟨hBaseLe, hBaseLt, tr', List.Mem.tail _ htr', ?_, hiv'⟩
+      change nthTrackOpt (idx - base) (tr :: rest) = some tr'
+      rw [hSubSucc]; exact hNth
+
+private theorem rtl_trackPairwiseDisjoint_of_mem_ne (dMin : Nat) :
+    ∀ {ps : List (Nat × Nat)} {a b : Nat × Nat},
+      rtl_trackPairwiseDisjoint dMin ps → a ∈ ps → b ∈ ps → a ≠ b →
+      rtl_intervalDisjoint dMin a b
+  | [], _, _, _, ha, _, _ => nomatch ha
+  | _ :: tl, _, _, ⟨hHd, hTl⟩, ha, hb, hne => by
+    cases ha with
+    | head =>
+      cases hb with
+      | head => exact False.elim (hne rfl)
+      | tail _ hbtl => exact hHd _ hbtl
+    | tail _ hatl =>
+      cases hb with
+      | head =>
+        cases hHd _ hatl with
+        | inl h1 => exact Or.inr h1
+        | inr h2 => exact Or.inl h2
+      | tail _ hbtl => exact rtl_trackPairwiseDisjoint_of_mem_ne dMin hTl hatl hbtl hne
+
+private theorem insertTaggedIntoTracks_len_le (dMin : Nat) (iv : TaggedInterval) :
+    ∀ (tracks : List (List TaggedInterval)),
+      (insertTaggedIntoTracks dMin iv tracks).length ≤ tracks.length + 1
+  | [] => Nat.le_refl 1
+  | tr :: rest => by
+    dsimp only [insertTaggedIntoTracks]
+    cases taggedFitsTrack dMin iv tr with
+    | true =>
+      rw [if_pos rfl]
+      exact Nat.le_succ _
+    | false =>
+      rw [if_neg Bool.false_ne_true]
+      dsimp only [List.length]
+      exact Nat.succ_le_succ (insertTaggedIntoTracks_len_le dMin iv rest)
+
+private theorem assignTaggedSortedTracksAcc_len_le (dMin : Nat) :
+    ∀ (xs : List TaggedInterval) (acc : List (List TaggedInterval)),
+      (assignTaggedSortedTracksAcc dMin acc xs).length ≤ acc.length + xs.length
+  | [], acc => by dsimp only [assignTaggedSortedTracksAcc, List.length]; rw [Nat.add_zero]; exact Nat.le_refl _
+  | iv :: rest, acc => by
+    dsimp only [assignTaggedSortedTracksAcc, List.length]
+    have ih := assignTaggedSortedTracksAcc_len_le dMin rest (insertTaggedIntoTracks dMin iv acc)
+    have hins := insertTaggedIntoTracks_len_le dMin iv acc
+    have hstep : (insertTaggedIntoTracks dMin iv acc).length + rest.length ≤
+        acc.length + (rest.length + 1) := by
+      rw [Nat.add_comm rest.length 1, ← Nat.add_assoc acc.length 1 rest.length]
+      exact Nat.add_le_add_right hins rest.length
+    exact Nat.le_trans ih hstep
+
+private theorem insertTaggedSortedByLeft_len (iv : TaggedInterval) :
+    ∀ (xs : List TaggedInterval), (insertTaggedSortedByLeft iv xs).length = xs.length + 1
+  | [] => rfl
+  | x :: xs => by
+    dsimp only [insertTaggedSortedByLeft]
+    by_cases h : iv.xLo ≤ x.xLo
+    · rw [if_pos h]; rfl
+    · rw [if_neg h]; dsimp only [List.length]; exact congrArg Nat.succ (insertTaggedSortedByLeft_len iv xs)
+
+private theorem sortTaggedByLeft_len :
+    ∀ (ivs : List TaggedInterval), (sortTaggedByLeft ivs).length = ivs.length
+  | [] => rfl
+  | iv :: rest => by
+    dsimp only [sortTaggedByLeft, List.length]
+    rw [insertTaggedSortedByLeft_len, sortTaggedByLeft_len rest]
+
+private theorem assignTaggedLeftEdgeTracks_len_le (dMin : Nat) (ivs : List TaggedInterval) :
+    (assignTaggedLeftEdgeTracks dMin ivs).length ≤ ivs.length := by
+  unfold assignTaggedLeftEdgeTracks
+  have h := assignTaggedSortedTracksAcc_len_le dMin (sortTaggedByLeft ivs) []
+  dsimp only [List.length] at h
+  rw [Nat.zero_add, sortTaggedByLeft_len] at h
+  exact h
+
+private theorem map_fst_pair_self {α β : Type} (f : α → β) :
+    ∀ (xs : List α), (xs.map (fun x => (x, f x))).map Prod.fst = xs
+  | [] => rfl
+  | x :: tl => congrArg (List.cons x) (map_fst_pair_self f tl)
+
+private theorem nodup_map_pair_self {α β : Type} (f : α → β) :
+    ∀ {xs : List α}, VfgNoDup xs → VfgNoDup (xs.map (fun x => (x, f x)))
+  | [], _ => True.intro
+  | x :: tl, ⟨hHd, hTl⟩ => by
+    refine ⟨?_, nodup_map_pair_self f hTl⟩
+    intro e he hEq
+    obtain ⟨y, hy, hyEq⟩ := (mem_map_iff_p9 (fun z => (z, f z))).mp he
+    exact hHd y hy (congrArg Prod.fst (hEq.trans hyEq.symm))
+
+/-- **Theorem 9B (`compileUnroutedMultiPinToOfficialSky130Gdsii_end_to_end_verified`)**:
+    Single unified end-to-end verified silicon compiler theorem from an **unrouted** multi-pin
+    netlist (`List BoundaryPinNet`) through clique-optimal Left-Edge track routing, official
+    SkyWater SKY130 `(68, 20)` / `(68, 44)` / `(69, 20)` polygon synthesis, and byte-exact
+    Calma GDSII v6.0 `List UInt8` binary serialization:
+    1. Complete netlist preservation (`out.assigned.map Prod.fst = nets`, `out.numTracks ≤ nets.length`),
+    2. Hashimoto–Stevens critical-column clique-density optimality (`out.numTracks = density(xStar)`),
+    3. True per-mask positive-spacing SKY130 DRC (`140 nm` M1, `140 nm` M2, `170 nm` Via),
+    4. 4-sided `55 nm` via enclosure on official masks,
+    5. 100% boundary terminal pin coverage on official `(layerM1, dtM1)`,
+    6. Tag-blind `(layer, datatype)` geometric LVS isomorphism on emitted polygons AND on
+       decoded `.netId = 0` GDSII polygons matching injective 9-char ASCII `PROPVALUE` records,
+    7. Even byte length and unconditional `parseStrictGdsiiUInt8Stream` binary round-trip. -/
+theorem compileUnroutedMultiPinToOfficialSky130Gdsii_end_to_end_verified
+    (grid : DrcChannelGridSpec) (hg : ValidDrcChannelGrid grid)
+    (pdk : OfficialPdkMaskMap) (hpdk : ValidOfficialPdkMaskMap pdk)
+    (libName cellName : List Char)
+    (hLib : ValidGdsAsciiString libName) (hCell : ValidGdsAsciiString cellName)
+    (nets : List BoundaryPinNet)
+    (hNets : ValidUnroutedMultiPinNetlist nets)
+    (hFits : ChannelFitsGdsI32 grid nets.length nets) :
+    let out := compileUnroutedMultiPinToOfficialSky130Gdsii grid pdk libName cellName nets
+    let pairs := (nets.map boundaryNetToInterval).map TaggedInterval.toPair
+    (out.assigned.map Prod.fst = nets ∧ out.numTracks ≤ nets.length) ∧
+    ((∀ x : Nat, rtl_columnDensityAt grid.dMinCols x pairs ≤ out.numTracks) ∧
+     (∃ xStar : Nat, out.numTracks = rtl_columnDensityAt grid.dMinCols xStar pairs)) ∧
+    OfficialPerMaskDrcClear grid pdk out.officialRects ∧
+    (∀ e ∈ out.assigned, ∀ p ∈ e.1.pins,
+      ∃ vc m1 m2 : PlacedRect,
+        vc ∈ out.officialRects ∧ m1 ∈ out.officialRects ∧ m2 ∈ out.officialRects ∧
+        vc.layer = pdk.layerVia ∧ vc.datatype = pdk.dtVia ∧
+        m1.layer = pdk.layerM1 ∧ m1.datatype = pdk.dtM1 ∧
+        m2.layer = pdk.layerM2 ∧ m2.datatype = pdk.dtM2 ∧
+        rectEnclosedBy vc m1 grid.viaEncM1 ∧ rectEnclosedBy vc m2 grid.viaEncM2) ∧
+    (∀ e ∈ out.assigned, ∀ p ∈ e.1.pins,
+      ∃ r ∈ out.officialRects,
+        r.layer = pdk.layerM1 ∧ r.datatype = pdk.dtM1 ∧ r.netId = e.1.netId ∧
+        pointInRect r (p.xCol * grid.colPitchX) (boundaryY grid out.numTracks p.side) = true) ∧
+    (∀ a b : PlacedRect, a ∈ out.officialRects → b ∈ out.officialRects →
+      (geomOfficialMaskReachableBlind pdk out.officialRects a b = true ↔ a.netId = b.netId)) ∧
+    (∀ sr1 ∈ out.gdsStruct.rects, ∀ sr2 ∈ out.gdsStruct.rects,
+      sr1.rect.netId = 0 ∧ sr2.rect.netId = 0 ∧
+      (geomOfficialMaskReachableBlind pdk (out.gdsStruct.rects.map StrictGdsRect.rect)
+        sr1.rect sr2.rect = true ↔ sr1.propVal = sr2.propVal)) ∧
+    out.gdsBytes.length % 2 = 0 ∧
+    parseStrictGdsiiUInt8Stream out.gdsBytes = some out.gdsLib := by
+  let ivs := nets.map boundaryNetToInterval
+  let tracks := assignTaggedLeftEdgeTracks grid.dMinCols ivs
+  let fIdx : BoundaryPinNet → Nat := fun net =>
+    findTrackIndexOfInterval (boundaryNetToInterval net) 0 tracks
+  let assigned := nets.map (fun net => (net, fIdx net))
+  have hwfIvs : ∀ iv ∈ ivs, iv.xLo ≤ iv.xHi := by
+    intro iv hiv
+    obtain ⟨net, hnet, hEq⟩ := (mem_map_iff_p9 boundaryNetToInterval).mp hiv
+    rw [← hEq]
+    dsimp only [boundaryNetToInterval]
+    obtain ⟨p, hp, _⟩ := pinsMinCol_mem_p9 (hNets.1 net hnet).1
+    exact Nat.le_trans (pinsMinCol_le_mem hp) (mem_le_pinsMaxCol hp)
+  obtain ⟨hTrDisj, hTrMem, hDensLb, hDensOpt⟩ :=
+    assignTaggedLeftEdgeTracks_sound_and_optimal grid.dMinCols hg.dMin_pos ivs hwfIvs
+  have hLenLe : tracks.length ≤ nets.length := by
+    have h1 := assignTaggedLeftEdgeTracks_len_le grid.dMinCols ivs
+    rw [vfgListLengthMap boundaryNetToInterval nets] at h1
+    exact h1
+  have hMapFst : assigned.map Prod.fst = nets := map_fst_pair_self fIdx nets
+  have hValidAssign : ValidBoundaryAssignment grid tracks.length assigned := by
+    refine ⟨?_, ?_, nodup_map_pair_self fIdx hNets.2.2⟩
+    · intro e he
+      obtain ⟨net, hnet, heEq⟩ := (mem_map_iff_p9 (fun n => (n, fIdx n))).mp he
+      rw [← heEq]
+      have hIvMem : boundaryNetToInterval net ∈ ivs :=
+        list_mem_map_of_mem boundaryNetToInterval hnet
+      obtain ⟨_, hLt, _⟩ := findTrackIndex_spec (boundaryNetToInterval net) tracks 0
+        ((hTrMem _).mpr hIvMem)
+      rw [Nat.zero_add] at hLt
+      exact ⟨(hNets.1 net hnet).1, hLt, (hNets.1 net hnet).2⟩
+    · intro e1 he1 e2 he2 hne
+      obtain ⟨n1, hn1, he1Eq⟩ := (mem_map_iff_p9 (fun n => (n, fIdx n))).mp he1
+      obtain ⟨n2, hn2, he2Eq⟩ := (mem_map_iff_p9 (fun n => (n, fIdx n))).mp he2
+      have hnNe : n1 ≠ n2 := fun hEq => hne (he1Eq.symm.trans ((congrArg (fun n => (n, fIdx n)) hEq).trans he2Eq))
+      obtain ⟨hIdNe, hColNe⟩ := hNets.2.1 n1 hn1 n2 hn2 hnNe
+      rw [← he1Eq, ← he2Eq]
+      refine ⟨hIdNe, ?_, fun p1 hp1 p2 hp2 hx => False.elim (hColNe p1 hp1 p2 hp2 hx)⟩
+      intro hSameIdx
+      obtain ⟨_, _, tr1, htr1, hNth1, hiv1⟩ :=
+        findTrackIndex_spec (boundaryNetToInterval n1) tracks 0
+          ((hTrMem _).mpr (list_mem_map_of_mem boundaryNetToInterval hn1))
+      obtain ⟨_, _, tr2, _, hNth2, hiv2⟩ :=
+        findTrackIndex_spec (boundaryNetToInterval n2) tracks 0
+          ((hTrMem _).mpr (list_mem_map_of_mem boundaryNetToInterval hn2))
+      change nthTrackOpt (fIdx n1 - 0) tracks = some tr1 at hNth1
+      change nthTrackOpt (fIdx n2 - 0) tracks = some tr2 at hNth2
+      have hSameF : fIdx n1 = fIdx n2 := hSameIdx
+      rw [Nat.sub_zero] at hNth1 hNth2
+      rw [hSameF, hNth2] at hNth1
+      injection hNth1 with hTrEq
+      subst hTrEq
+      obtain ⟨p1, hp1, hmin1⟩ := pinsMinCol_mem_p9 (hNets.1 n1 hn1).1
+      obtain ⟨p2, hp2, hmin2⟩ := pinsMinCol_mem_p9 (hNets.1 n2 hn2).1
+      have hPairNe : (boundaryNetToInterval n1).toPair ≠ (boundaryNetToInterval n2).toPair := by
+        intro hPEq
+        have hFst : pinsMinCol n1.pins = pinsMinCol n2.pins := congrArg Prod.fst hPEq
+        exact hColNe p1 hp1 p2 hp2 (hmin1.symm.trans (hFst.trans hmin2))
+      exact rtl_trackPairwiseDisjoint_of_mem_ne grid.dMinCols (hTrDisj _ htr1)
+        (list_mem_map_of_mem TaggedInterval.toPair hiv1)
+        (list_mem_map_of_mem TaggedInterval.toPair hiv2) hPairNe
+  have hFitsOut : ChannelFitsGdsI32 grid tracks.length (assigned.map Prod.fst) := by
+    rw [hMapFst]
+    refine ⟨hFits.1, ?_, hFits.2.2⟩
+    have hmul : (tracks.length + 1) * grid.trkPitchY ≤ (nets.length + 1) * grid.trkPitchY :=
+      Nat.mul_le_mul_right grid.trkPitchY (Nat.succ_le_succ hLenLe)
+    exact Nat.lt_of_le_of_lt
+      (Nat.add_le_add_right (Nat.add_le_add_left hmul grid.yBase) grid.wWire) hFits.2.1
+  have hMain := compileVcgChannelToOfficialSky130Gdsii_end_to_end_verified
+    grid hg pdk hpdk libName cellName hLib hCell tracks.length assigned hValidAssign hFitsOut
+  exact ⟨⟨hMapFst, hLenLe⟩, ⟨hDensLb, hDensOpt⟩, hMain⟩
+
+/-! ### Part 9C: Computable Netlist Reflection & Concrete End-to-End SKY130 Tapeout Witnesses -/
+
+private def vfgNotElemNatB (x : Nat) : List Nat → Bool
+  | [] => true
+  | y :: ys => !(x == y) && vfgNotElemNatB x ys
+
+private def vfgNoDupNatB : List Nat → Bool
+  | [] => true
+  | x :: xs => vfgNotElemNatB x xs && vfgNoDupNatB xs
+
+private def allPinCols : List BoundaryPinNet → List Nat
+  | [] => []
+  | net :: rest => net.pins.map BoundaryPin.xCol ++ allPinCols rest
+
+/-- Computable boolean validator for `ValidUnroutedMultiPinNetlist`. -/
+def checkUnroutedMultiPinNetlistB (nets : List BoundaryPinNet) : Bool :=
+  nets.all (fun n => match n.pins with | [] => false | _ :: _ => true) &&
+  vfgNoDupNatB (nets.map BoundaryPinNet.netId) &&
+  vfgNoDupNatB (allPinCols nets)
+
+/-- Computable boolean validator for `ChannelFitsGdsI32`. -/
+def checkChannelFitsGdsI32B (grid : DrcChannelGridSpec) (numTracks : Nat)
+    (nets : List BoundaryPinNet) : Bool :=
+  Nat.ble (grid.wWire + grid.minSpaceM2) grid.colPitchX &&
+  Nat.blt (grid.yBase + (numTracks + 1) * grid.trkPitchY + grid.wWire) 2147483648 &&
+  nets.all (fun net =>
+    Nat.blt net.netId 4294967296 &&
+    net.pins.all (fun p => Nat.blt (p.xCol * grid.colPitchX + grid.wWire) 2147483648))
+
+private theorem vfgNotElemNat_of_b (x : Nat) :
+    ∀ {ys : List Nat}, vfgNotElemNatB x ys = true → ∀ y ∈ ys, x ≠ y
+  | [], _, _, h => nomatch h
+  | y :: ys, hb, z, hz => by
+    obtain ⟨hxy, hrest⟩ := _root_.AxiomaticCircuits.shared_644_vfg_bool_and_elim hb
+    cases hz with
+    | head =>
+      intro hEq; subst hEq
+      rw [vfg_nat_beq_refl x] at hxy; cases hxy
+    | tail _ htl => exact vfgNotElemNat_of_b x hrest z htl
+
+private theorem vfgNoDupNat_of_b :
+    ∀ {xs : List Nat}, vfgNoDupNatB xs = true → VfgNoDup xs
+  | [], _ => True.intro
+  | x :: xs, hb => by
+    obtain ⟨h1, h2⟩ := _root_.AxiomaticCircuits.shared_644_vfg_bool_and_elim hb
+    exact ⟨vfgNotElemNat_of_b x h1, vfgNoDupNat_of_b h2⟩
+
+private theorem vfg_nodup_append_split {α : Type} :
+    ∀ {xs ys : List α}, VfgNoDup (xs ++ ys) →
+      VfgNoDup xs ∧ VfgNoDup ys ∧ (∀ x ∈ xs, ∀ y ∈ ys, x ≠ y)
+  | [], _, h => ⟨True.intro, h, fun _ hx => nomatch hx⟩
+  | x :: xs, ys, ⟨hHd, hTl⟩ => by
+    obtain ⟨hxs, hys, hcross⟩ := vfg_nodup_append_split (xs := xs) hTl
+    refine ⟨⟨fun z hz => hHd z (vfg_mem_append_iff.mpr (Or.inl hz)), hxs⟩, hys, ?_⟩
+    intro a ha b hb
+    cases ha with
+    | head => exact hHd b (vfg_mem_append_iff.mpr (Or.inr hb))
+    | tail _ htl => exact hcross a htl b hb
+
+private theorem mem_allPinCols_of_pin {net : BoundaryPinNet} {p : BoundaryPin} :
+    ∀ {nets : List BoundaryPinNet}, net ∈ nets → p ∈ net.pins → p.xCol ∈ allPinCols nets
+  | [], h, _ => nomatch h
+  | _ :: rest, hnet, hp => by
+    dsimp only [allPinCols]
+    cases hnet with
+    | head => exact vfg_mem_append_iff.mpr (Or.inl (list_mem_map_of_mem BoundaryPin.xCol hp))
+    | tail _ htl => exact vfg_mem_append_iff.mpr (Or.inr (mem_allPinCols_of_pin htl hp))
+
+private theorem validUnrouted_of_parts :
+    ∀ (nets : List BoundaryPinNet),
+      nets.all (fun n => match n.pins with | [] => false | _ :: _ => true) = true →
+      VfgNoDup (nets.map BoundaryPinNet.netId) →
+      VfgNoDup (allPinCols nets) →
+      ValidUnroutedMultiPinNetlist nets
+  | [], _, _, _ =>
+    ⟨(fun _ h => nomatch h), (fun _ h => nomatch h), True.intro⟩
+  | n :: rest, hAll, hIds, hCols => by
+    obtain ⟨hIdHd, hIdTl⟩ := hIds
+    obtain ⟨hNneB, hAllTl⟩ := _root_.AxiomaticCircuits.shared_644_vfg_bool_and_elim hAll
+    have hNne : n.pins ≠ [] := fun h0 => by dsimp only at hNneB; rw [h0] at hNneB; cases hNneB
+    obtain ⟨hNCols, hRestCols, hCrossCols⟩ :=
+      vfg_nodup_append_split (xs := n.pins.map BoundaryPin.xCol) hCols
+    obtain ⟨ihSelf, ihPair, ihNodup⟩ := validUnrouted_of_parts rest hAllTl hIdTl hRestCols
+    refine ⟨?_, ?_, ?_⟩
+    · intro m hm
+      cases hm with
+      | head => exact ⟨hNne, hNCols⟩
+      | tail _ htl => exact ihSelf m htl
+    · intro m1 hm1 m2 hm2 hne
+      cases hm1 with
+      | head =>
+        cases hm2 with
+        | head => exact False.elim (hne rfl)
+        | tail _ hm2tl =>
+          refine ⟨hIdHd m2.netId (list_mem_map_of_mem BoundaryPinNet.netId hm2tl), ?_⟩
+          intro p1 hp1 p2 hp2
+          exact hCrossCols p1.xCol (list_mem_map_of_mem BoundaryPin.xCol hp1)
+            p2.xCol (mem_allPinCols_of_pin hm2tl hp2)
+      | tail _ hm1tl =>
+        cases hm2 with
+        | head =>
+          refine ⟨fun e => hIdHd m1.netId (list_mem_map_of_mem BoundaryPinNet.netId hm1tl) e.symm, ?_⟩
+          intro p1 hp1 p2 hp2 e
+          exact hCrossCols p2.xCol (list_mem_map_of_mem BoundaryPin.xCol hp2)
+            p1.xCol (mem_allPinCols_of_pin hm1tl hp1) e.symm
+        | tail _ hm2tl => exact ihPair m1 hm1tl m2 hm2tl hne
+    · refine ⟨?_, ihNodup⟩
+      intro m hm hEq
+      exact hIdHd m.netId (list_mem_map_of_mem BoundaryPinNet.netId hm)
+        (congrArg BoundaryPinNet.netId hEq)
+
+theorem validUnroutedMultiPinNetlist_of_bool (nets : List BoundaryPinNet)
+    (h : checkUnroutedMultiPinNetlistB nets = true) :
+    ValidUnroutedMultiPinNetlist nets := by
+  obtain ⟨h12, h3⟩ := _root_.AxiomaticCircuits.shared_644_vfg_bool_and_elim h
+  obtain ⟨h1, h2⟩ := _root_.AxiomaticCircuits.shared_644_vfg_bool_and_elim h12
+  exact validUnrouted_of_parts nets h1 (vfgNoDupNat_of_b h2) (vfgNoDupNat_of_b h3)
+
+theorem channelFitsGdsI32_of_bool (grid : DrcChannelGridSpec) (numTracks : Nat)
+    (nets : List BoundaryPinNet) (h : checkChannelFitsGdsI32B grid numTracks nets = true) :
+    ChannelFitsGdsI32 grid numTracks nets := by
+  obtain ⟨h12, h3⟩ := _root_.AxiomaticCircuits.shared_644_vfg_bool_and_elim h
+  obtain ⟨h1, h2⟩ := _root_.AxiomaticCircuits.shared_644_vfg_bool_and_elim h12
+  refine ⟨Nat.le_of_ble_eq_true h1, Nat.le_of_ble_eq_true h2, ?_⟩
+  have hNets : ∀ (ns : List BoundaryPinNet),
+      ns.all (fun net =>
+        Nat.blt net.netId 4294967296 &&
+        net.pins.all (fun p => Nat.blt (p.xCol * grid.colPitchX + grid.wWire) 2147483648)) = true →
+      ∀ net ∈ ns, net.netId < 4294967296 ∧
+        ∀ p ∈ net.pins, p.xCol * grid.colPitchX + grid.wWire < 2147483648 := by
+    intro ns
+    induction ns with
+    | nil => intro _ _ hm; nomatch hm
+    | cons n tl ih =>
+      intro hall net hnet
+      obtain ⟨hn, htl⟩ := _root_.AxiomaticCircuits.shared_644_vfg_bool_and_elim hall
+      cases hnet with
+      | head =>
+        obtain ⟨hId, hPinsB⟩ := _root_.AxiomaticCircuits.shared_644_vfg_bool_and_elim hn
+        refine ⟨Nat.le_of_ble_eq_true hId, ?_⟩
+        have hP : ∀ (ps : List BoundaryPin),
+            ps.all (fun p => Nat.blt (p.xCol * grid.colPitchX + grid.wWire) 2147483648) = true →
+            ∀ p ∈ ps, p.xCol * grid.colPitchX + grid.wWire < 2147483648 := by
+          intro ps
+          induction ps with
+          | nil => intro _ _ hp; nomatch hp
+          | cons q qtl ihp =>
+            intro hpall p hp
+            obtain ⟨hq, hqtl⟩ := _root_.AxiomaticCircuits.shared_644_vfg_bool_and_elim hpall
+            cases hp with
+            | head => exact Nat.le_of_ble_eq_true hq
+            | tail _ hptl => exact ihp hqtl p hptl
+        exact hP n.pins hPinsB
+      | tail _ hntl => exact ih htl net hntl
+  exact hNets nets h3
+
+/-- **Concrete Unrouted Multi-Pin SKY130 Netlist**: 4 two-sided multi-pin nets (`9` pins total across
+    `.bot` and `.top` boundaries) whose horizontal spans `[0, 4]`, `[1, 5]`, `[6, 8]`, `[7, 9]`
+    have critical-column clique density `2` and pack optimally into `2` SKY130 tracks. -/
+def demoFourNetUnroutedNetlist : List BoundaryPinNet :=
+  [ { netId := 10, pins := [{ xCol := 0, side := .bot }, { xCol := 2, side := .top }, { xCol := 4, side := .bot }] }
+  , { netId := 20, pins := [{ xCol := 1, side := .top }, { xCol := 5, side := .bot }] }
+  , { netId := 30, pins := [{ xCol := 6, side := .bot }, { xCol := 8, side := .top }] }
+  , { netId := 40, pins := [{ xCol := 7, side := .top }, { xCol := 9, side := .bot }] } ]
+
+/-- Synthesized official SkyWater SKY130 `(68, 20)` / `(68, 44)` / `(69, 20)` GDSII v6.0 output
+    for `demoFourNetUnroutedNetlist`. -/
+def demoFourNetUnroutedMultiPinSky130 : SynthesizedOfficialSky130Gds :=
+  compileUnroutedMultiPinToOfficialSky130Gdsii
+    sky130FullDrcChannelGrid sky130OfficialPdkMasks
+    "SKY130_CHAN".toList "CHAN4".toList demoFourNetUnroutedNetlist
+
+/-- Synthesized official SkyWater SKY130 `(68, 20)` / `(68, 44)` / `(69, 20)` GDSII v6.0 output
+    for the 3-net shared-column braided VCG channel `demoSharedColMultiPinChannel`. -/
+def demoSharedColOfficialSky130 : SynthesizedOfficialSky130Gds :=
+  compileVcgChannelToOfficialSky130Gdsii
+    sky130FullDrcChannelGrid sky130OfficialPdkMasks
+    "SKY130_VCG".toList "VCG3".toList 3 demoSharedColMultiPinChannel
+
+/-- Kernel-`rfl` evaluation certificate: clique-optimal Left-Edge packs the 4 multi-pin nets into `2` tracks. -/
+theorem demoFourNetSky130_numTracks_rfl :
+    demoFourNetUnroutedMultiPinSky130.numTracks = 2 := rfl
+
+/-- Kernel-`rfl` evaluation certificate: `22` SKY130 polygons (`4` M2 trunks + `9` M1 stubs + `9` Via cuts). -/
+theorem demoFourNetSky130_rectCount_rfl :
+    demoFourNetUnroutedMultiPinSky130.officialRects.length = 22 := rfl
+
+/-- Kernel-`rfl` evaluation certificate: emitted `List UInt8` begins with Calma GDSII v6.0 `HEADER` (`00 06 00 02 02 58`). -/
+theorem demoFourNetSky130_gdsHeader_rfl :
+    (demoFourNetUnroutedMultiPinSky130.gdsBytes.take 6).map UInt8.toNat =
+      [0x00, 0x06, 0x00, 0x02, 0x02, 0x58] := rfl
+
+/-- End-to-end zero-axiom tapeout certificate for `demoFourNetUnroutedMultiPinSky130`. -/
+theorem demoFourNetUnroutedMultiPinSky130_verified :
+    OfficialPerMaskDrcClear sky130FullDrcChannelGrid sky130OfficialPdkMasks
+      demoFourNetUnroutedMultiPinSky130.officialRects ∧
+    (∀ sr1 ∈ demoFourNetUnroutedMultiPinSky130.gdsStruct.rects,
+     ∀ sr2 ∈ demoFourNetUnroutedMultiPinSky130.gdsStruct.rects,
+      sr1.rect.netId = 0 ∧ sr2.rect.netId = 0 ∧
+      (geomOfficialMaskReachableBlind sky130OfficialPdkMasks
+        (demoFourNetUnroutedMultiPinSky130.gdsStruct.rects.map StrictGdsRect.rect)
+        sr1.rect sr2.rect = true ↔ sr1.propVal = sr2.propVal)) ∧
+    demoFourNetUnroutedMultiPinSky130.gdsBytes.length % 2 = 0 ∧
+    parseStrictGdsiiUInt8Stream demoFourNetUnroutedMultiPinSky130.gdsBytes =
+      some demoFourNetUnroutedMultiPinSky130.gdsLib := by
+  have h := compileUnroutedMultiPinToOfficialSky130Gdsii_end_to_end_verified
+    sky130FullDrcChannelGrid sky130FullDrcChannelGrid_valid
+    sky130OfficialPdkMasks sky130OfficialPdkMasks_valid
+    "SKY130_CHAN".toList "CHAN4".toList
+    ⟨by decide, vfg_check_ascii_mem _ (by decide)⟩
+    ⟨by decide, vfg_check_ascii_mem _ (by decide)⟩
+    demoFourNetUnroutedNetlist
+    (validUnroutedMultiPinNetlist_of_bool _ (by decide))
+    (channelFitsGdsI32_of_bool _ _ _ (by decide))
+  unfold demoFourNetUnroutedMultiPinSky130
+  exact ⟨h.2.2.1, h.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2⟩
+
+/-- End-to-end zero-axiom tapeout certificate for `demoSharedColOfficialSky130` (braided shared-column VCG). -/
+theorem demoSharedColOfficialSky130_verified :
+    OfficialPerMaskDrcClear sky130FullDrcChannelGrid sky130OfficialPdkMasks
+      demoSharedColOfficialSky130.officialRects ∧
+    (∀ sr1 ∈ demoSharedColOfficialSky130.gdsStruct.rects,
+     ∀ sr2 ∈ demoSharedColOfficialSky130.gdsStruct.rects,
+      sr1.rect.netId = 0 ∧ sr2.rect.netId = 0 ∧
+      (geomOfficialMaskReachableBlind sky130OfficialPdkMasks
+        (demoSharedColOfficialSky130.gdsStruct.rects.map StrictGdsRect.rect)
+        sr1.rect sr2.rect = true ↔ sr1.propVal = sr2.propVal)) ∧
+    demoSharedColOfficialSky130.gdsBytes.length % 2 = 0 ∧
+    parseStrictGdsiiUInt8Stream demoSharedColOfficialSky130.gdsBytes =
+      some demoSharedColOfficialSky130.gdsLib := by
+  have h := compileVcgChannelToOfficialSky130Gdsii_end_to_end_verified
+    sky130FullDrcChannelGrid sky130FullDrcChannelGrid_valid
+    sky130OfficialPdkMasks sky130OfficialPdkMasks_valid
+    "SKY130_VCG".toList "VCG3".toList
+    ⟨by decide, vfg_check_ascii_mem _ (by decide)⟩
+    ⟨by decide, vfg_check_ascii_mem _ (by decide)⟩
+    3 demoSharedColMultiPinChannel demoSharedColMultiPinChannel_valid
+    (channelFitsGdsI32_of_bool _ _ _ (by decide))
+  unfold demoSharedColOfficialSky130
+  exact ⟨h.1, h.2.2.2.2.1, h.2.2.2.2.2.1, h.2.2.2.2.2.2⟩
+
 end VerifiedFoundry
 end AxiomaticCircuits

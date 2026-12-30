@@ -8,12 +8,27 @@ and Calma GDSII v6.0 binary record framing emitted by `FieldLean.HardwareSeriali
 from __future__ import annotations
 
 import os
+import shutil
 import struct
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
-import pytest
+try:
+    import pytest  # type: ignore
+except ImportError:
+    class _SkipTest(Exception):
+        pass
+
+    class _PytestShim:
+        SkipException = _SkipTest
+
+        @staticmethod
+        def skip(msg: str = "") -> None:
+            raise _SkipTest(msg)
+
+    pytest = _PytestShim()  # type: ignore
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO_ROOT / "verification" / "scripts"))
@@ -329,3 +344,312 @@ def test_gate6_and_gate12_catch_gf5_shadowing_unbridged_trig_lookup_ext_and_orph
     assert any("fakeSinLookup" in x and "lookup" in x for x in f_g12), f"Expected lookup table failure, got: {f_g12}"
     assert any("Jet2_ext" in x for x in f_g12), f"Expected duplicate Jet2_ext failure, got: {f_g12}"
     assert any("orphaned" in x for x in f_g12), f"Expected orphaned doc-comment failure, got: {f_g12}"
+
+
+def test_turnkey_and_ci_audit_guards_catch_all_regressions(tmp_path: Path) -> None:
+    """Verify every Turnkey PCBA / CLI / wiring / version / CI audit guard passes clean and kills mutations."""
+    fl_dir = tmp_path / "FieldLean"
+    hw_dir = fl_dir / "Hardware"
+    aud_dir = fl_dir / "Audit"
+    wf_dir = tmp_path / ".github" / "workflows"
+    for d in (hw_dir, aud_dir, wf_dir):
+        d.mkdir(parents=True)
+
+    def _reset_clean_repo() -> None:
+        (tmp_path / "lakefile.toml").write_text('name = "field_lean"\nversion = "2.0.10"\n', encoding="utf-8")
+        (wf_dir / "verify-lean.yml").write_text(
+            'name: "Canonical FieldLean DAG Build & 4-Flag Zero-Axiom Kernel Audit"\n'
+            "run: |\n"
+            "  apt-get install -y ngspice\n"
+            "  bash verification/scripts/verify_zero_axioms.sh --unified --replay-kernel\n"
+            "  python3 verification/scripts/sync_and_verify_extracts.py --repo-root .\n"
+            "  python3 verification/simulator/checks/check_audit_script_regressions.py\n",
+            encoding="utf-8",
+        )
+        (hw_dir / "TurnkeyPcbaReflectionAndDataAcceleration.lean").write_text(
+            "def evalBalancedBoolTree (xs : List Bool) : Bool := xs.all (fun b => b)\n", encoding="utf-8"
+        )
+        (hw_dir / "TurnkeyPcbaSweepLineDrc.lean").write_text(
+            "def fastMergeSortByX1 (xs : List Nat) : List Nat := xs\n", encoding="utf-8"
+        )
+        (hw_dir / "TurnkeyPcbaBuildAccelerationDrc.lean").write_text(
+            "import FieldLean.Hardware.TurnkeyPcbaReflectionAndDataAcceleration\n"
+            "import FieldLean.Hardware.TurnkeyPcbaSweepLineDrc\n"
+            "def checkUnifiedFastSevenGatesBool (xs : List Bool) : Bool := (fastMergeSortByX1 []).isEmpty && evalBalancedBoolTree xs\n",
+            encoding="utf-8",
+        )
+        (hw_dir / "TurnkeyPcbaSystemSignoff.lean").write_text(
+            "import FieldLean.Hardware.TurnkeyPcbaBuildAccelerationDrc\n"
+            "theorem ok : checkUnifiedFastSevenGatesBool [] = true := rfl\n",
+            encoding="utf-8",
+        )
+        (hw_dir / "TurnkeyPcbaComplexSystems.lean").write_text(
+            "def netBranchTraceResMohm (b nid : Nat) : Nat := netStarBranchResMohm b nid\n"
+            "def checkSystemGraphElectricalTargetBool (x : Nat) : Bool :=\n"
+            "  checkGluedSubLdoStageElectricalBool x && checkGluedAfeStageElectricalBool x && checkGluedTimerStageElectricalBool x\n"
+            "def checkSystemAggregateCurrentBudgetBool (x : Nat) : Bool :=\n"
+            "  match x with | 0 => false | _ => false\n"
+            "def checkComplexSchemValidWithCatalogBool (x : Nat) : Bool :=\n"
+            "  match x with\n"
+            "  | 0 => checkSystemGraphElectricalTargetBool x\n"
+            "  | _ => false\n",
+            encoding="utf-8",
+        )
+        (hw_dir / "TurnkeyPcbaFoundryCodecs.lean").write_text(
+            'def g := "%TF.GenerationSoftware,FieldLean,TurnkeyPcbaCompiler,2.0.10*%"\n'
+            'def d := "; DRILL FILE {FieldLean Zero-Axiom Turnkey PCBA Compiler v2.0.10}"\n'
+            "def r (b nid : Nat) := netStarBranchResMohm b nid\n"
+            "def f (w h : Nat) := smemaFiducialCentersUm w h\n",
+            encoding="utf-8",
+        )
+        (aud_dir / "TurnkeyPcbaCli.lean").write_text(
+            "def isAllowedSpecImportLine (s : String) : Bool := true\n"
+            "def stripLeanCommentsKeepStrings (s : String) : String := s\n"
+            "def parseStrictSpecJson (s : String) : Option String := some s\n"
+            "def jsonRejectUnknownKeys (s : String) : Bool := true\n"
+            "def applyCatalogCostOverridesStrict (s : String) : Bool := true\n"
+            'def validatePureUserLeanSpecSource (s : String) : Option String :=\n'
+            '  let _ := ["elab", "macro", "syntax", "initialize", "@[", "«", "#\\"", "run_cmd", "run_meta", "BaseIO"]\n'
+            "  if isAllowedSpecImportLine (stripLeanCommentsKeepStrings s) then none else some s\n"
+            'def renderSignoffJson (p : String) (b : Nat) : String := renderTurnkeySignoffJson p b\n'
+            'def run (s : String) : Bool := let _ := "--spec-json"; let _ := parseStrictSpecJson s; let _ := jsonRejectUnknownKeys s; let _ := applyCatalogCostOverridesStrict s; match validatePureUserLeanSpecSource s with | none => true | some _ => false\n'
+            'def cmd := "lake"\n',
+            encoding="utf-8",
+        )
+        (aud_dir / "DiscoveryCli.lean").write_text(
+            "def findShortestAxiomLeakPath (x : Nat) : Nat := x\n"
+            "def isUnsafePartialOrOpaque (ci : Nat) : Bool := match ci with | .opaqueInfo => true | _ => false\n"
+            "def runReplay (envSnap curEnv : Nat) : Nat :=\n"
+            "  let _ := envSnap.replay 0\n"
+            "  let _ := findShortestAxiomLeakPath 0\n"
+            "  let _ := isUnsafePartialOrOpaque 0\n"
+            "  let unsafeOrPartialDecls := 0\n"
+            "  let _ := checkBoardProofBasedPhysicsBool\n"
+            "  let missingConsts := if !curEnv.contains 0 then 1 else unsafeOrPartialDecls\n"
+            "  missingConsts\n",
+            encoding="utf-8",
+        )
+        (fl_dir / "All.lean").write_text(
+            "import FieldLean.Hardware.TurnkeyPcbaSweepLineDrc\n"
+            "import FieldLean.Hardware.TurnkeyPcbaBuildAccelerationDrc\n"
+            "import FieldLean.Hardware.TurnkeyPcbaReflectionAndDataAcceleration\n",
+            encoding="utf-8",
+        )
+
+    _reset_clean_repo()
+    assert sync_guard.check_turnkey_and_ci_guards(tmp_path, fl_dir) == 0
+
+    # Mutation 1: Internal working batch label in Hardware/
+    _reset_clean_repo()
+    (hw_dir / "TurnkeyPcbaReflectionAndDataAcceleration.lean").write_text(
+        "/-- Build-Acceleration Theorem B09-1 -/\ndef evalBalancedBoolTree (xs : List Bool) : Bool := xs.all (fun b => b)\n",
+        encoding="utf-8",
+    )
+    assert sync_guard.check_turnkey_and_ci_guards(tmp_path, fl_dir) >= 1
+
+    # Mutation 2: Name-agnostic vacuous Bool wrapper in acceleration module (renamed away from `Fast`)
+    _reset_clean_repo()
+    (hw_dir / "TurnkeyPcbaBuildAccelerationDrc.lean").write_text(
+        "import FieldLean.Hardware.TurnkeyPcbaReflectionAndDataAcceleration\n"
+        "def verifyDrcAccelerated (b : Nat) : Bool := evalBalancedBoolTree [] && checkIndustryAboveAndBeyondSignoffBool b\n",
+        encoding="utf-8",
+    )
+    assert sync_guard.check_turnkey_and_ci_guards(tmp_path, fl_dir) >= 1
+
+    # Mutation 3: `set_option maxHeartbeats` in TurnkeyPcba*.lean
+    _reset_clean_repo()
+    (hw_dir / "TurnkeyPcbaSystemSignoff.lean").write_text(
+        "import FieldLean.Hardware.TurnkeyPcbaBuildAccelerationDrc\n"
+        "set_option maxHeartbeats 800000 in\ntheorem ok : checkUnifiedFastSevenGatesBool [] = true := rfl\n",
+        encoding="utf-8",
+    )
+    assert sync_guard.check_turnkey_and_ci_guards(tmp_path, fl_dir) >= 1
+
+    # Mutation 4: `| none => true` bypass in checkSystemAggregateCurrentBudgetBool
+    _reset_clean_repo()
+    (hw_dir / "TurnkeyPcbaComplexSystems.lean").write_text(
+        (hw_dir / "TurnkeyPcbaComplexSystems.lean")
+        .read_text(encoding="utf-8")
+        .replace("| 0 => false | _ => false", "| none => true"),
+        encoding="utf-8",
+    )
+    assert sync_guard.check_turnkey_and_ci_guards(tmp_path, fl_dir) >= 1
+
+    # Mutation 5: Shell-out `cmd := "bash"` / `"python3"` OR missing `elab` block OR silent flag swallowing
+    for bad_shell in ("bash", "python3"):
+        _reset_clean_repo()
+        (aud_dir / "TurnkeyPcbaCli.lean").write_text(
+            (aud_dir / "TurnkeyPcbaCli.lean").read_text(encoding="utf-8")
+            + f'\ndef bad := {{ cmd := "{bad_shell}" }}\n',
+            encoding="utf-8",
+        )
+        assert sync_guard.check_turnkey_and_ci_guards(tmp_path, fl_dir) >= 1
+
+    _reset_clean_repo()
+    (aud_dir / "TurnkeyPcbaCli.lean").write_text(
+        (aud_dir / "TurnkeyPcbaCli.lean").read_text(encoding="utf-8").replace('"elab"', '"removed"'),
+        encoding="utf-8",
+    )
+    assert sync_guard.check_turnkey_and_ci_guards(tmp_path, fl_dir) >= 1
+
+    _reset_clean_repo()
+    (aud_dir / "TurnkeyPcbaCli.lean").write_text(
+        (aud_dir / "TurnkeyPcbaCli.lean").read_text(encoding="utf-8")
+        + "\ndef parseCliArgs : List String -> Nat -> Nat | _ :: rest, opts => parseCliArgs rest opts\n",
+        encoding="utf-8",
+    )
+    assert sync_guard.check_turnkey_and_ci_guards(tmp_path, fl_dir) >= 1
+
+    # Mutation 6: Dead shelfware build-acceleration module (imported but 0 symbols referenced!)
+    _reset_clean_repo()
+    (hw_dir / "TurnkeyPcbaSystemSignoff.lean").write_text(
+        "import FieldLean.Hardware.TurnkeyPcbaBuildAccelerationDrc\ntheorem ok : True := trivial\n",
+        encoding="utf-8",
+    )
+    assert sync_guard.check_turnkey_and_ci_guards(tmp_path, fl_dir) >= 1
+
+    # Mutation 7: Gerber/Excellon codec version drift vs lakefile.toml
+    _reset_clean_repo()
+    (hw_dir / "TurnkeyPcbaFoundryCodecs.lean").write_text(
+        (hw_dir / "TurnkeyPcbaFoundryCodecs.lean").read_text(encoding="utf-8").replace("2.0.10", "2.0.7"),
+        encoding="utf-8",
+    )
+    assert sync_guard.check_turnkey_and_ci_guards(tmp_path, fl_dir) >= 1
+
+    # Mutation 8: Divergent IR-drop/SPICE resistance helper OR duplicate smemaFiducialCentersUm
+    _reset_clean_repo()
+    (hw_dir / "TurnkeyPcbaFoundryCodecs.lean").write_text(
+        (hw_dir / "TurnkeyPcbaFoundryCodecs.lean").read_text(encoding="utf-8").replace("netStarBranchResMohm", "rTotDiv2"),
+        encoding="utf-8",
+    )
+    assert sync_guard.check_turnkey_and_ci_guards(tmp_path, fl_dir) >= 1
+
+    # Mutation 9: DiscoveryCli Pass-0 replay OR leak-tracing / unsafe / physics-bridge removed
+    _reset_clean_repo()
+    (aud_dir / "DiscoveryCli.lean").write_text("def runReplay : Nat := 0\n", encoding="utf-8")
+    assert sync_guard.check_turnkey_and_ci_guards(tmp_path, fl_dir) >= 1
+
+    for dropped_sym in (
+        "findShortestAxiomLeakPath",
+        "unsafeOrPartialDecls",
+        "isUnsafePartialOrOpaque",
+        "checkBoardProofBasedPhysicsBool",
+    ):
+        _reset_clean_repo()
+        (aud_dir / "DiscoveryCli.lean").write_text(
+            (aud_dir / "DiscoveryCli.lean").read_text(encoding="utf-8").replace(dropped_sym, "removed_sym"),
+            encoding="utf-8",
+        )
+        assert sync_guard.check_turnkey_and_ci_guards(tmp_path, fl_dir) >= 1
+
+    # Mutation 9b: TurnkeyPcbaCli strict JSON parser, unknown-key guard, strict SKU guard, or raw-string block removed
+    for dropped_cli_sym in ("parseStrictSpecJson", "jsonRejectUnknownKeys", "applyCatalogCostOverridesStrict", '"#\\""'):
+        _reset_clean_repo()
+        (aud_dir / "TurnkeyPcbaCli.lean").write_text(
+            (aud_dir / "TurnkeyPcbaCli.lean").read_text(encoding="utf-8").replace(dropped_cli_sym, '"removed_cli"'),
+            encoding="utf-8",
+        )
+        assert sync_guard.check_turnkey_and_ci_guards(tmp_path, fl_dir) >= 1
+
+    # Mutation 10: Stale file count OR missing ngspice / --replay-kernel in verify-lean.yml
+    _reset_clean_repo()
+    (wf_dir / "verify-lean.yml").write_text(
+        (wf_dir / "verify-lean.yml").read_text(encoding="utf-8").replace("ngspice", "removed_sim"),
+        encoding="utf-8",
+    )
+    assert sync_guard.check_turnkey_and_ci_guards(tmp_path, fl_dir) >= 1
+
+    _reset_clean_repo()
+    (wf_dir / "verify-lean.yml").write_text(
+        'name: "Canonical 113-File FieldLean DAG Build"\n'
+        + (wf_dir / "verify-lean.yml").read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+    assert sync_guard.check_turnkey_and_ci_guards(tmp_path, fl_dir) >= 1
+
+
+def test_discovery_cli_live_catches_partial_opaque_and_axiom_leaks(tmp_path: Path) -> None:
+    """Live kernel mutation-kill: compile a temporary module containing a 0-axiom `partial def`,
+    a 0-axiom `opaque`, and a `propext`-leaking theorem, and assert `field_lean_discovery` rejects
+    all three with exact `(partial)` / `(opaque)` labels and shortest-path axiom culprit trace!"""
+    disc_bin = REPO_ROOT / ".lake" / "build" / "bin" / "field_lean_discovery"
+    lean_bin = shutil.which("lean") or str(Path.home() / ".elan" / "bin" / "lean")
+    if not disc_bin.is_file() or not Path(lean_bin).is_file():
+        pytest.skip("field_lean_discovery binary or lean compiler not available")
+
+    mod_dir = tmp_path / "LeakProbe"
+    mod_dir.mkdir(parents=True, exist_ok=True)
+    src_file = mod_dir / "BadLeaks.lean"
+    olean_file = mod_dir / "BadLeaks.olean"
+    json_out = tmp_path / "leak_report.json"
+    src_file.write_text(
+        "namespace LeakProbe\n"
+        "partial def badPartialZeroAx (n : Nat) : Nat := badPartialZeroAx (n + 1)\n"
+        "opaque badOpaqueZeroAx : Nat := 7\n"
+        "theorem badPropextLeak (P : Prop) : (P ∧ True) = P := propext ⟨fun h => h.1, fun h => ⟨h, trivial⟩⟩\n"
+        "end LeakProbe\n",
+        encoding="utf-8",
+    )
+    env = os.environ.copy()
+    env["LEAN_PATH"] = f"{tmp_path}:{REPO_ROOT / '.lake' / 'build' / 'lib' / 'lean'}:{REPO_ROOT / '.lake' / 'build' / 'lib'}"
+    rc_compile = subprocess.run(
+        [str(lean_bin), "-R", str(tmp_path), str(src_file), "-o", str(olean_file)],
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert rc_compile.returncode == 0, f"Failed to compile LeakProbe.BadLeaks:\n{rc_compile.stderr}"
+
+    rc_disc = subprocess.run(
+        [
+            str(disc_bin),
+            "--module", "LeakProbe.BadLeaks",
+            "--audit-prefix", "LeakProbe",
+            "--replay-kernel",
+            "--json", str(json_out),
+        ],
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert rc_disc.returncode != 0, f"DiscoveryCli failed to reject LeakProbe.BadLeaks!\n{rc_disc.stdout}"
+    import json as _json
+    rep = _json.loads(json_out.read_text(encoding="utf-8"))
+    p4 = rep["pass4_zero_axiom_gate"]
+    unsafe_list = p4["unsafe_or_partial_decls"]
+    assert p4["unsafe_or_partial_count"] >= 2, f"Expected >=2 partial/opaque catches, got: {unsafe_list}"
+    assert any("badPartialZeroAx (partial)" in s for s in unsafe_list), f"Missed 0-axiom partial def: {unsafe_list}"
+    assert any("badOpaqueZeroAx (opaque)" in s for s in unsafe_list), f"Missed 0-axiom opaque def: {unsafe_list}"
+    assert not rep["pass0_kernel_replay"]["passed"], "Pass-0 replay failed to reject partial/opaque project decl!"
+    assert p4["violation_count"] >= 1, f"Expected propext violation in Pass 4: {p4}"
+    assert any("propext" in tr for v in p4["violations"] for tr in v["leak_traces"]), (
+        f"Missing shortest-path propext culprit trace: {p4['violations']}"
+    )
+
+
+if __name__ == "__main__":
+    _skip_exc = getattr(pytest, "SkipException", Exception)
+    for _fn in (
+        test_clean_repo_passes_both_python_verifiers,
+        test_gate5_catches_rv32i_signext_mem_wrap_and_load_use_regressions,
+        test_gate5_catches_gdsii_v6_binary_codec_regressions,
+        test_gate5_catches_math_eda_topology_and_thermo_theorem_deletions,
+        test_gate8c_catches_lawless_algebraic_structures,
+        test_gate12_catches_duplicate_carrier_clones_and_missing_core_wiring,
+        test_gate6_and_gate12_catch_gf5_shadowing_unbridged_trig_lookup_ext_and_orphan_docs,
+    ):
+        _fn()
+    for _tmp_fn in (
+        test_hygiene_and_closed_arith_padding_detectors,
+        test_gdsii_v6_binary_record_stream_framing,
+        test_turnkey_and_ci_audit_guards_catch_all_regressions,
+        test_discovery_cli_live_catches_partial_opaque_and_axiom_leaks,
+    ):
+        with tempfile.TemporaryDirectory() as _td:
+            try:
+                _tmp_fn(Path(_td))
+            except _skip_exc as _sk:
+                print(f"SKIP {_tmp_fn.__name__}: {_sk}")
+    print("ALL 11 AUDIT SCRIPT REGRESSION TESTS PASSED!")

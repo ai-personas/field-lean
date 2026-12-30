@@ -1007,7 +1007,37 @@ def check_hypothesis_smuggling_and_ir_topology(
 
 
 def _detect_added_lean_files(root: Path, base_ref: Optional[str] = None) -> Set[str]:
-    """Return repo-relative paths of newly added `.lean` files via git, if available."""
+    """Return repo-relative paths of newly added `.lean` files via git (committed diff + staged + untracked)."""
+    found: Set[str] = set()
+    # Always include untracked & staged newly added FieldLean/*.lean files so Gate 11 catches oversized
+    # new modules BEFORE commit (not only post-commit in CI!).
+    try:
+        untracked = subprocess.check_output(
+            ["git", "ls-files", "--others", "--exclude-standard", "--", "FieldLean"],
+            cwd=root,
+            text=True,
+            stderr=subprocess.DEVNULL,
+        )
+        for ln in untracked.splitlines():
+            s = ln.strip()
+            if s.startswith("FieldLean/") and s.endswith(".lean"):
+                found.add(s)
+    except (OSError, subprocess.SubprocessError):
+        pass
+    try:
+        staged = subprocess.check_output(
+            ["git", "diff", "--cached", "-M", "--name-only", "--diff-filter=A"],
+            cwd=root,
+            text=True,
+            stderr=subprocess.DEVNULL,
+        )
+        for ln in staged.splitlines():
+            s = ln.strip()
+            if s.startswith("FieldLean/") and s.endswith(".lean"):
+                found.add(s)
+    except (OSError, subprocess.SubprocessError):
+        pass
+
     candidates: List[str] = []
     if base_ref:
         candidates.append(base_ref)
@@ -1034,14 +1064,14 @@ def _detect_added_lean_files(root: Path, base_ref: Optional[str] = None) -> Set[
                 text=True,
                 stderr=subprocess.DEVNULL,
             )
-            return {
-                ln.strip()
-                for ln in out.splitlines()
-                if ln.strip().startswith("FieldLean/") and ln.strip().endswith(".lean")
-            }
+            for ln in out.splitlines():
+                s = ln.strip()
+                if s.startswith("FieldLean/") and s.endswith(".lean"):
+                    found.add(s)
+            break
         except (OSError, subprocess.SubprocessError):
             continue
-    return set()
+    return found
 
 
 # Strict non-regression ratchet for pre-existing legacy monoliths (0 new clones permitted;

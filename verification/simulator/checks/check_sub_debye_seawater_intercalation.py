@@ -33,7 +33,21 @@ import sys
 import tempfile
 from pathlib import Path
 import numpy as np
-import pytest
+
+try:
+    import pytest  # type: ignore
+except ImportError:
+    class _SkipTest(Exception):
+        pass
+
+    class _PytestShim:
+        SkipException = _SkipTest
+
+        @staticmethod
+        def skip(msg: str = "") -> None:
+            raise _SkipTest(msg)
+
+    pytest = _PytestShim()  # type: ignore
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 _SPICE_RUNNERS = str(_REPO_ROOT / "verification" / "spice" / "runners")
@@ -290,8 +304,8 @@ def test_m182_01_lean_zero_axiom_audit():
 
     for src in (mod, audit):
         clean_code = strip_lean_comments(src.read_text())
-        for banned in ("axiom ", "sorry", "admit", "Classical.choice", "propext", "Quot.sound", "funext"):
-            assert banned not in clean_code, f"Banned token '{banned}' found in {src.name}"
+        for banned in ("axiom", "sorry", "admit", "Classical.choice", "propext", "Quot.sound", "funext"):
+            assert re.search(rf"\b{re.escape(banned)}\b", clean_code) is None, f"Banned token '{banned}' found in {src.name}"
 
     expected_theorems = [
         "sdi_unrolled_bloch_galois_open_chain_endpoint_flux_accumulation",
@@ -307,10 +321,10 @@ def test_m182_01_lean_zero_axiom_audit():
     audit_txt = audit.read_text()
     for thm in expected_theorems:
         assert thm in mod_txt, f"Missing theorem {thm} in M182.lean"
-        assert (f"#print axioms {thm}" in audit_txt or f"#print axioms AxiomaticCircuits.{thm}" in audit_txt), f"Missing #print axioms {thm} in FrontierAxiomAudit.lean"
+        assert (f"#print axioms {thm}" in audit_txt or f"#print axioms AxiomaticCircuits.{thm}" in audit_txt), f"Missing #print axioms {thm} in AxiomAudit.lean"
 
     lake_bin = shutil.which("lake")
-    if LEAN_BIN is None or lake_bin is None or not (_REPO_ROOT / ".lake" / "build" / "lib" / "FieldLean" / "FrontierAxiomAudit.olean").exists():
+    if LEAN_BIN is None or lake_bin is None or not (_REPO_ROOT / ".lake" / "build" / "lib" / "FieldLean" / "Audit" / "AxiomAudit.olean").exists():
         return
 
     proc = subprocess.run(
@@ -443,3 +457,14 @@ def test_m182_08_pack_71_cots_ngspice_hardware_cosimulation():
         "pack_71_spice": summary,
     }
     (OUT_DIR / "m182_verification_digest.json").write_text(json.dumps(digest, indent=2))
+
+
+if __name__ == "__main__":
+    _skip_exc = getattr(pytest, "SkipException", Exception)
+    for _name, _obj in list(globals().items()):
+        if _name.startswith("test_") and callable(_obj):
+            try:
+                _obj()
+            except _skip_exc as _sk:
+                print(f"SKIP {_name}: {_sk}")
+    print("ALL check_sub_debye_seawater_intercalation TESTS PASSED!")

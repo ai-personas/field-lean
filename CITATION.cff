@@ -188,24 +188,29 @@ abstract: >-
   higher-dimensional network topology, photovoltaics, resistive Euclidean single-SKU
   Cauer synthesis, and end-to-end verified hardware layout & RV32I pipeline compilers in
   stock Lean 4.15.0 (Init-only, zero Mathlib, zero axioms, zero postulated physical or
-  transcendental laws). Organized as a single deduplicated canonical 113-file Lean DAG
+  transcendental laws). Organized as a single deduplicated canonical 140-module Lean DAG
   rooted at FieldLean/ across 9 domain folders (Core, Algebra, Analysis, Topology,
-  Circuits, Physics, Hardware + Hardware/Specs, Synthesis, WeilJets) plus Audit/ and
+  Circuits, Physics, Hardware + Hardware/Specs, Synthesis, WeilJets) plus Audit/ (including
+  2 CLI executables: DiscoveryCli and TurnkeyPcbaCli; 142 canonical Init-only files) and
   All.lean, accompanied by 2 optional MetaM reflective automation modules in
   FieldLean/Automation/ (FieldLeanAutomation: u_ring_auto + u_ring_rw, emitting 0-axiom
-  kernel proofs; 115 files / 12 Lake libraries [11 canonical DAG + 1 FieldLeanAutomation]
-  total). FieldLean.All comprises 31,571 hardened 15-gate Pass-5 strict-audited constants
-  across public + private declarations (275,597 dependency edges; 97,920 raw constants
-  independently verified by Pass-0 Lean.Environment.replay in 151.8 s and externally by
-  Mario Carneiro's Lean4Lean in 471.7 s with 0 errors; 0 propext, 0 Quot.sound, 0
-  Classical.choice, 0 sorryAx, 0 unused/echoed Prop hyps, 0 tautology conjuncts, 0 closed
-  arithmetic conjuncts, 0 single-axiom aliases, 0 duplicate type/carrier/def groups,
-  388/388 + 263/263 symbolically verified OfNat instances, 0 semantic-bridge violations,
-  0 zero-cross-edge prefixes, 0 pointer-ledger declarations, with --agnostic-only cleanly
-  selecting the 11 project-agnostic kernel gates for external Lean 4 libraries; 17-rule
-  CI guard + 12-gate semantic/hardware/continuum/physics/clone verifier auditing 260/260
-  law structures with 0 findings; 417 + 16 #print axioms checks; FieldLeanHardwareSpecs:
-  18,249 constants, 115,577 edges, 0 axioms), unifying all 192 modules (M01-M192), the
+  kernel proofs; 144 files / 12 Lake libraries [11 canonical + 1 FieldLeanAutomation] +
+  2 CLI executables total). FieldLean.All comprises 33,807 hardened 15-gate Pass-5
+  strict-audited constants across public + private declarations (290,598 dependency edges;
+  111,662 constants across 140 modules independently verified by Pass-0
+  Lean.Environment.replay with missing=0, unsafeAudited=0, and externally by Mario
+  Carneiro's Lean4Lean with 0 errors; 0 propext, 0 Quot.sound, 0 Classical.choice, 0
+  sorryAx, 0 unsafe/partial project decls, 0 unused/echoed Prop hyps, 0 tautology conjuncts,
+  0 closed arithmetic conjuncts, 0 single-axiom aliases, 0 duplicate type/carrier/def
+  groups, 388/388 + 158/158 symbolically verified OfNat instances, 0 semantic-bridge
+  violations, 0 zero-cross-edge prefixes, 0 pointer-ledger declarations, with --agnostic-only
+  cleanly selecting the 11 project-agnostic kernel gates for external Lean 4 libraries;
+  17-rule CI guard + 12-gate semantic/hardware/continuum/physics/clone verifier auditing
+  267/267 law structures with 0 findings; 770 + 16 #print axioms checks;
+  FieldLeanHardwareSpecs: 16,895 constants, 111,125 edges, 0 axioms), unifying all 192
+  modules (M01-M192), the Turnkey PCBA cost-optimal synthesis / proof-based continuous
+  physics / FieldLean.Core categorical architecture compiler, the official SKY130 per-mask
+  DRC/LVS Calma GDSII v6.0 compiler, the
   10-module FieldLean/Core/ universal Setoid Structure Identity Principle, Five-Pattern
   Theorem Transfer Interface, 12-level stratified algebraic Setoid hierarchy, system-generating
   functors (including full Z_p-native general-valuation polynomial Hensel's Lemma over Z_p[X] with

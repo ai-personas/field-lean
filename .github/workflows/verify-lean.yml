@@ -44,7 +44,7 @@ jobs:
             echo "lean_changed=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          CHANGED="$(git diff --name-only "$BASE_SHA" "$HEAD_SHA" -- 'FieldLean/**' 'lakefile.toml' 'lake-manifest.json' 'lean-toolchain' 'verification/scripts/**' ':!verification/scripts/generate_theorem_docs.py' 'verification/simulator/checks/check_lean_gds_gerber_roundtrip.py' '.github/workflows/verify-lean.yml')"
+          CHANGED="$(git diff --name-only "$BASE_SHA" "$HEAD_SHA" -- 'FieldLean/**' 'lakefile.toml' 'lake-manifest.json' 'lean-toolchain' 'verification/scripts/**' ':!verification/scripts/generate_theorem_docs.py' 'verification/simulator/checks/check_lean_gds_gerber_roundtrip.py' 'verification/simulator/checks/check_lean_sky130_official_gdsii_tapeout.py' 'verification/simulator/checks/check_lean_turnkey_pcba_end_to_end.py' '.github/workflows/verify-lean.yml')"
           if [ -n "$CHANGED" ]; then
             echo "lean_changed=true" >> "$GITHUB_OUTPUT"
           else
@@ -122,11 +122,11 @@ jobs:
         run: python3 verification/scripts/generate_theorem_docs.py --check
 
   canonical-dag-build-and-kernel-audit:
-    name: "Canonical 113-File FieldLean DAG Build & 4-Flag Zero-Axiom Kernel Audit"
+    name: "Canonical FieldLean DAG Build & 4-Flag Zero-Axiom Kernel Audit"
     needs: fast-static-guard
     if: needs.fast-static-guard.outputs.lean_changed == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -158,10 +158,20 @@ jobs:
           restore-keys: |
             lake-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}-
 
-      - name: Build canonical DAG and run zero-axiom kernel audits
+      - name: Install ngspice for mandatory post-layout SPICE verification
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ngspice
+          ngspice --version
+
+      - name: Build canonical DAG and run zero-axiom kernel audits & replay
         run: |
           ulimit -s unlimited
           lake build
-          bash verification/scripts/verify_zero_axioms.sh --unified --strict-audit --strict-private-dups --strict-semantic-walls --strict-global-arith
+          bash verification/scripts/verify_zero_axioms.sh --unified --replay-kernel --strict-audit --strict-private-dups --strict-semantic-walls --strict-global-arith
           bash verification/scripts/verify_zero_axioms.sh --specs --strict-audit --strict-private-dups --strict-semantic-walls --strict-global-arith
+          python3 verification/scripts/sync_and_verify_extracts.py --repo-root .
+          python3 verification/simulator/checks/check_audit_script_regressions.py
           python3 verification/simulator/checks/check_lean_gds_gerber_roundtrip.py
+          python3 verification/simulator/checks/check_lean_sky130_official_gdsii_tapeout.py
+          python3 verification/simulator/checks/check_lean_turnkey_pcba_end_to_end.py

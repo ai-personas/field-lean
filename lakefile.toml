@@ -14,7 +14,8 @@ defaultTargets = [
   "FieldLeanWeilJets",
   "FieldLean",
   "FieldLeanAutomation",
-  "field_lean_discovery"
+  "field_lean_discovery",
+  "field_lean_pcba_fab"
 ]
 
 # Enforce zero warnings and 128 MB worker thread stack
@@ -42,7 +43,8 @@ roots = [
   "FieldLean.Algebra.OrderedAndFiniteFields",
   "FieldLean.Algebra.SymmetricMonoidalCategory",
   "FieldLean.Algebra.MultivariatePolynomial",
-  "FieldLean.Algebra.HochschildAndMultiSystem"
+  "FieldLean.Algebra.HochschildAndMultiSystem",
+  "FieldLean.Algebra.SetoidCategoriesPadicAndSpinRotors"
 ]
 
 [[lean_lib]]
@@ -55,7 +57,8 @@ roots = [
   "FieldLean.Analysis.TrigonometryPi",
   "FieldLean.Analysis.RiemannIntegralFTC",
   "FieldLean.Analysis.NonlinearMnaOde",
-  "FieldLean.Analysis.ThermodynamicBounds"
+  "FieldLean.Analysis.ThermodynamicBounds",
+  "FieldLean.Analysis.ConstructiveHyperbolicGronwallAndQuadrature"
 ]
 
 [[lean_lib]]
@@ -109,7 +112,30 @@ roots = [
   "FieldLean.Hardware.UnifiedHardwareCompiler",
   "FieldLean.Hardware.GdsiiGerberVerilogCodecs",
   "FieldLean.Hardware.Sky130GdsiiCompiler",
-  "FieldLean.Hardware.Rv32iFiveStagePipeline"
+  "FieldLean.Hardware.Rv32iFiveStagePipeline",
+  "FieldLean.Hardware.TurnkeyPcbaCatalog",
+  "FieldLean.Hardware.TurnkeyPcbaSynthesisCore",
+  "FieldLean.Hardware.TurnkeyPcbaSynthesis",
+  "FieldLean.Hardware.TurnkeyPcbaLayoutGeometry",
+  "FieldLean.Hardware.TurnkeyPcbaLayoutLvs",
+  "FieldLean.Hardware.TurnkeyPcbaQuotientLvs",
+  "FieldLean.Hardware.TurnkeyPcbaFoundryCodecs",
+  "FieldLean.Hardware.TurnkeyPcbaComplexGates",
+  "FieldLean.Hardware.TurnkeyPcbaProofBasedPhysicsCertification",
+  "FieldLean.Hardware.TurnkeyPcbaComplexSystems",
+  "FieldLean.Hardware.TurnkeyPcbaCategoricalArchitecture",
+  "FieldLean.Hardware.TurnkeyPcbaBaseSystemSignoff",
+  "FieldLean.Hardware.TurnkeyPcbaPwmAndCostSignoff",
+  "FieldLean.Hardware.TurnkeyPcbaDaqSystemSignoff",
+  "FieldLean.Hardware.TurnkeyPcbaCascadedAfeSignoff",
+  "FieldLean.Hardware.TurnkeyPcbaSystemSignoff",
+  "FieldLean.Hardware.TurnkeyPcbaMathematicalFoundations",
+  "FieldLean.Hardware.VerifiedSiliconAndTimingFoundations",
+  "FieldLean.Hardware.AnalogFeedbackAndPowerFoundations",
+  "FieldLean.Hardware.SiliconGdsiiRv32iAndNldmFoundations",
+  "FieldLean.Hardware.TurnkeyPcbaReflectionAndDataAcceleration",
+  "FieldLean.Hardware.TurnkeyPcbaSweepLineDrc",
+  "FieldLean.Hardware.TurnkeyPcbaBuildAccelerationDrc"
 ]
 
 [[lean_lib]]
@@ -150,7 +176,10 @@ roots = [
   "FieldLean.Synthesis.ThreeDicFoundryTopology",
   "FieldLean.Synthesis.CategoricalStockSynthesis",
   "FieldLean.Synthesis.ContinuumEquivalence",
-  "FieldLean.Synthesis.UniversalCoreBridge"
+  "FieldLean.Synthesis.UniversalCoreBridge",
+  "FieldLean.Synthesis.ContinuumDiracAndSymplecticMna",
+  "FieldLean.Synthesis.KirchhoffThermalAndFrobeniusBist",
+  "FieldLean.Synthesis.WeilJetScatteringHomologyAndPowerSynthesis"
 ]
 
 [[lean_lib]]
@@ -199,3 +228,7 @@ roots = [
 name = "field_lean_discovery"
 root = "FieldLean.Audit.DiscoveryCli"
 supportInterpreter = true
+
+[[lean_exe]]
+name = "field_lean_pcba_fab"
+root = "FieldLean.Audit.TurnkeyPcbaCli"

@@ -23,7 +23,10 @@ from pathlib import Path
 from typing import Any, Callable
 
 import numpy as np
-import scipy.linalg as la
+try:
+    import scipy.linalg as la
+except ImportError:
+    import _numpy_linalg_compat as la  # type: ignore
 
 
 # ==============================================================================

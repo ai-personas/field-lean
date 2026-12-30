@@ -229,6 +229,44 @@ private def collectAxiomsFor (env : Environment) (name : Name) : Array Name :=
   let ((_, st) : Unit × CollectAxioms.State) := ((CollectAxioms.collect name).run env).run {}
   st.axioms
 
+/-- Shortest dependency-chain BFS from a leaking declaration `start` to the offending axiom `targetAx`
+    (traversing both project and `Init`/`Std` constants so `[propext]`/`[Quot.sound]` culprit lemmas such
+    as `Nat.mul_assoc` or `beq_self_eq_true` are pinpointed immediately!). -/
+private def findShortestAxiomLeakPath (env : Environment) (start targetAx : Name)
+    (maxNodes : Nat := 12000) : Array Name := Id.run do
+  if start == targetAx then return #[start]
+  let mut parent : Std.HashMap Name Name := {}
+  let mut visited : Std.HashSet Name := {}
+  visited := visited.insert start
+  let mut queue : Array Name := #[start]
+  let mut qIdx : Nat := 0
+  let mut found := false
+  while qIdx < queue.size && visited.size < maxNodes && !found do
+    let cur := queue[qIdx]!
+    qIdx := qIdx + 1
+    if let some ci := env.find? cur then
+      for d in collectDirectDeps ci do
+        if !visited.contains d then
+          visited := visited.insert d
+          parent := parent.insert d cur
+          if d == targetAx then
+            found := true
+            break
+          queue := queue.push d
+  if !found then
+    return #[start, targetAx]
+  let mut revPath : Array Name := #[targetAx]
+  let mut node := targetAx
+  let mut steps : Nat := 0
+  while node != start && steps < 64 do
+    match parent.get? node with
+    | some p =>
+      revPath := revPath.push p
+      node := p
+      steps := steps + 1
+    | none => break
+  return revPath.reverse
+
 private def escapeJson (s : String) : String :=
   s.foldl (init := "") fun acc c =>
     match c with
@@ -1292,6 +1330,20 @@ private def mkMorphismChains (entries : Array (String × Array String × Array S
           chains := chains.push (name, c, cons)
   return chains
 
+private def isUnsafePartialOrOpaque (ci : ConstantInfo) : Bool :=
+  match ci with
+  | .opaqueInfo _ => true
+  | _ => ci.isUnsafe || ci.isPartial
+
+private def unsafeKindLabel (env : Environment) (n : Name) (ci : ConstantInfo) : String :=
+  if ci.isUnsafe then "unsafe"
+  else if ci.isPartial then "partial"
+  else
+    match ci with
+    | .opaqueInfo _ =>
+      if env.contains (n ++ `_unsafe_rec) then "partial" else "opaque"
+    | _ => "unsafe"
+
 end FieldLeanDiscovery
 
 open FieldLeanDiscovery in
@@ -1334,12 +1386,77 @@ def main (args : List String) : IO UInt32 := do
         stdImports := stdImports.push { module := mn }
     let replayRes : Except IO.Error Nat ← (try
       let baseEnv ← importModules stdImports {} (trustLevel := 0)
-      let mut projectMap : Std.HashMap Name ConstantInfo := {}
+      let numMods := env.header.moduleNames.size
+      let mut modMaps : Array (Std.HashMap Name ConstantInfo) := Array.mkArray numMods {}
+      let mut unmapped : Std.HashMap Name ConstantInfo := {}
+      let mut totalConsts : Nat := 0
       for (n, ci) in env.constants.map₁.toList do
         if !baseEnv.contains n then
-          projectMap := projectMap.insert n ci
-      let _ ← baseEnv.replay projectMap
-      pure (.ok projectMap.size)
+          totalConsts := totalConsts + 1
+          match env.getModuleIdxFor? n with
+          | some mIdx =>
+            let i := mIdx.toNat
+            if i < modMaps.size then
+              modMaps := modMaps.set! i (modMaps[i]!.insert n ci)
+            else
+              unmapped := unmapped.insert n ci
+          | none =>
+            unmapped := unmapped.insert n ci
+      -- Replay each module in strict topological import order into ONE accumulated `curEnv`
+      -- via Lean's unmodified `Lean.Environment.replay` on a dedicated OS thread per module.
+      -- In Lean 4.15.0, `lean_add_decl` does not reset thread-local `g_heartbeat` between
+      -- declarations (fixed in Lean 4.16 via `scope_restore_num_heartbeats`), so per-module
+      -- dedicated threads enforce Lean's exact default 200M budget per module without falsely
+      -- accumulating across 138 unrelated modules.
+      let mut curEnv := baseEnv
+      let mut replayedMods : Nat := 0
+      let mut maxModMs : Nat := 0
+      let mut maxModName : Name := .anonymous
+      for i in [:numMods] do
+        let mMap := modMaps[i]!
+        if !mMap.isEmpty then
+          let mName := env.header.moduleNames[i]!
+          let envSnap := curEnv
+          let mStart ← IO.monoMsNow
+          let task ← IO.asTask (prio := .dedicated) (envSnap.replay mMap)
+          match task.get with
+          | .ok nextEnv =>
+            let mDt := (← IO.monoMsNow) - mStart
+            if mDt > maxModMs then
+              maxModMs := mDt
+              maxModName := mName
+            curEnv := nextEnv
+            replayedMods := replayedMods + 1
+          | .error e =>
+            throw <| IO.userError s!"module {mName}: {e.toString}"
+      if !unmapped.isEmpty then
+        let envSnap := curEnv
+        let task ← IO.asTask (prio := .dedicated) (envSnap.replay unmapped)
+        match task.get with
+        | .ok nextEnv => curEnv := nextEnv
+        | .error e => throw e
+      -- Completeness self-check: assert 100% of kernel-replayable (`!ci.isUnsafe && !ci.isPartial`)
+      -- constants are present in `curEnv`, AND assert 0 audited project decls are unsafe/partial/opaque!
+      let mut missingConsts : Nat := 0
+      let mut firstMissing : Name := .anonymous
+      let mut unsafeAuditedConsts : Nat := 0
+      let mut firstUnsafeAudited : Name := .anonymous
+      for (n, ci) in env.constants.map₁.toList do
+        if !ci.isUnsafe && !ci.isPartial then
+          if !curEnv.contains n then
+            missingConsts := missingConsts + 1
+            if firstMissing == .anonymous then firstMissing := n
+        if isUnsafePartialOrOpaque ci && isAuditedUserOrPrivateDecl cfg.auditPrefixes env n then
+          let uName := (privateToUserName? n).getD n
+          if !isCompilerAux uName then
+            unsafeAuditedConsts := unsafeAuditedConsts + 1
+            if firstUnsafeAudited == .anonymous then firstUnsafeAudited := n
+      if missingConsts > 0 then
+        throw <| IO.userError s!"Pass 0 completeness failure: {missingConsts} kernel constants missing after replay (first: {firstMissing})"
+      if unsafeAuditedConsts > 0 then
+        throw <| IO.userError s!"Pass 0 safety failure: {unsafeAuditedConsts} audited project constants are unsafe/partial/opaque (first: {firstUnsafeAudited})"
+      IO.println s!"  [Pass 0 detail] replayed {replayedMods} modules, slowest={maxModName} ({maxModMs} ms), missing=0, unsafeAudited=0"
+      pure (.ok totalConsts)
     catch e =>
       pure (.error e))
     let rEnd ← IO.monoMsNow
@@ -1496,8 +1613,9 @@ def main (args : List String) : IO UInt32 := do
   IO.println s!"    OrderedField -> NonOrderedField liftable candidates (Pass 1): {dualityGapLiftable}"
   IO.println s!"    Coverage ratios vs OrderedField ({ofCnt}): NonOrderedField={nofCnt}, ComplexExt={cextCnt}, GF5={gf5Cnt}, CommRingCore={crCnt}"
 
-  -- PASS 4: ZeroAxiomGate
-  let mut axiomViolations : Array (String × Array String) := #[]
+  -- PASS 4: ZeroAxiomGate (+ shortest-path axiom culprit tracing & unconditional unsafe/partial leak capture)
+  let mut axiomViolations : Array (String × Array String × Array String) := #[]
+  let mut unsafeOrPartialDecls : Array String := #[]
   let mut inDegree : Std.HashMap Name Nat := {}
   let mut outDegree : Std.HashMap Name Nat := {}
   let mut totalEdges : Nat := 0
@@ -1506,12 +1624,21 @@ def main (args : List String) : IO UInt32 := do
   for (n, _) in publicAll do
     publicSet := publicSet.insert n
 
-  for (n, _) in projectAllConstants do
+  for (n, ci) in projectAllConstants do
+    if isUnsafePartialOrOpaque ci then
+      let kindTag := unsafeKindLabel env n ci
+      unsafeOrPartialDecls := unsafeOrPartialDecls.push s!"{getDeclModName env n}:{shortName n} ({kindTag})"
     let axs := collectAxiomsFor env n
     if !axs.isEmpty then
-      let suspicious := axs.filter isAxiomSuspicious
+      let suspicious := sortStrings ((axs.filter isAxiomSuspicious).map toString)
       if !suspicious.isEmpty then
-        axiomViolations := axiomViolations.push (shortName n, sortStrings (suspicious.map toString))
+        let mut leakPaths : Array String := #[]
+        if axiomViolations.size < cfg.maxListPrint then
+          for axName in (axs.filter isAxiomSuspicious).take 3 do
+            let path := findShortestAxiomLeakPath env n axName
+            leakPaths := leakPaths.push (String.intercalate " -> " (path.toList.map shortName))
+        axiomViolations := axiomViolations.push (shortName n, suspicious, leakPaths)
+  unsafeOrPartialDecls := sortStrings unsafeOrPartialDecls
 
   for (n, ci) in publicAll do
     let deps := collectDirectDeps ci
@@ -1530,6 +1657,7 @@ def main (args : List String) : IO UInt32 := do
   IO.println s!"[Pass 4: ZeroAxiomGate]"
   IO.println s!"  Constants audited (public + private, all ns): {projectAllConstants.size} ({publicAll.size} public user, {privateCount} private)"
   IO.println s!"  Axiom violations found                      : {axiomViolations.size}"
+  IO.println s!"  Unsafe/partial project decls found          : {unsafeOrPartialDecls.size}"
   IO.println s!"  Internal dependency edges                   : {totalEdges}"
   IO.println s!"  Top in-degree hubs:"
   for (nm, deg) in topIn do
@@ -1539,9 +1667,13 @@ def main (args : List String) : IO UInt32 := do
     IO.println s!"    {shortName nm}: {deg}"
 
   if !axiomViolations.isEmpty then
-    IO.println "  FAIL: Axiom violations detected:"
-    for (nm, axs) in axiomViolations.take 20 do
-      IO.println s!"    ! {nm}: {String.intercalate ", " axs.toList}"
+    IO.println "  FAIL: Axiom violations detected (with shortest leak culprit path):"
+    for (nm, axs, paths) in axiomViolations.take 20 do
+      IO.println s!"    ! {nm}: {String.intercalate ", " axs.toList}  [trace: {String.intercalate " ; " paths.toList}]"
+  if !unsafeOrPartialDecls.isEmpty then
+    IO.println "  FAIL: Unsafe/partial project declarations detected:"
+    for u in unsafeOrPartialDecls.take 20 do
+      IO.println s!"    ! {u}"
 
   -- PASS 5: Hardened Kernel Proof-Term & Graph Hygiene Audit
   let mut unusedPropHyps : Array String := #[]
@@ -1829,11 +1961,52 @@ def main (args : List String) : IO UInt32 := do
       , (`AxiomaticCircuits.realJosephsonTrigLaw_witness, `AxiomaticCircuits.realSin)
       , (`AxiomaticCircuits.uRealIntercalationGibbsLaw_witness, `AxiomaticCircuits.realLnPos)
       , (`AxiomaticCircuits.uRealBertottiExcessLaw_witness, `AxiomaticCircuits.realSqrt)
+      -- Turnkey PCBA compiler gate wiring, continuous-physics theorem bridges & categorical inhabitation leak guards:
+      , (`AxiomaticCircuits.TurnkeyPcba.compileComplexSystemWithCatalog, `AxiomaticCircuits.TurnkeyPcba.checkIndustryAboveAndBeyondSignoffBool)
+      , (`AxiomaticCircuits.TurnkeyPcba.compileComplexSystemWithCatalog, `AxiomaticCircuits.TurnkeyPcba.checkBoardProofBasedPhysicsBool)
+      , (`AxiomaticCircuits.TurnkeyPcba.checkBoardProofBasedPhysicsBool_certifies_board_physics, `AxiomaticCircuits.TurnkeyPcba.electrothermal_banach_contraction_and_zero_runaway)
+      , (`AxiomaticCircuits.TurnkeyPcba.checkBoardProofBasedPhysicsBool_certifies_board_physics, `AxiomaticCircuits.TurnkeyPcba.buck_lyapunov_loadDump_overshoot_bound)
+      , (`AxiomaticCircuits.TurnkeyPcba.checkBoardProofBasedPhysicsBool_certifies_board_physics, `AxiomaticCircuits.TurnkeyPcba.middlebrook_sixDb_criterion_guarantees_bounded_interaction)
+      , (`AxiomaticCircuits.TurnkeyPcba.checkBoardProofBasedPhysicsBool_certifies_board_physics, `AxiomaticCircuits.TurnkeyPcba.checkLdoEsrDampingStabilityBool_certifies_bode_zero_and_bypass_pole)
+      , (`AxiomaticCircuits.TurnkeyPcba.checkBoardProofBasedPhysicsBool_certifies_board_physics, `AxiomaticCircuits.TurnkeyPcba.syncBuck_allCorner_ripple_and_ccm_nonSaturation_enclosure)
+      , (`AxiomaticCircuits.TurnkeyPcba.checkBoardProofBasedPhysicsBool_certifies_board_physics, `AxiomaticCircuits.TurnkeyPcba.traceParasitic_rlc_criticalDamping_iff_and_fidelityWindow)
+      , (`AxiomaticCircuits.TurnkeyPcba.checkBoardProofBasedPhysicsBool_certifies_board_physics, `AxiomaticCircuits.TurnkeyPcba.sallenKey_lp_hp_twinT_universal_response_and_bufferedCascade)
+      , (`AxiomaticCircuits.TurnkeyPcba.checkBoardProofBasedPhysicsBool_certifies_board_physics, `AxiomaticCircuits.TurnkeyPcba.cmos555_astable_vdd_invariance_and_tolerance_period_enclosure)
+      , (`AxiomaticCircuits.TurnkeyPcba.checkBoardProofBasedPhysicsBool_inhabits_contractive_and_portHamiltonian_cats, `AxiomaticCircuits.TurnkeyPcba.ContractiveStabilityUCat)
+      , (`AxiomaticCircuits.TurnkeyPcba.checkBoardProofBasedPhysicsBool_inhabits_contractive_and_portHamiltonian_cats, `AxiomaticCircuits.TurnkeyPcba.PortHamiltonianEnergyUCat)
+      , (`AxiomaticCircuits.TurnkeyPcba.checkBoardProofBasedPhysicsBool_inhabits_contractive_and_portHamiltonian_cats, `AxiomaticCircuits.TurnkeyPcba.checkBoardProofBasedPhysicsBool_certifies_board_physics)
+      , (`AxiomaticCircuits.TurnkeyPcba.canonicalBoards_proofBased_physics_certified, `AxiomaticCircuits.TurnkeyPcba.compileComplexSystemWithCatalog_end_to_end_verified)
+      , (`AxiomaticCircuits.TurnkeyPcba.canonicalBoards_proofBased_physics_certified, `AxiomaticCircuits.TurnkeyPcba.allTenCanonicalBoardSystems)
       ]
     for (src, dst) in lawReachChecks do
       if !reachesTarget cfg.auditPrefixes env src dst then
         semanticBridgeViolations := semanticBridgeViolations.push
-          s!"Continuum witness {shortName src} does not transitively reach analytic series {shortName dst}"
+          s!"Semantic bridge leak: {shortName src} does not transitively reach {shortName dst}"
+    -- Catch any unwired public TurnkeyPcba signoff/physics Bool checker: must either be called
+    -- transitively by `compileComplexSystemWithCatalog` OR directly bridged to a compiler gate
+    -- (`compileComplexSystemWithCatalog`, `checkIndustryAboveAndBeyondSignoffBool`, or
+    -- `checkBoardProofBasedPhysicsBool`) by a public theorem type!
+    let mut certifiedAliasCheckers : Std.HashSet Name := {}
+    for (_, ci) in publicTheorems do
+      let tyConsts := ci.type.getUsedConstants
+      if tyConsts.contains `AxiomaticCircuits.TurnkeyPcba.compileComplexSystemWithCatalog ||
+         tyConsts.contains `AxiomaticCircuits.TurnkeyPcba.checkIndustryAboveAndBeyondSignoffBool ||
+         tyConsts.contains `AxiomaticCircuits.TurnkeyPcba.checkBoardProofBasedPhysicsBool then
+        for u in tyConsts do
+          certifiedAliasCheckers := certifiedAliasCheckers.insert u
+    for (n, _) in publicDefs do
+      let mn := getDeclModName env n
+      if mn.startsWith "FieldLean.Hardware.TurnkeyPcba" then
+        let sn := shortName n
+        let isSignoffOrPhysGate :=
+          (sn.splitOn "check").length > 1 && sn.endsWith "Bool" &&
+          ((sn.splitOn "Signoff").length > 1 || (sn.splitOn "Physics").length > 1)
+        if isSignoffOrPhysGate then
+          let inCompiler := reachesTarget cfg.auditPrefixes env `AxiomaticCircuits.TurnkeyPcba.compileComplexSystemWithCatalog n
+          let isCertAlias := certifiedAliasCheckers.contains n
+          if !inCompiler && !isCertAlias then
+            semanticBridgeViolations := semanticBridgeViolations.push
+              s!"Unwired TurnkeyPcba signoff/physics gate {mn}:{sn} (neither called by compileComplexSystemWithCatalog nor bridged to a compiler gate)"
   semanticBridgeViolations := sortStrings semanticBridgeViolations
 
   let mut deadCoreImports : Array String := #[]
@@ -1917,8 +2090,8 @@ def main (args : List String) : IO UInt32 := do
       s!"    {jsonStr lbl}: {stockIfaceCounts.getD lbl 0}"
     let chainEntries := chains.map fun (s, m, d) =>
       s!"    \{\"from\": {jsonStr s}, \"via\": {jsonStr m}, \"to\": {jsonStr d}}"
-    let violationEntries := axiomViolations.map fun (nm, axs) =>
-      s!"    \{\"name\": {jsonStr nm}, \"axioms\": {jsonStrArray axs}}"
+    let violationEntries := axiomViolations.map fun (nm, axs, paths) =>
+      s!"    \{\"name\": {jsonStr nm}, \"axioms\": {jsonStrArray axs}, \"leak_traces\": {jsonStrArray paths}}"
     let topInEntries := topIn.map fun (nm, deg) =>
       s!"    \{\"name\": {jsonStr (shortName nm)}, \"in_degree\": {deg}}"
     let topOutEntries := topOut.map fun (nm, deg) =>
@@ -1972,6 +2145,8 @@ def main (args : List String) : IO UInt32 := do
       s!"    \"audited_public_constants\": {publicAll.size},\n" ++
       s!"    \"audited_private_constants\": {privateCount},\n" ++
       s!"    \"violation_count\": {axiomViolations.size},\n" ++
+      s!"    \"unsafe_or_partial_count\": {unsafeOrPartialDecls.size},\n" ++
+      s!"    \"unsafe_or_partial_decls\": {jsonStrArray unsafeOrPartialDecls},\n" ++
       s!"    \"internal_edges\": {totalEdges},\n" ++
       "    \"violations\": [\n" ++
       String.intercalate ",\n" violationEntries.toList ++ "\n    ],\n" ++
@@ -2023,7 +2198,7 @@ def main (args : List String) : IO UInt32 := do
   if let some err := replayError then
     IO.println s!"FAIL (--replay-kernel): Independent kernel replay rejected environment: {err}"
     return 1
-  if !axiomViolations.isEmpty then
+  if !axiomViolations.isEmpty || !unsafeOrPartialDecls.isEmpty then
     return 1
   let privDupFail := cfg.strictPrivateDups && !privateDuplicateTypeGroups.isEmpty
   let wallFail := cfg.strictSemanticWalls && !disjointConjWalls.isEmpty
