@@ -397,7 +397,7 @@ Given target tolerance $(k+1)^{-1}$, set $k_4 = 4k+3$, $m = \text{\lid{derivUnif
   \draw[accent,very thick,domain=0:2.0,samples=50] plot (\x*2.25, {(\x*\x + \x*\x*\x*\x)*0.165});
   \fill[accent] (0,0) circle (2.2pt) node[below left,font=\scriptsize] {$(0,0)$};
   \fill[accent] (4.5,3.30) circle (2.2pt) node[left,font=\scriptsize,xshift=-3pt] {$(2,20)$};
-  \fill[subaccent] (2.25,0.33) circle (2.2pt) node[below,font=\scriptsize,yshift=-4pt] {$q_{\mathrm{mid}}=1$};
+  \fill[subaccent] (2.25,0.33) circle (2.2pt) node[below,font=\scriptsize,yshift=-6.5pt] {$q_{\mathrm{mid}}=1$};
   \draw[subaccent,very thick,dashed] (0,0) -- (4.5,3.30);
   \node[subaccent,font=\scriptsize,align=left,anchor=west] at (0.12,2.72) {Itoh--Abe secant:\\$\overline{V}\Delta q = 20$};
   \draw[red!75!black,very thick,dotted] (0,0) -- (4.5,1.98);
@@ -567,7 +567,7 @@ For~(1), at each node $i \in \mathrm{Fin}\,V$, combining the secant law $E_i(q_{
 
 To establish second-order global convergence on linear-capacitance networks (\lid{ContinuumMnaNetwork}, where the Itoh--Abe discrete gradient coincides with implicit midpoint) without classical Taylor axioms, \lid{NonlinearMnaOde.lean} proves constructive FTC Peano--Taylor midpoint remainder estimates for $C^2$ and $C^3$ trajectories ($v, \dot{v}, \ddot{v}, v^{(3)}$ each satisfying \lid{HasUniformDeriv}):
 \begin{itemize}
-  \item \textbf{$C^2$ Midpoint Averaging Error} (\lid{cmo\ub{}c2\ub{}midpoint\ub{}avg\ub{}error\ub{}ftc}, line~4700): $\bigl|\tfrac{v(t_n)+v(t_{n+1})}{2} - v(t_n + \tfrac{h}{2})\bigr| \rle \tfrac{1}{4} B_2 h^2$;
+  \item \textbf{$C^2$ Midpoint Averaging Error} (\lid{cmo\ub{}c2\ub{}midpoint\ub{}avg\ub{}error\ub{}ftc}, line~4700): $\bigl|\tfrac{v(t_n)+v(t_{n+1})}{2} - {v(t_n + \tfrac{h}{2})}\bigr| \rle \tfrac{1}{4} B_2 h^2$;
   \item \textbf{$C^3$ Midpoint Slope Error} (\lid{cmo\ub{}c3\ub{}midpoint\ub{}deriv\ub{}error\ub{}ftc}, line~4895): in division-free form, $\bigl|(v(t_{n+1})-v(t_n)) - h\,\dot{v}(t_n + \tfrac{h}{2})\bigr| \rle \tfrac{1}{8} B_3 h^3$.
 \end{itemize}
 Defining the global grid error $e_N := u_N - v(t_0 + Nh)$ relative to a $C^3$ continuum trajectory $v$ (uniquely fixed by Theorem~\ref{thm:uniqueness}) and pointwise local truncation residual bound $\tau_{n,i}^2 \rle M_\tau^2 h^4$ (summing to $\sum_{i=0}^{V-1} \tau_{n,i}^2 \rle V M_\tau^2 h^4$ in \lid{IsItohAbeZeroLeakConvergenceRun}, line~3615), telescoping the discrete $L^2_C$ energy identity across $N$ steps on horizon $T := t_1 - t_0 \rge Nh$ yields five constructive convergence results (Listing~\ref{lst:picard}):
