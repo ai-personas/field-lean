@@ -194,6 +194,14 @@ def bump_repository(
             ft = fp.read_text(encoding="utf-8")
             update_if_changed(fp, re.sub(r"\bv2\.\d+\.\d+\b", vtag, ft), changed, dry_run)
 
+    # 5b. FieldLean/Hardware/TurnkeyPcbaFoundryCodecs.lean (Gerber X2 + Excellon compiler headers)
+    p_codec = root / "FieldLean/Hardware/TurnkeyPcbaFoundryCodecs.lean"
+    if p_codec.is_file():
+        ct = p_codec.read_text(encoding="utf-8")
+        ct = re.sub(r"(TurnkeyPcbaCompiler,)\d+\.\d+\.\d+(\*%)", rf"\g<1>{ver}\g<2>", ct)
+        ct = re.sub(r"(Turnkey PCBA Compiler )v\d+\.\d+\.\d+", rf"\g<1>{vtag}", ct)
+        update_if_changed(p_codec, ct, changed, dry_run)
+
     # 6. papers/MANIFEST.md
     cff_doi, cff_doi_tag = read_citation_doi_and_tag(root)
     eff_doi = zenodo_doi or cff_doi

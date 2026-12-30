@@ -356,7 +356,7 @@ def test_turnkey_and_ci_audit_guards_catch_all_regressions(tmp_path: Path) -> No
         d.mkdir(parents=True)
 
     def _reset_clean_repo() -> None:
-        (tmp_path / "lakefile.toml").write_text('name = "field_lean"\nversion = "2.0.10"\n', encoding="utf-8")
+        (tmp_path / "lakefile.toml").write_text('name = "field_lean"\nversion = "9.9.9"\n', encoding="utf-8")
         (wf_dir / "verify-lean.yml").write_text(
             'name: "Canonical FieldLean DAG Build & 4-Flag Zero-Axiom Kernel Audit"\n'
             "run: |\n"
@@ -396,8 +396,8 @@ def test_turnkey_and_ci_audit_guards_catch_all_regressions(tmp_path: Path) -> No
             encoding="utf-8",
         )
         (hw_dir / "TurnkeyPcbaFoundryCodecs.lean").write_text(
-            'def g := "%TF.GenerationSoftware,FieldLean,TurnkeyPcbaCompiler,2.0.10*%"\n'
-            'def d := "; DRILL FILE {FieldLean Zero-Axiom Turnkey PCBA Compiler v2.0.11}"\n'
+            'def g := "%TF.GenerationSoftware,FieldLean,TurnkeyPcbaCompiler,9.9.9*%"\n'
+            'def d := "; DRILL FILE {FieldLean Zero-Axiom Turnkey PCBA Compiler v9.9.9}"\n'
             "def r (b nid : Nat) := netStarBranchResMohm b nid\n"
             "def f (w h : Nat) := smemaFiducialCentersUm w h\n",
             encoding="utf-8",
@@ -511,7 +511,7 @@ def test_turnkey_and_ci_audit_guards_catch_all_regressions(tmp_path: Path) -> No
     # Mutation 7: Gerber/Excellon codec version drift vs lakefile.toml
     _reset_clean_repo()
     (hw_dir / "TurnkeyPcbaFoundryCodecs.lean").write_text(
-        (hw_dir / "TurnkeyPcbaFoundryCodecs.lean").read_text(encoding="utf-8").replace("2.0.10", "2.0.7"),
+        (hw_dir / "TurnkeyPcbaFoundryCodecs.lean").read_text(encoding="utf-8").replace("9.9.9", "9.9.8"),
         encoding="utf-8",
     )
     assert sync_guard.check_turnkey_and_ci_guards(tmp_path, fl_dir) >= 1
