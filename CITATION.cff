@@ -3,9 +3,12 @@ message: "If you use this software, Lean 4 formalization, or SPICE verification 
 type: software
 title: "FieldLean: Constructive Zero-Axiom Lean 4 Multiphysics & Circuit Theory, ngspice-39 Hardware Suite, and Discrete-Gradient Simulator"
 version: "2.0.11"
-date-released: "2026-12-28"
-doi: "10.5281/zenodo.25704535"
+date-released: "2026-12-30"
+doi: "10.5281/zenodo.25780123"
 identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25780123"
+    description: "Zenodo archival DOI for FieldLean v2.0.11"
   - type: doi
     value: "10.5281/zenodo.25704535"
     description: "Zenodo archival DOI for FieldLean v2.0.10"
