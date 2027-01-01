@@ -4,6 +4,18 @@ All notable changes to **Axiomatic Multiphysics Circuit Theory** are documented 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.12] - 2027-01-01
+
+### Added
+- **Tri-Mode Zero-Axiom Turnkey PCBA Compiler Expansion (`8` new `FieldLean/Hardware/TurnkeyPcba*.lean` modules; `29` Turnkey PCBA modules total, `52,357` lines, `715` theorems, `1,381` definitions, `0` axioms)**:
+  - **Arbitrary COTS Netlists & Tellegen Passivity (`TurnkeyPcbaArbitraryNetlist.lean`, `TurnkeyPcbaCli.lean`)**: General JSON `"netlist"` mode (`ArbitraryCircuitSpec`) with structured failure diagnostics (`NetlistCheckResult`), Tellegen passivity, and $4$ non-family COTS boards (`arb_wheatstone_amp`, `arb_spi_i2c_bus`, `arb_pi_lc_filter`, `arb_window_comp`) certified by kernel `rfl`.
+  - **Non-Thin Categorical Theory, Submodular Obstructions & Universal Scaling (`TurnkeyPcbaNonThinCategoricalTheory.lean`, `TurnkeyPcbaObstructionsAndFrontier.lean`, `TurnkeyPcbaFrontierBridges.lean`, `TurnkeyPcbaUniversalCircuitTheory.lean`, `TurnkeyPcbaWitnessPhysicsCategory.lean`, `TurnkeyPcbaSpatialStackupCategory.lean`, `TurnkeyPcbaUniversalBoardEngine.lean`)**: Proved the $2^k$ exact-DP state lower bound, explicit $\$1.50$ ($25\%$) unclosable LP/Lagrangian integrality gap + exact dual-guided/Farkas B&B, unnormalized $s$-plane 2-Kharitonov stability (`6/6` mutation kills), complete $\mathbb{Z}^2$ integer cut-splitting BSP DRC (`BspDrcTree`, resolving irregular routed PCBs with `3.24x` fewer heartbeats / `3.46x` faster than sweep-line and `14.75x` / `16.86x` faster than pairwise on 41-comp `dual_daq`, plus non-guillotine pinwheel proof), $O(1)$ BGA lattice quotient (`6` heartbeats up to `16,384` balls / `134.2M` pairs), $L$-layer zero-recheck plane insertion, `473` hb 8L BGA-1024 hierarchical master cert, and JSON `"universal"` 8L/16L pad/plane CAM mode (`206/206` independent `pygerber 2.4.3`).
+  - **Oracle-Independent Check-Only SA Certification & Reproducible TCAD Benchmarks (`verification/benchmarks/{run_turnkey_pcba_benchmarks,tcad_baselines,sa_checkonly_router,run_universal_scaling_benchmarks}.py`)**: Certified externally Simulated-Annealing/A*-routed compact layouts at `0` axioms and `0` `maxHeartbeats` overrides for both 16-comp `buck_5v` (`10.12 cm²`, `-65.0%` area, `78.9 mm` WL, `0` sig. vias, `-42.6%` ripple, `37.5k` hb, `Lean4Lean` `15.9 s`) and flagship 41-comp 4-subsystem `dual_daq` (`48.5 × 55.0 mm = 26.68 cm²`, `-68.3%` area, `334.5 mm` WL [`-81.6%`], `2` sig. vias, `4.04 mΩ` parallel GND, `-75.3%` ripple, `131.7k` hb [`25.45 s`], `Lean4Lean` `60.7 s`), plus fair in-process C-API `liblpsolve55.so` MILP benchmarks (`0.05`–`0.47 ms` up to `16,384` leaves).
+- **Turnkey PCBA Manuscript (`papers/latex/hardware_turnkey_pcba_compiler_and_physics_signoff.tex`)**: Added the self-contained vector-TikZ/PGFPlots canonical manuscript with explicit Apache-2.0 (code) vs. author-copyright preprint / IEEE PSPB §8.1.9 notices in `README.md` and `papers/MANIFEST.md`.
+
+### Changed
+- **Repository Scale & Dual-Kernel Audit (`152` `.lean` files, `658,676` lines)**: Verified full `FieldLean.All` Pass-0 `Lean.Environment.replay` (`121,579` constants across `148` modules, `missing=0, unsafeAudited=0`), `35,183` Pass-4 audited library constants (`0` axioms, `0/15` Pass-5 hygiene findings), `12/12` static zero-postulation gates, and `6×` external `Lean4Lean --fresh` Turnkey PCBA leaf replays (`0` errors).
+
 ## [2.0.11] - 2026-12-30
 
 ### Added

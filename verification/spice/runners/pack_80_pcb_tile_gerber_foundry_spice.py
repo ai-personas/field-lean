@@ -2,7 +2,7 @@
 pack_80_pcb_tile_gerber_foundry_spice.py
 
 Executes COTS `ngspice-39` Pack 80 (`B187_01`..`B187_10`) for FieldLean Module 187's
-Formalized Lean-Spec-to-Gerber One-Shot Hardware Foundry Compiler (`v2.0.11`,
+Formalized Lean-Spec-to-Gerber One-Shot Hardware Foundry Compiler (`v2.0.12`,
 Theorems `T187.1-T187.50`), strictly audits `100% PHYSICAL_COTS` compliance
 (zero behavioral, controlled, or ideal switch `B/E/G/H/F/S/W` cards; pure physical
 `V, I, R, L, C, D, Q, M` devices), cross-verifies live `ngspice-39` post-layout

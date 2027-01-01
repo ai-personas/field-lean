@@ -87,7 +87,7 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\footnotesize\itshape FieldLean (\texttt{v2.0.11}): Zero-Axiom Setoid Mathematics, Hensel Lifting \& Carry-Tree Tactics}
+\fancyhead[L]{\footnotesize\itshape FieldLean (\texttt{v2.0.12}): Zero-Axiom Setoid Mathematics, Hensel Lifting \& Carry-Tree Tactics}
 \fancyhead[R]{\footnotesize\itshape Journal Manuscript (Preprint)}
 \fancyfoot[C]{\footnotesize\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
@@ -150,7 +150,7 @@ Choosing a strictly pure-CIC, zero-axiom discipline over Bishop setoids~\cite{Bi
 
 \begin{table*}[t]
 \centering
-\caption{Exact per-file inventory of the $13$-module Universal Zero-Axiom Mathematical Core, Cross-Domain Bridge, and companion \texttt{FieldLeanAutomation} library in \textsc{FieldLean} (\texttt{v2.0.11}), synchronized with \lid{docs/THEOREM\_INDEX.md}. Defs counts named \texttt{def}, \texttt{partial def}, \texttt{abbrev}, \texttt{structure}, \texttt{inductive}, and \texttt{class} declarations.}
+\caption{Exact per-file inventory of the $13$-module Universal Zero-Axiom Mathematical Core, Cross-Domain Bridge, and companion \texttt{FieldLeanAutomation} library in \textsc{FieldLean} (\texttt{v2.0.12}), synchronized with \lid{docs/THEOREM\_INDEX.md}. Defs counts named \texttt{def}, \texttt{partial def}, \texttt{abbrev}, \texttt{structure}, \texttt{inductive}, and \texttt{class} declarations.}
 \label{tab:core_modules}
 \scriptsize
 \renewcommand{\arraystretch}{1.06}
@@ -181,7 +181,7 @@ Choosing a strictly pure-CIC, zero-axiom discipline over Bishop setoids~\cite{Bi
 \end{table*}
 
 \paragraph{Contributions.}
-This paper presents the $13$-module ($12{,}772$-line) Universal Zero-Axiom Mathematical Core (\texttt{FieldLeanCore}), Cross-Domain Bridge (\lid{UniversalCoreBridge.lean}), and companion reflective automation suite (\texttt{FieldLeanAutomation}) of \textsc{FieldLean} (\texttt{v2.0.11})~\cite{FieldLean2026}, built strictly over stock Lean~4.15.0's \texttt{Init} prelude under \texttt{-DwarningAsError=true} with strictly \emph{zero axioms} (\texttt{propext = Quot.sound = Classical.choice = sorryAx = 0}, plus zero \texttt{simp} and zero \texttt{funext}):
+This paper presents the $13$-module ($12{,}772$-line) Universal Zero-Axiom Mathematical Core (\texttt{FieldLeanCore}), Cross-Domain Bridge (\lid{UniversalCoreBridge.lean}), and companion reflective automation suite (\texttt{FieldLeanAutomation}) of \textsc{FieldLean} (\texttt{v2.0.12})~\cite{FieldLean2026}, built strictly over stock Lean~4.15.0's \texttt{Init} prelude under \texttt{-DwarningAsError=true} with strictly \emph{zero axioms} (\texttt{propext = Quot.sound = Classical.choice = sorryAx = 0}, plus zero \texttt{simp} and zero \texttt{funext}):
 \begin{enumerate}
   \item \textbf{Choice-Free Setoid SIP with Full Algebraic Structure Transport (\S\ref{sec:sip_transfer}):} We demonstrate via a minimal verified Lean~4 counterexample how \texttt{Eq.rec} over \texttt{Type}-valued families stalls on \texttt{Quot.sound}, then construct \lid{SetoidCarrier}, \lid{SetoidIso}, \lid{ExtPred}, and \texttt{Type}-valued \lid{PartialSetoidOp} together with structure-transport combinators for every tier from \lid{USetoidCommMonoid} up to \lid{UCauchyCompleteField} plus certified homomorphisms---realizing CoqEAL-style data refinement~\cite{CohenDenesMortberg2013} at zero axioms---alongside Setoid E-categories and geometric/dense-completion transfer.
   \item \textbf{12-Level Stratified Hierarchy and $\mathbb{Z}_p$-Native General-Valuation Hensel's Lemma (\S\ref{sec:lattice_functors}):} A $12$-level DAG of constructive Setoid theories generating Grothendieck integers and Ore localization, Bézout prime and quadratic finite fields ($\mathbb{F}_p, \mathbb{F}_{p^2}$), Cayley--Dickson $\mathbb{C},\mathbb{H},\mathbb{O}$ (Euler $4$-square and $16$-variable Degen--Graves $8$-square) and order-$k$ Weil jets, tropical semirings, and projective $\mathbb{Z}_p/\mathbb{Q}_p$, culminating in a full $\mathbb{Z}_p$-native general-valuation arbitrary-degree polynomial Hensel's lemma over $\mathbb{Z}_p[X]$ (\lid{uPadicHenselGeneralRootOfPadic}) carrying explicit valuation witnesses $(d,c)$ to avoid LPO (directly compared against Lewis's classical CPP 2019 proof~\cite{Lewis2019} under $\|P(a)\|_p < \|P'(a)\|_p^2$ at zero axioms) with kernel-\texttt{rfl} witnesses $\sqrt{2}\in\mathbb{Z}_7$ and non-simple $p=2$ $\sqrt{17}\in\mathbb{Z}_2$.
@@ -807,7 +807,7 @@ UniMath / HoTT~\cite{Voevodsky2015,HoTT2013,AhrensKapulkinShulman2015} & Coq & U
 Cubical Agda~\cite{VezzosiMortbergAbel2019} & Agda & Constructive Cubical TT (HITs) & Computational univalence & HITs, cubical algebra & Specialized cubical kernel \\
 C-CoRN / MathClasses~\cite{CruzFilipe2004,SpittersVanDerWeegen2011} & Coq & Constructive Setoids (0 choice) & \texttt{setoid\_rewrite}~\cite{Sozeau2009} & Constructive algebra/analysis; no $\mathbb{O}$/$\mathbb{Z}_p[X]$/Maslov & Generalized Setoid rewriting \\
 \midrule
-\textbf{FieldLean Core (\texttt{v2.0.11})} & \textbf{Lean 4} & \textbf{Zero axioms (\texttt{Init}-only, \texttt{0 simp}, \texttt{0 funext})} & \textbf{Choice-free algebraic Setoid SIP up to \lid{UCauchy\allowbreak{}CompleteField} (\texttt{rfl})} & \textbf{12-level hierarchy, 4 towers ($\mathbb{Z}$, $\mathbb{F}_{p^2}$, $\mathbb{C},\mathbb{H},\mathbb{O}$, $J^k$, $\mathbb{T}$, $\mathbb{Z}_p$-native Hensel $\sqrt{2},\sqrt{17}$, $\mathbb{Q}_p$), Maslov} & \textbf{Carry-tree graded-lex normalizers + \lid{u\ub{}ring} HOAS + \lid{u\ub{}ring\ub{}auto}/\lid{u\ub{}ring\ub{}rw ... with hCongr} (\texttt{0} ax)} \\
+\textbf{FieldLean Core (\texttt{v2.0.12})} & \textbf{Lean 4} & \textbf{Zero axioms (\texttt{Init}-only, \texttt{0 simp}, \texttt{0 funext})} & \textbf{Choice-free algebraic Setoid SIP up to \lid{UCauchy\allowbreak{}CompleteField} (\texttt{rfl})} & \textbf{12-level hierarchy, 4 towers ($\mathbb{Z}$, $\mathbb{F}_{p^2}$, $\mathbb{C},\mathbb{H},\mathbb{O}$, $J^k$, $\mathbb{T}$, $\mathbb{Z}_p$-native Hensel $\sqrt{2},\sqrt{17}$, $\mathbb{Q}_p$), Maslov} & \textbf{Carry-tree graded-lex normalizers + \lid{u\ub{}ring} HOAS + \lid{u\ub{}ring\ub{}auto}/\lid{u\ub{}ring\ub{}rw ... with hCongr} (\texttt{0} ax)} \\
 \bottomrule
 \end{tabularx}
 \end{table*}
@@ -881,7 +881,7 @@ L.~Cruz-Filipe, H.~Geuvers, and F.~Wiedijk, ``C-CoRN, the Constructive Coq Repos
 L.~de~Moura and S.~Ullrich, ``The Lean 4 theorem prover and programming language,'' in \emph{Proc.\ CADE-28}, LNAI, vol.~12699, Springer, pp.~625--635, 2021.
 
 \bibitem{FieldLean2026}
-R.~Ganesan, ``FieldLean (\texttt{v2.0.11}): Constructive Zero-Axiom Lean~4 Multiphysics \& Circuit Theory,'' GitHub \& Zenodo, \url{https://github.com/ai-personas/field-lean}, Release DOI: \href{https://doi.org/10.5281/zenodo.25780123}{10.5281/zenodo.25780123}, Concept DOI: \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}, 2026.
+R.~Ganesan, ``FieldLean (\texttt{v2.0.12}): Constructive Zero-Axiom Lean~4 Multiphysics \& Circuit Theory,'' GitHub \& Zenodo, \url{https://github.com/ai-personas/field-lean}, Release DOI: \href{https://doi.org/10.5281/zenodo.25780123}{10.5281/zenodo.25780123}, Concept DOI: \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}, 2026.
 
 \bibitem{Garillot2009}
 F.~Garillot, G.~Gonthier, A.~Mahboubi, and L.~Rideau, ``Packaging mathematical structures,'' in \emph{Proc.\ TPHOLs 2009}, LNCS, vol.~5674, Springer, pp.~327--342, 2009.

@@ -25,7 +25,7 @@
   citecolor=primary,
   urlcolor=primary,
   pdftitle={Non-Commutative Charge-Sharing Braid Algebra, All-Horizon Greedy Heat Dominance, and Single-Pin Four-Sample Hankel Diagnostics},
-  pdfauthor={Axiomatic Multiphysics Circuit Theory Monograph (Module 136, FieldLean v2.0.11)}
+  pdfauthor={Axiomatic Multiphysics Circuit Theory Monograph (Module 136, FieldLean v2.0.12)}
 }
 
 \setlength{\columnsep}{5.8mm}
@@ -67,7 +67,7 @@
 \begin{center}
   {\LARGE\bfseries\color{primary} Non-Commutative Charge-Sharing Braid Algebra, All-Horizon Greedy Heat Dominance, and Single-Pin Four-Sample Hankel Diagnostics\par}
   \vspace{6pt}
-  {\normalsize \textbf{Ramesh Ganesan} ({\footnotesize\texttt{aipersonas.compute@gmail.com}}) $\cdot$ Axiomatic Multiphysics Circuit Theory Monograph --- Module 136 (\texttt{FieldLean v2.0.11})\par}
+  {\normalsize \textbf{Ramesh Ganesan} ({\footnotesize\texttt{aipersonas.compute@gmail.com}}) $\cdot$ Axiomatic Multiphysics Circuit Theory Monograph --- Module 136 (\texttt{FieldLean v2.0.12})\par}
   {\small\color{black!70} Zero-Axiom Constructive Lean 4.15.0 Formalization \& \texttt{ngspice-39} Hardware Stress Verification\par}
   \vspace{6pt}
 \end{center}
@@ -168,7 +168,7 @@ Because the derivations assume linear charge-voltage relations $q_i = C_i v_i$, 
 \section{Axiomatic Architecture and Theorem Families}
 \label{sec:theorems}
 
-All results are formalized in \code{FieldLean/\allowbreak{}Circuits/\allowbreak{}ChargeFluxBraidNetworks.lean} (Module~136 of \texttt{FieldLean v2.0.11}) over an arbitrary \texttt{OrderedField F} with zero external imports and zero global axioms. Let a three-cell bank $B = (C_1,C_2,C_3)$ satisfy $C_1,C_2,C_3 > 0$ and state $s = (v_1,v_2,v_3)$. Define total capacitance $C_{\mathrm{tot}} = C_1+C_2+C_3$, total charge $Q_{\mathrm{tot}}(s) = C_1 v_1 + C_2 v_2 + C_3 v_3$, equilibrium voltage $V_\infty(s) = Q_{\mathrm{tot}}(s)/C_{\mathrm{tot}}$, doubled electrostatic energy $2E(s) = C_1 v_1^2 + C_2 v_2^2 + C_3 v_3^2$, and doubled free energy
+All results are formalized in \code{FieldLean/\allowbreak{}Circuits/\allowbreak{}ChargeFluxBraidNetworks.lean} (Module~136 of \texttt{FieldLean v2.0.12}) over an arbitrary \texttt{OrderedField F} with zero external imports and zero global axioms. Let a three-cell bank $B = (C_1,C_2,C_3)$ satisfy $C_1,C_2,C_3 > 0$ and state $s = (v_1,v_2,v_3)$. Define total capacitance $C_{\mathrm{tot}} = C_1+C_2+C_3$, total charge $Q_{\mathrm{tot}}(s) = C_1 v_1 + C_2 v_2 + C_3 v_3$, equilibrium voltage $V_\infty(s) = Q_{\mathrm{tot}}(s)/C_{\mathrm{tot}}$, doubled electrostatic energy $2E(s) = C_1 v_1^2 + C_2 v_2^2 + C_3 v_3^2$, and doubled free energy
 \begin{equation}
   2E_{\mathrm{free}}(s) = 2E(s) - \frac{Q_{\mathrm{tot}}(s)^2}{C_{\mathrm{tot}}}.
 \end{equation}
@@ -550,5 +550,5 @@ L.~de~Moura and S.~Ullrich, ``The Lean~4 theorem prover and programming language
 \end{thebibliography}
 
 
-\vspace{4pt}\noindent{\footnotesize\textit{Canonical FieldLean (\texttt{v2.0.11}) Repository \& Permanent Archive:} \texttt{https://github.com/ai-personas/field-lean} $\cdot$ Zenodo Concept DOI: \texttt{10.5281/zenodo.25278540} (archived DOI: \texttt{10.5281/zenodo.25780123}).}\par
+\vspace{4pt}\noindent{\footnotesize\textit{Canonical FieldLean (\texttt{v2.0.12}) Repository \& Permanent Archive:} \texttt{https://github.com/ai-personas/field-lean} $\cdot$ Zenodo Concept DOI: \texttt{10.5281/zenodo.25278540} (archived DOI: \texttt{10.5281/zenodo.25780123}).}\par
 \end{document}

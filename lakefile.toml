@@ -1,5 +1,5 @@
 name = "field_lean"
-version = "2.0.11"
+version = "2.0.12"
 srcDir = "."
 defaultTargets = [
   "FieldLeanCore",
@@ -135,7 +135,15 @@ roots = [
   "FieldLean.Hardware.SiliconGdsiiRv32iAndNldmFoundations",
   "FieldLean.Hardware.TurnkeyPcbaReflectionAndDataAcceleration",
   "FieldLean.Hardware.TurnkeyPcbaSweepLineDrc",
-  "FieldLean.Hardware.TurnkeyPcbaBuildAccelerationDrc"
+  "FieldLean.Hardware.TurnkeyPcbaBuildAccelerationDrc",
+  "FieldLean.Hardware.TurnkeyPcbaObstructionsAndFrontier",
+  "FieldLean.Hardware.TurnkeyPcbaFrontierBridges",
+  "FieldLean.Hardware.TurnkeyPcbaNonThinCategoricalTheory",
+  "FieldLean.Hardware.TurnkeyPcbaArbitraryNetlist",
+  "FieldLean.Hardware.TurnkeyPcbaUniversalCircuitTheory",
+  "FieldLean.Hardware.TurnkeyPcbaSpatialStackupCategory",
+  "FieldLean.Hardware.TurnkeyPcbaWitnessPhysicsCategory",
+  "FieldLean.Hardware.TurnkeyPcbaUniversalBoardEngine"
 ]
 
 [[lean_lib]]

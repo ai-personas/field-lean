@@ -630,7 +630,7 @@
     <header class="glass-card header-bar">
       <div>
         <div class="pill-row">
-          <span class="pill pill-emerald">FieldLean Module 187 &bull; v2.0.11</span>
+          <span class="pill pill-emerald">FieldLean Module 187 &bull; v2.0.12</span>
           <span class="pill pill-sky">50/50 Zero-Axiom Theorems (18,095L Module &bull; 20,553L Monograph)</span>
           <span class="pill pill-violet">Monoidal Zero-DRC Tiles &bull; RS-274X &bull; Excellon</span>
           <span class="pill pill-amber">Zero External CDN &bull; 100% PHYSICAL_COTS</span>
@@ -1121,7 +1121,7 @@
     </div>
 
     <footer class="glass-card footer-bar">
-      FieldLean <code>v2.0.11</code> &bull; Module 187 Categorical Lean-to-Gerber Turnkey Foundry Studio &bull; 100% Zero-CDN Client-Side Physics, RS-274X Gerber &amp; <code>PHYSICAL_COTS</code> SPICE Synthesis &bull; <a href="index.html" class="c-emerald nav-link">Return to FieldLean Web Lab Index</a>
+      FieldLean <code>v2.0.12</code> &bull; Module 187 Categorical Lean-to-Gerber Turnkey Foundry Studio &bull; 100% Zero-CDN Client-Side Physics, RS-274X Gerber &amp; <code>PHYSICAL_COTS</code> SPICE Synthesis &bull; <a href="index.html" class="c-emerald nav-link">Return to FieldLean Web Lab Index</a>
     </footer>
   </div>
 
@@ -1139,7 +1139,7 @@
           filename: 'spec_1kw_smps_400v_to_48v.lean',
           domain: 'SMPS_1KW',
           code:
-`-- FieldLean v2.0.11 • Module 187 Turnkey Foundry Specification
+`-- FieldLean v2.0.12 • Module 187 Turnkey Foundry Specification
 -- Preset 1: 1,000 W 2-Phase Interleaved PFC + 100 kHz ZVS LLC Planar SMPS
 namespace AxiomaticCircuits.M187FoundrySpec
 
@@ -1166,7 +1166,7 @@ end AxiomaticCircuits.M187FoundrySpec`
           filename: 'spec_1m_param_analog_ai_accelerator.lean',
           domain: 'ANALOG_AI_1M',
           code:
-`-- FieldLean v2.0.11 • Module 187 Turnkey Foundry Specification
+`-- FieldLean v2.0.12 • Module 187 Turnkey Foundry Specification
 -- Preset 2: 1,048,576-Parameter Block-Tiled Analog AI Crossbar & MDAC-TIA Card
 namespace AxiomaticCircuits.M187FoundrySpec
 
@@ -1193,7 +1193,7 @@ end AxiomaticCircuits.M187FoundrySpec`
           filename: 'spec_precision_zobel_rf_afe.lean',
           domain: 'RF_ZOBEL_AFE',
           code:
-`-- FieldLean v2.0.11 • Module 187 Turnkey Foundry Specification
+`-- FieldLean v2.0.12 • Module 187 Turnkey Foundry Specification
 -- Preset 3: 100 Ohm Matched Zero-Drift Sensor & RF Transceiver AFE Board
 namespace AxiomaticCircuits.M187FoundrySpec
 
@@ -1758,7 +1758,7 @@ end AxiomaticCircuits.M187FoundrySpec`
         const xW = gbrCoord(sp.board_w_mm);
         const yH = gbrCoord(sp.board_h_mm);
         return [
-          'G04 FieldLean v2.0.11 Module 187 RS-274X Board Outline (Edge_Cuts.gbr)*',
+          'G04 FieldLean v2.0.12 Module 187 RS-274X Board Outline (Edge_Cuts.gbr)*',
           'G04 Theorem 187.41 Exact Integer-Lattice Telescoping Closure: Sum(dx)=0, Sum(dy)=0*',
           '%FSLAX46Y46*%',
           '%MOMM*%',
@@ -1778,7 +1778,7 @@ end AxiomaticCircuits.M187FoundrySpec`
 
       function buildGerberFcu(sp, parts, traces) {
         const lines = [
-          'G04 FieldLean v2.0.11 Module 187 Top Copper Layer (F_Cu.gbr)*',
+          'G04 FieldLean v2.0.12 Module 187 Top Copper Layer (F_Cu.gbr)*',
           'G04 Domain: ' + sp.domain + ' | Stackup: ' + sp.layers + 'L ' + sp.copper_oz.toFixed(1) + 'oz Cu | Guard d_min=' + sp.d_min_mm.toFixed(2) + 'mm*',
           '%FSLAX46Y46*%',
           '%MOMM*%',
@@ -1880,7 +1880,7 @@ end AxiomaticCircuits.M187FoundrySpec`
       function buildExcellonDrill(sp, vias) {
         const lines = [
           'M48',
-          '; FieldLean v2.0.11 Excellon Plated Drill File (T187.5 Annular Ring >= 0.15mm)',
+          '; FieldLean v2.0.12 Excellon Plated Drill File (T187.5 Annular Ring >= 0.15mm)',
           '; Board: ' + sp.board_w_mm.toFixed(2) + ' x ' + sp.board_h_mm.toFixed(2) + ' mm, ' + sp.layers + ' Layers',
           'METRIC,TZ',
           'T01C0.300',
@@ -1947,7 +1947,7 @@ end AxiomaticCircuits.M187FoundrySpec`
           const halfUs = (0.5e6 / fHz).toFixed(3);
           const rLoad = Number(((sp.vout_dc_v * sp.vout_dc_v) / Math.max(10, sp.pout_w)).toFixed(4));
           return [
-            '* FieldLean v2.0.11 Post-Layout 100% PHYSICAL_COTS Netlist (ngspice-39)',
+            '* FieldLean v2.0.12 Post-Layout 100% PHYSICAL_COTS Netlist (ngspice-39)',
             '* Board: 1,000W 400V->' + sp.vout_dc_v.toFixed(1) + 'V ZVS LLC Planar PQ3535 (' + sp.layers + 'L ' + sp.copper_oz.toFixed(1) + 'oz Cu)',
             '* Theorem 187.6, 187.17, 187.19, 187.47 Copper-Extracted MNA Verification',
             '.model D_SR_BODY D(IS=2.5e-9 RS=0.0018 N=1.06 CJO=420p BV=80)',
@@ -1995,7 +1995,7 @@ end AxiomaticCircuits.M187FoundrySpec`
           const rPhys1 = (rTarget1 - rWire).toFixed(3);
           const rPhys2 = (rTarget2 - rWire).toFixed(3);
           return [
-            '* FieldLean v2.0.11 Post-Layout 100% PHYSICAL_COTS Netlist (ngspice-39)',
+            '* FieldLean v2.0.12 Post-Layout 100% PHYSICAL_COTS Netlist (ngspice-39)',
             '* Board: 1,048,576-Param Pre-Warped Crossbar Column Slice + Matched 50-Ohm Bus',
             '* Theorems 187.27 (Wire IR Pre-Warp), 187.31 (Critical C_f), 187.34 (Guard), 187.36',
             '',
@@ -2047,7 +2047,7 @@ end AxiomaticCircuits.M187FoundrySpec`
         const rPadC = Math.max(1.0, r0 - rC - rCuTrace).toFixed(4);
         const rQuad = r0.toFixed(3);
         return [
-          '* FieldLean v2.0.11 Post-Layout 100% PHYSICAL_COTS Netlist (ngspice-39)',
+          '* FieldLean v2.0.12 Post-Layout 100% PHYSICAL_COTS Netlist (ngspice-39)',
           '* Board: ' + r0.toFixed(0) + '-Ohm Constant-Resistance ESR-Preabsorbed Zobel + 2x2 Quad AFE',
           '* Theorems 187.6, 187.8, 187.10, 187.36, 187.40, 187.47',
           '.model D_TVS_PORT D(IS=1e-12 RS=0.35 N=1.05 CJO=0.6p BV=6.8)',

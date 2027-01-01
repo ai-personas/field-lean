@@ -1,23 +1,28 @@
 import FieldLean.Hardware.TurnkeyPcbaComplexSystems
+import FieldLean.Hardware.TurnkeyPcbaArbitraryNetlist
+import FieldLean.Hardware.TurnkeyPcbaUniversalBoardEngine
 
 set_option autoImplicit false
 
 /-!
-# `field_lean_pcba_fab`: Zero-Axiom Parametric Requirement + Input-Catalog Turnkey PCBA Manufacturing CLI
+# `field_lean_pcba_fab`: Zero-Axiom Parametric Requirement, Arbitrary-Netlist & Input-Catalog Turnkey PCBA CLI
 
 Executable Lean 4 CLI (`lake exe field_lean_pcba_fab`) supporting:
 1. All 10 verified canonical & complex multi-stage practical industrial presets (`--all` or `--preset <name>`),
-2. Dynamic input component & cost catalog overrides (`--catalog-override-sku-cost <lcsc> <unit_uusd> <feeder_uusd>`),
-3. **Zero-code-execution structured JSON specifications (`--spec-json <spec.json>`)** — safe for untrusted /
-   automated inputs (pure data parsing of power/AFE/timer/multi-stage specs + catalog overrides; zero subprocesses),
-4. **Trusted local Lean specifications (`--lean-spec <user_file.lean>`)** defining
+2. All 4 verified arbitrary-circuit netlist presets outside the 4 fixed families (`--all-arbitrary` or `--preset <name>`:
+   `arb_wheatstone_inst_amp`, `arb_spi_i2c_bus`, `arb_pi_lc_filter`, `arb_window_comparator`),
+3. Dynamic input component & cost catalog overrides (`--catalog-override-sku-cost <lcsc> <unit_uusd> <feeder_uusd>`),
+4. **Zero-code-execution structured JSON specifications (`--spec-json <spec.json>`)** — safe for untrusted /
+   automated inputs (pure data parsing of presets, power specs, arbitrary `"netlist"` circuits with
+   `electrical_checks`, and `catalog_overrides`; zero subprocesses; exact structured failure diagnostics),
+5. **Trusted local Lean specifications (`--lean-spec <user_file.lean>`)** defining
    `userInputCatalog : List OrderableCotsPart` and `userTurnkeySpec : SystemGraphSpec`, guarded by a
    defense-in-depth lexical token & import-allowlist filter and namespace isolation.
    **Security Note:** `--lean-spec` invokes `lake env lean --run` locally and is intended strictly for
    trusted local developer specifications (not an OS-level untrusted-code sandbox); use `--spec-json`
    for untrusted inputs!
-5. Ready-to-upload JLCPCB Gerber X2 + Excellon archive packaging (`--zip-jlcpcb` -> `JLCPCB_GERBER_DRILL.zip`),
-6. Ad-hoc CLI power specifications (`--power-req <vinMin> <vinMax> <vout> <tolPm> <iload> <rip>`).
+6. Ready-to-upload JLCPCB Gerber X2 + Excellon archive packaging (`--zip-jlcpcb` -> `JLCPCB_GERBER_DRILL.zip`),
+7. Ad-hoc CLI power specifications (`--power-req <vinMin> <vinMax> <vout> <tolPm> <iload> <rip>`).
 
 Writes all 13 output artifacts (`F_Cu.gtl`, `B_Cu.gbl`, `F_Mask.gts`, `B_Mask.gbs`, `F_Paste.gtp`,
 `B_Paste.gbp`, `F_SilkS.gto`, `B_SilkS.gbo`, `Edge_Cuts.gko`, `drill.drl`, `BOM_JLCPCB.csv`,
@@ -29,7 +34,7 @@ namespace AxiomaticCircuits.TurnkeyPcbaCli
 
 open AxiomaticCircuits.TurnkeyPcba
 
-/-- All 10 verified presets (7 base families + 3 complex multi-stage industrial systems). -/
+/-- All 10 verified canonical presets (7 base families + 3 complex multi-stage industrial systems). -/
 def allCanonicalPresets : List (String × SystemGraphSpec) :=
   [ ("ldo_3v3",                    .baseBoard specLdo5vTo3v3_250ma)
   , ("buck_5v",                    .baseBoard specBuck12vTo5v1a0)
@@ -41,6 +46,10 @@ def allCanonicalPresets : List (String × SystemGraphSpec) :=
   , ("complex_dual_rail_daq",      sysDualRailMixedSignalDaq)
   , ("complex_cascaded_notch_afe", sysCascadedNotchAndSallenKeyAfe)
   , ("complex_dual_channel_pwm",   sysDualChannelMultiFreqPwm) ]
+
+/-- All 4 verified arbitrary-circuit presets outside the 4 fixed Turnkey PCBA board families. -/
+def allArbitraryPresets : List (String × ArbitraryCircuitSpec) :=
+  allFourArbitraryCircuitSpecs
 
 /-- Single-source-of-truth architecture label delegating to `TurnkeyPcba.archKindToJsonString`. -/
 def archKindToString (k : SynthesizedArchKind) : String :=
@@ -154,6 +163,48 @@ def emitComplexSystemWithCatalogToDir (presetName : String) (catalog : List Orde
     let b := bundle.routedBoard
     let costUusd := schemDynamicTurnkeyCostMicroUsd b.schem
     IO.println s!"[OK] {presetName} -> {dirPath} | arch={archKindToString b.schem.archKind} | comps={b.placedComps.length} (SMD={bundle.cplDesignatorList.length}) | size={fastUmToMmString b.boardWUm}x{fastUmToMmString b.boardHUm}mm | turnkey_cost=${fastUmToMmString (costUusd / 1000)}"
+    return true
+
+/-- Compile an arbitrary circuit `(catalog, spec)` via `diagnoseArbitraryCircuit`, printing exact
+    structured gate diagnostics on rejection or writing all 13 foundry + SPICE files on pass. -/
+def emitArbitraryCircuitWithCatalogToDir (presetName : String) (catalog : List OrderableCotsPart)
+    (spec : ArbitraryCircuitSpec) (dirPath : System.FilePath) (makeZip : Bool) : IO Bool := do
+  match diagnoseArbitraryCircuit catalog spec with
+  | .fail gate details =>
+    IO.eprintln s!"ERROR [{gate}] '{presetName}': {details}"
+    return false
+  | .pass bundle =>
+    IO.FS.createDirAll dirPath
+    for (fname, content) in bundle.allOutputFiles do
+      IO.FS.writeFile (dirPath / fname) content
+    let certJson := renderSignoffJson presetName bundle
+    IO.FS.writeFile (dirPath / "signoff_certificate.json") certJson
+    if makeZip then
+      let zOk ← packageJlcpcbGerberDrillZip dirPath
+      if !zOk then return false
+    let b := bundle.routedBoard
+    let costUusd := schemDynamicTurnkeyCostMicroUsd b.schem
+    IO.println s!"[OK] {presetName} -> {dirPath} | arch=ArbitraryNetlist | comps={b.placedComps.length} (SMD={bundle.cplDesignatorList.length}) | size={fastUmToMmString b.boardWUm}x{fastUmToMmString b.boardHUm}mm | turnkey_cost=${fastUmToMmString (costUusd / 1000)}"
+    return true
+
+/-- Validate and emit a universal multi-layer Gerber X2 + Excellon + Manifest bundle to `dirPath`. -/
+def emitUniversalMultiLayerSpecToDir (label : String) (spec : UniversalMultiLayerSpec)
+    (dirPath : System.FilePath) (makeZip : Bool) : IO Bool := do
+  match compileUniversalMultiLayerSpec spec with
+  | .error msg =>
+    IO.eprintln s!"ERROR [UniversalSpec] '{label}': {msg}"
+    return false
+  | .ok files =>
+    IO.FS.createDirAll dirPath
+    let mut zipEntries : List (String × ByteArray) := []
+    for (fname, content) in files do
+      IO.FS.writeFile (dirPath / fname) content
+      if fname != "universal_manifest.json" then
+        zipEntries := zipEntries ++ [(fname, content.toUTF8)]
+    if makeZip then
+      let zipBytes := buildStoredZipArchive zipEntries
+      IO.FS.writeBinFile (dirPath / "JLCPCB_GERBER_DRILL.zip") zipBytes
+    IO.println s!"[OK] {label} -> {dirPath} | layers={spec.numLayers} (sig={spec.signalLayerMap.length}, planes={spec.planeLayers.length}) | BGA={spec.bgaRows}x{spec.bgaCols} ({spec.bgaBallCount} balls, {spec.bgaPairCount} pairs O(1)) | channels={spec.channelCount} | comps={spec.totalComponentCount} | pads={spec.totalPadCount} | size={fastUmToMmString spec.boardWidthUm}x{fastUmToMmString spec.boardHeightUm}mm | files={files.length}"
     return true
 
 /-- Validate and apply `(lcscPart, newUnitMicroUsd, newFeederMicroUsd)` pricing overrides strictly:
@@ -602,6 +653,224 @@ private def jsonRejectUnknownKeys (ctx : String) (allowed : List String)
 private def powerReqJsonKeys : List String :=
   [ "vInMinMv", "vInMaxMv", "vOutTargetMv", "vOutTolPermille", "iLoadMaxMa", "vRippleMaxMv", "tAmbMaxC" ]
 
+private def netlistJsonKeys : List String :=
+  [ "name", "boardTitle", "tAmbMaxC", "nets", "components", "electrical_checks" ]
+
+private def universalJsonKeys : List String :=
+  [ "name", "boardTitle", "numLayers", "boardWidthUm", "boardHeightUm"
+  , "bgaRows", "bgaCols", "bgaPitchUm", "bgaBallUm", "bgaClearUm"
+  , "bgaOriginX", "bgaOriginY"
+  , "channelCount", "channelStrideUm", "channelProtoWidthUm"
+  , "channelOriginX", "channelOriginY", "channelCompsPerCopy"
+  , "signalLayerMap", "planeLayers" ]
+
+private def jsonParseNatList : List SpecJsonVal → Except String (List Nat)
+  | [] => .ok []
+  | (.jNat n) :: rest => do
+    let tl ← jsonParseNatList rest
+    .ok (n :: tl)
+  | _ :: _ => .error "Expected array of non-negative integers."
+
+private def jsonObjGetNatList (kvs : List (String × SpecJsonVal)) (key : String) :
+    Except String (Option (List Nat)) :=
+  match jsonObjLookup kvs key with
+  | none => .ok none
+  | some (.jArr xs) => do
+    let ns ← jsonParseNatList xs
+    .ok (some ns)
+  | some _ => .error s!"JSON field '{key}' must be an array of non-negative integers."
+
+private def jsonParseUniversalSpecObj (topName : Option String)
+    (uKvs : List (String × SpecJsonVal)) : Except String (String × UniversalMultiLayerSpec) := do
+  let base := specBga1024EightLayer64Ch
+  let label := (← jsonObjGetStr uKvs "name").getD (topName.getD "json_universal_board")
+  let title := (← jsonObjGetStr uKvs "boardTitle").getD base.boardTitle
+  let numLayers := (← jsonObjGetNat uKvs "numLayers").getD base.numLayers
+  let boardW := (← jsonObjGetNat uKvs "boardWidthUm").getD base.boardWidthUm
+  let boardH := (← jsonObjGetNat uKvs "boardHeightUm").getD base.boardHeightUm
+  let bgaRows := (← jsonObjGetNat uKvs "bgaRows").getD base.bgaRows
+  let bgaCols := (← jsonObjGetNat uKvs "bgaCols").getD base.bgaCols
+  let bgaPitch : Int := match ← jsonObjGetNat uKvs "bgaPitchUm" with
+    | some n => Int.ofNat n
+    | none => base.bgaPitchUm
+  let bgaBall : Int := match ← jsonObjGetNat uKvs "bgaBallUm" with
+    | some n => Int.ofNat n
+    | none => base.bgaBallUm
+  let bgaClear : Int := match ← jsonObjGetNat uKvs "bgaClearUm" with
+    | some n => Int.ofNat n
+    | none => base.bgaClearUm
+  let bgaOx : Int := match ← jsonObjGetNat uKvs "bgaOriginX" with
+    | some n => Int.ofNat n
+    | none => base.bgaOriginX
+  let bgaOy : Int := match ← jsonObjGetNat uKvs "bgaOriginY" with
+    | some n => Int.ofNat n
+    | none => base.bgaOriginY
+  let chCnt := (← jsonObjGetNat uKvs "channelCount").getD base.channelCount
+  let chStride : Int := match ← jsonObjGetNat uKvs "channelStrideUm" with
+    | some n => Int.ofNat n
+    | none => base.channelStrideUm
+  let chProtoW : Int := match ← jsonObjGetNat uKvs "channelProtoWidthUm" with
+    | some n => Int.ofNat n
+    | none => base.channelProtoWidthUm
+  let chOx : Int := match ← jsonObjGetNat uKvs "channelOriginX" with
+    | some n => Int.ofNat n
+    | none => base.channelOriginX
+  let chOy : Int := match ← jsonObjGetNat uKvs "channelOriginY" with
+    | some n => Int.ofNat n
+    | none => base.channelOriginY
+  let chComps := (← jsonObjGetNat uKvs "channelCompsPerCopy").getD base.channelCompsPerCopy
+  let sigLayers := (← jsonObjGetNatList uKvs "signalLayerMap").getD (defaultUniversalSignalLayers numLayers)
+  let plnLayers := (← jsonObjGetNatList uKvs "planeLayers").getD (defaultUniversalPlaneLayers numLayers)
+  .ok (label,
+    { boardTitle          := title
+      numLayers           := numLayers
+      boardWidthUm        := boardW
+      boardHeightUm       := boardH
+      bgaRows             := bgaRows
+      bgaCols             := bgaCols
+      bgaPitchUm          := bgaPitch
+      bgaBallUm           := bgaBall
+      bgaClearUm          := bgaClear
+      bgaOriginX          := bgaOx
+      bgaOriginY          := bgaOy
+      channelCount        := chCnt
+      channelStrideUm     := chStride
+      channelProtoWidthUm := chProtoW
+      channelOriginX      := chOx
+      channelOriginY      := chOy
+      channelCompsPerCopy := chComps
+      signalLayerMap      := sigLayers
+      planeLayers         := plnLayers
+      physicsBlock        := base.physicsBlock })
+
+private def jsonReqStr (ctx : String) (kvs : List (String × SpecJsonVal)) (key : String) :
+    Except String String := do
+  match ← jsonObjGetStr kvs key with
+  | some s => .ok s
+  | none   => .error s!"Missing required string field '{key}' in {ctx}."
+
+private def jsonReqNat (ctx : String) (kvs : List (String × SpecJsonVal)) (key : String) :
+    Except String Nat := do
+  match ← jsonObjGetNat kvs key with
+  | some n => .ok n
+  | none   => .error s!"Missing required integer field '{key}' in {ctx}."
+
+private def jsonParseSchemNets : List SpecJsonVal → Except String (List SchemNet)
+  | [] => .ok []
+  | (.jObj kvs) :: rest => do
+    jsonRejectUnknownKeys "nets entry" ["netId", "netName", "vPeakMv", "iPeakMa"] kvs
+    let netId   ← jsonReqNat "nets entry" kvs "netId"
+    let netName ← jsonReqStr "nets entry" kvs "netName"
+    let vPeakMv := (← jsonObjGetNat kvs "vPeakMv").getD 0
+    let iPeakMa := (← jsonObjGetNat kvs "iPeakMa").getD 0
+    let tail    ← jsonParseSchemNets rest
+    .ok ({ netId := netId, netName := netName, vPeakMv := vPeakMv, iPeakMa := iPeakMa } :: tail)
+  | _ :: _ => .error "Each entry of 'nets' must be a JSON object."
+
+private def jsonParsePinNets : List SpecJsonVal → Except String (List (Nat × Nat))
+  | [] => .ok []
+  | (.jArr [.jNat pin, .jNat nid]) :: rest => do
+    let tail ← jsonParsePinNets rest
+    .ok ((pin, nid) :: tail)
+  | (.jObj kvs) :: rest => do
+    jsonRejectUnknownKeys "pinNets entry" ["pin", "netId"] kvs
+    let pin  ← jsonReqNat "pinNets entry" kvs "pin"
+    let nid  ← jsonReqNat "pinNets entry" kvs "netId"
+    let tail ← jsonParsePinNets rest
+    .ok ((pin, nid) :: tail)
+  | _ :: _ =>
+    .error "Each entry of 'pinNets' must be a 2-integer array [pin, netId] or object {\"pin\": p, \"netId\": n}."
+
+private def jsonParseArbitraryComps : List SpecJsonVal → Except String (List ArbitraryCompSpec)
+  | [] => .ok []
+  | (.jObj kvs) :: rest => do
+    jsonRejectUnknownKeys "components entry"
+      ["refDes", "lcscPart", "pinNets", "vOpPeakMv", "iOpPeakMa", "pOpPeakMw"] kvs
+    let refDes    ← jsonReqStr "components entry" kvs "refDes"
+    let lcscPart  ← jsonReqStr s!"component '{refDes}'" kvs "lcscPart"
+    let pinNets ← match jsonObjLookup kvs "pinNets" with
+      | some (.jArr xs) => jsonParsePinNets xs
+      | some _ => .error s!"Field 'pinNets' in component '{refDes}' must be a JSON array."
+      | none   => .error s!"Component '{refDes}' is missing required array field 'pinNets'."
+    let vOpPeakMv ← jsonReqNat s!"component '{refDes}'" kvs "vOpPeakMv"
+    let iOpPeakMa ← jsonReqNat s!"component '{refDes}'" kvs "iOpPeakMa"
+    let pOpPeakMw ← jsonReqNat s!"component '{refDes}'" kvs "pOpPeakMw"
+    let tail      ← jsonParseArbitraryComps rest
+    .ok ({ refDes := refDes, lcscPart := lcscPart, pinNets := pinNets
+           vOpPeakMv := vOpPeakMv, iOpPeakMa := iOpPeakMa, pOpPeakMw := pOpPeakMw } :: tail)
+  | _ :: _ => .error "Each entry of 'components' must be a JSON object."
+
+private def jsonParseElectricalChecks : List SpecJsonVal → Except String (List ArbitraryElectricalCheck)
+  | [] => .ok []
+  | (.jObj kvs) :: rest => do
+    let kind ← jsonReqStr "electrical_checks entry" kvs "kind"
+    let lbl  ← jsonReqStr s!"electrical_checks ({kind})" kvs "label"
+    let chk ←
+      if kind == "quarticKharitonov" then do
+        jsonRejectUnknownKeys "quarticKharitonov check"
+          ["kind", "label", "a4Lo", "a4Hi", "a3Lo", "a3Hi", "a2Lo", "a2Hi", "a1Lo", "a1Hi", "a0Lo", "a0Hi"] kvs
+        let a4Lo ← jsonReqNat "quarticKharitonov" kvs "a4Lo"
+        let a4Hi ← jsonReqNat "quarticKharitonov" kvs "a4Hi"
+        let a3Lo ← jsonReqNat "quarticKharitonov" kvs "a3Lo"
+        let a3Hi ← jsonReqNat "quarticKharitonov" kvs "a3Hi"
+        let a2Lo ← jsonReqNat "quarticKharitonov" kvs "a2Lo"
+        let a2Hi ← jsonReqNat "quarticKharitonov" kvs "a2Hi"
+        let a1Lo ← jsonReqNat "quarticKharitonov" kvs "a1Lo"
+        let a1Hi ← jsonReqNat "quarticKharitonov" kvs "a1Hi"
+        let a0Lo ← jsonReqNat "quarticKharitonov" kvs "a0Lo"
+        let a0Hi ← jsonReqNat "quarticKharitonov" kvs "a0Hi"
+        .ok (.quarticKharitonov lbl a4Lo a4Hi a3Lo a3Hi a2Lo a2Hi a1Lo a1Hi a0Lo a0Hi)
+      else if kind == "cubicRouth" then do
+        jsonRejectUnknownKeys "cubicRouth check" ["kind", "label", "a3Hi", "a2Lo", "a1Lo", "a0Hi"] kvs
+        let a3Hi ← jsonReqNat "cubicRouth" kvs "a3Hi"
+        let a2Lo ← jsonReqNat "cubicRouth" kvs "a2Lo"
+        let a1Lo ← jsonReqNat "cubicRouth" kvs "a1Lo"
+        let a0Hi ← jsonReqNat "cubicRouth" kvs "a0Hi"
+        .ok (.cubicRouth lbl a3Hi a2Lo a1Lo a0Hi)
+      else if kind == "dividerRatio" then do
+        jsonRejectUnknownKeys "dividerRatio check"
+          ["kind", "label", "rTopRef", "rBotRef", "vRefMinMv", "vRefMaxMv", "vOutMinMv", "vOutMaxMv"] kvs
+        let rTopRef   ← jsonReqStr "dividerRatio" kvs "rTopRef"
+        let rBotRef   ← jsonReqStr "dividerRatio" kvs "rBotRef"
+        let vRefMinMv ← jsonReqNat "dividerRatio" kvs "vRefMinMv"
+        let vRefMaxMv ← jsonReqNat "dividerRatio" kvs "vRefMaxMv"
+        let vOutMinMv ← jsonReqNat "dividerRatio" kvs "vOutMinMv"
+        let vOutMaxMv ← jsonReqNat "dividerRatio" kvs "vOutMaxMv"
+        .ok (.dividerRatio lbl rTopRef rBotRef vRefMinMv vRefMaxMv vOutMinMv vOutMaxMv)
+      else if kind == "rcCutoffBand" then do
+        jsonRejectUnknownKeys "rcCutoffBand check"
+          ["kind", "label", "rRef", "cRef", "fMinHz", "fMaxHz"] kvs
+        let rRef   ← jsonReqStr "rcCutoffBand" kvs "rRef"
+        let cRef   ← jsonReqStr "rcCutoffBand" kvs "cRef"
+        let fMinHz ← jsonReqNat "rcCutoffBand" kvs "fMinHz"
+        let fMaxHz ← jsonReqNat "rcCutoffBand" kvs "fMaxHz"
+        .ok (.rcCutoffBand lbl rRef cRef fMinHz fMaxHz)
+      else
+        .error s!"Unknown electrical_checks kind '{kind}' (expected quarticKharitonov, cubicRouth, dividerRatio, or rcCutoffBand)."
+    let tail ← jsonParseElectricalChecks rest
+    .ok (chk :: tail)
+  | _ :: _ => .error "Each entry of 'electrical_checks' must be a JSON object."
+
+private def jsonParseArbitraryNetlistObj (topName : Option String)
+    (nlKvs : List (String × SpecJsonVal)) : Except String (String × ArbitraryCircuitSpec) := do
+  let name := (← jsonObjGetStr nlKvs "name").getD (topName.getD "json_custom_netlist")
+  let title := (← jsonObjGetStr nlKvs "boardTitle").getD name
+  let tAmb := (← jsonObjGetNat nlKvs "tAmbMaxC").getD 45
+  let nets ← match jsonObjLookup nlKvs "nets" with
+    | some (.jArr xs) => jsonParseSchemNets xs
+    | some _ => .error "Field 'nets' in netlist JSON must be an array."
+    | none   => .error "Netlist JSON is missing required array field 'nets'."
+  let comps ← match jsonObjLookup nlKvs "components" with
+    | some (.jArr xs) => jsonParseArbitraryComps xs
+    | some _ => .error "Field 'components' in netlist JSON must be an array."
+    | none   => .error "Netlist JSON is missing required array field 'components'."
+  let chks ← match jsonObjLookup nlKvs "electrical_checks" with
+    | none => .ok []
+    | some (.jArr xs) => jsonParseElectricalChecks xs
+    | some _ => .error "Field 'electrical_checks' in netlist JSON must be an array."
+  .ok (name, { boardTitle := title, tAmbMaxC := tAmb, nets := nets
+               components := comps, electricalChecks := chks })
+
 private def jsonParseCatalogOverrides : List SpecJsonVal → Except String (List (String × Nat × Nat))
   | [] => .ok []
   | (.jObj kvs) :: rest => do
@@ -619,7 +888,8 @@ private def jsonParseCatalogOverrides : List SpecJsonVal → Except String (List
     .ok ((lcsc, u, f) :: tail)
   | _ :: _ => .error "Each entry of 'catalog_overrides' must be a JSON object."
 
-/-- Compile a pure-data `--spec-json` file directly in-process with ZERO code execution and strict RFC 8259 parsing. -/
+/-- Compile a pure-data `--spec-json` file directly in-process with ZERO code execution and strict RFC 8259 parsing.
+    Supports presets (10 canonical + 4 arbitrary), custom `power_req`, and general `"netlist"` mode! -/
 def compilePureJsonSpecFile (specJsonPath : System.FilePath) (baseCatalog : List OrderableCotsPart)
     (dirPath : System.FilePath) (makeZip : Bool) : IO Bool := do
   let txt ← IO.FS.readFile specJsonPath
@@ -628,7 +898,9 @@ def compilePureJsonSpecFile (specJsonPath : System.FilePath) (baseCatalog : List
     IO.eprintln s!"ERROR: Malformed --spec-json '{specJsonPath}': {err}"
     return false
   | .ok (.jObj kvs) =>
-    let topAllowed := ["preset", "power_req", "catalog_overrides", "name"] ++ powerReqJsonKeys
+    let topAllowed :=
+      ["preset", "power_req", "netlist", "universal", "mode", "catalog_overrides", "name"] ++
+      powerReqJsonKeys ++ netlistJsonKeys ++ universalJsonKeys
     match jsonRejectUnknownKeys "top-level --spec-json object" topAllowed kvs with
     | .error e =>
       IO.eprintln s!"ERROR: Invalid --spec-json '{specJsonPath}': {e}"
@@ -650,75 +922,157 @@ def compilePureJsonSpecFile (specJsonPath : System.FilePath) (baseCatalog : List
       | .error e =>
         IO.eprintln s!"ERROR: Invalid 'catalog_overrides' in --spec-json '{specJsonPath}': {e}"
         return false
-    let hasFlatPower := kvs.any (fun kv => powerReqJsonKeys.contains kv.1)
+    let flatPowerOnlyKeys : List String :=
+      [ "vInMinMv", "vInMaxMv", "vOutTargetMv", "vOutTolPermille", "iLoadMaxMa", "vRippleMaxMv" ]
+    let flatNetlistOnlyKeys : List String :=
+      [ "nets", "components", "electrical_checks" ]
+    let flatUniversalOnlyKeys : List String :=
+      [ "numLayers", "boardWidthUm", "boardHeightUm", "bgaRows", "bgaCols", "bgaPitchUm", "bgaBallUm",
+        "bgaClearUm", "bgaOriginX", "bgaOriginY", "channelCount", "channelStrideUm", "channelProtoWidthUm",
+        "channelOriginX", "channelOriginY", "channelCompsPerCopy", "signalLayerMap", "planeLayers" ]
+    let hasFlatPower := kvs.any (fun kv => flatPowerOnlyKeys.contains kv.1)
     let hasNestedPower := (jsonObjLookup kvs "power_req").isSome
+    let hasFlatNetlist := kvs.any (fun kv => flatNetlistOnlyKeys.contains kv.1)
+    let hasNestedNetlist := (jsonObjLookup kvs "netlist").isSome
+    let hasFlatUniversal := kvs.any (fun kv => flatUniversalOnlyKeys.contains kv.1)
+    let hasNestedUniversal := (jsonObjLookup kvs "universal").isSome
+    let modeOpt ← match jsonObjGetStr kvs "mode" with
+      | .ok m => pure m
+      | .error e =>
+        IO.eprintln s!"ERROR: Invalid --spec-json '{specJsonPath}': {e}"
+        return false
+    let modeIsNetlist := match modeOpt with | some "netlist" => true | _ => false
+    let modeIsUniversal := match modeOpt with | some "universal" => true | _ => false
+    if modeOpt.isSome && !modeIsNetlist && !modeIsUniversal then
+      IO.eprintln s!"ERROR: Invalid --spec-json '{specJsonPath}': unsupported 'mode' value (expected \"netlist\" or \"universal\")."
+      return false
+    let topName ← match jsonObjGetStr kvs "name" with
+      | .ok nm => pure nm
+      | .error e =>
+        IO.eprintln s!"ERROR: Invalid --spec-json '{specJsonPath}': {e}"
+        return false
     match jsonObjGetStr kvs "preset" with
     | .error e =>
       IO.eprintln s!"ERROR: Invalid --spec-json '{specJsonPath}': {e}"
       return false
     | .ok (some presetName) =>
-      if hasNestedPower || hasFlatPower then
-        IO.eprintln s!"ERROR: Invalid --spec-json '{specJsonPath}': cannot combine '\"preset\"' with 'power_req' or power specification fields."
+      if hasNestedPower || hasFlatPower || hasNestedNetlist || hasFlatNetlist || modeIsNetlist ||
+         hasNestedUniversal || hasFlatUniversal || modeIsUniversal then
+        IO.eprintln s!"ERROR: Invalid --spec-json '{specJsonPath}': cannot combine '\"preset\"' with 'power_req', 'netlist', or 'universal' fields."
         return false
       match allCanonicalPresets.find? (fun p => p.1 == presetName) with
       | some (name, sys) => emitComplexSystemWithCatalogToDir name cat sys dirPath makeZip
       | none =>
-        IO.eprintln s!"ERROR: Unknown preset '{presetName}' in --spec-json '{specJsonPath}'."
-        return false
-    | .ok none =>
-      let pwrKvs ← match jsonObjLookup kvs "power_req" with
-        | some (.jObj pk) =>
-          if hasFlatPower then
-            IO.eprintln s!"ERROR: Invalid --spec-json '{specJsonPath}': cannot mix nested 'power_req' with top-level power fields."
-            return false
-          match jsonRejectUnknownKeys "'power_req' object" powerReqJsonKeys pk with
-          | .ok () => pure pk
-          | .error e =>
-            IO.eprintln s!"ERROR: Invalid --spec-json '{specJsonPath}': {e}"
-            return false
-        | some _ =>
-          IO.eprintln s!"ERROR: Field 'power_req' in --spec-json '{specJsonPath}' must be a JSON object."
+        match allArbitraryPresets.find? (fun p => p.1 == presetName) with
+        | some (name, spec) => emitArbitraryCircuitWithCatalogToDir name cat spec dirPath makeZip
+        | none =>
+          IO.eprintln s!"ERROR: Unknown preset '{presetName}' in --spec-json '{specJsonPath}'."
           return false
-        | none => pure kvs
-      let parseReq : Except String (Option PowerRegulatorReq × String) := do
-        let vMin ← jsonObjGetNat pwrKvs "vInMinMv"
-        let vMax ← jsonObjGetNat pwrKvs "vInMaxMv"
-        let vOut ← jsonObjGetNat pwrKvs "vOutTargetMv"
-        let tol  ← jsonObjGetNat pwrKvs "vOutTolPermille"
-        let iLd  ← jsonObjGetNat pwrKvs "iLoadMaxMa"
-        let rMax ← jsonObjGetNat pwrKvs "vRippleMaxMv"
-        let tAmb := (← jsonObjGetNat pwrKvs "tAmbMaxC").getD 45
-        let label := (← jsonObjGetStr kvs "name").getD "json_custom_power"
-        match vMin, vMax, vOut, tol, iLd, rMax with
-        | some a, some b, some c, some d, some e, some f =>
-          .ok (some { vInMinMv := a, vInMaxMv := b, vOutTargetMv := c
-                      vOutTolPermille := d, iLoadMaxMa := e, vRippleMaxMv := f, tAmbMaxC := tAmb }, label)
-        | _, _, _, _, _, _ => .ok (none, label)
-      match parseReq with
-      | .error e =>
-        IO.eprintln s!"ERROR: Invalid --spec-json '{specJsonPath}': {e}"
-        return false
-      | .ok (some req, label) =>
-        emitComplexSystemWithCatalogToDir label cat (.baseBoard (.dcPowerBoard req)) dirPath makeZip
-      | .ok (none, _) =>
-        IO.eprintln s!"ERROR: Invalid --spec-json '{specJsonPath}': provide either '\"preset\"' or all 6 power_req integer fields."
-        return false
+    | .ok none =>
+      if hasNestedUniversal || hasFlatUniversal || modeIsUniversal then
+        if hasNestedPower || hasFlatPower || hasNestedNetlist || hasFlatNetlist || modeIsNetlist then
+          IO.eprintln s!"ERROR: Invalid --spec-json '{specJsonPath}': cannot combine 'universal' mode with 'power_req' or 'netlist' fields."
+          return false
+        let uKvs ← match jsonObjLookup kvs "universal" with
+          | some (.jObj uk) =>
+            if hasFlatUniversal then
+              IO.eprintln s!"ERROR: Invalid --spec-json '{specJsonPath}': cannot mix nested 'universal' with top-level universal fields."
+              return false
+            match jsonRejectUnknownKeys "'universal' object" universalJsonKeys uk with
+            | .ok () => pure uk
+            | .error e =>
+              IO.eprintln s!"ERROR: Invalid --spec-json '{specJsonPath}': {e}"
+              return false
+          | some _ =>
+            IO.eprintln s!"ERROR: Field 'universal' in --spec-json '{specJsonPath}' must be a JSON object."
+            return false
+          | none => pure kvs
+        match jsonParseUniversalSpecObj topName uKvs with
+        | .error e =>
+          IO.eprintln s!"ERROR: Invalid universal --spec-json '{specJsonPath}': {e}"
+          return false
+        | .ok (label, uSpec) =>
+          emitUniversalMultiLayerSpecToDir label uSpec dirPath makeZip
+      else if hasNestedNetlist || hasFlatNetlist || modeIsNetlist then
+        if hasNestedPower || hasFlatPower then
+          IO.eprintln s!"ERROR: Invalid --spec-json '{specJsonPath}': cannot combine 'netlist' mode with 'power_req' fields."
+          return false
+        let nlKvs ← match jsonObjLookup kvs "netlist" with
+          | some (.jObj nk) =>
+            if hasFlatNetlist then
+              IO.eprintln s!"ERROR: Invalid --spec-json '{specJsonPath}': cannot mix nested 'netlist' with top-level 'nets'/'components' fields."
+              return false
+            match jsonRejectUnknownKeys "'netlist' object" netlistJsonKeys nk with
+            | .ok () => pure nk
+            | .error e =>
+              IO.eprintln s!"ERROR: Invalid --spec-json '{specJsonPath}': {e}"
+              return false
+          | some _ =>
+            IO.eprintln s!"ERROR: Field 'netlist' in --spec-json '{specJsonPath}' must be a JSON object."
+            return false
+          | none => pure kvs
+        match jsonParseArbitraryNetlistObj topName nlKvs with
+        | .error e =>
+          IO.eprintln s!"ERROR: Invalid netlist --spec-json '{specJsonPath}': {e}"
+          return false
+        | .ok (label, arbSpec) =>
+          emitArbitraryCircuitWithCatalogToDir label cat arbSpec dirPath makeZip
+      else
+        let pwrKvs ← match jsonObjLookup kvs "power_req" with
+          | some (.jObj pk) =>
+            if hasFlatPower || (jsonObjLookup kvs "tAmbMaxC").isSome then
+              IO.eprintln s!"ERROR: Invalid --spec-json '{specJsonPath}': cannot mix nested 'power_req' with top-level power fields."
+              return false
+            match jsonRejectUnknownKeys "'power_req' object" powerReqJsonKeys pk with
+            | .ok () => pure pk
+            | .error e =>
+              IO.eprintln s!"ERROR: Invalid --spec-json '{specJsonPath}': {e}"
+              return false
+          | some _ =>
+            IO.eprintln s!"ERROR: Field 'power_req' in --spec-json '{specJsonPath}' must be a JSON object."
+            return false
+          | none => pure kvs
+        let parseReq : Except String (Option PowerRegulatorReq × String) := do
+          let vMin ← jsonObjGetNat pwrKvs "vInMinMv"
+          let vMax ← jsonObjGetNat pwrKvs "vInMaxMv"
+          let vOut ← jsonObjGetNat pwrKvs "vOutTargetMv"
+          let tol  ← jsonObjGetNat pwrKvs "vOutTolPermille"
+          let iLd  ← jsonObjGetNat pwrKvs "iLoadMaxMa"
+          let rMax ← jsonObjGetNat pwrKvs "vRippleMaxMv"
+          let tAmb := (← jsonObjGetNat pwrKvs "tAmbMaxC").getD 45
+          let label := topName.getD "json_custom_power"
+          match vMin, vMax, vOut, tol, iLd, rMax with
+          | some a, some b, some c, some d, some e, some f =>
+            .ok (some { vInMinMv := a, vInMaxMv := b, vOutTargetMv := c
+                        vOutTolPermille := d, iLoadMaxMa := e, vRippleMaxMv := f, tAmbMaxC := tAmb }, label)
+          | _, _, _, _, _, _ => .ok (none, label)
+        match parseReq with
+        | .error e =>
+          IO.eprintln s!"ERROR: Invalid --spec-json '{specJsonPath}': {e}"
+          return false
+        | .ok (some req, label) =>
+          emitComplexSystemWithCatalogToDir label cat (.baseBoard (.dcPowerBoard req)) dirPath makeZip
+        | .ok (none, _) =>
+          IO.eprintln s!"ERROR: Invalid --spec-json '{specJsonPath}': provide '\"preset\"', '\"netlist\"' (with nets/components), or all 6 power_req integer fields."
+          return false
   | .ok _ =>
     IO.eprintln s!"ERROR: Top-level value of --spec-json '{specJsonPath}' must be a JSON object."
     return false
 
 /-- Structurally recursive strict CLI argument parser (`0` `partial def`, fails fast on unknown flags/bad numbers!). -/
 structure CliOptions where
-  presetName     : String
-  presetExplicit : Bool
-  runAll         : Bool
-  makeZip        : Bool
-  showHelp       : Bool
-  outDir         : String
-  leanSpecFile   : Option String
-  specJsonFile   : Option String
-  costOverrides  : List (String × Nat × Nat)
-  customPwr      : Option PowerRegulatorReq
+  presetName         : String
+  presetExplicit     : Bool
+  runAll             : Bool
+  runAllArb          : Bool
+  runUniversalBga8L  : Bool
+  makeZip            : Bool
+  showHelp           : Bool
+  outDir             : String
+  leanSpecFile       : Option String
+  specJsonFile       : Option String
+  costOverrides      : List (String × Nat × Nat)
+  customPwr          : Option PowerRegulatorReq
 
 private def parseNatStrict (flagName arg : String) : Except String Nat :=
   match arg.toNat? with
@@ -731,6 +1085,10 @@ private def parseCliArgs : List String → CliOptions → Except String CliOptio
   | "-h" :: _, opts => .ok { opts with showHelp := true }
   | "--all" :: rest, opts =>
     parseCliArgs rest { opts with runAll := true }
+  | "--all-arbitrary" :: rest, opts =>
+    parseCliArgs rest { opts with runAllArb := true }
+  | "--universal-bga-8layer" :: rest, opts =>
+    parseCliArgs rest { opts with runUniversalBga8L := true }
   | "--zip-jlcpcb" :: rest, opts =>
     parseCliArgs rest { opts with makeZip := true }
   | "--preset" :: p :: rest, opts =>
@@ -778,14 +1136,16 @@ private def parseCliArgs : List String → CliOptions → Except String CliOptio
 
 def cliUsageText : String :=
   "Usage: field_lean_pcba_fab [OPTIONS]\n" ++
-  "  --all                                       Build all 10 verified presets\n" ++
-  "  --preset <name>                             Build one named preset (default: buck_5v)\n" ++
+  "  --all                                       Build all 10 verified canonical presets\n" ++
+  "  --all-arbitrary                             Build all 4 verified arbitrary-circuit presets\n" ++
+  "  --universal-bga-8layer                      Build flagship 8-layer BGA-1024 + 64-channel (1,025 comps, 3,072 pads) board\n" ++
+  "  --preset <name>                             Build one named preset (10 canonical or 4 arbitrary; default: buck_5v)\n" ++
   "  --out-dir <dir>                             Output directory (default: /tmp/field_lean_pcba_out)\n" ++
   "  --zip-jlcpcb                                Package JLCPCB_GERBER_DRILL.zip in pure Lean\n" ++
   "  --catalog-override-sku-cost <lcsc> <u> <f>  Override SKU unit & feeder micro-USD prices\n" ++
   "  --power-req <vMin> <vMax> <vOut> <tol> <iLoad> <rip>\n" ++
   "                                              Synthesize custom DC regulator board\n" ++
-  "  --spec-json <file.json>                     Pure-data JSON spec (0 code execution; safe for untrusted inputs)\n" ++
+  "  --spec-json <file.json>                     Pure-data JSON spec (presets, power_req, arbitrary netlist, or universal multi-layer; 0 code exec)\n" ++
   "  --lean-spec <file.lean>                     Trusted local Lean spec (lexical filter; NOT an OS sandbox)\n" ++
   "  -h, --help                                  Show this help message\n"
 
@@ -793,16 +1153,18 @@ end AxiomaticCircuits.TurnkeyPcbaCli
 
 def main (args : List String) : IO UInt32 := do
   let defaultOpts : AxiomaticCircuits.TurnkeyPcbaCli.CliOptions :=
-    { presetName     := "buck_5v"
-      presetExplicit := false
-      runAll         := false
-      makeZip        := false
-      showHelp       := false
-      outDir         := "/tmp/field_lean_pcba_out"
-      leanSpecFile   := none
-      specJsonFile   := none
-      costOverrides  := []
-      customPwr      := none }
+    { presetName        := "buck_5v"
+      presetExplicit    := false
+      runAll            := false
+      runAllArb         := false
+      runUniversalBga8L := false
+      makeZip           := false
+      showHelp          := false
+      outDir            := "/tmp/field_lean_pcba_out"
+      leanSpecFile      := none
+      specJsonFile      := none
+      costOverrides     := []
+      customPwr         := none }
   let opts ← match AxiomaticCircuits.TurnkeyPcbaCli.parseCliArgs args defaultOpts with
     | .ok o => pure o
     | .error errMsg =>
@@ -812,15 +1174,19 @@ def main (args : List String) : IO UInt32 := do
     IO.print AxiomaticCircuits.TurnkeyPcbaCli.cliUsageText
     return 0
   let modeFlags : List Bool :=
-    [ opts.runAll, opts.presetExplicit, opts.specJsonFile.isSome, opts.leanSpecFile.isSome, opts.customPwr.isSome ]
+    [ opts.runAll, opts.runAllArb, opts.runUniversalBga8L, opts.presetExplicit, opts.specJsonFile.isSome, opts.leanSpecFile.isSome, opts.customPwr.isSome ]
   let activeModes := (modeFlags.filter id).length
   if activeModes > 1 then
-    IO.eprintln "ERROR: Conflicting CLI modes specified (choose only one of --all, --preset, --power-req, --spec-json, --lean-spec)."
+    IO.eprintln "ERROR: Conflicting CLI modes specified (choose only one of --all, --all-arbitrary, --universal-bga-8layer, --preset, --power-req, --spec-json, --lean-spec)."
     return 2
   if opts.leanSpecFile.isSome && !opts.costOverrides.isEmpty then
     IO.eprintln "ERROR: --catalog-override-sku-cost cannot be combined with --lean-spec (define pricing directly in userInputCatalog or use --spec-json / --preset)."
     return 2
   let baseDir : System.FilePath := System.FilePath.mk opts.outDir
+  if opts.runUniversalBga8L then
+    let ok ← AxiomaticCircuits.TurnkeyPcbaCli.emitUniversalMultiLayerSpecToDir
+      "universal_bga1024_8layer_64ch" AxiomaticCircuits.TurnkeyPcba.specBga1024EightLayer64Ch baseDir opts.makeZip
+    return (if ok then 0 else 1)
   let activeCatalog ←
     match AxiomaticCircuits.TurnkeyPcbaCli.applyCatalogCostOverridesStrict
             AxiomaticCircuits.TurnkeyPcba.verifiedJlcpcbCatalog opts.costOverrides with
@@ -853,6 +1219,13 @@ def main (args : List String) : IO UInt32 := do
             name activeCatalog sys (baseDir / name) opts.makeZip
           if !ok then allOk := false
         return (if allOk then 0 else 1)
+      else if opts.runAllArb then
+        let mut allOk := true
+        for (name, spec) in AxiomaticCircuits.TurnkeyPcbaCli.allArbitraryPresets do
+          let ok ← AxiomaticCircuits.TurnkeyPcbaCli.emitArbitraryCircuitWithCatalogToDir
+            name activeCatalog spec (baseDir / name) opts.makeZip
+          if !ok then allOk := false
+        return (if allOk then 0 else 1)
       else
         match AxiomaticCircuits.TurnkeyPcbaCli.allCanonicalPresets.find? (fun p => p.1 == opts.presetName) with
         | some (name, sys) =>
@@ -860,5 +1233,11 @@ def main (args : List String) : IO UInt32 := do
             name activeCatalog sys baseDir opts.makeZip
           return (if ok then 0 else 1)
         | none =>
-          IO.eprintln s!"Unknown preset '{opts.presetName}'."
-          return 1
+          match AxiomaticCircuits.TurnkeyPcbaCli.allArbitraryPresets.find? (fun p => p.1 == opts.presetName) with
+          | some (name, spec) =>
+            let ok ← AxiomaticCircuits.TurnkeyPcbaCli.emitArbitraryCircuitWithCatalogToDir
+              name activeCatalog spec baseDir opts.makeZip
+            return (if ok then 0 else 1)
+          | none =>
+            IO.eprintln s!"Unknown preset '{opts.presetName}'."
+            return 1

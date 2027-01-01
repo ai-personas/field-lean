@@ -65,6 +65,14 @@ import FieldLean.Hardware.SiliconGdsiiRv32iAndNldmFoundations
 import FieldLean.Hardware.AnalogFeedbackAndPowerFoundations
 import FieldLean.Hardware.TurnkeyPcbaReflectionAndDataAcceleration
 import FieldLean.Hardware.TurnkeyPcbaBuildAccelerationDrc
+import FieldLean.Hardware.TurnkeyPcbaObstructionsAndFrontier
+import FieldLean.Hardware.TurnkeyPcbaFrontierBridges
+import FieldLean.Hardware.TurnkeyPcbaNonThinCategoricalTheory
+import FieldLean.Hardware.TurnkeyPcbaArbitraryNetlist
+import FieldLean.Hardware.TurnkeyPcbaUniversalCircuitTheory
+import FieldLean.Hardware.TurnkeyPcbaSpatialStackupCategory
+import FieldLean.Hardware.TurnkeyPcbaWitnessPhysicsCategory
+import FieldLean.Hardware.TurnkeyPcbaUniversalBoardEngine
 import FieldLean.Synthesis.ContinuumDiracAndSymplecticMna
 import FieldLean.Synthesis.KirchhoffThermalAndFrobeniusBist
 import FieldLean.Synthesis.WeilJetScatteringHomologyAndPowerSynthesis
@@ -1546,6 +1554,54 @@ theorem field_lean_all_build_acceleration_closure
    (TurnkeyPcba.compactBitMask_encode_decode_skuMaskEquiv m w1 w2).2.2,
    fun hSw => (TurnkeyPcba.productionSweepLine_certifies_pairwise_diffNet_drc xs hSw).2,
    TurnkeyPcba.unified_fast_seven_gate_certifies_industry_signoff board⟩
+
+/-- **Unified Turnkey PCBA Categorical, Obstruction & Frontier Root Closure
+    (`field_lean_all_turnkey_pcba_obstructions_and_frontier_closure`)**:
+    Composes `TurnkeyPcbaObstructionsAndFrontier`, `TurnkeyPcbaFrontierBridges`, and
+    `TurnkeyPcbaCategoricalArchitecture` directly at `FieldLean.All` (`0` axioms):
+    1. Composes weak submodular Lagrangian duality with the arbitrary `n`-ary PCBA colored-operad
+       cost algebra (`dualStageCostSum [w] [evalTreeCost t] ≤ sumTreeIndependentCost fees t`),
+    2. Composes BOTH halves of the quantization adjoint triple `ceil ⊣ (·1000) ⊣ floor` to derive
+       cross-scale enclosure transitivity `quantizeNmCeilUm n ≤ quantizeNmFloorUm m → n ≤ m`, AND
+    3. Lifts the sharp Anderson–Jury–Mansour 2-Kharitonov (`K₂, K₃`) certificate to interior
+       positivity of BOTH `Δ₂ > 0` AND `Δ₃ > 0` across the entire 5D continuous `PosInterval F` box. -/
+theorem field_lean_all_turnkey_pcba_obstructions_and_frontier_closure
+    {F : Type u} [OrderedField F]
+    (I0 I1 I2 I3 I4 : TurnkeyPcba.PosInterval F)
+    (fees w : List Nat)
+    (hDualFeas : TurnkeyPcba.listNatPointwiseLe w fees)
+    (t : TurnkeyPcba.PcbaStageTree Unit (fun _ _ => TurnkeyPcba.PcbaOperadStageData F) ())
+    (n m : Nat) :
+    TurnkeyPcba.dualStageCostSum [w] [TurnkeyPcba.evalTreeCost t] ≤
+      TurnkeyPcba.sumTreeIndependentCost fees t ∧
+    (TurnkeyPcba.quantizeNmCeilUm n ≤ TurnkeyPcba.quantizeNmFloorUm m → n ≤ m) ∧
+    ((0 : F) < TurnkeyPcba.routhHurwitzQuarticDet I0.hi I1.lo I2.lo I3.hi I4.hi →
+     (0 : F) < TurnkeyPcba.routhHurwitzQuarticDet I0.hi I1.hi I2.lo I3.lo I4.hi →
+     ∀ a0 a1 a2 a3 a4 : F, I0.mem a0 → I1.mem a1 → I2.mem a2 → I3.mem a3 → I4.mem a4 →
+       (0 : F) < TurnkeyPcba.routhHurwitzCubicDet a0 a1 a2 a3 ∧
+       (0 : F) < TurnkeyPcba.routhHurwitzQuarticDet a0 a1 a2 a3 a4) := by
+  have hSumW : TurnkeyPcba.sumWeightVecs [w] = w := by
+    unfold TurnkeyPcba.sumWeightVecs; cases w <;> rfl
+  have hFeas1 : TurnkeyPcba.listNatPointwiseLe (TurnkeyPcba.sumWeightVecs [w]) fees := by
+    rw [hSumW]; exact hDualFeas
+  have hDualLe := ((TurnkeyPcba.submodular_feeder_primal_dual_gap_and_lagrangian_certificate
+    fees [w] hFeas1).1 [TurnkeyPcba.evalTreeCost t] rfl).2
+  have hCombSingle : TurnkeyPcba.combineCostList [TurnkeyPcba.evalTreeCost t] =
+      TurnkeyPcba.evalTreeCost t := by
+    have hUnionNil : ∀ mask : TurnkeyPcba.SkuMask, TurnkeyPcba.skuMaskUnion mask [] = mask :=
+      fun mask => by cases mask <;> rfl
+    cases TurnkeyPcba.evalTreeCost t with
+    | mk uVal mVal =>
+      change ({ unitMicroUsd := uVal + 0, activeSkus := TurnkeyPcba.skuMaskUnion mVal [] } : TurnkeyPcba.TurnkeyCostVal) =
+        { unitMicroUsd := uVal, activeSkus := mVal }
+      rw [Nat.add_zero, hUnionNil mVal]
+  rw [hCombSingle] at hDualLe
+  have hOperadLe := (TurnkeyPcba.pcba_colored_operad_lax_cost_and_strict_stability_algebras fees t).1
+  refine ⟨Nat.le_trans hDualLe hOperadLe, fun hCf => ?_, fun hK2 hK3 => ?_⟩
+  · have hNLe := (TurnkeyPcba.nm_um_adjoint_triple_hom_equivalences n (TurnkeyPcba.quantizeNmFloorUm m)).1.mp hCf
+    have hMGe := (TurnkeyPcba.nm_um_adjoint_triple_hom_equivalences m (TurnkeyPcba.quantizeNmFloorUm m)).2.mpr (Nat.le_refl _)
+    exact Nat.le_trans hNLe hMGe
+  · exact (TurnkeyPcba.routhHurwitz_quartic_2corner_kharitonov_iff I0 I1 I2 I3 I4).2 ⟨hK2, hK3⟩
 
 #check @FieldLean.Core.transport_forall_iff
 #check @FieldLean.Core.transport_exists_iff

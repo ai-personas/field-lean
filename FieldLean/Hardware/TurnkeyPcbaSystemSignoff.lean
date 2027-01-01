@@ -5,6 +5,9 @@ import FieldLean.Hardware.TurnkeyPcbaBaseSystemSignoff
 import FieldLean.Hardware.TurnkeyPcbaPwmAndCostSignoff
 import FieldLean.Hardware.TurnkeyPcbaDaqSystemSignoff
 import FieldLean.Hardware.TurnkeyPcbaCascadedAfeSignoff
+import FieldLean.Hardware.TurnkeyPcbaArbitraryNetlist
+import FieldLean.Hardware.TurnkeyPcbaUniversalCircuitTheory
+import FieldLean.Hardware.TurnkeyPcbaUniversalBoardEngine
 
 set_option autoImplicit false
 
@@ -204,6 +207,39 @@ theorem canonicalBoards_proofBased_physics_certified :
                     cases h9 with
                     | head => exact hFromIsSome _ complexDualChannelPwm_industry_verified_and_feeder_savings.1
                     | tail _ h10 => exact nomatch h10
+
+/-- Unified cross-module signoff certificate linking all 4 verified arbitrary non-family circuits
+    (`TurnkeyPcbaArbitraryNetlist`) with the non-thin placement-metric functor (`TKP-GEN26`),
+    2D Rayleigh parallel-conductance law (`TKP-GEN27`), and nonzero-integrality-gap dual-guided
+    branch-and-bound optimality (`TKP-GEN29`) at `0` axioms. -/
+theorem universal_arbitrary_circuit_and_eda_theory_certified :
+    (∀ entry, entry ∈ allFourArbitraryCircuitSpecs →
+      (compileArbitraryCircuitWithCatalog verifiedJlcpcbCatalog entry.2).isSome = true) ∧
+    (∃ f g : PlacementMetricUCat.Hom () (), ¬ PlacementMetricUCat.equiv f g) ∧
+    (Option.map Prod.snd (dualGuidedStageBnB triangleCoverFeederFees triangleCoverOptDualAlloc triangleCoverStages) = some 6000000) := by
+  rcases placementMetricUCat_non_thin with ⟨f, g, _, _, _, hNe⟩
+  exact ⟨allFourArbitraryCircuits_verified, ⟨f, g, hNe⟩,
+         dual_guided_bnb_exact_with_nonzero_gap.2⟩
+
+/-- Cross-module signoff certificate linking the 7 universal scaling categorical theorems
+    (`TKP-SCAL30`–`TKP-SCAL36`), the 8-layer 1,025-component BGA-1024 + 64-channel flagship board,
+    and `%`-free multi-layer Gerber X2 CAM emission at `0` axioms. -/
+theorem universal_multilayer_bga1024_scaling_certified
+    {F : Type} [OrderedField F]
+    (rGnd1 rPwr rGnd2 rGnd3 : F)
+    (hRGnd1 : (0 : F) < rGnd1) (hRPwr : (0 : F) < rPwr)
+    (hRGnd2 : (0 : F) < rGnd2) (hRGnd3 : (0 : F) < rGnd3)
+    (pRlc : RlcStageParams F) (hCrit : IsCriticallyDampedRlc pRlc) :
+    Bga1024UniversalSignoffCert F rGnd1 rPwr rGnd2 rGnd3 pRlc ∧
+    (∀ spec : UniversalMultiLayerSpec, (emitUniversalMultiLayerBundle spec).length = spec.numLayers + 3) ∧
+    (∃ (x1 x2 : Int) (fc gc : CuCobordismUCat.Hom x1 x2) (fw gw : WitnessCertificateUCat.Hom () ()),
+      ¬ (CuCobordismUCat.homSetoid x1 x2).equiv fc gc ∧
+      ¬ (WitnessCertificateUCat.homSetoid () ()).equiv fw gw) := by
+  have hBga := bga1024_8layer_1025comp_universal_certified
+    rGnd1 rPwr rGnd2 rGnd3 hRGnd1 hRPwr hRGnd2 hRGnd3 pRlc hCrit
+  rcases cuCobordismUCat_non_thin with ⟨x1, x2, fc, gc, hNeC⟩
+  rcases witnessCertificateUCat_non_thin with ⟨fw, gw, hNeW⟩
+  exact ⟨hBga, universal_gerber_headers_percent_free.2.2, ⟨x1, x2, fc, gc, fw, gw, hNeC, hNeW⟩⟩
 
 end BaseLayoutDrcAndUnifiedLvsCertificates
 

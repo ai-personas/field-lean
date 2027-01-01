@@ -1,0 +1,1211 @@
+\documentclass[10pt,twocolumn]{article}
+% Camera-ready IEEE TCAD option: replace the line above with `\documentclass[journal]{IEEEtran}`
+% and omit `geometry` / `fancyhdr`. `article` (10pt,twocolumn) is used here for self-contained
+% compilation across TeX Live installations and `papers/build_all_pdfs.sh`.
+\ifdefined\directlua
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\fi
+\usepackage[letterpaper,margin=0.66in,top=0.74in,bottom=0.74in]{geometry}
+\usepackage{amsmath,amsthm,mathtools}
+\ifdefined\directlua
+  \usepackage{lmodern}
+  \usepackage{amssymb}
+\else
+  \let\openbox\relax
+  \usepackage{newtxtext}
+  \usepackage{newtxmath}
+  \usepackage[scaled=0.78,var0]{zi4}
+\fi
+\emergencystretch=2.2em
+\usepackage{booktabs,tabularx,array,multirow}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{fillbetween}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{listings}
+\usepackage{microtype}
+\ifdefined\directlua
+\else
+  \DisableLigatures[-]{encoding=*,family=tt*}
+\fi
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{hyperref}
+
+\definecolor{ieeeprimary}{RGB}{14,58,108}
+\definecolor{ieeesec}{RGB}{22,110,74}
+\definecolor{ieeemuted}{RGB}{90,104,118}
+\definecolor{copperdark}{RGB}{178,76,22}
+\definecolor{antipadbg}{RGB}{236,244,252}
+\definecolor{codebg}{RGB}{246,248,251}
+\definecolor{codeframe}{RGB}{204,214,226}
+\definecolor{fr4bg}{RGB}{242,246,238}
+\definecolor{bcupour}{RGB}{192,216,238}
+\definecolor{bcutrace}{RGB}{28,96,172}
+\definecolor{fcutrace}{RGB}{196,64,34}
+\definecolor{fcupad}{RGB}{168,42,20}
+\definecolor{goldfid}{RGB}{212,158,24}
+\definecolor{warnred}{RGB}{184,36,42}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=ieeeprimary,
+  citecolor=ieeeprimary,
+  urlcolor=ieeeprimary,
+  pdftitle={Zero-Axiom Turnkey PCBA Compilation: Verified Feeder Economics, Physical Signoff, and Continuous Circuit Physics},
+  pdfauthor={Ramesh Ganesan}
+}
+
+\lstdefinelanguage{Lean4}{
+  morekeywords={structure,inductive,mutual,end,abbrev,def,theorem,lemma,where,by,intro,have,exact,let,in,fun,match,with,if,then,else,forall,Prop,Type,Nat,Int,Fin,Bool,List,Option,String,Char,UInt8,deriving,private,section,namespace},
+  sensitive=true,
+  morecomment=[l]{--},
+  morecomment=[s]{/-}{-/},
+  morestring=[b]"
+}
+\lstset{
+  language=Lean4,
+  basicstyle=\ttfamily\scriptsize\upshape,
+  keywordstyle=\color{ieeeprimary}\bfseries,
+  commentstyle=\color{ieeemuted}\itshape,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  framesep=3.2pt,
+  aboveskip=3.5pt,
+  belowskip=3.5pt,
+  xleftmargin=3.2pt,
+  xrightmargin=3.2pt,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  escapeinside={(*@}{@*)},
+  literate={_}{{\textunderscore\allowbreak}}1
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\itshape IEEE Transactions Regular Paper Preprint $\cdot$ FieldLean (\texttt{v2.0.12})}
+\fancyhead[R]{\footnotesize\itshape Ganesan: Zero-Axiom Turnkey PCBA Compilation}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% IEEE PSPB Operations Manual Section 8.1.9 pre-submission / submission preprint notice (applies only to standalone GitHub preprint)
+\fancypagestyle{preprintfirst}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \fancyfoot[C]{\scriptsize\color{ieeemuted}This work has been submitted to the IEEE for possible publication. Copyright may be transferred without notice, after which this version may no longer be accessible.}%
+}
+
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\thesection-\Alph{subsection}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{definition}[theorem]{Definition}
+
+\newcommand{\ub}{\_\allowbreak}
+\newcommand{\dt}{.}
+\newcommand{\slsh}{/\allowbreak}
+\newcommand{\lid}[1]{\texttt{\scriptsize #1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}X}
+
+\setlength{\columnsep}{0.22in}
+\setlength{\parskip}{1.8pt plus 0.8pt minus 0.3pt}
+\captionsetup{font=footnotesize,labelfont=bf,skip=4pt}
+\algrenewcommand\algorithmicindent{1.1em}
+\emergencystretch=3.2em
+
+\newcommand{\takeaway}[2]{%
+  \vspace{3pt}\noindent\colorbox{ieeeprimary!7}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{2.2pt}\footnotesize\textbf{\color{ieeeprimary}#1:}\hspace{0.4em}#2\vspace{2.2pt}%
+    }%
+  }\vspace{3pt}%
+}
+
+\title{\vspace{-1.3em}\textbf{\Large Zero-Axiom Turnkey PCBA Compilation: Verified Feeder Economics, Physical Signoff, and Continuous Circuit Physics}}
+
+\author{\textbf{Ramesh Ganesan} {\footnotesize (ORCID: \href{https://orcid.org/0009-0008-6528-1487}{0009-0008-6528-1487}, \texttt{aipersonas.compute@gmail.com})}\\
+\footnotesize Independent Researcher $\cdot$ \textsc{FieldLean} Formalization Project (\texttt{v2.0.12})\\
+\footnotesize Repository: \url{https://github.com/ai-personas/field-lean} $\cdot$ Zenodo DOI: \href{https://doi.org/10.5281/zenodo.25780123}{10.5281/zenodo.25780123}}
+\date{\footnotesize January 1, 2027}
+
+\begin{document}
+\maketitle
+\thispagestyle{preprintfirst}
+
+\begin{abstract}
+Board-level mixed-signal printed circuit board assembly (PCBA) flows rely on unverified iteration loops: finite-grid SPICE sweeps miss tolerance corners, non-additive setup fees break greedy BOM selection, and programmatic PCB generators lack formal DRC, 3D copper-pour LVS, and CAM proofs. We present a \emph{zero-axiom mechanically verified} requirement-to-turnkey-PCBA compiler in stock \texttt{Init}-only Lean~4.15.0 ($29$ modules, $52{,}357$ lines, $715$ theorems, $1{,}381$ defs, zero axioms) uniting multi-stage synthesis, arbitrary COTS netlists, and multi-layer pad/stackup signoff. First, we formalize non-additive SMT feeder economics (proving a $2^k$ exact-DP lower bound, a $\$1.50$ [$25\%$] LP/Lagrangian integrality-gap obstruction, and exact dual-guided/Farkas B\&B), benchmarked against C-API \texttt{liblpsolve55} ($0.05$--$0.47\,\mathrm{ms}$ up to $16{,}384$ leaves) with $0$-axiom certification. Second, connectivity-aware placement, Rayleigh parallel ground corridors ($2.67$--$7.16\,\mathrm{m\Omega}$ at $105^\circ\mathrm{C}$), sweep-line DRC, uncapped BST 3D LVS, and proved Gerber~X2 codecs pair with check-only reflection: certifying externally SA/A*-routed 16-comp \lid{buck\ub{}5v} ($10.12\,\mathrm{cm}^2$, $-65.0\%$ area, $-77.5\%$ WL, $-42.6\%$ ripple, $37.5\mathrm{k}$ hb) and 41-comp \lid{dual\ub{}daq} ($26.68\,\mathrm{cm}^2$, $-68.3\%$ area, $-81.6\%$ WL, $-75.3\%$ ripple, $131.7\mathrm{k}$ hb) at $0$ axioms. Third, $\mathbb{Z}^2$ integer cut-splitting BSP DRC ($3.24\times$ fewer hb / $3.46\times$ faster vs.\ sweep-line; $14.75\times$ / $16.86\times$ vs.\ pairwise on 41-comp DAQ), $O(1)$ BGA quotient ($6$ hb to $16{,}384$ balls), $L$-layer zero-recheck plane insertion, and universal $s$-plane 2-Kharitonov/Tellegen physics ($6/6$ kills) are validated across $20$ routed 2L boards, $8$L/$16$L CAM demos, $206/206$ \texttt{pygerber~\mbox{2.4.3}}, \texttt{ngspice-36}, \texttt{Lean.Environment.replay}, and $6\times$ \texttt{Lean4Lean -{}-fresh}.
+\end{abstract}
+
+\noindent\textbf{\footnotesize\emph{Index Terms}---Formal verification, Electronic design automation (EDA), Printed circuit board assembly (PCBA), Submodular optimization, Design rule checking (DRC), Layout versus schematic (LVS), Power electronics, Lean~4 theorem prover.}
+
+% =============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Automated analog and mixed-signal synthesis has made rapid strides in IC layout generation (notably BAG~\cite{CrossleyBag2013}, ALIGN~\cite{KunalAlign2019}, and MAGICAL~\cite{XuMagical2019,ChenMagical2021}), as well as ML-guided PCB routing such as TRouter~\cite{ChenTRouter2023} and programmatic code-driven PCB languages including JITX~\cite{JITX2020}, atopile~\cite{Atopile2024}, tscircuit~\cite{Tscircuit2024}, and SKiDL~\cite{SKiDL2020}. Meanwhile, formal hardware verification has produced machine-checked silicon and RTL compilers such as Kami~\cite{ChoiKami2017}, K\^{o}ika~\cite{BourgeatKoika2020}, and verified Verilog flows~\cite{LoowVerilog2019}. Yet board-level mixed-signal Printed Circuit Board Assembly (PCBA) compilation remains unverified across four tightly coupled failure modes:
+\begin{enumerate}\setlength{\itemsep}{1.2pt}\setlength{\parskip}{0pt}
+  \item \textbf{Non-Additive Turnkey Assembly Economics:} Real contract-manufacturing quotes (e.g., JLCPCB/LCSC turnkey SMT) combine additive per-placement unit prices with one-time \emph{Extended-part SMT feeder setup fees} ($\$3.00$ per unique non-Basic reel loaded onto pick-and-place feeders). Per-stage greedy selection misses cross-stage SKU consolidation savings, breaks scalar dynamic-programming congruence, suffers a $2^k$ exact-DP state lower bound across $k$ Extended SKUs, and exhibits unclosable LP/Lagrangian integrality gaps on cyclic reel-sharing instances.
+  \item \textbf{Excised-Plane 3D Copper Shorts, Ground Impedance, and CAM Bugs:} Two-layer industrial PCBs route horizontal trunks on \texttt{B\_Cu} inside a solid \texttt{GND} pour punched out by Gerber~X2 clear-polarity (\texttt{\%LPC*\%}) antipads. Net-tagged DRC does not certify blind copper connectivity (Section~\ref{sec:layout_drc}), narrow return necks inflate ground impedance, and unverified CAM formatters suffer from \texttt{3:3} vs.\ \texttt{4:4} Excellon mismatches, THT leakage into SMT centroid files (\texttt{CPL}), and Ucamco syntax violations (such as reserved \texttt{\%} delimiters inside \texttt{G04} comments).
+  \item \textbf{In-Kernel Complexity Bottlenecks:} Checking pairwise disjointness of $M$ primitives via $O(M^2)$ loops, or tag-blind connected-component LVS via unindexed flood-fill BFS, exceeds Lean~4's default $200{,}000$-heartbeat budget by $1.11\times$--$2.76\times$ on $24$--$41$-component boards, stalling machine-checked reflection.
+  \item \textbf{Finite-Grid SPICE Corner Blindness:} Verifying regulator tolerance, Class-II X5R/X7R MLCC DC-bias derating, LDO ESR-tunnel phase margin, Middlebrook source-load interaction~\cite{Middlebrook1976}, and load-dump overshoot on finite SPICE grids does not mathematically certify the continuous multidimensional tolerance hypercube.
+\end{enumerate}
+
+\noindent\textbf{Tri-Mode Scope (Requirement Synthesis, Arbitrary Netlists, and Hierarchical Multi-Layer Scaling).} Rather than restricting compilation to fixed templates, our compiler operates across \emph{three verified tiers} over any user-supplied COTS catalog: (i) \emph{Requirement-Driven Multi-Stage Synthesis} (\lid{SystemGraphSpec}), automatically synthesizing optimal BOMs and schematics across DC power (LDO/Buck), analog filters, CMOS timer/PWM GPIO, and cascaded multi-rail subsystems ($14$ routed 2-layer boards); (ii) \emph{General Arbitrary-Circuit \& Check-Only External Layout Certification} (\lid{ArbitraryCircuitSpec} JSON \texttt{"netlist"} mode with structured diagnostics on $4$ non-family circuits, plus oracle-independent check-only certification of externally SA/A*-routed boards); and (iii) \emph{Hierarchical Multi-Layer Pad/Stackup Geometric Signoff} (\lid{UniversalMultiLayerSpec} JSON \texttt{"universal"} mode), proving DRC/plane/impedance scaling across arbitrary $L$-layer BGA+array stackups ($8$L/$16$L pad/plane demonstrations, distinct from fully routed 2L boards). Earlier formal PCB work in \textsc{FieldLean}~\cite{FieldLean2026} (\lid{CotsCatalogMonoidal\dt{}lean}, \lid{PcbTileGuardBandDrc\dt{}lean}) explored idealized 2D tile abutment and additive BOMs; this work delivers IPC-7351B connectivity-aware and external-SA check-only layouts, maximal-width/parallel low-$Z$ \texttt{\%LPC*\%} ground pours, submodular feeder optimization, universal continuous physics gates, and independent third-party CAM validation.
+
+\begin{figure*}[!htbp]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  stage/.style={draw=ieeeprimary, line width=0.7pt, rounded corners=3pt, fill=ieeeprimary!5, align=center, minimum height=1.22cm, inner xsep=3.0pt, inner ysep=3.2pt},
+  gate/.style={draw=ieeesec, line width=0.7pt, rounded corners=3pt, fill=ieeesec!7, align=center, minimum height=1.22cm, inner xsep=3.0pt, inner ysep=3.2pt},
+  outbox/.style={draw=copperdark, line width=0.7pt, rounded corners=3pt, fill=copperdark!7, align=center, minimum height=1.22cm, inner xsep=3.0pt, inner ysep=3.2pt},
+  arr/.style={-{Latex[length=3.0pt,width=2.4pt]}, line width=0.75pt, color=ieeeprimary, shorten >=0.4pt, shorten <=0.4pt},
+  bus/.style={line width=0.75pt, color=ieeeprimary}
+]
+  \node[stage, text width=3.35cm] (spec) at (0,0) {\textbf{1. Tri-Mode Inputs}\\{\scriptsize\texttt{SystemGraphSpec} DAG}\\{\scriptsize\texttt{ArbitraryCircuitSpec}}\\{\scriptsize\texttt{UniversalMultiLayer}}};
+  \node[stage, text width=2.92cm, right=0.62cm of spec] (synth) {\textbf{2. Submodular BOM}\\{\scriptsize \lid{SkuMask} Lax Monoidal}\\{\scriptsize Dual-Guided/Farkas B\&B}\\{\scriptsize 0-Ax MILP Cert. + Diag.}};
+  \node[stage, text width=2.96cm, right=0.62cm of synth] (layout) {\textbf{3. 2L P\&R / Ext.\ SA}\\{\scriptsize Conn.-Aware + Ext.\ SA+A*}\\{\scriptsize $2.67$--$7.16\,\mathrm{m\Omega}$ Par.\ GND}\\{\scriptsize $3\times$ Poka-Yoke Fiducials}};
+  \coordinate (gatecol) at ($(layout.east) + (0.76cm,0)$);
+  \node[gate, text width=3.36cm, anchor=west] (fastgate) at ($(gatecol) + (0,0.88cm)$) {\textbf{4A. Linear/$O(1)$ \& 7-Gate}\\{\scriptsize $\mathbb{Z}^2$ BSP/Kd \& Sweep DRC}\\{\scriptsize BST LVS + $O(1)$ BGA/$L$-Lyr}\\{\scriptsize $105^\circ\mathrm{C}$ IR-Drop \& DFM}};
+  \node[gate, text width=3.36cm, anchor=west] (physgate) at ($(gatecol) + (0,-0.88cm)$) {\textbf{4B. Continuous Physics}\\{\scriptsize $\forall$ \lid{[OrderedField F]} / $\mathbb{C}_F$}\\{\scriptsize $s$-Plane 2-Khar.\ + Tellegen}\\{\scriptsize Open Plugins + $LDL^\top$/$\Pi$}};
+  \node[outbox, text width=2.76cm, anchor=west] (fab) at ($(fastgate.east |- layout.east) + (0.76cm,0)$) {\textbf{5. Foundry Outputs}\\{\scriptsize 2L/8L/16L Gerber X2}\\{\scriptsize \lid{BOM}/\lid{CPL}/Excellon2}\\{\scriptsize Post-Layout \texttt{.cir} + \texttt{.zip}}};
+
+  \coordinate (forkmid) at ($(layout.east)!0.5!(fastgate.west |- layout.east)$);
+  \coordinate (mergemid) at ($(fastgate.east |- fab.west)!0.5!(fab.west)$);
+  \draw[arr] (spec.east) -- (synth.west);
+  \draw[arr] (synth.east) -- (layout.west);
+  \draw[bus] (layout.east) -- (forkmid);
+  \draw[arr] (forkmid) |- (fastgate.west);
+  \draw[arr] (forkmid) |- (physgate.west);
+  \draw[bus] (fastgate.east) -| (mergemid);
+  \draw[bus] (physgate.east) -| (mergemid);
+  \draw[arr] (mergemid) -- (fab.west);
+
+  \node[draw=ieeemuted, dashed, rounded corners=2.5pt, fill=codebg, text width=17.9cm, align=center, inner sep=3.2pt] (audit) at ($(spec.west)!0.5!(fab.east) + (0,-2.32cm)$)
+  {\scriptsize \textbf{Dual-Kernel Validation:} \texttt{Lean.Environment.replay} ($121{,}579$ consts, 0 ax) $\cdot$ $6\times$ \texttt{Lean4Lean -{}-fresh} ($218$--$428\,\mathrm{s}$, 0 err) $\cdot$ 15-Gate Hygiene (0/15)\\[-0.5pt]
+   \texttt{pygerber~\mbox{2.4.3}} ($206/206$ X2: 20 2L + 8L/16L) $\cdot$ C-API \texttt{liblpsolve55} ($0.05$--$0.47\,\mathrm{ms}$) $\cdot$ SA+A* Cert.\ (16c/41c) $\cdot$ 20-Board \texttt{ngspice-36}};
+\end{tikzpicture}
+\caption{Architecture of the zero-axiom \textsc{FieldLean} Turnkey PCBA compiler (\lid{field\ub{}lean\ub{}pcba\ub{}fab}), uniting multi-stage requirement synthesis, arbitrary COTS netlists (plus external SA+A* check-only layout certification), and hierarchical multi-layer pad/stackup signoff.}
+\label{fig:pipeline}
+\end{figure*}
+
+\subsection{Summary of Contributions}
+
+This paper presents a $29$-module zero-axiom Turnkey PCBA compiler, impossibility theory, hierarchical scaling proofs, continuous physics certifier, and manufacturing CLI inside \textsc{FieldLean} (\texttt{v2.0.12}, Fig.~\ref{fig:pipeline}, Table~\ref{tab:inventory}) in stock \texttt{Init}-only Lean~4.15.0~\cite{deMoura2021} (\texttt{propext = Quot.sound = Classical.choice = sorryAx = 0}):
+\begin{itemize}\setlength{\itemsep}{0.9pt}\setlength{\parskip}{0pt}
+  \item \textbf{Submodular Economics, Integrality-Gap Obstruction \& Fair C-API MILP (Section~\ref{sec:economics}):} $2^k$ exact-DP bound (Theorem~\ref{thm:dp_lower_bound}), multi-depth B\&B (Algorithm~\ref{alg:bnb}, $92.7\%$--$98.4\%$ pruning; $\$2.997$ over greedy), explicit $\$1.50$ ($25\%$) LP/Lagrangian gap paired with dual-guided/Farkas B\&B (Theorem~\ref{thm:gap_bnb}), and zero-subprocess C-API \texttt{liblpsolve55}~\cite{LpSolve2004} benchmarks ($0.05$--$0.47\,\mathrm{ms}$ up to $16{,}384$ leaves) with $0$-axiom Lean optimality certification.
+  \item \textbf{Compact 2L Placement, External SA Check-Only Certification \& Low-$Z$ Ground (Section~\ref{sec:layout_drc}):} Connectivity-aware placement + HPWL lower bound + Rayleigh parallel ground corridors ($2.67$--$7.16\,\mathrm{m\Omega}$), sweep-line DRC ($5.42\times$), uncapped \lid{NatBst} LVS, proved Gerber~X2 codecs, and oracle-independent check-only certification proving externally SA/A*-routed 16-comp \lid{buck\ub{}5v} ($10.12\,\mathrm{cm}^2$, $-65.0\%$ area, $-77.5\%$ WL, $0$ signal vias, $-42.6\%$ ripple, $37.5\mathrm{k}$ hb) and 41-comp \lid{dual\ub{}daq} ($48.5\times 55.0\,\mathrm{mm} = 26.68\,\mathrm{cm}^2$, $-68.3\%$ area, $-81.6\%$ WL, $2$ signal vias, $4.04\,\mathrm{m\Omega}$ GND, $-75.3\%$ ripple, $131.7\mathrm{k}$ hb) at $0$ axioms.
+  \item \textbf{Arbitrary Netlists, Continuous Physics \& Hierarchical Scaling Theory (Section~\ref{sec:physics}):} General COTS netlist soundness with exact diagnostics and Tellegen passivity (Theorem~\ref{thm:arb_tellegen}), unnormalized $s$-plane 2-Kharitonov stability (Theorem~\ref{thm:kharitonov}, $6/6$ kills), and seven hierarchical scaling theorems (Theorem~\ref{thm:universal_scaling}): collar excision, $L$-layer zero-recheck plane insertion, $D_4$/$O(1)$ BGA quotient, $K$-array reduction, open-world physics plugins + Schur passivity, complete $\mathbb{Z}^2$ integer cut-splitting BSP DRC (\lid{BspDrcTree}) + degree-$5$ $LDL^\top$, and Buckingham-$\Pi$ transport.
+  \item \textbf{Comprehensive Evaluation \& Dual-Kernel Audit (Section~\ref{sec:eval}):} Normalized Lean \texttt{maxHeartbeats} ablations across $10$ canonical boards, real routed PCB \lid{BspDrcTree} ($3.24\times$ fewer hb / $3.46\times$ faster vs.\ sweep-line, $14.75\times$ / $16.86\times$ vs.\ pairwise on 41-comp DAQ), constant $O(1)$ BGA quotient ($6$ hb up to $16{,}384$ balls), $8$L/$16$L pad/plane CAM demonstrations, $14$-board SA+A* comparison, $20$-board \texttt{ngspice-36}, $206/206$ \texttt{pygerber~\mbox{2.4.3}}, and $6\times$ \texttt{Lean4Lean -{}-fresh}.
+\end{itemize}
+
+\begin{table*}[!htbp]
+\centering
+\caption{Complete 29-Module Zero-Axiom Turnkey PCBA Formalization Inventory in \textsc{FieldLean} (\texttt{v2.0.12}, Stock \texttt{Init}-Only Lean~4.15.0).}
+\label{tab:inventory}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\arraystretch}{1.00}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{5.55cm} r r r r Y@{}}
+\toprule
+\textbf{Module (\texttt{FieldLean/Hardware/*.lean} + \texttt{Audit/})} & \textbf{Lines} & \textbf{Pub.} & \textbf{Priv.} & \textbf{Defs} & \textbf{Primary Verified Capability \& Signoff Scope} \\
+\midrule
+\lid{TurnkeyPcbaCatalog} & 1,229 & 9 & 3 & 54 & 40-SKU LCSC catalog, \lid{LdoOpenLoopPlantSpec}, \lid{SkuMask} lax monoidal feeder theory \\
+\lid{TurnkeyPcbaSynthesisCore} & 1,487 & 15 & 3 & 42 & Exact 3D saddle-corner divider bounds, short-loop Buck netlist, LDO ESR tunnel \\
+\lid{TurnkeyPcbaSynthesis} & 1,596 & 14 & 3 & 35 & $O(N\log N)$ merge-sort SKU/string distinctness, scalar non-congruence, BOM opt. \\
+\lid{TurnkeyPcbaMathematicalFoundations} & 2,463 & 20 & 18 & 40 & Submodular diminishing returns, semilattice 2-cocycle ($\delta^2\Delta=0$), tropical Bellman \\
+\lid{TurnkeyPcbaLayoutGeometry} & 2,872 & 11 & 34 & 152 & Connectivity-aware compact placer, planar \texttt{F\_Cu} local-loop promo., $105^\circ\mathrm{C}$ Cu, WL/HPWL \\
+\lid{TurnkeyPcbaLayoutLvs} & 2,338 & 21 & 2 & 111 & Multi-layer IPC DRC, blind 3D LVS, maximal-width \& parallel 2-corridor low-$Z$ GND \\
+\lid{TurnkeyPcbaQuotientLvs} & 1,709 & 12 & 4 & 9 & Single-pass quotient-pool 3D copper LVS symmetry \& closed-frontier isolation \\
+\lid{TurnkeyPcbaFoundryCodecs} & 1,655 & 10 & 6 & 63 & \texttt{emitUmAsMmDec3}, \texttt{\%}-free \texttt{G04} headers, \texttt{\%FSLAX46Y46*\%} parser, exact Gerber box geometry \\
+\lid{TurnkeyPcbaComplexGates} & 3,163 & 20 & 45 & 91 & $N$-stage feeder telescoping, 7-gate DFM/IR-drop cone, structural catalog provenance \\
+\lid{TurnkeyPcbaProofBasedPhysicsCertification} & 3,240 & 18 & 17 & 34 & Exact $(1\pm\varepsilon_R)(1\pm\varepsilon_C)$ follower 2-Kharitonov, catalog LDO Routh, $10\,\mathrm{MHz}$ RLC \\
+\lid{TurnkeyPcbaComplexSystems} & 3,597 & 28 & 9 & 85 & Multi-stage gluing, recursive multi-depth B\&B, self-certified primal--dual \\
+\lid{TurnkeyPcbaCategoricalArchitecture} & 1,651 & 12 & 8 & 70 & Interval/RLC contravariant structure, SMD pullback, $\mathrm{nm}\leftrightarrow\mu\mathrm{m}$ adjunction, fibration \\
+\lid{TurnkeyPcbaObstructionsAndFrontier} & 2,434 & 15 & 7 & 28 & Impossibility barriers ($2^k$ DP, thermal/$Q$/cut/Poka-Yoke), Kharitonov, dual, operad \\
+\lid{TurnkeyPcbaFrontierBridges} & 2,486 & 13 & 0 & 23 & Unnormalized $s$-plane 2-Kharitonov, inductive \texttt{\%FSLAX46Y46*\%} round-trip, coslice B\&B \\
+\lid{TurnkeyPcbaNonThinCategoricalTheory} & 1,844 & 12 & 0 & 34 & Non-thin Kirchhoff $B(\mathbb{N},+)$, scaling groupoid, MILP/check-only refinement, live operad \\
+\lid{TurnkeyPcbaArbitraryNetlist} & 1,981 & 15 & 22 & 45 & General \lid{ArbitraryCircuitSpec} compiler, exact diagnostics, 4 verified non-family circuits \\
+\lid{TurnkeyPcbaUniversalCircuitTheory} & 2,198 & 18 & 65 & 58 & HPWL lower bound, 2D Rayleigh parallel conductance, Tellegen passivity, $25\%$ gap B\&B \\
+\lid{TurnkeyPcbaSpatialStackupCategory} & 2,118 & 24 & 0 & 59 & Sheaf collar excision, $L$-layer pullback, $D_4$/BGA $O(1)$ quotient, $K$-array reduction \\
+\lid{TurnkeyPcbaWitnessPhysicsCategory} & 2,153 & 19 & 0 & 64 & Open physics plugins, Schur passivity, $O(M)$ Kd-DRC, $LDL^\top$, Farkas, Buck.-$\Pi$ \\
+\lid{TurnkeyPcbaUniversalBoardEngine} & 2,351 & 22 & 0 & 64 & $\mathbb{Z}^2$ \lid{BspDrcTree}, SA-compact check-only \lid{buck\ub{}5v} cert., 8L/16L CAM + BGA-1024 cert. \\
+\lid{TurnkeyPcbaReflectionAndDataAcceleration} & 880 & 16 & 6 & 39 & Balanced Boolean reflection trees, \lid{CompactSkuWord} bitmasks, $O(1)$ diff-lists \\
+\lid{TurnkeyPcbaSweepLineDrc} & 2,049 & 28 & 5 & 45 & $O(M\log M)$ \lid{fastMergeSortByX1}, output-sensitive ($\le M+K_x$) sweep-line DRC \\
+\lid{TurnkeyPcbaBuildAccelerationDrc} & 2,454 & 21 & 6 & 62 & Uncapped \lid{NatBst} coloring/forest LVS + pure check-only 4-way reflection API \\
+\lid{TurnkeyPcba*Signoff} (5 board-signoff modules) & 1,166 & 18 & 41 & 16 & Zero-\texttt{maxHeartbeats} \texttt{rfl} signoff (10 canonical + SA-compact 41c \lid{dual\ub{}daq}) \\
+\lid{Audit/TurnkeyPcbaCli} (\lid{field\ub{}lean\ub{}pcba\ub{}fab}) & 1,243 & 0 & 0 & 58 & Tri-mode CLI (canonical, JSON \texttt{"netlist"}, \texttt{-{}-universal-bga-8layer} / JSON \texttt{"universal"}) \\
+\midrule
+\textbf{Total Unified Turnkey PCBA Stack (29 Files)} & \textbf{52,357} & \textbf{411} & \textbf{304} & \textbf{1,381} & \textbf{715 theorems $\cdot$ 0 kernel axioms $\cdot$ 206/206 \texttt{pygerber} \& 20-board \texttt{ngspice-36}} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+% =============================================================================
+\section{Submodular Turnkey Feeder Economics, Integrality Gaps, and Dual-Guided B\&B}
+\label{sec:economics}
+
+\subsection{Non-Additive SMT Feeder Fees and Semilattice 2-Cocycles}
+
+Each orderable COTS component $p \in \mathcal{C}$ (\lid{OrderableCotsPart}, instantiated with $40$ verified LCSC SKUs and tested up to $4{,}000$-SKU dynamic catalogs) carries a per-instance unit price $u(p) \in \mathbb{N}$ ($\mu\mathrm{USD} = 10^{-6}\,\mathrm{USD}$) and a reel feeder setup fee $f(p) \in \mathbb{N}$ ($f(p) = 0$ for Basic parts; $f(p) = 3{,}000{,}000\,\mu\mathrm{USD} = \$3.00$ for Extended reels such as \texttt{TPS563201DDCR} [\texttt{C116592}], \texttt{MCP6002-I/SN} [\texttt{C7377}], \texttt{TLC555CDR} [\texttt{C395572}], or $0.1\%$ thin-film resistors \texttt{C107381}/\texttt{C137401}). Composing two subcircuits $c_1 = (U_1, S_1)$ and $c_2 = (U_2, S_2)$ (\lid{TurnkeyCostVal}) adds unit costs while taking the union of active SKU sets:
+\begin{equation}
+  c_1 \odot c_2 = (U_1 + U_2,\; S_1 \cup S_2), \quad
+  \Phi(U, S) = U + \sum_{k \in S} f_k.
+  \label{eq:turnkey_cost}
+\end{equation}
+With $F(S) = \sum_{k\in S} f_k$ and shared-feeder overlap $\Delta(S_1, S_2) \triangleq F(S_1 \cap S_2)$, we prove three foundational laws in \lid{TurnkeyPcbaCatalog\dt{}lean}, \lid{TurnkeyPcbaSynthesis\dt{}lean}, and \lid{TurnkeyPcbaMathematicalFoundations\dt{}lean}:
+\begin{enumerate}\setlength{\itemsep}{1.1pt}\setlength{\parskip}{0pt}
+  \item \textbf{Modular Inclusion--Exclusion \& Strict Consolidation:}
+  \begin{equation}
+    \Phi(c_1 \odot c_2) + F(S_1 \cap S_2) = \Phi(c_1) + \Phi(c_2),
+    \label{eq:lax_defect}
+  \end{equation}
+  inducing a lax monoidal morphism into the tropical min-plus monoid with strict savings whenever $F(S_1 \cap S_2) > 0$.
+  \item \textbf{Submodular Diminishing Returns \& 2-Cocycle Triviality:} Marginal feeder cost $F(S\cup\{k\}) - F(S)$ is antitone in $S$, and across any triple $(S_1, S_2, S_3)$, $\Delta$ satisfies $\delta^2\Delta = 0$:
+  \begin{equation}
+  \begin{aligned}
+    &\Delta(S_2, S_3) - \Delta(S_1\cup S_2, S_3) \\
+    &\quad + \Delta(S_1, S_2\cup S_3) - \Delta(S_1, S_2) = 0.
+  \end{aligned}
+  \end{equation}
+  \item \textbf{Scalar Non-Congruence Obstruction:} Scalar cost $\Phi(c)$ fails monoidal congruence: singleton $0.1\%$ resistors \texttt{C107381} ($c_A$) and \texttt{C137401} ($c_B$) satisfy $\Phi(c_A) = \Phi(c_B)$, yet $\Phi(c_A\odot c_A) < \Phi(c_B\odot c_A)$ by $\$3.00$. Lifting equivalence in \lid{PcbaSchemECat} to Setoid equivalence of \lid{SkuMask} restores exact congruence.
+\end{enumerate}
+
+\subsection{Exponential DP Bound, Integrality-Gap Obstruction, and Dual-Guided B\&B}
+
+Two natural EDA questions arise: (i) whether a polynomial-state dynamic program (DP) can track feeder sharing without SKU bitmasks, and (ii) whether linear/Lagrangian relaxation always closes the duality gap. We answer \emph{both} negatively with machine-checked obstructions and provide exact verified solvers for both zero-gap and nonzero-gap regimes:
+
+\begin{theorem}[Exponential Exact-DP State Obstruction]
+\label{thm:dp_lower_bound}
+Let $k$ Extended SKUs have strictly positive feeder fees $f_0, \dots, f_{k-1} > 0$. For any state space $\mathrm{Fin}\;m$ with $m < 2^k$ and any prefix summary map $\sigma : (\mathrm{Fin}\;k \to \mathrm{Bool}) \to \mathrm{Fin}\;m$, there exist two distinct prefix SKU masks $S_1 \ne S_2$ and a suffix $T$ such that $\sigma(S_1) = \sigma(S_2)$ yet their marginal completion costs diverge strictly:
+\begin{equation}
+  \big(F(S_1 \cup T) - F(S_1)\big) \;\ne\; \big(F(S_2 \cup T) - F(S_2)\big).
+\end{equation}
+\end{theorem}
+\noindent\emph{Proof Sketch (\lid{turnkey\ub{}feeder\ub{}dp\ub{}exponential\ub{}state\ub{}lower\ub{}bound}):} Encoding masks as $\mathrm{Fin}\;(2^k)$ and applying our zero-axiom pigeonhole lemma (\lid{fin\ub{}pigeonhole\ub{}not\ub{}injective}) yields colliding prefixes $S_1 \ne S_2$; setting singleton suffix $T = \{j\}$ on any differing bit $j$ gives marginal cost $0$ vs.\ $f_j > 0$. \qed
+
+\begin{theorem}[Lagrangian Duality, $25\%$ Integrality-Gap Obstruction \& Dual-Guided B\&B Exactness]
+\label{thm:gap_bnb}
+Given $m$ stages with candidate sets $\mathcal{X}_1,\dots,\mathcal{X}_m$, feeder fees $f$, and nonnegative dual splits $\lambda_{i,k} \ge 0$ satisfying $\sum_{i=1}^m \lambda_{i,k} \le f_k$, let $L_i(x_i) = U(x_i) + \sum_{k\in S(x_i)} \lambda_{i,k}$. Then:
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item \emph{Self-Certified Zero-Gap Gate \& External MILP Certification:} \lid{checkLagrangianDualCertifiedBool} computes $\sum_{i=1}^m \min_{y_i \in \mathcal{X}_i} L_i(y_i) \le \Phi(x_1\odot\cdots\odot x_m)$ directly inside Lean in linear $O(Km + \sum_i |\mathcal{X}_i|)$ time (\emph{zero} untrusted minimum hints). Whenever primal and dual match, \lid{external\ub{}milp\ub{}dual\ub{}witness\ub{}certifies\ub{}global\ub{}opt} certifies \emph{any} untrusted external MILP solver (e.g., C-based \texttt{lp\_solve~5.5}~\cite{LpSolve2004}) globally optimal at $0$ axioms with vanishing complementary slackness.
+  \item \emph{Unclosable $25\%$ Integrality-Gap Obstruction (\lid{submodular\ub{}feeder\ub{}integrality\ub{}gap\ub{}obstruction}):} On the $3$-stage, $3$-Extended-SKU cyclic triangle cover ($\mathcal{X}_1 = \{\{0\},\{1\}\}$, $\mathcal{X}_2 = \{\{1\},\{2\}\}$, $\mathcal{X}_3 = \{\{2\},\{0\}\}$, $f_k = \$3.00$, unit cost $\$0$), the exact integer optimum is $\Phi^* = \$6.00$ (\lid{triangleCover\ub{}exact\ub{}primal\ub{}optimum}), whereas \emph{every} dual-feasible allocation $\lambda$ satisfies
+  \begin{equation}
+    \sum_{i=1}^3 \min_{y_i \in \mathcal{X}_i} L_i(y_i) \;\le\; \$4.50 \;<\; \$6.00 = \Phi^*,
+    \label{eq:gap_obstruction}
+  \end{equation}
+  an unclosable $\$1.50$ ($25\%$) gap matching the fractional LP solution $x = \frac{1}{2}$ ($y_k = \frac{1}{2}$).
+  \item \emph{Exact Dual-Guided B\&B on Nonzero-Gap Instances (\lid{dual\ub{}guided\ub{}bnb\ub{}exact\ub{}with\ub{}nonzero\ub{}gap}):} Parameterizing \lid{dualGuidedStageBnB} by residual feeder fees $f^{(r)}_k = f_k \cdot \mathbf{1}[k \notin S_{\mathrm{pref}}]$ and per-depth residual dual lower bounds $\mathrm{LB}_{\mathrm{dual}}(S_{\mathrm{pref}}, R)$ proves global exactness across \emph{arbitrary} stage chains, unconditionally closing nonzero-gap instances like the $\$1.50$-gap triangle cover.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Catalog Provenance and Recursive Multi-Depth B\&B}
+
+In \lid{TurnkeyPcbaComplexGates\dt{}lean} and \lid{TurnkeyPcbaComplexSystems\dt{}lean}, \lid{validCatalogInputBool} certifies distinctness of both \lid{skuIndex} and string \lid{lcscPart} via $O(N\log N)$ bottom-up merge sort, while structural provenance guarantees every synthesized component belongs to $\mathcal{C}$. The live compiler entry \lid{synthesizeComplexSystemWithCatalog} flattens any \lid{SystemGraphSpec} into a stage chain and runs structurally recursive multi-depth ascending-lower-bound sorted B\&B (\lid{recursiveSortedStageBnBAux}, Algorithm~\ref{alg:bnb}, zero \texttt{WellFounded.fix} for $100\%$ kernel \texttt{rfl} reducibility). Because downstream gluing may drop only load terminals (\texttt{J\_OUT}), \lid{permanentCoreCostLowerBound} sums non-droppable core parts monotonically across arbitrary stage chains and tightens to \lid{stageParentLowerBound} at leaf depth (\lid{stageExtension\ub{}coslice\ub{}cone\ub{}pruning\ub{}sound}).
+
+\begin{algorithm}[!htbp]
+\caption{Live Dual-Certified \& Recursive Multi-Depth B\&B}
+\label{alg:bnb}
+\scriptsize
+\begin{algorithmic}[1]
+\Require Valid catalog $\mathcal{C}$, stage chain $S = [s_0,\dots,s_{d-1}]$, base frontier $N_0$, feasibility gate $\mathrm{Valid}$, optional dual hint $(\hat{x}, f, \lambda, \{\mathcal{X}_i\})$.
+\Ensure Globally minimum-cost valid schematic $x^*$ with parts in $\mathcal{C}$ (or $\bot$).
+\State \textbf{if} $\hat{x}$ passes $\mathrm{Valid}$ and \lid{check\allowbreak{}Lagrangian\allowbreak{}Dual\allowbreak{}CertifiedBool}$(f,\lambda,\{\mathcal{X}_i\},\Phi_{\mathrm{dyn}}(\hat{x}))$ \textbf{then return} $\hat{x}$
+\Procedure{RecBnB}{$S_{\mathrm{rem}}, x^*, N$}
+  \If{$S_{\mathrm{rem}} = []$} \Return lazy cost-bounded min over $N$ updating $x^*$ \EndIf
+  \State Split $S_{\mathrm{rem}} = s :: R$; $\mathrm{lb} \gets$ (\lid{stageParentLowerBound}$(s)$ if $R=[]$ else \lid{permanentCoreCostLowerBound})
+  \For{$p \in \mathrm{sortByNatKeyAsc}(\mathrm{lb}, N)$} \Comment{Order-invariant at EVERY depth}
+    \If{$x^* \neq \bot \;\land\; \Phi_{\mathrm{dyn}}(x^*) \le \mathrm{lb}(p)$} \textbf{continue} \Comment{Prune entire coslice cone} \EndIf
+    \State $x^* \gets \textsc{RecBnB}(R, x^*, \mathrm{expandStageOneStep}(s, p))$
+  \EndFor
+  \State \Return $x^*$
+\EndProcedure
+\State \Return $\textsc{RecBnB}(S, \bot, N_0)$
+\end{algorithmic}
+\end{algorithm}
+
+% =============================================================================
+\section{Compact Placement, \texorpdfstring{Low-$Z$}{Low-Z} Parallel Ground, \texorpdfstring{$O(M\log M)$}{O(M log M)} DRC, and Quotient-LVS}
+\label{sec:layout_drc}
+
+\subsection{Connectivity-Aware Placement, HPWL Bound, and \texorpdfstring{$2.84$--$7.16\,\mathrm{m\Omega}$}{2.84-7.16 mOhm} Parallel Ground}
+
+\lid{placeAndRoutePcbaBoard} places heterogeneous IPC-7351B footprints (\texttt{SOIC-8}, \texttt{SOT-23-3/6}, \texttt{SOT-223-4}, \texttt{0603/0805/1206}, \texttt{IND-4040}, \texttt{SMA/SMB}, \texttt{5.08\,mm} screw terminals, \texttt{2.54\,mm} headers) into a $\le 100\times 100\,\mathrm{mm}$ 2-layer FR-4 outline with $4\times 3.2\,\mathrm{mm}$ M3 holes, IPC-2152 current-driven widths ($\ge 0.250\,\mathrm{mm}$; $500\,\mu\mathrm{m}$ tier at $\ge 450\,\mathrm{mA}$ under $105^\circ\mathrm{C}$ hot-copper sheet resistance $660\,\mu\Omega/\square$), and 4-spoke IPC-2221B THT \texttt{GND} reliefs. To eliminate long serpentine interconnects and sensitive feedback loops, \lid{TurnkeyPcbaLayoutGeometry\dt{}lean} now combines: (1)~\emph{compact aspect-ratio row targeting} (\lid{compactTargetRowWUm}), (2)~\emph{greedy connectivity-weighted ordering} (\lid{orderGeomsByConnectivity}, pulling tightly coupled feedback/bootstrap passives next to their host IC), (3)~\emph{IC pin-side balancing} (\lid{balanceRowIcPinSides}, orienting \texttt{L1}/\texttt{C\_BST} on the \texttt{SW} side and \texttt{R\_FBT}/\texttt{R\_FBB}/\texttt{C\_OUT} on the \texttt{FB} side of \texttt{U1}), and (4)~\emph{planar \texttt{F\_Cu} short-loop promotion} (routing obstacle-free single-row trunks and tight $\le 3$-pad local loops on \texttt{F\_Cu} with zero vias). On \lid{buck\ub{}5v} (Fig.~\ref{fig:buck_pcb}), board area shrinks $19.8\%$ ($87.2\times 41.4 \to 72.0\times 40.2\,\mathrm{mm}$), wirelength drops $29.7\%$ ($499.0 \to 350.8\,\mathrm{mm}$), vias drop $29.6\%$ ($27 \to 19$), antipads drop $29.7\%$ ($37 \to 26$), \texttt{F\_Cu} share reaches $88.9\%$, and the sensitive \texttt{VFB} feedback net collapses $87.8\%$ from $81.0\,\mathrm{mm}$ to $9.9\,\mathrm{mm}$ ($0$ vias, planar \texttt{F\_Cu}). On \lid{ldo\ub{}3v3}, area drops $33.8\%$ ($61.3\times 39.3\,\mathrm{mm}$) and wirelength $37.3\%$ ($269.4\,\mathrm{mm}$).
+
+\begin{figure*}[!htbp]
+\centering
+\begin{tikzpicture}[x=0.175cm, y=0.175cm, >=Latex]
+  \fill[fr4bg, rounded corners=1.2pt] (0,0) rectangle (72.00,40.20);
+  \fill[bcupour] (1.50,1.50) rectangle (70.50,38.70);
+  \fill[fr4bg] (11.00,20.55) rectangle (19.60,21.65);
+  \fill[fr4bg] (18.45,20.50) rectangle (19.65,21.70);
+  \fill[fr4bg] (10.85,20.40) rectangle (12.25,21.80);
+  \fill[fr4bg] (7.05,21.75) rectangle (24.50,22.85);
+  \fill[fr4bg] (7.05,33.05) rectangle (23.55,34.15);
+  \fill[fr4bg] (7.05,4.65) rectangle (37.75,5.75);
+  \fill[fr4bg] (23.35,21.70) rectangle (24.55,22.90);
+  \fill[fr4bg] (6.90,21.60) rectangle (8.30,23.00);
+  \fill[fr4bg] (22.40,33.00) rectangle (23.60,34.20);
+  \fill[fr4bg] (6.90,32.90) rectangle (8.30,34.30);
+  \fill[fr4bg] (36.50,4.50) rectangle (37.90,5.90);
+  \fill[fr4bg] (6.90,4.50) rectangle (8.30,5.90);
+  \fill[fr4bg] (25.80,5.85) rectangle (41.85,6.95);
+  \fill[fr4bg] (25.65,5.70) rectangle (27.05,7.10);
+  \fill[fr4bg] (28.90,5.70) rectangle (30.30,7.10);
+  \fill[fr4bg] (40.60,5.70) rectangle (42.00,7.10);
+  \fill[fr4bg] (11.86,10.55) rectangle (14.86,13.55);
+  \fill[fr4bg] (54.66,26.45) rectangle (57.66,29.45);
+  \fill[fr4bg] (18.69,12.30) rectangle (19.94,13.55);
+  \fill[fr4bg] (16.94,12.30) rectangle (18.19,13.55);
+  \fill[fr4bg] (18.69,10.55) rectangle (19.94,11.80);
+  \fill[fr4bg] (16.94,10.55) rectangle (18.19,11.80);
+  \fill[fr4bg] (61.49,28.20) rectangle (62.74,29.45);
+  \fill[fr4bg] (59.74,28.20) rectangle (60.99,29.45);
+  \fill[fr4bg] (61.49,26.45) rectangle (62.74,27.70);
+  \fill[fr4bg] (59.74,26.45) rectangle (60.99,27.70);
+  \draw[bcutrace, line width=2.25pt, line cap=round] (11.55,21.10) -- (19.05,21.10);
+  \draw[bcutrace, line width=2.25pt, line cap=round] (7.60,22.30) -- (23.95,22.30);
+  \draw[bcutrace, line width=2.25pt, line cap=round] (7.60,33.60) -- (23.00,33.60);
+  \draw[bcutrace, line width=2.25pt, line cap=round] (7.60,5.20) -- (37.20,5.20);
+  \draw[bcutrace, line width=2.25pt, line cap=round] (26.35,6.40) -- (41.30,6.40);
+  \draw[fcutrace, line width=1.12pt, line cap=round] (46.95,22.30) -- (51.35,22.30);
+  \draw[fcutrace, line width=1.12pt, line cap=round] (46.95,27.95) -- (46.95,22.30);
+  \draw[fcutrace, line width=1.12pt, line cap=round] (51.35,27.95) -- (51.35,22.30);
+  \draw[fcutrace, line width=2.25pt, line cap=round] (14.45,19.90) -- (56.16,19.90);
+  \draw[fcutrace, line width=2.25pt, line cap=round] (14.45,27.95) -- (14.45,19.90);
+  \draw[fcutrace, line width=2.25pt, line cap=round] (35.80,27.95) -- (35.80,19.90);
+  \draw[fcutrace, line width=2.25pt, line cap=round] (40.60,27.95) -- (40.60,19.90);
+  \draw[fcutrace, line width=2.25pt, line cap=round] (26.95,27.95) -- (26.95,19.90);
+  \draw[fcutrace, line width=2.25pt, line cap=round] (45.35,27.95) -- (45.35,19.90);
+  \draw[fcutrace, line width=2.25pt, line cap=round] (56.16,27.95) -- (56.16,19.90);
+  \draw[fcutrace, line width=1.12pt, line cap=round] (23.95,29.20) -- (31.35,29.20);
+  \draw[fcutrace, line width=1.12pt, line cap=round] (28.55,27.95) -- (28.55,29.20);
+  \draw[fcutrace, line width=1.12pt, line cap=round] (31.35,27.95) -- (31.35,29.20);
+  \draw[fcutrace, line width=1.12pt, line cap=round] (17.45,29.20) -- (22.05,29.20);
+  \draw[fcutrace, line width=1.12pt, line cap=round] (17.45,27.95) -- (17.45,29.20);
+  \draw[fcutrace, line width=2.25pt, line cap=round] (19.05,21.10) -- (23.00,21.10);
+  \draw[fcutrace, line width=2.25pt, line cap=round] (23.00,26.70) -- (23.00,21.10);
+  \draw[fcutrace, line width=2.25pt, line cap=round] (19.05,27.95) -- (19.05,21.10);
+  \draw[fcutrace, line width=2.25pt, line cap=round] (11.55,27.95) -- (11.55,21.10);
+  \draw[fcutrace, line width=2.25pt, line cap=round] (7.60,5.20) -- (7.60,33.60);
+  \draw[fcutrace, line width=2.25pt, line cap=round] (23.95,26.70) -- (23.95,22.30);
+  \draw[fcutrace, line width=2.25pt, line cap=round] (23.00,29.20) -- (23.00,33.60);
+  \draw[fcutrace, line width=2.25pt, line cap=round] (37.20,5.20) -- (49.25,5.20);
+  \draw[fcutrace, line width=2.25pt, line cap=round] (37.20,12.05) -- (37.20,5.20);
+  \draw[fcutrace, line width=2.25pt, line cap=round] (44.50,12.05) -- (44.50,5.20);
+  \draw[fcutrace, line width=2.25pt, line cap=round] (49.25,12.05) -- (49.25,5.20);
+  \draw[fcutrace, line width=2.25pt, line cap=round] (26.35,12.05) -- (26.35,6.40);
+  \draw[fcutrace, line width=2.25pt, line cap=round] (29.60,12.05) -- (29.60,6.40);
+  \draw[fcutrace, line width=2.25pt, line cap=round] (41.30,12.05) -- (41.30,6.40);
+  \draw[fcutrace, line width=2.25pt, line cap=round] (13.36,6.40) -- (23.35,6.40);
+  \draw[fcutrace, line width=2.25pt, line cap=round] (13.36,12.05) -- (13.36,6.40);
+  \draw[fcutrace, line width=2.25pt, line cap=round] (23.35,12.05) -- (23.35,6.40);
+  \draw[fcutrace, line width=1.80pt, line cap=round] (33.70,12.05) -- (33.70,14.30);
+  \draw[fcutrace, line width=1.80pt, line cap=round] (46.40,12.05) -- (46.40,13.88);
+  \draw[fcutrace, line width=1.80pt, line cap=round] (50.85,12.05) -- (50.85,13.68);
+  \draw[fcutrace, line width=1.80pt, line cap=round] (22.05,26.70) -- (22.05,25.05);
+  \draw[fcutrace, line width=1.80pt, line cap=round] (37.70,27.95) -- (37.70,29.77);
+  \draw[fcutrace, line width=1.80pt, line cap=round] (42.50,27.95) -- (42.50,29.77);
+  \draw[fcutrace, line width=1.80pt, line cap=round] (32.95,27.95) -- (32.95,29.57);
+  \draw[fcutrace, line width=1.80pt, line cap=round] (49.75,27.95) -- (49.75,29.57);
+  \fill[fcupad] (13.36,12.05) circle (1.20);
+  \fill[fcupad] (18.44,12.05) circle (1.20);
+  \fill[fcupad] (22.85,11.20) rectangle (23.85,12.90);
+  \fill[fcupad] (25.85,11.20) rectangle (26.85,12.90);
+  \fill[fcupad] (28.85,10.95) rectangle (30.35,13.15);
+  \fill[fcupad] (32.95,10.95) rectangle (34.45,13.15);
+  \fill[fcupad] (36.45,10.95) rectangle (37.95,13.15);
+  \fill[fcupad] (40.55,10.95) rectangle (42.05,13.15);
+  \fill[fcupad] (44.05,11.38) rectangle (44.95,12.73);
+  \fill[fcupad] (45.95,11.38) rectangle (46.85,12.73);
+  \fill[fcupad] (48.85,11.58) rectangle (49.65,12.53);
+  \fill[fcupad] (50.45,11.58) rectangle (51.25,12.53);
+  \fill[fcupad] (21.75,26.20) rectangle (22.35,27.20);
+  \fill[fcupad] (22.70,26.20) rectangle (23.30,27.20);
+  \fill[fcupad] (23.65,26.20) rectangle (24.25,27.20);
+  \fill[fcupad] (23.65,28.70) rectangle (24.25,29.70);
+  \fill[fcupad] (22.70,28.70) rectangle (23.30,29.70);
+  \fill[fcupad] (21.75,28.70) rectangle (22.35,29.70);
+  \fill[fcupad] (17.05,27.47) rectangle (17.85,28.43);
+  \fill[fcupad] (18.65,27.47) rectangle (19.45,28.43);
+  \fill[fcupad] (10.90,26.25) rectangle (12.20,29.65);
+  \fill[fcupad] (13.80,26.25) rectangle (15.10,29.65);
+  \fill[fcupad] (35.35,27.27) rectangle (36.25,28.62);
+  \fill[fcupad] (37.25,27.27) rectangle (38.15,28.62);
+  \fill[fcupad] (40.15,27.27) rectangle (41.05,28.62);
+  \fill[fcupad] (42.05,27.27) rectangle (42.95,28.62);
+  \fill[fcupad] (26.55,27.47) rectangle (27.35,28.43);
+  \fill[fcupad] (28.15,27.47) rectangle (28.95,28.43);
+  \fill[fcupad] (30.95,27.47) rectangle (31.75,28.43);
+  \fill[fcupad] (32.55,27.47) rectangle (33.35,28.43);
+  \fill[fcupad] (44.95,27.47) rectangle (45.75,28.43);
+  \fill[fcupad] (46.55,27.47) rectangle (47.35,28.43);
+  \fill[fcupad] (49.35,27.47) rectangle (50.15,28.43);
+  \fill[fcupad] (50.95,27.47) rectangle (51.75,28.43);
+  \fill[fcupad] (56.16,27.95) circle (1.20);
+  \fill[fcupad] (61.24,27.95) circle (1.20);
+  \fill[fcupad] (19.05,21.10) circle (0.30);
+  \fill[fcupad] (11.55,21.10) circle (0.40);
+  \fill[fcupad] (23.95,22.30) circle (0.30);
+  \fill[fcupad] (7.60,22.30) circle (0.40);
+  \fill[fcupad] (23.00,33.60) circle (0.30);
+  \fill[fcupad] (7.60,33.60) circle (0.40);
+  \fill[fcupad] (37.20,5.20) circle (0.40);
+  \fill[fcupad] (7.60,5.20) circle (0.40);
+  \fill[fcupad] (26.35,6.40) circle (0.40);
+  \fill[fcupad] (29.60,6.40) circle (0.40);
+  \fill[fcupad] (41.30,6.40) circle (0.40);
+  \fill[fcupad] (33.70,14.30) circle (0.30);
+  \fill[fcupad] (46.40,13.88) circle (0.30);
+  \fill[fcupad] (50.85,13.68) circle (0.30);
+  \fill[fcupad] (22.05,25.05) circle (0.30);
+  \fill[fcupad] (37.70,29.77) circle (0.30);
+  \fill[fcupad] (42.50,29.77) circle (0.30);
+  \fill[fcupad] (32.95,29.57) circle (0.30);
+  \fill[fcupad] (49.75,29.57) circle (0.30);
+  \draw[ieeesec, line width=0.55pt] (3.50,9.50) circle (1.00);
+  \fill[goldfid] (3.50,9.50) circle (0.50);
+  \draw[ieeesec, line width=0.55pt] (68.50,9.50) circle (1.00);
+  \fill[goldfid] (68.50,9.50) circle (0.50);
+  \draw[ieeesec, line width=0.55pt] (3.50,30.70) circle (1.00);
+  \fill[goldfid] (3.50,30.70) circle (0.50);
+  \fill[white] (13.36,12.05) circle (0.65);
+  \fill[white] (18.44,12.05) circle (0.65);
+  \fill[white] (56.16,27.95) circle (0.65);
+  \fill[white] (61.24,27.95) circle (0.65);
+  \fill[white] (19.05,21.10) circle (0.15);
+  \fill[white] (23.95,22.30) circle (0.15);
+  \fill[white] (23.00,33.60) circle (0.15);
+  \fill[white] (33.70,14.30) circle (0.15);
+  \fill[white] (46.40,13.88) circle (0.15);
+  \fill[white] (50.85,13.68) circle (0.15);
+  \fill[white] (22.05,25.05) circle (0.15);
+  \fill[white] (37.70,29.77) circle (0.15);
+  \fill[white] (42.50,29.77) circle (0.15);
+  \fill[white] (32.95,29.57) circle (0.15);
+  \fill[white] (49.75,29.57) circle (0.15);
+  \fill[white] (11.55,21.10) circle (0.20);
+  \fill[white] (7.60,22.30) circle (0.20);
+  \fill[white] (7.60,33.60) circle (0.20);
+  \fill[white] (37.20,5.20) circle (0.20);
+  \fill[white] (7.60,5.20) circle (0.20);
+  \fill[white] (26.35,6.40) circle (0.20);
+  \fill[white] (29.60,6.40) circle (0.20);
+  \fill[white] (41.30,6.40) circle (0.20);
+  \fill[white, draw=black!75, line width=0.55pt] (4.00,4.00) circle (1.60);
+  \fill[white, draw=black!75, line width=0.55pt] (68.00,4.00) circle (1.60);
+  \fill[white, draw=black!75, line width=0.55pt] (68.00,36.20) circle (1.60);
+  \fill[white, draw=black!75, line width=0.55pt] (4.00,36.20) circle (1.60);
+  \draw[black!88, line width=0.85pt] (0,0) rectangle (72.00,40.20);
+  \draw[ieeesec, dashed, line width=0.7pt, rounded corners=1.5pt] (10.50,24.60) rectangle (43.50,31.30);
+  \node[font=\scriptsize\bfseries, text=ieeesec!85!black, fill=white, fill opacity=0.90, text opacity=1, inner sep=1pt] at (27.00,36.80) {Compact Buck + Planar \texttt{VFB} ($9.9\,\mathrm{mm}$, 0 Vias)};
+  \node[font=\scriptsize\ttfamily\bfseries, text=black!90, fill=white, fill opacity=0.88, text opacity=1, inner sep=0.6pt] at (15.90,7.50) {J\_IN (12V)};
+  \node[font=\scriptsize\ttfamily, text=black!90, fill=white, fill opacity=0.88, text opacity=1, inner sep=0.6pt] at (24.85,15.80) {F1};
+  \node[font=\scriptsize\ttfamily, text=black!90, fill=white, fill opacity=0.88, text opacity=1, inner sep=0.6pt] at (31.65,7.60) {D\_TVS};
+  \node[font=\scriptsize\ttfamily, text=black!90, fill=white, fill opacity=0.88, text opacity=1, inner sep=0.6pt] at (39.25,15.80) {D\_REV};
+  \node[font=\scriptsize\ttfamily, text=black!90, fill=white, fill opacity=0.88, text opacity=1, inner sep=0.6pt] at (45.45,7.60) {C\_IN1};
+  \node[font=\scriptsize\ttfamily, text=black!90, fill=white, fill opacity=0.88, text opacity=1, inner sep=0.6pt] at (50.05,15.80) {C\_IN2};
+  \node[font=\scriptsize\ttfamily, text=black!90, fill=white, fill opacity=0.90, text opacity=1, inner sep=0.5pt] at (13.00,32.10) {L1};
+  \node[font=\scriptsize\ttfamily, text=black!90, fill=white, fill opacity=0.90, text opacity=1, inner sep=0.5pt] at (18.25,22.90) {C\_BST};
+  \node[font=\scriptsize\ttfamily\bfseries, text=black!90, fill=white, fill opacity=0.90, text opacity=1, inner sep=0.5pt] at (25.60,33.20) {U1};
+  \node[font=\scriptsize\ttfamily, text=black!90, fill=white, fill opacity=0.90, text opacity=1, inner sep=0.5pt] at (27.75,22.90) {R\_FBT};
+  \node[font=\scriptsize\ttfamily, text=black!90, fill=white, fill opacity=0.90, text opacity=1, inner sep=0.5pt] at (32.15,33.00) {R\_FBB};
+  \node[font=\scriptsize\ttfamily, text=black!90, fill=white, fill opacity=0.90, text opacity=1, inner sep=0.5pt] at (36.75,22.90) {C\_OUT1};
+  \node[font=\scriptsize\ttfamily, text=black!90, fill=white, fill opacity=0.90, text opacity=1, inner sep=0.5pt] at (41.55,33.00) {C\_OUT2};
+  \node[font=\scriptsize\ttfamily, text=black!90, fill=white, fill opacity=0.90, text opacity=1, inner sep=0.5pt] at (46.15,22.90) {R\_LED};
+  \node[font=\scriptsize\ttfamily, text=black!90, fill=white, fill opacity=0.90, text opacity=1, inner sep=0.5pt] at (50.55,33.00) {D\_LED};
+  \node[font=\scriptsize\ttfamily\bfseries, text=black!90, fill=white, fill opacity=0.90, text opacity=1, inner sep=0.6pt] at (58.70,22.80) {J\_OUT (5V)};
+  \draw[ieeesec, dashed, line width=0.6pt] (68.50,30.70) circle (1.25);
+  \draw[-{Latex[length=3.2pt,width=2.5pt]}, ieeesec, line width=0.55pt] (66.40,34.10) -- (67.85,31.95);
+  \node[font=\scriptsize, text=ieeesec!85!black, fill=white, fill opacity=0.90, text opacity=1, inner sep=1pt, anchor=east] at (66.40,34.80) {No 4th fid.\ ($180^\circ$ Poka-Yoke)};
+  \draw[-{Latex[length=3.2pt,width=2.5pt]}, ieeesec, line width=0.55pt] (64.90,9.50) -- (67.25,9.50);
+  \node[font=\scriptsize, text=ieeesec!85!black, fill=white, fill opacity=0.90, text opacity=1, inner sep=1pt, anchor=east] at (64.75,9.50) {SMEMA Fid.\ ($3\times$)};
+  \draw[<->, line width=0.55pt, color=black!75] (0,-2.6) -- (72.00,-2.6) node[midway, fill=white, font=\scriptsize, inner sep=1.5pt] {$W = 72.0\,\mathrm{mm}$ ($-19.8\%$ area, $-29.7\%$ WL vs.\ row-order)};
+  \node[draw=black!40, fill=codebg, rounded corners=1.5pt, inner sep=2.2pt, anchor=north, font=\scriptsize] at (36.00,-5.3) {\textcolor{fcupad}{\rule{5pt}{3.2pt}} \texttt{F\_Cu} pads/tr.\hspace{6pt}\textcolor{bcutrace}{\rule{5pt}{3.2pt}} \texttt{B\_Cu} trunks\hspace{6pt}\textcolor{bcupour}{\rule{5pt}{3.2pt}} \texttt{\%LPD*\%} GND pour\hspace{6pt}\tikz[baseline=0.2pt]\draw[rounded corners=0pt, black!45, line width=0.35pt, fill=fr4bg] (0,0) rectangle (5pt,3.4pt); \texttt{\%LPC*\%} antipads\hspace{6pt}\textcolor{goldfid}{\rule{5pt}{3.2pt}} 3$\times$ Fiducials\hspace{6pt}$\circ$ 4$\times$ M3 / 19 vias};
+  \draw[<->, line width=0.55pt, color=black!75] (-2.8,0) -- (-2.8,40.20) node[midway, rotate=90, fill=white, font=\scriptsize, inner sep=1.5pt] {$H = 40.2\,\mathrm{mm}$};
+\end{tikzpicture}
+\caption{Vector PCB layout of compact connectivity-aware \lid{buck\ub{}5v} ($72.0\times 40.2\,\mathrm{mm}$ [$-19.8\%$ area], $16$ comps, $45$ trace segments [$40$ \texttt{F\_Cu} / $5$ \texttt{B\_Cu} = $88.9\%$ top-layer], $19$ vias [$-29.6\%$], $26$ \texttt{\%LPC*\%} antipads [$-29.7\%$], $27$ drills, $350.8\,\mathrm{mm}$ WL [$-29.7\%$], HPWL $141.7\,\mathrm{mm}$) rendered directly from emitted Gerber~X2/Excellon coordinates (\texttt{pygerber~\mbox{2.4.3}} verified). Connectivity-aware pin-side balancing places \texttt{R\_FBT}/\texttt{R\_FBB} directly adjacent to \texttt{U1}, keeping the \texttt{VFB} loop planar on \texttt{F\_Cu} at $9.9\,\mathrm{mm}$ ($0$ vias) over a certified $3.73\,\mathrm{m\Omega}$ parallel-corridor \texttt{B\_Cu} ground plane.}
+\label{fig:buck_pcb}
+\end{figure*}
+
+Previously, bounding ground return resistance via fixed $400\,\mu\mathrm{m}$ necks produced conservative $90.4$--$238.0\,\mathrm{m\Omega}$ figures. In \lid{TurnkeyPcbaLayoutLvs\dt{}lean} and \lid{TurnkeyPcbaUniversalCircuitTheory\dt{}lean}, we upgrade both placement metrics and 2D ground-plane impedance to tight constructive bounds:
+
+\begin{theorem}[Constructive Manhattan HPWL Lower Bound \& 2D Rayleigh Parallel Ground Conductance]
+\label{thm:hpwl_rayleigh}
+Over stock \texttt{Init}-only Lean~4.15.0 ($0$ axioms):
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item \emph{Exact Wirelength $\ge$ HPWL Lower Bound (\lid{spanning\ub{}tree\ub{}wirelength\ub{}ge\ub{}hpwl}):} For any connected orthogonal trace set $T$ spanning terminals $P$ in $\mathbb{Z}^2$ (formalized inside the non-thin wirelength-metric category \lid{PlacementMetricUCat}), every terminal pair $(p, q)$ satisfies $\sum_{t\in T}\ell_1(t) \ge |p_x-q_x| + |p_y-q_y|$, whence total routed wirelength bounds the exact net HPWL $(x_{\max}-x_{\min}) + (y_{\max}-y_{\min})$ from above without approximation.
+  \item \emph{Maximal-Width Expansion \& 2D Rayleigh Parallel Corridors (\lid{rayleigh\ub{}parallel\ub{}corridor\ub{}strict\ub{}impedance\ub{}drop}, \lid{natParallelResUohm\ub{}bounds\ub{}orderedField\ub{}harmonic}):} \lid{expandCorridorChainInPour} maximally dilates every unobstructed $\ge 400\,\mu\mathrm{m}$ ground corridor to full obstacle-free copper width inside $\text{pourBox}\setminus\bigcup(\text{antipads}\cup\text{M3})$ (\lid{expandCorridorChainInPour\ub{}preserves\ub{}valid}), and \lid{findParallelGndCorridorsToSpine} extracts interior-disjoint dual return paths (left-to-spine and top-spine). Via the non-thin parallel-conductance functor \lid{parallelConductanceUFunctor} mapping \lid{ParallelCopperNetworkUCat} into \lid{ConductanceMonoidUCat}, parallel copper superposes conductances $G_\parallel = G_1 + G_2$ strictly lowering resistance ($R_\parallel = \frac{R_1 R_2}{R_1+R_2} < \min(R_1, R_2)$), while integer ceiling \lid{natParallelResUohm} brackets the exact \lid{[OrderedField F]} harmonic resistance within $<1\,\mu\Omega$. Across all $10$ canonical boards ($105^\circ\mathrm{C}$ copper), certified contact-to-spine resistance drops $16\times$--$42\times$ to \textbf{$5.57$--$29.97\,\mathrm{m\Omega}$ expanded} and \textbf{$2.84$--$7.16\,\mathrm{m\Omega}$ parallel} (pairwise $11.39$--$34.11\,\mathrm{m\Omega}$).
+\end{enumerate}
+\end{theorem}
+
+We likewise prove two geometric impossibility bounds in \lid{TurnkeyPcbaObstructionsAndFrontier\dt{}lean} and \lid{TurnkeyPcbaFrontierBridges\dt{}lean}:
+
+\begin{theorem}[Heterogeneous Manhattan Cut-Congestion Packing Barrier \& Concrete Board Bridge]
+\label{thm:cut_bound}
+Let $N = k + 1$ distinct-net horizontal tracks of widths $w_0,\dots,w_k > 0$ cross a vertical cut-line span $[y_{\min}, y_{\max}]$ with clearance $c_{\min} > 0$. Over any \lid{[OrderedField F]}, any pairwise $c_{\min}$-separated packing requires:
+\begin{equation}
+  y_{\max} - y_{\min} \;\ge\; \sum_{i=0}^{k} w_i + k\,c_{\min}
+  \label{eq:cut_cap}
+\end{equation}
+(\lid{manhattan\ub{}cut\ub{}congestion\ub{}heterogeneous\ub{}packing\ub{}bound}), bridged directly to any sweep-line DRC-checked \lid{RoutedPcbaBoard} via \lid{routedBoard\ub{}cutLine\ub{}bcu\ub{}tracks\ub{}packing\ub{}bound}.
+\end{theorem}
+
+\begin{theorem}[Exact 3-Fiducial $180^\circ$ Poka-Yoke Minimality]
+\label{thm:poka_minimal}
+Under planar $180^\circ$ rotation about any center $(c_x, c_y)$: (i) every set of $\le 2$ fiducials and (ii) every rectangular $4$-corner layout is $180^\circ$-invariant, whereas (iii) $3$ non-collinear fiducials admit no nontrivial $180^\circ$ self-symmetry (\lid{poka\ub{}yoke\ub{}three\ub{}noncollinear\ub{}fiducials\ub{}minimal}).
+\end{theorem}
+
+\subsection{Output-Sensitive \texorpdfstring{$O(M\log M)$}{O(M log M)} Sweep-Line DRC, Uncapped BST LVS, and Proved Codecs}
+
+Inside Lean~4.15.0's kernel, quadratic $O(M^2)$ clearance loops and unindexed flood-fill BFS blow past the $200{,}000$-heartbeat budget on multi-stage boards (Section~\ref{sec:eval}). Algorithms~\ref{alg:drc} and~\ref{alg:lvs} summarize our verified reflection checkers.
+
+\begin{algorithm}[!htbp]
+\caption{Output-Sensitive Ascending-$x_1$ Sweep-Line DRC}
+\label{alg:drc}
+\scriptsize
+\begin{algorithmic}[1]
+\Require Layer primitives $L = [(n_i, B_i)]_{i=1}^M$ dilated by $d_{\min}/2$.
+\Ensure \texttt{true} iff $\forall i<j,\; n_i \neq n_j \Rightarrow B_i \cap B_j = \emptyset$.
+\State $S \gets \mathrm{fastMergeSortByX1}(L)$ \Comment{Bottom-up $O(M\log M)$ stride-16 chunked}
+\For{$i = 1 \dots |S|$}
+  \For{$j = i+1 \dots |S|$}
+    \If{$S[j].x_1 > S[i].x_2$} \textbf{break} \Comment{$x_1$-monotonicity prunes entire tail} \EndIf
+    \If{$S[i].n \neq S[j].n \;\land\; \neg\mathrm{boxDisjoint}(S[i], S[j])$} \Return \texttt{false} \EndIf
+  \EndFor
+\EndFor
+\State \Return \texttt{true}
+\end{algorithmic}
+\end{algorithm}
+
+\noindent\textbf{Exact Step Bound (\lid{productionSweepLine\ub{}output\ub{}sensitive\ub{}step\ub{}bound}):} \lid{checkSweepLineDiffNetDisjointBool} (using \lid{fastMergeSortByX1}) is proved equivalent to quadratic \lid{checkPairwiseDiffNetDisjoint} with inner-loop steps bounded by $M + K_x$ ($K_x$ = $x$-overlapping pairs).
+
+\begin{algorithm}[!htbp]
+\caption{Tag-Blind 3D Quotient-LVS via Dynamic-Depth \lid{NatBst} Reflection}
+\label{alg:lvs}
+\scriptsize
+\begin{algorithmic}[1]
+\Require Routed board $b$; blind 3D primitives $P = \mathrm{map}\;\mathrm{eraseCuNetTag}(\mathrm{prims}(b))$; schematic pin-net pairs $Q = [(u, n)]$.
+\Ensure \texttt{true} $\Rightarrow$ exact tag-blind connected-component LVS (0 shorts, 0 opens).
+\State \textbf{// Untrusted witness construction (outside proof obligation):}
+\State Build balanced BST $T_{\mathrm{col}}$ (\lid{buildNatBst}, dynamic depth $\lceil\log_2(M+1)\rceil$) mapping primitive index $k \mapsto \mathrm{color}(k)$, spanning-forest edges $E_F$, net anchor tree $T_{\mathrm{anc}}$, and max depth $D$ ($2D \le M+1$).
+\State \textbf{// Half 1: Zero Shorts (\lid{checkBoardBlindLvsColoringBool}):}
+\State Verify $\forall (u, n) \in Q,\; T_{\mathrm{col}}[u] = n$; sweep $x_1$-sorted 3D envelopes of $P$, checking $T_{\mathrm{col}}[i] = T_{\mathrm{col}}[j]$ on every touching pair (incl.\ \texttt{\%LPC*\%} excised \texttt{B\_Cu} pour).
+\State \textbf{// Half 2: Zero Opens (\lid{checkBoardBlindLvsSpanningBool}):}
+\State Verify $\forall (u, p) \in E_F,\; \mathrm{touches3D}(P[u], P[p])$, and $\forall (u, n) \in Q$, following $T_{\mathrm{parent}}$ $\le D$ steps from $u$ reaches $T_{\mathrm{anc}}[n]$ via verified touching hops.
+\State \Return \texttt{true} iff Half~1 and Half~2 both hold.
+\end{algorithmic}
+\end{algorithm}
+
+\noindent\textbf{Constructive Soundness \& Check-Only Reflection:} In \lid{TurnkeyPcbaBuildAccelerationDrc\dt{}lean}, dynamic-depth \lid{buildNatBst} ($\lceil\log_2(|L|+1)\rceil$) removes any primitive-count cap, and \lid{certifiedBoardBlindLvsSplit\ub{}implies\ub{}pinPartitionLvs} proves zero-shorts by path-length color invariance and zero-opens by reversing touching paths through $a_n$ of length $\le 2D \le M+1$ without \texttt{Classical.choice} or \texttt{Quot.sound}. Moreover, \lid{net\ub{}tagged\ub{}drc\ub{}insufficient\ub{}for\ub{}blind\ub{}lvs} exhibits an explicit DRC-clean board with a hidden split net, proving blind LVS is strictly stronger than DRC. Our pure \emph{check-only materialized-board witness-reflection API} (\lid{checkOnly\ub{}board\ub{}fourWay\ub{}certifies\ub{}compile}) certifies pre-routed boards without re-running \lid{placeAndRoutePcbaBoard} inside the kernel.
+
+\noindent\textbf{Reconciled 13-Stream + ZIP Foundry Codecs:} \lid{TurnkeyPcbaFoundryCodecs\dt{}lean} emits $12$ raw manufacturing streams ($9$ Gerber~X2 layers, explicit-decimal \texttt{METRIC} \texttt{drill.drl}, \lid{BOM\ub{}JLCPCB.csv}, rotation-corrected SMD-only \lid{CPL\ub{}JLCPCB.csv}) plus $1$ post-layout SPICE netlist (\lid{board\ub{}post\ub{}layout.cir}) = $13$ raw streams, plus \lid{JLCPCB\ub{}GERBER\ub{}DRILL.zip} and \lid{signoff\ub{}certificate.json}, backed by five kernel-proved codec invariants: \lid{emitUmAsMmDec3} round-trip, Ucamco \texttt{\%}-free \texttt{G04} headers across all $9$ layers, inductive \texttt{\%FSLAX46Y46*\%} coordinate round-trip on all of $\mathbb{Z}$, exact aperture/region bounding boxes, and THT-free SMD centroid pushout bijections.
+
+% =============================================================================
+\section{Arbitrary-Circuit Compilation, Continuous Physics Signoff, and Unified Algebraic IR}
+\label{sec:physics}
+
+\subsection{General Arbitrary-Circuit Compiler, Diagnostics, and Tellegen Passivity}
+
+To support \emph{any} mixed-signal circuit outside our $4$ built-in requirement families, \lid{TurnkeyPcbaArbitraryNetlist\dt{}lean} defines a first-class general netlist IR \lid{ArbitraryCircuitSpec} containing arbitrary named nets, arbitrary component instances referencing dynamic catalog parts by LCSC SKU string (\lid{lcscPart}) with explicit pin-to-net bindings and peak operating stresses, and arbitrary user-declared electrical/stability checks (\lid{ArbitraryElectricalCheck}: \mbox{\texttt{.quarticKharitonov}}, \mbox{\texttt{.cubicRouth}}, \mbox{\texttt{.dividerRatio}}, \mbox{\texttt{.rcCutoffBand}}). Unlike opaque \texttt{Option.none} failures, \lid{diagnoseArbitraryCircuit} returns a structured \lid{DiagnosticVerdict} identifying the exact failing stage, component designator, or net, while \lid{field\ub{}lean\ub{}pcba\ub{}fab} exposes pure-data RFC 8259 JSON \texttt{"netlist"} mode with zero code execution.
+
+\begin{theorem}[General Arbitrary-Circuit Soundness, Exact Diagnostics \& Tellegen Passivity]
+\label{thm:arb_tellegen}
+Over stock \texttt{Init}-only Lean~4.15.0 ($0$ axioms) and arbitrary \lid{[OrderedField F]} / $\mathbb{C}_F = \lid{ComplexExt F}$:
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item \emph{End-to-End General Netlist Soundness (\lid{compileArbitraryCircuitWithCatalog\ub{}sound}, \lid{diagnoseArbitraryCircuit\ub{}iff\ub{}compile}):} For every dynamic catalog $\mathcal{C}$ and arbitrary circuit specification $S$, diagnostic acceptance is logically equivalent to compilation, and any emitted bundle unconditionally satisfies: (a) catalog provenance ($\forall p,\; p\in\mathcal{C}$), (b) electrical/thermal SOA ($V_{\mathrm{op}}\le V_{\max}$, $I_{\mathrm{op}}\le I_{\max}$, $P_{\mathrm{op}}\le P_{\max}$, $T_{\mathrm{amb}}+R_{\theta\mathrm{JA}}P_{\mathrm{op}}<T_{J,\max}$), (c) $O(M\log M)$ DRC + 7-gate industry signoff, (d) tag-blind 3D quotient-LVS, (e) excised-pour ground connectivity, (f) universal \lid{[OrderedField F]} soundness of every declared \mbox{\texttt{.quarticKharitonov}}, \mbox{\texttt{.cubicRouth}}, \mbox{\texttt{.dividerRatio}}, and \mbox{\texttt{.rcCutoffBand}} check, and (g) all $13$-stream CAM/Gerber~X2 codec invariants.
+  \item \emph{Zero-Axiom Tellegen Real-Power Passivity \& Port-Graph Composition (\lid{passive\ub{}network\ub{}tellegen\ub{}real\ub{}power\ub{}nonneg}, \lid{arbitrary\ub{}circuit\ub{}block\ub{}composition\ub{}preserves\ub{}cost\ub{}thermal\ub{}passivity\ub{}nyquist}):} For any arbitrary passive $RLC$ branch list over $\mathbb{C}_F$, reactive $L/C$ power is purely imaginary and total active power equals exact Joule dissipation $\sum_{k\in R} R_k\|I_k\|^2 \ge 0$ (strictly positive whenever any $R_k > 0$ carries $I_k \ne 0$). Composing arbitrary circuit blocks inside the non-thin port-graph category \lid{ArbitraryCircuitBlockUCat} preserves submodular feeder subadditivity, maximum ambient temperature, Tellegen passivity, and Middlebrook Nyquist non-encirclement ($g_1 \oplus g_2 = g_1 + g_2 - g_1 g_2 < 1$).
+\end{enumerate}
+\end{theorem}
+
+\subsection{Universal Continuous Physics Signoff, 2-Kharitonov Stability, and Physical Barriers}
+
+Wired live into \lid{compileComplexSystemWithCatalog}, \lid{checkBoardProofBasedPhysicsBool} discharges universal ($\forall$) \lid{[OrderedField F]}/\lid{ComplexExt F} theorems across every continuous tolerance corner:
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item \textbf{Exact 3D Saddle-Corner Regulator Enclosure:} Globally over $[v^-,v^+]\times[a^-,a^+]\times[b^-,b^+]$ with zero Taylor approximation:
+  \begin{equation}
+    \frac{v^-(a^- + b^+)}{b^+} \;\le\; \frac{v(a + b)}{b} \;\le\; \frac{v^+(a^+ + b^-)}{b^-}.
+    \label{eq:saddle_corner}
+  \end{equation}
+  \item \textbf{Antitone MLCC DC-Bias, Concave Buck Ripple \& $I_{\mathrm{sat}}$ Gate:} Certifying $C_{\mathrm{eff}}(V_{\max}) = C_0 V_k/(V_k+V_{\max}) \ge C_{\mathrm{floor}}$ certifies all $V\in[0,V_{\max}]$; concave-quadratic vertex analysis tightens Buck ripple to its exact single-corner bound while gating $I_{\mathrm{load},\max}+\frac{1}{2}\Delta I_L < I_{\mathrm{sat}}$ and extracted trace $RLC$ live.
+  \item \textbf{Square-Root-Free Lyapunov $LC$ Load-Dump, Middlebrook Nyquist \& LDO ESR Tunnel:} Using $(V_o+\delta)^2-V_o^2 \ge 2V_o\delta$, $\delta \le L\Delta I^2/(2CV_o)$; for $\|T_m(j\omega)\|^2 \le \alpha^2 < 1$, $1+T_m \ne 0$ with exact sensitivity bounds; \texttt{AMS1117} rails mandate $0.47\,\Omega$ \texttt{C23149} keeping ESR in $[200,1500]\,\mathrm{m\Omega}$.
+  \item \textbf{Width-Dependent $10\,\mathrm{MHz}$ FR-4 Microstrip $RLC$ \& Thermal Banach Contraction:} Exact series/parallel damping conjugacy ($R_s^2 C \ge 4L \leftrightarrow 4R_p^2 C \le L$) across $w\in[250,2000]\,\mu\mathrm{m}$ at $105^\circ\mathrm{C}$ ($>99\%$ fidelity up to $1.59\,\mathrm{MHz}$ globally / $10.0\,\mathrm{MHz}$ on $\le 25\,\mathrm{mm}$ traces), paired with electro-thermal contraction ($\kappa = R_{\theta\mathrm{JA}}\gamma < 1 \Rightarrow T_J^* < T_{J,\max}$).
+\end{enumerate}
+
+\begin{theorem}[Sharp Cubic 1-Corner \& Unnormalized $s$-Plane Quartic 2-Kharitonov Stability]
+\label{thm:kharitonov}
+Over any \lid{[OrderedField F]} with positive intervals $[a_i^-, a_i^+]$ ($a_i^- > 0$):
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item \emph{Cubic ($a_3 s^3 + a_2 s^2 + a_1 s + a_0$):} $a_2^- a_1^- - a_3^+ a_0^+ > 0$ is necessary and sufficient for $a_2 a_1 - a_3 a_0 > 0$ across the 4D hypercube.
+  \item \emph{Sharp Quartic 2-Kharitonov Equivalence (\lid{routhHurwitz\ub{}quartic\ub{}2corner\ub{}kharitonov\ub{}iff}):} Strict positivity of \emph{only two} corners, $K_2 = (a_4^+, a_3^+, a_2^-, a_1^-, a_0^+)$ and $K_3 = (a_4^+, a_3^-, a_2^-, a_1^+, a_0^+)$, is necessary and sufficient for $\Delta_3 = a_3 a_2 a_1 - a_4 a_1^2 - a_3^2 a_0 > 0$ (and $\Delta_2 > 0$) across the 5D continuous hypercube~\cite{Kharitonov1978,AndersonJuryMansour1987}.
+  \item \emph{Live Extracted Unnormalized $s$-Plane Bridge (\lid{skQuarticPolyBounds\ub{}certifies\ub{}unnormalized\ub{}sPlane\ub{}stability}):} \lid{checkBoardProofBasedPhysicsBool} runs catalog-driven LDO cubic Routh (\lid{LdoOpenLoopPlantSpec}, rejecting uncalibrated LDOs) and topologically extracted 4th-order 2-pole op-amp Sallen--Key checks (verifying unity-gain follower pins and exact quadratic $(1\pm\varepsilon_R)(1\pm\varepsilon_C)$ enclosures). Composing this enclosure with the positive-scaling Hurwitz groupoid \lid{PosScalingGroupoidUCat}$\,F$ (Section~\ref{sec:algebraic_ir}; exact covariance $\Delta_2' = \alpha^2\beta^5\Delta_2$, $\Delta_3' = \alpha^3\beta^6\Delta_3$) certifies Hurwitz stability on the \emph{unnormalized physical $s$-plane} ($s = \omega_0\hat{s}$), killing $6/6$ adversarial mutations.
+\end{enumerate}
+\end{theorem}
+
+We likewise prove four formal physical impossibility barriers in \lid{TurnkeyPcbaObstructionsAndFrontier\dt{}lean}: (i)~the \emph{Buck Ripple $\times$ Load-Dump Uncertainty Product} $\Delta I_L \cdot \delta_{\mathrm{dump}} = (V_{\mathrm{in}}-V_o)\Delta I^2 / (2 f_{\mathrm{sw}} C V_{\mathrm{in}})$ (independent of $L$); (ii)~supercritical thermal runaway ($\kappa \ge 1$) and the LDO thermal wall ($\eta \le V_o/V_{\mathrm{in}}$, explaining why $12\mathrm{V}\to 5\mathrm{V}@1\mathrm{A}$ forces a Buck); (iii)~the worst-case divider precision floor (explaining why $\pm 1.6\%$ forces $0.1\%$ resistors); and (iv)~the passive 2-stage $RC$ real-pole barrier ($Q \le \frac{1}{2}$, proving active gain is mandatory for Butterworth $Q = 1/\sqrt{2}$ Sallen--Key filtering).
+
+\subsection{EDA-Scalable Hierarchical and Witness-Reflection Theory}
+\label{sec:algebraic_ir}
+
+To scale beyond flat 2-layer $\le 100$-component boards without blowing up kernel heartbeats, \lid{TurnkeyPcbaSpatialStackupCategory\dt{}lean}, \lid{TurnkeyPcbaWitnessPhysicsCategory\dt{}lean}, and \lid{TurnkeyPcbaUniversalBoardEngine\dt{}lean} formalize seven EDA scaling principles (unified with the $6$ core EDA interfaces in Fig.~\ref{fig:cat_ir} as $13$ non-thin Setoid \lid{UCategory} structures, zero \texttt{equiv := True}):
+
+\begin{theorem}[Hierarchical Scaling, Complete $\mathbb{Z}^2$ BSP Cut-Splitting DRC \& Check-Only SA Signoff]
+\label{thm:universal_scaling}
+Over stock \texttt{Init}-only Lean~4.15.0 ($0$ axioms) and arbitrary \lid{[OrderedField F]}:
+\begin{enumerate}\setlength{\itemsep}{0.6pt}\setlength{\parskip}{0pt}
+  \item \emph{Collar Excision \& $L$-Layer Zero-Recheck Plane Insertion:} Splitting a board at $x_{\mathrm{cut}}$ with collar half-width $h_c\ge 0$ so $\max_{a\in A_{\mathrm{int}}} a.x_2 < x_{\mathrm{cut}}{-}h_c$ and $\min_{b\in B_{\mathrm{int}}} b.x_1 > x_{\mathrm{cut}}{+}h_c$ localizes cross-tile DRC/LVS strictly to the collar (\lid{spatial\ub{}sheaf\ub{}drc\ub{}excision}, \lid{mayer\ub{}vietoris\ub{}blind\ub{}lvs\ub{}gluing}). Under any strictly monotone layer embedding $\iota:\{0,\dots,L{-}1\}\hookrightarrow\{0,\dots,L'{-}1\}$, inserting fresh single-net GND/PWR planes preserves same-layer DRC with \emph{zero} re-check of signal layers (\lid{stackup\ub{}plane\ub{}insertion\ub{}preserves\ub{}drc\ub{}zero\ub{}recheck}) while strictly lowering 3D parallel plane resistance (\lid{multiPlane\ub{}rayleigh\ub{}parallel\ub{}conductance\ub{}drop}).
+  \item \emph{Footprint $D_4$ Symmetry, $O(1)$ BGA Lattice Quotient \& $K$-Array Reduction:} Rigid motions in $D_4\ltimes\mathbb{Z}^2$ preserve footprint DRC (\lid{d4\ub{}isometry\ub{}preserves\ub{}footprint\ub{}drc}); a single inequality $\mathrm{padW} + c_{\min} \le \mathrm{pitch}$ certifies \emph{all} $\binom{RC}{2}$ BGA ball clearances in $O(1)$ (\lid{bga\ub{}lattice\ub{}quotient\ub{}o1\ub{}drc}); disjoint outer hulls certify all inter-block pad pairs (\lid{minkowski\ub{}hull\ub{}disjoint\ub{}implies\ub{}all\ub{}pads\ub{}disjoint}); and $W_{\mathrm{proto}} < \mathrm{stride}$ certifies $K$-channel arrays from $1$ prototype (\lid{orbifold\ub{}k\ub{}array\ub{}o1\ub{}drc\ub{}certification}).
+  \item \emph{Complete $\mathbb{Z}^2$ Integer Cut-Splitting BSP DRC (\lid{BspDrcTree}) \& Witness Reflection:} Naive unsplit hyperplane trees (\lid{KdDrcWitness}, $\le 2M{+}1$ steps on grids) fail on irregular routed traces and non-guillotine pinwheels (\lid{bspDrcTree\ub{}certifies\ub{}non\ub{}guillotine\ub{}pinwheel\ub{}drc}). On the $1\,\mu\mathrm{m}$ integer grid $\mathbb{Z}^2$, splitting any crossing box $B = [x_1,x_2]\times[y_1,y_2]$ ($x_1\le c < x_2$) exactly as
+  \begin{equation}
+    B \;=\; ([x_1,c]\times[y_1,y_2]) \;\sqcup\; ([c{+}1,x_2]\times[y_1,y_2])
+    \label{eq:int_split}
+  \end{equation}
+  yields exact disjointness preservation (\lid{box\ub{}int\ub{}splitX\ub{}disjoint\ub{}sound}) and complete zero-sort DRC soundness on \emph{arbitrary} irregular routed PCBs (\lid{bspDrcTree\ub{}sound}). Companion witness checkers certify extensible physics plugins (IEC~62368 HV, diff-pair, thermal SOA) + Schur-complement macromodel passivity (\lid{schur\ub{}complement\ub{}macromodel\ub{}preserves\ub{}passivity}), arbitrary-degree $LDL^\top$ Hermite stability (degree $5$), Farkas B\&B MILP proof trees ($\$6.00$ on $25\%$-gap \lid{triangleCoverStages}), and $O(1)$ Buckingham-$\Pi$ $1\,\mathrm{kHz}\mapsto 10\,\mathrm{MHz}$ RLC transport.
+  \item \emph{Flagship 8L BGA Pad/Plane Signoff \& Check-Only SA-Compact Boards (16c \& 41c):} \lid{bga1024\ub{}8layer\ub{}1025comp\ub{}universal\ub{}certified} certifies hierarchical 8L BGA-1024 ($523{,}776$ pairs) + 64-ch pad/plane DRC + 4-plane Rayleigh drop + 3 physics plugins + \texttt{\%}-free $L$-layer Gerber~X2 emission alongside $LDL^\top$/Farkas/$\Pi$ witnesses, while \lid{saCompactBuck5v\ub{}external\ub{}layout\ub{}checkOnly\ub{}certified} ($35.5\times 28.5\,\mathrm{mm}$, 16c) and \lid{saCompactDualDaq\ub{}external\ub{}layout\ub{}checkOnly\ub{}certified} ($48.5\times 55.0\,\mathrm{mm}$, 41c, 4 subsystems) certify externally SA/A*-routed compact boards through all $7$ industrial gates, 3D blind LVS, and continuous physics at $0$ axioms.
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize, >=Latex,
+  box/.style={draw=ieeeprimary, line width=0.7pt, rounded corners=2pt, fill=ieeeprimary!5, align=center, minimum height=0.88cm, inner sep=3.0pt},
+  gbox/.style={draw=ieeesec, line width=0.7pt, rounded corners=2pt, fill=ieeesec!6, align=center, minimum height=0.88cm, inner sep=3.0pt},
+  catarr/.style={-{Latex[length=3.2pt,width=2.5pt]}, line width=0.75pt, shorten >=0.4pt, shorten <=0.4pt}
+]
+  \node[box, text width=3.45cm] (op) at (0,1.65) {\textbf{Arbitrary \& System IR}\\\texttt{ArbitraryCircuitSpec} / Operad};
+  \node[gbox, text width=3.45cm] (alg) at (5.35,1.65) {\textbf{Scaling Groupoid}\\$(F_{>0}^2,\cdot)\circlearrowright s$-Plane 2-Khar.};
+  \node[box, text width=3.45cm] (nm) at (0,0) {\textbf{Metric \& Rayleigh Cu}\\$\mathrm{WL}\!\ge\!\mathrm{HPWL}$, $G_1+G_2$};
+  \node[gbox, text width=3.45cm] (fab) at (5.35,0) {\textbf{Witness Refinement}\\Check-Only + MILP $0$-Ax};
+  \draw[catarr, color=ieeeprimary] (op) -- node[above, font=\scriptsize] {Tellegen/stab.} (alg);
+  \draw[catarr, color=ieeeprimary] (op) -- node[left, font=\scriptsize] {P\&R} (nm);
+  \draw[catarr, color=ieeesec] (alg) -- node[right, font=\scriptsize] {signoff} (fab);
+  \draw[catarr, color=ieeesec] (nm) -- node[below, font=\scriptsize] {DRC/LVS} (fab);
+\end{tikzpicture}
+\caption{Unified non-thin zero-axiom categorical EDA architecture connecting arbitrary/multi-stage netlist composition (Tellegen passivity + colored operad), positive-scaling Hurwitz groupoid invariance, placement HPWL + Rayleigh parallel copper conductance, and oracle-independent check-only/MILP refinement.}
+\label{fig:cat_ir}
+\end{figure}
+
+% =============================================================================
+\section{Empirical Evaluation: Kernel Ablations, Real-Board BSP/BGA Scaling, Check-Only SA, and Audit}
+\label{sec:eval}
+
+All benchmarks were collected on an idle Linux CPU using \lid{run\ub{}turnkey\ub{}pcba\ub{}benchmarks.py}, \lid{tcad\ub{}baselines.py}, \lid{sa\ub{}checkonly\ub{}router.py}, \lid{run\ub{}universal\ub{}scaling\ub{}benchmarks.py}, stock Lean~4.15.0, \mbox{\texttt{liblpsolve55.so}} \mbox{\texttt{5.5.2.5}}, \texttt{ngspice-36}, and \texttt{pygerber~\mbox{2.4.3}}~\cite{PyGerber2026}. Every kernel heartbeat count across Tables~\ref{tab:universal_scaling} and~\ref{tab:kernel_ablation} is normalized identically to standard Lean~4.15.0 \texttt{maxHeartbeats} units ($\Delta\mathrm{IO.getNumHeartbeats}/1000$; default limit $= 200\mathrm{k}$ hb).
+
+\subsection{Kernel DRC/LVS Ablation, Real-Board \texorpdfstring{\lid{BspDrcTree}}{BspDrcTree}, and \texorpdfstring{$O(1)$}{O(1)} BGA Scaling}
+
+Table~\ref{tab:kernel_ablation} and Fig.~\ref{fig:scaling}(a) report cold-cache (\texttt{Meta.State.cache} cleared) Lean~4.15.0 \texttt{maxHeartbeats}, $x$-overlap counts $K_x$, C++ kernel wall-clock time (\texttt{Environment.addDeclCore}), and certified $105^\circ\mathrm{C}$ ground impedance across all $10$ canonical boards:
+\begin{itemize}\setlength{\itemsep}{0.9pt}\setlength{\parskip}{0pt}
+  \item \textbf{DRC ($O(M^2)$ vs.\ $O(M\log M)$) \& 41/61/89-Comp Check-Only Scaling:} On $41$-comp DAQ ($M_{\mathrm{DRC}}=426, K_x=3{,}382$), quadratic DRC hits $221.3\mathrm{k}$ hb ($18.86\,\mathrm{s}$), exceeding Lean's $200\mathrm{k}$ cap, whereas sweep-line DRC finishes in $40.9\mathrm{k}$ hb ($4.07\,\mathrm{s}$; \textbf{$5.42\times$ fewer hb, $4.63\times$ faster}). Materializing pre-routed boards via check-only reflection keeps \textbf{all gates on both $41$-comp DAQ (max $126.9\mathrm{k}$ hb) and $61$-comp DAQ ($470$ prims, $120.3\times 93.2\,\mathrm{mm}$; max $198.9\mathrm{k}$ hb: $69.0\mathrm{k}$ DRC, $139.3\mathrm{k}$ Col, $198.9\mathrm{k}$ Spn, $46.1\mathrm{k}$ Phys, $40.8\mathrm{k}$ GND) strictly $<200\mathrm{k}$ hb}. On $89$-comp DAQ ($784$ prims), Sweep DRC ($160.3\mathrm{k}$), 3D LVS ($359.5\mathrm{k}/402.8\mathrm{k}$), and GND ($100.1\mathrm{k}$, $19.5\,\mathrm{m\Omega}$) pass while Physics cleanly flags the $133.5 > 120\,\mathrm{mm}$ trace limit.
+  \item \textbf{3D LVS, $2.84$--$7.16\,\mathrm{m\Omega}$ Parallel GND \& 6/6 Kills:} Raw BFS hits $552.7\mathrm{k}$ hb ($52.5\,\mathrm{s}$) on DAQ; BST LVS cuts hb $2.08\times$ ($266.2\mathrm{k}$), and splitting Zero-Shorts ($157.8\mathrm{k}$) from Zero-Opens ($192.6\mathrm{k}$) keeps every signoff lemma across all $10$ boards $<200\mathrm{k}$ hb (\textbf{$0$ \texttt{maxHeartbeats} overrides}). Maximal-width and parallel 2-corridor extraction cut certified $105^\circ\mathrm{C}$ ground resistance from $90.4$--$238.0\,\mathrm{m\Omega}$ down to \textbf{$5.57$--$29.97\,\mathrm{m\Omega}$ expanded} and \textbf{$2.84$--$7.16\,\mathrm{m\Omega}$ parallel} (pairwise $11.39$--$34.11\,\mathrm{m\Omega}$). Physics takes $8.9\mathrm{k}$--$85.5\mathrm{k}$ hb and kills $6/6$ mutations.
+  \item \textbf{Real Routed PCB \lid{BspDrcTree}, Grid \lid{KdDrcWitness} \& $O(1)$ BGA Scaling (Table~\ref{tab:universal_scaling}):} On actual irregular routed boards (\lid{ldo\ub{}3v3}, \lid{buck\ub{}5v}, \lid{dual\ub{}daq}), unsplit \lid{buildKdDrcWitness} returns \texttt{none} because long traces cross median cutlines. Our $\mathbb{Z}^2$ integer cut-splitting \lid{BspDrcTree} (Eq.~\ref{eq:int_split}) resolves all three boards with only $1.21\times$--$1.26\times$ piece expansion, certifying $41$-comp \lid{dual\ub{}daq} ($M=426\to 514$ pieces) in \textbf{$6.55\mathrm{k}$ hb ($1.12\,\mathrm{s}$)}, achieving \textbf{$3.24\times$ fewer hb ($3.46\times$ faster)} than sweep-line ($21.17\mathrm{k}$ hb) and \textbf{$14.75\times$ fewer hb ($16.86\times$ faster)} than pairwise ($96.55\mathrm{k}$ hb). On regular pad grids ($M=512$), zero-sort \lid{KdDrcWitness} takes \textbf{$1.82\mathrm{k}$ hb ($299\,\mathrm{ms}$)} vs.\ $25.80\mathrm{k}$ hb sweep-line ($14.15\times$). Meanwhile, $O(1)$ \lid{bga\ub{}lattice\ub{}quotient\ub{}o1\ub{}drc} holds flat at \textbf{$6$ Lean hb ($0.80$--$1.00\,\mathrm{ms}$)} up to \textbf{$128\times 128 = 16{,}384$ balls ($134.2\mathrm{M}$ pairs)}, and the 8L BGA-1024 hierarchical master theorem kernel-checks in \textbf{$473$ hb ($0.24\%$ of $200\mathrm{k}$, $59.4\,\mathrm{ms}$)}.
+  \item \textbf{Signoff Build Times:} \texttt{lake env lean} takes $214.5\,\mathrm{s}$ (\lid{BaseSystemSignoff}), $106.2\,\mathrm{s}$ (\lid{PwmAndCost}), $100.9\,\mathrm{s}$ (\lid{CascadedAfe}), $138.0\,\mathrm{s}$ (\lid{DaqSystem}), $26.2\,\mathrm{s}$ (\lid{SystemSignoff}), $96.8\,\mathrm{s}$ (\lid{ArbitraryNetlist}), and $6.1$--$16.9\,\mathrm{s}$ per scaling theory module (only the $5$ board-signoff leaves set \texttt{maxRecDepth 65536}).
+\end{itemize}
+
+\begin{table*}[!htbp]
+\centering
+\caption{Normalized Lean~4.15.0 C++ Kernel (\texttt{Lean.addDecl}, Standard \texttt{maxHeartbeats} $= \Delta\mathrm{hb}/1000$, Cap $= 200\mathrm{k}$) Scaling: (A) Real Routed PCB \lid{BspDrcTree} \& Grid \lid{KdDrcWitness}; (B) $O(1)$ BGA Quotient, Hierarchical 8L/16L Pad/Plane CAM, \& External SA Check-Only Certification (16-Comp \lid{buck\ub{}5v} and 41-Comp \lid{dual\ub{}daq}).}
+\label{tab:universal_scaling}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.02}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l r r r r@{}}
+\toprule
+\multicolumn{5}{@{}l}{\textbf{(A) Real Routed PCB \lid{BspDrcTree} (Unsplit Kd$=\bot$) \& Regular Grid \lid{KdDrcWitness} (Lean Heartbeats / Wall-Clock ms)}} \\
+\textbf{Board / Grid ($M \to$ BSP Pieces)} & \textbf{BSP / Kd (hb / ms)} & \textbf{Sweep $O(M\log M)$ (hb / ms)} & \textbf{Pairwise $O(M^2)$ (hb / ms)} & \textbf{Heartbeat Speedup (Swp / Pw)} \\
+\midrule
+\lid{ldo\ub{}3v3} ($104 \to 131$p) & \textbf{1,289 / 193} & 3,171 / 519 & 5,673 / 981 & $2.46\times$ / $4.40\times$ \\
+\lid{buck\ub{}5v} ($123 \to 154$p) & \textbf{1,566 / 242} & 3,927 / 661 & 8,458 / 1,538 & $2.51\times$ / $5.40\times$ \\
+\lid{sa\ub{}dual\ub{}daq} (41c SA, $290 \to 399$p) & \textbf{4,818 / 857} & 15,403 / 2,914 & 58,733 / 12,134 & \textbf{3.20$\times$} / \textbf{12.19$\times$} \\
+\lid{dual\ub{}daq} (41c det., $426 \to 514$p) & \textbf{6,545 / 1,116} & 21,174 / 3,856 & 96,546 / 18,815 & \textbf{3.24$\times$} / \textbf{14.75$\times$} \\
+Grid $8\times 16$ ($M{=}128$, unsplit Kd) & \textbf{459 / 67.7} & 4,399 / 713 & 15,045 / 2,721 & $9.58\times$ / \textbf{32.78$\times$} \\
+Grid $16\times 32$ ($M{=}512$, unsplit Kd) & \textbf{1,823 / 298.6} & 25,802 / 4,555 & -- ($>128$) & \textbf{14.15$\times$} vs.\ Sweep \\
+\midrule
+\multicolumn{5}{@{}l}{\textbf{(B) $O(1)$ BGA Lattice Quotient, Hierarchical 8L/16L Pad/Plane CAM, \& External SA Check-Only Certification (16c \& 41c)}} \\
+\textbf{Instance / Verification Scope} & \textbf{Scale / Geometry} & \textbf{Pairs / CAM / Vias} & \textbf{Lean hb (4-Gate Sum)} & \textbf{Kernel / \texttt{Lean4Lean} / CLI Time} \\
+\midrule
+BGA $4\times 4$ / $32\times 32$ ($O(1)$) & 16 / 1,024 balls & 120 / 523.8k pairs & \textbf{6} / \textbf{6} & \textbf{1.00} / \textbf{0.80\,ms} \\
+BGA $64\times 64$ / $128\times 128$ ($O(1)$) & 4k / \textbf{16,384 balls} & 8.4M / \textbf{134.2M pairs} & \textbf{6} / \textbf{6} & \textbf{0.80} / \textbf{0.82\,ms} \\
+8L BGA Pad/Plane Master$^\star$ & 1,025 comps / 8L & 9/9 \texttt{pygerber~\mbox{2.4.3}} & \textbf{473} ($0.24\%$ cap) & \textbf{59.4\,ms} kernel / 15.5\,ms CLI \\
+16L BGA Pad/Plane Bundle$^\star$ & 2,049 comps / 16L & 17/17 \texttt{pygerber~\mbox{2.4.3}} & JSON \texttt{"universal"} & -- / 16.4\,ms CLI \\
+\textbf{SA-Compact \lid{buck\ub{}5v} (16c)} & \textbf{10.12\,cm$^2$ ($-65.0\%$), 78.9\,mm} & \textbf{9/9 \texttt{pygerber}, 0 sig.\ vias} & \textbf{37,451} (max 11.7k) & \textbf{6.83\,s} (\texttt{Lean4Lean} 15.9\,s) \\
+\textbf{SA-Compact \lid{dual\ub{}daq} (41c)} & \textbf{26.68\,cm$^2$ ($-68.3\%$), 334.5\,mm} & \textbf{9/9 \texttt{pygerber}, 2 sig.\ vias} & \textbf{131,672} (max 42.1k) & \textbf{25.45\,s} (\texttt{Lean4Lean} 60.7\,s) \\
+\bottomrule
+\end{tabular*}
+\\[2pt]
+{\scriptsize $^\star$Hierarchical unrouted pad/plane/via-stub geometric scaling demonstrations (no multi-layer BGA escape routing or 8L/16L 3D LVS); both SA-Compact \lid{buck\ub{}5v} (16c) and SA-Compact \lid{dual\ub{}daq} (41c) are fully routed, 7-gate DRC, blind 3D-LVS, continuous-physics, and post-layout \texttt{ngspice-36} certified at $0$ axioms and $0$ \texttt{maxHeartbeats} overrides.}
+\end{table*}
+
+\begin{table*}[!htbp]
+\centering
+\caption{Measured Cold-Cache Lean~4.15.0 Kernel Ablation \& Certified $105^\circ\mathrm{C}$ Parallel Ground Impedance Across All 10 Canonical Boards: $x$-Overlap $K_x$, $O(M^2)$ vs.\ $O(M\log M)$ DRC, Raw BFS vs.\ BST LVS, Live Physics ($\mathrm{khb} = 10^3$ hb / C++ kernel \texttt{addDeclCore} s), and Parallel/Expanded GND Contact-to-Spine Resistance ($\mathrm{m\Omega}$).}
+\label{tab:kernel_ablation}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\renewcommand{\arraystretch}{1.04}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}l r r r r | r r r | r r r r | r r@{}}
+\toprule
+\textbf{Board} & \textbf{C} & $M_{\mathrm{DRC}}$ & $K_x$ & $M_{3\mathrm{D}}$ & \textbf{DRC Quad} & \textbf{DRC Sweep} & \textbf{Speedup} & \textbf{LVS BFS} & \textbf{LVS Cert.} & \textbf{Col / Spn} & \textbf{Red.} & \textbf{Physics} & \textbf{GND Par/Exp} \\
+ & & & & & (khb / s) & (khb / s) & (hb / s) & (khb / s) & (khb / s) & (khb / khb) & (hb) & (khb / s) & ($\mathrm{m\Omega}$) \\
+\midrule
+\lid{bridged\ub{}t\ub{}rf} & 9 & 57 & 89 & 47 & 4.2 / 0.32 & 2.6 / 0.25 & $1.61\times$/$1.26\times$ & 19.5 / 1.8 & 22.6 / 2.4 & 13.4 / 18.1 & $0.86\times$ & 8.9 / 0.99 & 3.46 / 5.57 \\
+\lid{twin\ub{}t\ub{}notch} & 12 & 81 & 137 & 66 & 8.2 / 0.64 & 3.9 / 0.37 & $2.09\times$/$1.72\times$ & 33.4 / 3.1 & 33.8 / 3.3 & 19.9 / 27.1 & $0.99\times$ & 12.5 / 1.24 & 4.16 / 10.31 \\
+\lid{ldo\ub{}3v3} & 13 & 104 & 298 & 83 & 12.9 / 0.89 & 5.8 / 0.49 & $2.20\times$/$1.80\times$ & 47.4 / 4.2 & 45.6 / 4.0 & 26.5 / 35.7 & $1.04\times$ & 15.5 / 1.55 & 2.84 / 7.70 \\
+\lid{buck\ub{}5v} & 16 & 123 & 412 & 101 & 19.7 / 1.50 & 7.5 / 0.68 & $2.62\times$/$2.21\times$ & 65.7 / 5.8 & 56.6 / 5.3 & 33.3 / 44.3 & $1.16\times$ & 19.3 / 2.00 & 3.73 / 6.20 \\
+\lid{buck\ub{}5v\ub{}tight} & 16 & 123 & 412 & 101 & 19.7 / 1.56 & 7.5 / 0.70 & $2.62\times$/$2.23\times$ & 66.4 / 6.1 & 57.2 / 5.2 & 33.9 / 45.0 & $1.16\times$ & 20.0 / 2.01 & 3.73 / 6.20 \\
+\lid{digital\ub{}timer\ub{}io} & 24 & 252 & 1,371 & 197 & 75.3 / 6.33 & 19.9 / 1.99 & $3.78\times$/$3.18\times$ & \textcolor{warnred}{\textbf{206.1}} / 18.6 & 133.0 / 12.3 & 77.1 / 98.4 & $1.55\times$ & 39.0 / 4.25 & 5.33 / 6.79 \\
+\lid{powered\ub{}sallen\ub{}key} & 30 & 286 & 1,614 & 228 & 101.9 / 8.70 & 22.8 / 2.30 & $4.46\times$/$3.78\times$ & \textcolor{warnred}{\textbf{266.5}} / 24.4 & 156.3 / 14.3 & 91.6 / 116.1 & $1.70\times$ & 49.4 / 5.37 & 5.41 / 12.20 \\
+\lid{complex\ub{}dual\ub{}ch\ub{}pwm} & 31 & 360 & 2,197 & 275 & 148.6 / 12.56 & 29.9 / 3.01 & $4.98\times$/$4.18\times$ & \textcolor{warnred}{\textbf{388.6}} / 35.6 & 204.4 / 19.4 & 119.9 / 148.5 & $1.90\times$ & 60.9 / 6.96 & 7.16 / 28.38 \\
+\lid{complex\ub{}casc\ub{}afe} & 39 & 341 & 2,060 & 274 & 149.5 / 12.90 & 30.6 / 2.92 & $4.88\times$/$4.42\times$ & \textcolor{warnred}{\textbf{387.3}} / 35.9 & 196.3 / 18.7 & 113.3 / 148.0 & $1.97\times$ & 63.4 / 7.12 & 6.13 / 29.97 \\
+\lid{complex\ub{}dual\ub{}daq} & 41 & 426 & 3,382 & 334 & \textcolor{warnred}{\textbf{221.3}} / 18.86 & \textbf{40.9} / \textbf{4.07} & \textbf{5.42$\times$/4.63$\times$} & \textcolor{warnred}{\textbf{552.7}} / 52.5 & 266.2 / 24.6 & \textbf{157.8 / 192.6} & \textbf{2.08$\times$} & \textbf{85.5 / 9.61} & \textbf{6.09 / 13.30} \\
+\bottomrule
+\end{tabular}}
+\\[2pt]
+{\scriptsize Red entries exceed Lean~4.15.0's default $200\mathrm{k}$ \texttt{maxHeartbeats} limit; every Sweep-Line DRC, Split LVS (Zero-Shorts/Zero-Opens), and Live Physics gate stays strictly $<200\mathrm{k}$ hb. Parallel 2-corridor pairwise $105^\circ\mathrm{C}$ ground resistance spans $11.39$--$34.11\,\mathrm{m\Omega}$ ($16\times$--$42\times$ below earlier unexpanded bounds).}
+\end{table*}
+
+\subsection{Catalog Scaling, Multi-Depth B\&B, and Fair Zero-Subprocess C-API MILP}
+
+Fig.~\ref{fig:scaling}(b) and Table~\ref{tab:baselines}(B) evaluate dynamic catalog validation, multi-depth B\&B, and \emph{bias-free} in-process C-API MILP benchmarks:
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \item \textbf{Dynamic Catalog Validation ($N = 40 \to 4{,}000$):} Quadratic \lid{allDistinctStr} grows $0.22\to 1{,}084.9\,\mathrm{ms}$ at $N=4{,}000$, whereas $O(N\log N)$ \lid{validCatalogInputBool} completes in $274.2\,\mathrm{ms}$ (\textbf{$3.96\times$ faster}), and end-to-end $41$-comp DAQ compilation scales smoothly $437.0\to 791.9\,\mathrm{ms}$ ($1.81\times$ for $100\times$ more SKUs).
+  \item \textbf{Order-Invariant Multi-Depth B\&B:} With Pareto SKUs across all $3$--$4$ stages ($128$ PWM / $768$ DAQ leaves), live \lid{recursiveSortedStageBnBAux} visits identically \textbf{$2/128$ leaves ($98.4\%$ pruned}, $72.9$--$76.7\,\mathrm{ms}$ vs.\ $453$--$501\,\mathrm{ms}$ exhaustive, $6.6\times$ faster) on PWM and \textbf{$56/768$ leaves ($92.7\%$ pruned}, $448$--$460\,\mathrm{ms}$ vs.\ $3{,}420$--$3{,}438\,\mathrm{ms}$, $7.5\times$ faster) on DAQ across ascending/shuffled/reverse catalogs, whereas unsorted B\&B degrades $2\to 10\to 18$ and $56\to 108\to 156$.
+  \item \textbf{Fair Zero-Subprocess In-Process C-API MILP (\mbox{\texttt{liblpsolve55.so}} \mbox{\texttt{5.5.2.5}}) \& Hard Nonzero-Gap Instances:} Calling \texttt{liblpsolve55.so} directly via \texttt{ctypes} (median of $11$ runs, zero subprocess/disk overhead; Table~\ref{tab:baselines}(B)) resolves the $360$-, $768$-, and $1{,}536$-leaf zero-gap board instances in \textbf{$0.148$--$0.205\,\mathrm{ms}$} pure solve ($0.485$--$0.622\,\mathrm{ms}$ build+solve), substantially faster than OS-spawned CLI \texttt{lp\_solve} ($4.63$--$8.40\,\mathrm{ms}$) and Lean interpreted primal--dual ($3.83$--$5.21\,\mathrm{ms}$). Crucially, \emph{raw C simplex speed is not our claim}: rather, \texttt{liblpsolve55} serves as an untrusted fast oracle whose optima our Lean kernel certifies globally optimal at \textbf{$0$ axioms} ($17.5\mathrm{k}$--$25.8\mathrm{k}$ hb; $1.32$--$2.03\,\mathrm{s}$). On \emph{hard nonzero-gap} instances, \texttt{liblpsolve55} empirically confirms our Theorem~\ref{thm:gap_bnb} obstruction: the triangle-cover instance ($2$ B\&B nodes, $0.063\,\mathrm{ms}$) has LP $\$4.500$ vs.\ MILP $\$6.000$ (\textbf{$\$1.500$ [$25.0\%$] gap}; greedy $\$9.000$), and a $6$-stage $16$-SKU $16{,}384$-leaf stress instance ($12$ B\&B nodes, $0.467\,\mathrm{ms}$) exhibits LP $\$11.136$ vs.\ MILP $\$14.084$ (\textbf{$\$2.948$ [$20.9\%$] gap}; greedy $\$19.980$, $+\$5.896$), proving dual-guided B\&B is strictly required beyond LP relaxation.
+\end{itemize}
+
+\begin{figure*}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  name=ax1,
+  width=0.45\textwidth,
+  height=4.55cm,
+  xlabel={\footnotesize Board Component Count $C$ (All 10 Canonical Boards)},
+  ylabel={\footnotesize Heartbeats ($\times 10^3$)},
+  xmin=7, xmax=43,
+  ymin=0, ymax=600,
+  enlarge y limits={lower,value=0.06,upper,value=0.10},
+  xtick={10,15,20,25,30,35,40},
+  ytick={0,200,400,600},
+  grid=major,
+  grid style={dotted, gray!50},
+  axis line style={line width=0.6pt},
+  tick style={color=black!80},
+  tick label style={font=\scriptsize},
+  legend style={at={(0.5,1.03)}, anchor=south, legend columns=2, font=\scriptsize, fill=white, draw=black!35, inner sep=1.6pt, column sep=4pt, row sep=-0.5pt, cells={anchor=west}},
+  title={\footnotesize (a) Cold-Cache Kernel Heartbeats vs.\ Component Count $C$},
+  title style={at={(0.5,1.31)}, anchor=south}
+]
+  \addplot[color=warnred, solid, mark=square*, mark size=1.6pt, line width=1.05pt] coordinates {
+    (9,19.48) (12,33.40) (13,47.43) (16,65.74) (24,206.07) (30,266.50) (31,388.64) (39,387.32) (41,552.74)
+  };
+  \addlegendentry{LVS Raw BFS ($O(M^2)$)}
+  \addplot[color=copperdark, dashed, mark=triangle*, mark options={solid}, mark size=1.8pt, line width=1.05pt] coordinates {
+    (9,4.18) (12,8.22) (13,12.87) (16,19.70) (24,75.33) (30,101.90) (31,148.60) (39,149.46) (41,221.29)
+  };
+  \addlegendentry{DRC Pairwise ($O(M^2)$)}
+  \addplot[color=ieeeprimary, dashdotted, mark=*, mark options={solid}, mark size=1.6pt, line width=1.05pt] coordinates {
+    (9,18.12) (12,27.12) (13,35.67) (16,44.33) (24,98.40) (30,116.11) (31,148.52) (39,147.97) (41,192.57)
+  };
+  \addlegendentry{LVS Split BST ($<200\mathrm{k}$)}
+  \addplot[color=ieeesec, solid, mark=diamond*, mark size=1.8pt, line width=1.15pt] coordinates {
+    (9,2.60) (12,3.93) (13,5.84) (16,7.52) (24,19.90) (30,22.83) (31,29.86) (39,30.62) (41,40.86)
+  };
+  \addlegendentry{DRC Sweep ($O(M\log M)$)}
+  \addplot[color=black!80, densely dashed, line width=0.8pt, domain=7:43, forget plot] {200};
+  \node[font=\scriptsize, text=black!85, anchor=south, fill=white, fill opacity=0.92, text opacity=1, inner sep=1.0pt] at (axis cs:15.5,212) {Default 200k cap};
+\end{axis}
+
+\begin{axis}[
+  at={(ax1.east)}, anchor=west, xshift=1.65cm,
+  width=0.45\textwidth,
+  height=4.55cm,
+  xlabel={\footnotesize Non-Competing Catalog Size $N$ (Unique LCSC SKUs)},
+  ylabel={\footnotesize Wall Time (ms)},
+  xmin=-200, xmax=5020,
+  ymin=0, ymax=1150,
+  enlarge y limits={lower,value=0.06,upper,value=0.10},
+  xtick={0,1000,2000,3000,4000},
+  ytick={0,300,600,900,1200},
+  grid=major,
+  grid style={dotted, gray!50},
+  axis line style={line width=0.6pt},
+  tick style={color=black!80},
+  tick label style={font=\scriptsize},
+  legend style={at={(0.5,1.03)}, anchor=south, legend columns=2, font=\scriptsize, fill=white, draw=black!35, inner sep=1.6pt, column sep=4pt, row sep=-0.5pt, cells={anchor=west}},
+  title={\footnotesize (b) Dynamic Catalog Validation Scaling ($N = 40 \to 4{,}000$)},
+  title style={at={(0.5,1.31)}, anchor=south}
+]
+  \addplot[color=warnred, dashed, mark=square*, mark options={solid}, mark size=1.6pt, line width=1.05pt] coordinates {
+    (40,0.22) (100,0.74) (250,4.13) (500,16.68) (1000,65.40) (2000,258.95) (4000,1084.92)
+  };
+  \addlegendentry{$O(N^2)$ \texttt{allDistinctStr}}
+  \addplot[color=ieeeprimary, solid, mark=*, mark size=1.6pt, line width=1.05pt] coordinates {
+    (40,437.0) (100,465.5) (250,439.2) (500,453.2) (1000,503.3) (2000,600.2) (4000,791.9)
+  };
+  \addlegendentry{41c DAQ E2E}
+  \addplot[color=ieeesec, dashdotted, mark=diamond*, mark options={solid}, mark size=1.8pt, line width=1.15pt] coordinates {
+    (40,2.22) (100,4.40) (250,12.32) (500,27.30) (1000,59.65) (2000,129.55) (4000,274.23)
+  };
+  \addlegendentry{$O(N\log N)$ \texttt{validCatalog}}
+  \draw[color=ieeesec!70!black, densely dotted, line width=0.6pt] (axis cs:4000,1084.92) -- (axis cs:4280,1084.92);
+  \draw[color=ieeesec!70!black, densely dotted, line width=0.6pt] (axis cs:4000,274.23) -- (axis cs:4280,274.23);
+  \draw[<->, >={Latex[length=3.0pt,width=2.4pt]}, color=ieeesec!85!black, line width=0.75pt] (axis cs:4220,274.23) -- (axis cs:4220,1084.92);
+  \node[font=\scriptsize\bfseries, text=ieeesec!85!black, anchor=west, align=left, inner sep=1.0pt] at (axis cs:4280,680) {$3.96\times$\\[-1.5pt]faster};
+\end{axis}
+\end{tikzpicture}
+\caption{Measured empirical scaling curves: (a) Cold-cache Lean~4.15.0 kernel heartbeats across all $10$ canonical boards (exact $M_{\mathrm{DRC}}, K_x, M_{3\mathrm{D}}$ in Table~\ref{tab:kernel_ablation}); (b) dynamic catalog validation and 41-comp DAQ compilation across $N = 40 \to 4{,}000$ unique SKUs.}
+\label{fig:scaling}
+\end{figure*}
+
+\subsection{20 Routed Boards, Check-Only SA Certification (16c \& 41c), SA+A* Baseline, and \texorpdfstring{\texttt{ngspice-36}}{ngspice-36}}
+
+Table~\ref{tab:boards} reports exact measured CLI compile times ($14.2$--$25.4\,\mathrm{ms}$), PCB geometry, turnkey BOM cost, and post-layout $105^\circ\mathrm{C}$ \texttt{ngspice-36} measurements across all \textbf{$20$ fully routed 2-layer boards} ($14$ canonical + $4$ arbitrary COTS netlists + Flows~19--20: our check-only certified externally SA-optimized 16-comp \lid{buck\ub{}5v} and 41-comp \lid{dual\ub{}daq}). Table~\ref{tab:baselines}(A) compares our deterministic router against an external unverified 2-layer SA-HPWL + $0.5\,\mathrm{mm}$ Grid-A* baseline across $14$ topologies: unverified SA+A* achieves $1.66\times$--$2.88\times$ smaller 2D area (mean $\mathrm{WL}/\mathrm{HPWL} = 1.179$, $0$ unrouted), but takes $9\times$--$93\times$ longer ($134$--$2{,}374\,\mathrm{ms}$), cuts $15$--$367$ bottom ground-plane cells, and carries zero formal proofs. Crucially, \textbf{zero-axiom formal verification imposes zero area penalty even on 41-component multi-subsystem mixed-signal boards}: running our external multi-start SA + Hanan-grid A* router (\lid{sa\ub{}checkonly\ub{}router.py}) and certifying its outputs via oracle-independent check-only reflection (Tables~\ref{tab:universal_scaling}(B), \ref{tab:boards} Rows~19--20, and~\ref{tab:baselines}(A)) certifies both: (i)~\textbf{16-comp \lid{buck\ub{}5v}} (\lid{saCompactBuck5v\ub{}external\ub{}layout\ub{}checkOnly\ub{}certified}) at \textbf{$35.5\times 28.5\,\mathrm{mm}$ ($10.12\,\mathrm{cm}^2$)}, \textbf{$65.0\%$ smaller} than deterministic and \textbf{$32.5\%$ smaller} than unverified SA+A*, with $78.85\,\mathrm{mm}$ WL ($-77.5\%$), $0$ signal vias, $4.94\,\mathrm{mm}$ \texttt{VFB}, $2.67\,\mathrm{m\Omega}$ GND, $-42.6\%$ ripple ($13.45\,\mathrm{mV}_{\mathrm{pp}}$), and $0$-axiom signoff in $37.5\mathrm{k}$ hb ($6.83\,\mathrm{s}$; \texttt{Lean4Lean} $15.9\,\mathrm{s}$); and (ii)~\textbf{41-comp 4-subsystem \lid{dual\ub{}daq}} (\lid{saCompactDualDaq\ub{}external\ub{}layout\ub{}checkOnly\ub{}certified}) at \textbf{$48.5\times 55.0\,\mathrm{mm}$ ($26.68\,\mathrm{cm}^2$)}, \textbf{$68.3\%$ smaller} than deterministic ($84.27\,\mathrm{cm}^2$) and \textbf{$26.1\%$ smaller} than unverified SA+A* ($36.1\,\mathrm{cm}^2$), with $334.5\,\mathrm{mm}$ total WL ($-81.6\%$; $319.3\,\mathrm{mm}$ signal, $-82.1\%$), only $2$ signal vias ($-96.8\%$) and $1$ \texttt{B\_Cu} jumper ($-95.8\%$), $6.30\,\mathrm{mm}$ \texttt{VFB}, $4.04\,\mathrm{m\Omega}$ parallel GND ($-33.6\%$), \textbf{$4.04\times$ ($-75.3\%$) lower Buck ripple} ($12.35$ vs.\ $49.91\,\mathrm{mV}_{\mathrm{pp}}$) + $1.18\,\mu\mathrm{V}_{\mathrm{pp}}$ LDO + $0.513\,\mathrm{V}_{\mathrm{pp}}$ AFE + $1.04\,\mathrm{kHz}$ PWM, $9/9$ \texttt{pygerber~\mbox{2.4.3}}, and $0$-axiom signoff in \textbf{$131.7\mathrm{k}$ total hb} ($25.45\,\mathrm{s}$; max gate $42.1\mathrm{k} = 21\%$ of $200\mathrm{k}$, $2.64\times$ fewer hb than deterministic split; \texttt{Lean4Lean} $60.7\,\mathrm{s}$). Fig.~\ref{fig:waveforms} plots measured \texttt{ngspice-36} transients for the $41$-comp DAQ load step ($-188/+188\,\mathrm{mV}$, $>65\,\mathrm{dB}$ PSRR) and the \lid{ldo\ub{}3v3} ESR kill ($183.5\,\mathrm{mV}_{\mathrm{pp}}$).
+
+\begin{table*}[!htbp]
+\centering
+\caption{Measured CLI Compile Time, Emitted PCB Geometry, Exact Turnkey BOM Cost (Unit + Feeder = Total USD), and Post-Layout $105^\circ\mathrm{C}$ \texttt{ngspice-36} Outputs Across All 20 Fully Routed 2-Layer Boards (14 Canonical + 4 Arbitrary + 2 Check-Only Certified External SA Boards; 180/180 2L + 26/26 8L/16L = 206/206 \texttt{pygerber~\mbox{2.4.3}} Verified).}
+\label{tab:boards}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.02}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.10cm} r r r r r Y@{}}
+\toprule
+\textbf{Board / Flow ID} & \textbf{CLI} & \textbf{Size (mm)} & \textbf{C (SMD)} & \textbf{Tr/Via/AP} & \textbf{Unit+Feed=Tot} & \textbf{Measured Post-Layout \texttt{ngspice-36} / Circuit Signoff} \\
+\midrule
+1.\ \lid{ldo\ub{}3v3} & 15.5\,ms & $61.3\times 39.3$ & 13 (11) & 36 / 18 / 26 & $\$0.354+\$0.00=\$0.354$ & $V_{\mathrm{out}} = 3.3016\,\mathrm{V}$, $V_{\mathrm{pp}} < 0.01\,\mathrm{mV}$ ($269\,\mathrm{mm}$, $86\%$ \texttt{F}) \\
+2.\ \lid{buck\ub{}5v} & 15.4\,ms & $72.0\times 40.2$ & 16 (14) & 45 / 19 / 26 & $\$0.555+\$3.00=\$3.555$ & $V_{\mathrm{out}} = 4.9833\,\mathrm{V}$, $V_{\mathrm{pp}} = 23.4\,\mathrm{mV}$ (\texttt{VFB}=$9.9\,\mathrm{mm}$, $89\%$ \texttt{F}) \\
+3.\ \lid{buck\ub{}5v\ub{}tight} & 17.1\,ms & $72.0\times 40.2$ & 16 (14) & 45 / 19 / 26 & $\$0.580+\$9.00=\$9.580$ & $V_{\mathrm{out}} = 4.9833\,\mathrm{V}$, $V_{\mathrm{pp}} = 23.5\,\mathrm{mV}$ ($0.1\%$ upgrade) \\
+4.\ \lid{twin\ub{}t\ub{}notch} & 14.5\,ms & $83.1\times 28.0$ & 12 (10) & 28 / 12 / 18 & $\$0.202+\$0.00=\$0.202$ & $|H_{\mathrm{LP}}|=0.998$, $|H(f_0)|=-53.6\,\mathrm{dB}$ @ $15.85\,\mathrm{kHz}$ ($93\%$ \texttt{F}) \\
+5.\ \lid{bridged\ub{}t\ub{}rf} & 14.2\,ms & $69.9\times 28.0$ & 9 (7) & 20 / 7 / 14 & $\$0.190+\$0.00=\$0.190$ & $|H|=0.4997$ ($-6.02\,\mathrm{dB}$), $Z_{\mathrm{in}}=100.09\,\Omega$ ($95\%$ \texttt{F}) \\
+6.\ \lid{powered\ub{}sallen\ub{}key} & 20.7\,ms & $85.6\times 64.2$ & 30 (27) & 103 / 53 / 70 & $\$0.863+\$6.00=\$6.863$ & $V_{\mathrm{DD}}=3.3019\,\mathrm{V}$, $V_{\mathrm{cm}}=1.6313\,\mathrm{V}$, $V_{\mathrm{pp}}=0.519\,\mathrm{V}$ ($85\%$ \texttt{F}) \\
+7.\ \lid{digital\ub{}timer\ub{}io} & 19.6\,ms & $73.7\times 61.5$ & 24 (22) & 85 / 50 / 64 & $\$0.669+\$6.00=\$6.669$ & $V_{\mathrm{DD}}=4.9835\,\mathrm{V}$, $f_{\mathrm{osc}}=1006.7\,\mathrm{Hz}$, $V_{\mathrm{OH}}=4.960\,\mathrm{V}$ \\
+8.\ \lid{complex\ub{}dual\ub{}ch\ub{}pwm} & 25.2\,ms & $90.0\times 71.8$ & 31 (28) & 114 / 76 / 99 & $\$0.865+\$6.00=\$6.865$ & $V_{\mathrm{DD}}=4.9835\,\mathrm{V}$, Ch1/2 $4.960\,\mathrm{V}$ (\textbf{saves $\$3.00$}) \\
+9.\ \lid{complex\ub{}casc\ub{}afe} & 23.4\,ms & $89.7\times 75.7$ & 39 (36) & 121 / 62 / 73 & $\$0.884+\$6.00=\$6.884$ & $V_{\mathrm{DD}}=3.3019\,\mathrm{V}$, $V_{\mathrm{cm}}=1.6549\,\mathrm{V}$, $V_{\mathrm{pp}}=0.358\,\mathrm{V}$ \\
+10.\ \lid{complex\ub{}dual\ub{}daq} & 25.4\,ms & $92.4\times 91.2$ & 41 (37) & 146 / 83 / 109 & $\$1.113+\$9.00=\$10.113$ & $5\mathrm{V}=4.9835$, $3.3\mathrm{V}=3.3060$, AFE $0.513\,\mathrm{V}_{\mathrm{pp}}$, PWM $4.974\,\mathrm{V}$ \\
+\midrule
+11.\ \lid{custom\ub{}power} & 16.1\,ms & $72.0\times 40.2$ & 16 (14) & 45 / 19 / 26 & $\$0.555+\$3.00=\$3.555$ & $V_{\mathrm{out}}=3.3018\,\mathrm{V}$, $V_{\mathrm{pp}}=25.1\,\mathrm{mV}$ ($600\,\mathrm{mA}$, $500\,\mu\mathrm{m}$ Cu) \\
+12.\ \lid{buck\ub{}cost\ub{}override} & 16.0\,ms & $74.4\times 40.2$ & 16 (14) & 45 / 19 / 26 & $\$0.536+\$3.00=\$3.536$ & $V_{\mathrm{out}}=4.9834\,\mathrm{V}$, $V_{\mathrm{pp}}=24.4\,\mathrm{mV}$ (1206 \texttt{C12891} swap) \\
+13.\ \lid{json\ub{}safe\ub{}3v3\ub{}600ma} & 16.1\,ms & $74.4\times 40.2$ & 16 (14) & 45 / 19 / 26 & $\$0.536+\$3.00=\$3.536$ & $V_{\mathrm{out}}=3.3018\,\mathrm{V}$, $V_{\mathrm{pp}}=23.2\,\mathrm{mV}$ (pure-data JSON) \\
+14.\ \lid{user\ub{}custom\ub{}lean}$^\dagger$ & 713.4\,ms & $88.8\times 64.5$ & 33 (30) & 105 / 52 / 64 & $\$0.872+\$5.50=\$6.372$ & $5\mathrm{V}=4.9835\,\mathrm{V}$, $3.3\mathrm{V}=3.3060\,\mathrm{V}$, HP-AFE $0.357\,\mathrm{V}_{\mathrm{pp}}$ \\
+\midrule
+15.\ \lid{arb\ub{}wheatstone\ub{}amp} & 14.8\,ms & $63.7\times 52.2$ & 15 (13) & 50 / 22 / 32 & $\$0.421+\$6.00=\$6.421$ & $V_{\mathrm{brg}}=2.39/2.50\,\mathrm{V}$, $V_{\mathrm{out}}=0.72\,\mathrm{mV}$ ($4\times$\texttt{C107381}, div+RC) \\
+16.\ \lid{arb\ub{}spi\ub{}i2c\ub{}bus} & 16.6\,ms & $67.0\times 43.8$ & 14 (12) & 48 / 30 / 47 & $\$0.126+\$0.00=\$0.126$ & $V_{\mathrm{DD}}=3.300\,\mathrm{V}$, \texttt{SDA/SCL}=$3.152\,\mathrm{V}$ (dual \texttt{BAV99}, 100\% Basic) \\
+17.\ \lid{arb\ub{}pi\ub{}lc\ub{}filter} & 16.6\,ms & $66.0\times 45.5$ & 12 (9) & 47 / 26 / 45 & $\$0.500+\$3.00=\$3.500$ & $V_{\mathrm{in}}=3.300\,\mathrm{V}\to V_{\mathrm{out}}=1.644\,\mathrm{V}$ (cubic Routh + 2-Khar.) \\
+18.\ \lid{arb\ub{}window\ub{}comp} & 16.3\,ms & $69.4\times 44.3$ & 15 (12) & 58 / 32 / 54 & $\$0.457+\$6.00=\$6.457$ & $V_{\mathrm{hi}}=3.333\,\mathrm{V}$, $V_{\mathrm{lo}}=1.667\,\mathrm{V}$, \texttt{OUT\_LO}=$4.902\,\mathrm{V}$ (div) \\
+\midrule
+19.\ \lid{sa\ub{}buck\ub{}5v}$^\ddagger$ & 6.8\,s$^\ddagger$ & $\mathbf{35.5\times 28.5}$ & 16 (14) & \textbf{39 / 8 / 10} & $\$0.555+\$3.00=\$3.555$ & $V_{\mathrm{out}}=4.9833\,\mathrm{V}$, $\mathbf{V_{\mathrm{pp}}=13.45\,\mathrm{mV}}$ (\textbf{$-42.6\%$}, $78.9\,\mathrm{mm}$, 0 sig.\ vias) \\
+20.\ \lid{sa\ub{}dual\ub{}daq}$^\ddagger$ & 25.4\,s$^\ddagger$ & $\mathbf{48.5\times 55.0}$ & 41 (37) & \textbf{132 / 22 / 25} & $\$1.113+\$9.00=\$10.113$ & $5\mathrm{V}=4.9834$ ($\mathbf{12.35\,\mathrm{mV}_{\mathrm{pp}}}$, \textbf{$-75.3\%$}), $3.3\mathrm{V}=3.3060$, AFE $0.513$, $334.5\,\mathrm{mm}$ \\
+\bottomrule
+\end{tabularx}
+\\[2pt]
+{\scriptsize Flows~15--18 compile via \lid{ArbitraryCircuitSpec} (\lid{allFourArbitraryCircuits\ub{}verified}, \texttt{rfl}); $^\ddagger$Flows~19--20 are placed/routed externally by \lid{sa\ub{}checkonly\ub{}router.py} and certified at $0$ axioms via check-only Lean reflection ($37.5\mathrm{k}$ hb / $6.83\,\mathrm{s}$ and $131.7\mathrm{k}$ hb / $25.45\,\mathrm{s}$; \texttt{Lean4Lean} $15.9\,\mathrm{s}$ and $60.7\,\mathrm{s}$). $^\dagger$Flow~14 uses a custom $\$2.50$ Buck feeder override.}
+\end{table*}
+
+\begin{table*}[!htbp]
+\centering
+\caption{Quantitative Baselines \& Stress Verification: (A) External Unverified SA-HPWL + $0.5\,\mathrm{mm}$ Grid-A* Router vs.\ Verified Compiler and Check-Only Certified SA Boards (16c \& 41c), (B) Fair In-Process C-API \mbox{\texttt{liblpsolve55.so}} MILP (Zero Subprocess Bias), and (C) Load-Step / Fault-Kill Summary.}
+\label{tab:baselines}
+\scriptsize
+\setlength{\tabcolsep}{4.0pt}
+\renewcommand{\arraystretch}{1.02}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l r r r r@{}}
+\toprule
+\multicolumn{5}{@{}l}{\textbf{(A) External Unverified SA+A* (0 Proofs) vs.\ Deterministic Verified Compiler vs.\ Check-Only Certified SA (16c \& 41c)}} \\
+\textbf{Board / Mode (Critical Net)} & \textbf{Area ($\mathrm{cm}^2$)} & \textbf{WL ($\mathrm{mm}$)} & \textbf{Critical Net ($\mathrm{mm}$)} & \textbf{Runtime / \texttt{B\_Cu} Plane Cuts} \\
+\midrule
+\lid{ldo\ub{}3v3} (Unver.\ SA / Det.\ Ours) & 14.5 / 24.1 & 128 / 257 & 34.8 / 90.7 & 224 / \textbf{15.5}\,ms $\cdot$ 53 / \textbf{0} cuts \\
+\lid{buck\ub{}5v} (Unver.\ SA / Det.\ Ours) & 15.0 / 28.9 & 154 / 337 & \textbf{7.7 / 9.9} & 319 / \textbf{15.4}\,ms $\cdot$ 49 / \textbf{0} cuts \\
+\textbf{\lid{buck\ub{}5v} (SA Check-Only, 16c, 0-Ax)} & \textbf{10.1} ($-65\%$, $-33\%$ vs.\ SA) & \textbf{78.9} ($-78\%$) & \textbf{4.9} (0 sig.\ vias) & \textbf{6.8\,s} (37.5k hb) $\cdot$ \textbf{0} cuts \\
+\lid{dual\ub{}pwm} (Unver.\ SA / Det.\ Ours) & 25.3 / 64.6 & 515 / 1,342 & \textbf{9.7 / 9.9} & 1,210 / \textbf{25.2}\,ms $\cdot$ 367 / \textbf{0} cuts \\
+\lid{dual\ub{}daq} (Unver.\ SA / Det.\ Ours) & 36.1 / 84.3 & 556 / 1,779 & \textbf{9.2 / 9.9} & 2,374 / \textbf{25.4}\,ms $\cdot$ 209 / \textbf{0} cuts \\
+\textbf{\lid{dual\ub{}daq} (SA Check-Only, 41c, 0-Ax)} & \textbf{26.7} ($-68\%$, $-26\%$ vs.\ SA) & \textbf{334.5} ($-82\%$) & \textbf{6.3} (2 sig.\ vias) & \textbf{25.4\,s} (131.7k hb) $\cdot$ \textbf{1} cut \\
+\lid{arb\ub{}wheatst.} (Unver.\ SA / Det.\ Ours) & 12.6 / 33.2 & 165 / 432 & 13.7 / 40.0 & 266 / \textbf{14.8}\,ms $\cdot$ 102 / \textbf{0} cuts \\
+\midrule
+\multicolumn{5}{@{}l}{\textbf{(B) Fair In-Process C-API \mbox{\texttt{liblpsolve55.so}} (11-Run Median, Zero Subprocess Overhead)}} \\
+\textbf{Instance (Feasible Leaves)} & \textbf{LP Relax.\ / MILP Opt.} & \textbf{Integrality Gap} & \textbf{Greedy Cost} & \textbf{C-API Solve / B\&B Nodes} \\
+\midrule
+\lid{dual\ub{}pwm} (360 leaves) & $\$6.865$ / $\$6.865$ & $0.0\%$ & $\$6.865$ & 0.148\,ms / 0 nodes \\
+\lid{dual\ub{}daq} (768 leaves) & $\$10.113$ / $\$10.113$ & $0.0\%$ & $\$10.113$ & 0.158\,ms / 0 nodes \\
+\lid{daq\ub{}stress} (1,536 leaves) & $\$10.113$ / $\$10.113$ & $0.0\%$ & $\$10.113$ & 0.205\,ms / 0 nodes \\
+\lid{het\ub{}greedy\ub{}trap} (2 leaves) & $\$12.988$ / $\$12.988$ & $0.0\%$ & $\mathbf{\$15.985}$ ($+\$3.00$) & 0.051\,ms / 0 nodes \\
+\lid{tri\ub{}cover} (8 leaves, Thm.~\ref{thm:gap_bnb}) & $\$4.500$ / $\mathbf{\$6.000}$ & $\mathbf{25.0\%}$ & $\$9.000$ ($+\$3.00$) & 0.063\,ms / 2 nodes \\
+\lid{6stg\ub{}16k} (16,384 leaves) & $\$11.136$ / $\mathbf{\$14.084}$ & $\mathbf{20.9\%}$ & $\mathbf{\$19.980}$ ($+\$5.90$) & 0.467\,ms / 12 nodes \\
+\midrule
+\multicolumn{5}{@{}l}{\textbf{(C) Multi-Corner Load-Step ($10\%\to 100\%\to 10\%$) \& 3/3 Post-Layout SPICE Fault Kills}} \\
+\textbf{Board / Injected Fault} & \textbf{Nominal / Lo--Hi} & \textbf{Undershoot / Overshoot} & \textbf{Faulted Response} & \textbf{Verdict} \\
+\midrule
+\lid{ldo\ub{}3v3} / \texttt{R\_DAMP} $1\,\mathrm{m\Omega}$ & 3.3015 / 3.3018\,V & $-14.6$ / $+9.7$\,mV & $\mathbf{183.5\,\mathrm{mV}_{\mathrm{pp}}}$ osc. & \textbf{PASS / KILLED} \\
+\lid{buck\ub{}5v} / \texttt{EN=GND} & 4.9817 / 4.9850\,V & $-289$ / $+287$\,mV & $\mathbf{0.000\,\mathrm{V}}$ dead & \textbf{PASS / KILLED} \\
+\lid{buck\ub{}5v} / Open \texttt{C\_BST} & 4.9833\,V & $23.4\,\mathrm{mV}_{\mathrm{pp}}$ & $\mathbf{2.312\,\mathrm{V}}$ collapse & \textbf{PASS / KILLED} \\
+\lid{dual\ub{}daq} (5V / 3.3V rails) & 4.982--4.985 / 3.306\,V & $-188/+188$ / $\pm 0.1$\,mV & $>65\,\mathrm{dB}$ PSRR & \textbf{PASS} (both rails) \\
+\lid{casc\ub{}afe} / \lid{dual\ub{}pwm} & 3.302 / 4.984\,V & $\pm 83$ / $\pm 157$\,mV & Recovery OK & \textbf{PASS} (both boards) \\
+\bottomrule
+\end{tabular*}
+\end{table*}
+
+\begin{figure*}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  name=wx1,
+  width=0.45\textwidth,
+  height=4.45cm,
+  xlabel={\footnotesize Time $t$ (ms) ($60\to 600\to 60\,\mathrm{mA}$ load step)},
+  ylabel={\footnotesize Rail Voltage (V)},
+  xmin=0.60, xmax=2.34,
+  xtick={0.6,1.0,1.4,1.8,2.2},
+  xticklabel style={/pgf/number format/fixed, /pgf/number format/fixed zerofill, /pgf/number format/precision=1},
+  ymin=3.20, ymax=5.25,
+  enlarge y limits={lower,value=0.06,upper,value=0.08},
+  ytick={3.5,4.0,4.5,5.0},
+  yticklabel style={/pgf/number format/fixed, /pgf/number format/fixed zerofill, /pgf/number format/precision=1},
+  grid=major,
+  grid style={dotted, gray!50},
+  axis line style={line width=0.6pt},
+  tick style={color=black!80},
+  tick label style={font=\scriptsize},
+  legend style={at={(0.5,1.03)}, anchor=south, legend columns=2, font=\scriptsize, fill=white, draw=black!35, inner sep=1.6pt, column sep=3pt, row sep=-0.5pt, cells={anchor=west}},
+  title={\footnotesize (a) 41-Comp \lid{complex\ub{}dual\ub{}rail\ub{}daq} De-Aliased Envelope},
+  title style={at={(0.5,1.31)}, anchor=south}
+]
+  \addplot[name path=v5hi, draw=none, forget plot] coordinates {
+        (0.6099,5.0084) (0.6298,5.0079) (0.6497,5.0080) (0.6696,5.0080) (0.6895,5.0080) (0.7094,5.0080) (0.7293,5.0080) (0.7491,5.0080) (0.7690,5.0080) (0.7889,5.0080) (0.8088,5.0080) (0.8287,5.0080) (0.8486,5.0080) (0.8685,5.0080) (0.8884,5.0080) (0.9082,5.0080) (0.9281,4.8841) (0.9480,4.9219) (0.9679,4.9504) (0.9878,4.9681) (1.0077,4.9812) (1.0276,4.9894) (1.0474,4.9955) (1.0673,4.9994) (1.0872,5.0022) (1.1071,5.0040) (1.1270,5.0051) (1.1469,5.0059) (1.1668,5.0065) (1.1866,5.0069) (1.2065,5.0072) (1.2264,5.0073) (1.2463,5.0075) (1.2662,5.0076) (1.2861,5.0076) (1.3060,5.0076) (1.3259,5.0077) (1.3457,5.0080) (1.3656,5.0076) (1.3855,5.0076) (1.4054,5.0076) (1.4253,5.0077) (1.4452,5.0077) (1.4651,5.0077) (1.4849,5.0077) (1.5048,5.0077) (1.5247,5.0077) (1.5446,5.0077) (1.5645,5.0077) (1.5844,5.0077) (1.6043,5.0353) (1.6241,5.1716) (1.6440,5.1637) (1.6639,5.1152) (1.6838,5.0821) (1.7037,5.0573) (1.7236,5.0420) (1.7435,5.0305) (1.7634,5.0234) (1.7832,5.0183) (1.8031,5.0149) (1.8230,5.0126) (1.8429,5.0110) (1.8628,5.0099) (1.8827,5.0095) (1.9026,5.0094) (1.9224,5.0090) (1.9423,5.0087) (1.9622,5.0084) (1.9821,5.0083) (2.0020,5.0082) (2.0219,5.0081) (2.0418,5.0081) (2.0616,5.0081) (2.0815,5.0080) (2.1014,5.0080) (2.1213,5.0080) (2.1412,5.0080) (2.1611,5.0080) (2.1810,5.0080) (2.2009,5.0080) (2.2207,5.0080) (2.2406,5.0080) (2.2605,5.0080) (2.2804,5.0084) (2.3003,5.0079) (2.3202,5.0079) (2.3401,5.0079)
+  };
+  \addplot[name path=v5lo, draw=none, forget plot] coordinates {
+        (0.6099,4.9590) (0.6298,4.9592) (0.6497,4.9594) (0.6696,4.9594) (0.6895,4.9594) (0.7094,4.9594) (0.7293,4.9594) (0.7491,4.9595) (0.7690,4.9595) (0.7889,4.9595) (0.8088,4.9595) (0.8287,4.9595) (0.8486,4.9595) (0.8685,4.9595) (0.8884,4.9595) (0.9082,4.7970) (0.9281,4.7956) (0.9480,4.8379) (0.9679,4.8779) (0.9878,4.9031) (1.0077,4.9218) (1.0276,4.9333) (1.0474,4.9420) (1.0673,4.9474) (1.0872,4.9514) (1.1071,4.9541) (1.1270,4.9559) (1.1469,4.9569) (1.1668,4.9577) (1.1866,4.9583) (1.2065,4.9586) (1.2264,4.9589) (1.2463,4.9591) (1.2662,4.9592) (1.2861,4.9593) (1.3060,4.9593) (1.3259,4.9594) (1.3457,4.9592) (1.3656,4.9593) (1.3855,4.9593) (1.4054,4.9593) (1.4253,4.9594) (1.4452,4.9594) (1.4651,4.9594) (1.4849,4.9594) (1.5048,4.9594) (1.5247,4.9594) (1.5446,4.9594) (1.5645,4.9594) (1.5844,4.9594) (1.6043,4.9594) (1.6241,4.9984) (1.6440,5.0723) (1.6639,5.0351) (1.6838,5.0117) (1.7037,4.9944) (1.7236,4.9836) (1.7435,4.9757) (1.7634,4.9709) (1.7832,4.9672) (1.8031,4.9646) (1.8230,4.9631) (1.8429,4.9619) (1.8628,4.9611) (1.8827,4.9609) (1.9026,4.9605) (1.9224,4.9601) (1.9423,4.9599) (1.9622,4.9598) (1.9821,4.9597) (2.0020,4.9596) (2.0219,4.9596) (2.0418,4.9595) (2.0616,4.9595) (2.0815,4.9595) (2.1014,4.9595) (2.1213,4.9595) (2.1412,4.9595) (2.1611,4.9595) (2.1810,4.9595) (2.2009,4.9595) (2.2207,4.9595) (2.2406,4.9595) (2.2605,4.9595) (2.2804,4.9593) (2.3003,4.9593) (2.3202,4.9593) (2.3401,4.9594)
+  };
+  \addplot[ieeeprimary!28, area legend] fill between[of=v5hi and v5lo];
+  \addlegendentry{5.0\,V Buck ripple}
+  \addplot[color=ieeeprimary, line width=0.95pt] coordinates {
+        (0.6099,4.9824) (0.6298,4.9828) (0.6497,4.9824) (0.6696,4.9831) (0.6895,4.9823) (0.7094,4.9832) (0.7293,4.9823) (0.7491,4.9832) (0.7690,4.9823) (0.7889,4.9831) (0.8088,4.9824) (0.8287,4.9831) (0.8486,4.9824) (0.8685,4.9829) (0.8884,4.9829) (0.9082,4.8968) (0.9281,4.8364) (0.9480,4.8791) (0.9679,4.9129) (0.9878,4.9344) (1.0077,4.9505) (1.0276,4.9599) (1.0474,4.9678) (1.0673,4.9717) (1.0872,4.9757) (1.1071,4.9774) (1.1270,4.9794) (1.1469,4.9799) (1.1668,4.9806) (1.1866,4.9814) (1.2065,4.9812) (1.2264,4.9820) (1.2463,4.9814) (1.2662,4.9824) (1.2861,4.9816) (1.3060,4.9825) (1.3259,4.9816) (1.3457,4.9825) (1.3656,4.9816) (1.3855,4.9824) (1.4054,4.9817) (1.4253,4.9824) (1.4452,4.9821) (1.4651,4.9819) (1.4849,4.9824) (1.5048,4.9818) (1.5247,4.9825) (1.5446,4.9817) (1.5645,4.9826) (1.5844,4.9817) (1.6043,4.9854) (1.6241,5.1133) (1.6440,5.1158) (1.6639,5.0733) (1.6838,5.0448) (1.7037,5.0245) (1.7236,5.0111) (1.7435,5.0020) (1.7634,4.9953) (1.7832,4.9918) (1.8031,4.9883) (1.8230,4.9872) (1.8429,4.9850) (1.8628,4.9849) (1.8827,4.9837) (1.9026,4.9844) (1.9224,4.9832) (1.9423,4.9837) (1.9622,4.9828) (1.9821,4.9833) (2.0020,4.9829) (2.0219,4.9827) (2.0418,4.9830) (2.0616,4.9825) (2.0815,4.9831) (2.1014,4.9823) (2.1213,4.9832) (2.1412,4.9823) (2.1611,4.9832) (2.1810,4.9823) (2.2009,4.9831) (2.2207,4.9824) (2.2406,4.9831) (2.2605,4.9824) (2.2804,4.9829) (2.3003,4.9827) (2.3202,4.9824) (2.3401,4.9829)
+  };
+  \addlegendentry{5.0\,V mean ($\pm 188\,\mathrm{mV}$)}
+  \addplot[color=ieeesec, densely dashed, line width=1.25pt] coordinates {
+        (0.6000,3.3059) (0.6895,3.3059) (0.7690,3.3059) (0.8486,3.3059) (0.9281,3.3059) (1.0077,3.3059) (1.0872,3.3059) (1.1668,3.3059) (1.2463,3.3059) (1.3259,3.3059) (1.4054,3.3059) (1.4849,3.3059) (1.5645,3.3059) (1.6440,3.3060) (1.7236,3.3060) (1.8031,3.3060) (1.8827,3.3059) (1.9622,3.3059) (2.0418,3.3059) (2.1213,3.3059) (2.2009,3.3059) (2.2804,3.3059) (2.3400,3.3059)
+  };
+  \addlegendentry{3.3\,V LDO ($>65\,\mathrm{dB}$)}
+  \draw[black!55, dashed, line width=0.65pt] ({axis cs:0.90,0}|-{rel axis cs:0,0}) -- ({axis cs:0.90,0}|-{rel axis cs:0,1});
+  \draw[black!55, dashed, line width=0.65pt] ({axis cs:1.60,0}|-{rel axis cs:0,0}) -- ({axis cs:1.60,0}|-{rel axis cs:0,1});
+\end{axis}
+
+\begin{axis}[
+  at={(wx1.east)}, anchor=west, xshift=1.65cm,
+  width=0.45\textwidth,
+  height=4.45cm,
+  xlabel={\footnotesize Time $t$ (ms) (steady-state window)},
+  ylabel={\footnotesize LDO $V_{\mathrm{out}}$ (V)},
+  xmin=0.66, xmax=1.20,
+  xtick={0.7,0.8,0.9,1.0,1.1,1.2},
+  xticklabel style={/pgf/number format/fixed, /pgf/number format/fixed zerofill, /pgf/number format/precision=1},
+  ymin=3.23, ymax=3.46,
+  enlarge y limits={lower,value=0.06,upper,value=0.08},
+  ytick={3.25,3.30,3.35,3.40,3.45},
+  yticklabel style={/pgf/number format/fixed, /pgf/number format/fixed zerofill, /pgf/number format/precision=2},
+  grid=major,
+  grid style={dotted, gray!50},
+  axis line style={line width=0.6pt},
+  tick style={color=black!80},
+  tick label style={font=\scriptsize},
+  legend style={at={(0.5,1.03)}, anchor=south, legend columns=1, font=\scriptsize, fill=white, draw=black!35, inner sep=1.6pt, row sep=-0.5pt, cells={anchor=west}},
+  title={\footnotesize (b) \lid{ldo\ub{}3v3} ESR Tunnel Kill: Nominal vs.\ Shorted \texttt{R\_DAMP}},
+  title style={at={(0.5,1.31)}, anchor=south}
+]
+  \addplot[color=warnred, line width=0.75pt] coordinates {
+        (0.6602,3.3559) (0.6617,3.3801) (0.6667,3.2992) (0.6690,3.2655) (0.6751,3.3839) (0.6757,3.3798) (0.6827,3.2622) (0.6837,3.2755) (0.6881,3.3946) (0.6888,3.3919) (0.6958,3.2516) (0.6968,3.2601) (0.7017,3.4219) (0.7051,3.3760) (0.7101,3.2532) (0.7121,3.2770) (0.7164,3.4195) (0.7209,3.3408) (0.7252,3.2677) (0.7306,3.3816) (0.7350,3.3077) (0.7380,3.2545) (0.7437,3.4142) (0.7440,3.4145) (0.7514,3.2604) (0.7524,3.2545) (0.7582,3.4145) (0.7584,3.4140) (0.7665,3.2498) (0.7675,3.2607) (0.7726,3.4272) (0.7748,3.4028) (0.7815,3.2560) (0.7845,3.3473) (0.7872,3.4110) (0.7879,3.4084) (0.7945,3.2603) (0.7955,3.2515) (0.8015,3.4218) (0.8027,3.4127) (0.8103,3.2580) (0.8123,3.3086) (0.8158,3.4071) (0.8179,3.3851) (0.8235,3.2545) (0.8296,3.4142) (0.8349,3.3197) (0.8380,3.2548) (0.8420,3.3724) (0.8441,3.4131) (0.8502,3.2955) (0.8524,3.2692) (0.8579,3.3775) (0.8589,3.3723) (0.8646,3.2579) (0.8666,3.2796) (0.8709,3.4069) (0.8787,3.2685) (0.8842,3.3785) (0.8848,3.3776) (0.8917,3.2666) (0.8927,3.2755) (0.8972,3.3831) (0.9040,3.2586) (0.9090,3.3926) (0.9103,3.4069) (0.9172,3.2753) (0.9180,3.2675) (0.9236,3.3808) (0.9267,3.3413) (0.9308,3.2659) (0.9371,3.3847) (0.9413,3.3083) (0.9445,3.2523) (0.9493,3.4121) (0.9503,3.4198) (0.9514,3.4116) (0.9520,3.4035) (0.9588,3.2513) (0.9618,3.3410) (0.9648,3.4234) (0.9736,3.2554) (0.9776,3.3868) (0.9793,3.4123) (0.9817,3.3834) (0.9877,3.2514) (0.9917,3.3893) (0.9935,3.4221) (0.9981,3.3417) (1.0020,3.2517) (1.0076,3.4188) (1.0081,3.4218) (1.0148,3.2890) (1.0164,3.2603) (1.0227,3.4015) (1.0242,3.3884) (1.0301,3.2636) (1.0331,3.3208) (1.0363,3.3909) (1.0441,3.2525) (1.0481,3.3895) (1.0499,3.4187) (1.0529,3.3762) (1.0584,3.2523) (1.0624,3.3877) (1.0642,3.4197) (1.0690,3.3362) (1.0730,3.2547) (1.0782,3.4112) (1.0788,3.4137) (1.0853,3.2807) (1.0873,3.2558) (1.0930,3.4112) (1.0933,3.4106) (1.1003,3.2590) (1.1013,3.2509) (1.1072,3.4233) (1.1082,3.4181) (1.1160,3.2553) (1.1180,3.2990) (1.1218,3.4122) (1.1245,3.3765) (1.1302,3.2555) (1.1342,3.3858) (1.1361,3.4117) (1.1388,3.3738) (1.1443,3.2520) (1.1502,3.4205) (1.1543,3.3509) (1.1589,3.2574) (1.1637,3.4029) (1.1643,3.4076) (1.1698,3.3073) (1.1728,3.2507) (1.1783,3.4225) (1.1785,3.4237) (1.1858,3.2700) (1.1876,3.2481) (1.1927,3.4279) (1.1935,3.4316) (1.2000,3.2921)
+  };
+  \addlegendentry{Fault \texttt{R\_DAMP}=$1\,\mathrm{m\Omega}$ ($183.5\,\mathrm{mV}_{\mathrm{pp}}$ osc.)}
+  \addplot[color=ieeesec, densely dashed, line width=1.40pt] coordinates {
+        (0.6600,3.3016) (0.7217,3.3016) (0.7837,3.3016) (0.8457,3.3016) (0.9077,3.3016) (0.9697,3.3016) (1.0307,3.3016) (1.0927,3.3016) (1.1547,3.3016) (1.2000,3.3016)
+  };
+  \addlegendentry{Certified \texttt{R\_DAMP}=$470\,\mathrm{m\Omega}$ ($3.3016\,\mathrm{V}$ flat)}
+\end{axis}
+\end{tikzpicture}
+\caption{Measured post-layout \texttt{ngspice-36} transient waveforms on the compact boards: (a) 41-comp \lid{complex\ub{}dual\ub{}rail\ub{}daq} de-aliased $88$-bin cycle-envelope under a $10\times$ load step ($>65\,\mathrm{dB}$ PSRR on $3.3\,\mathrm{V}$ LDO); (b) \lid{ldo\ub{}3v3} mutation kill proving \texttt{R\_DAMP} ($470\,\mathrm{m\Omega}$, \texttt{C23149}) suppresses $183.5\,\mathrm{mV}_{\mathrm{pp}}$ MLCC low-ESR oscillation.}
+\label{fig:waveforms}
+\end{figure*}
+
+\subsection{Independent Third-Party \texttt{pygerber~\mbox{2.4.3}} CAM Audit and Dual-Kernel Signoff}
+
+To eliminate parser circularity, we validated all $20 \times 9 = 180$ routed 2-layer Gerber~X2 files (including Check-Only SA-Compact 16-comp \lid{buck\ub{}5v} and 41-comp \lid{dual\ub{}daq}) plus $9$ layers on 8L and $17$ layers on 16L hierarchical BGA pad/plane bundles = \textbf{$206$ total Gerber~X2 layers} via independent Ucamco~\cite{UcamcoGerber2024}-compliant \texttt{pygerber~\mbox{2.4.3}}~\cite{PyGerber2026}. After closing a real Ucamco \texttt{G04} raw-\texttt{\%} delimiter bug (\lid{gerber\ub{}x2\ub{}all\ub{}g04\ub{}headers\ub{}ucamco\ub{}percent\ub{}free}, extended to arbitrary $L$ layers via \lid{universal\ub{}gerber\ub{}headers\ub{}percent\ub{}free}), \texttt{pygerber~\mbox{2.4.3}} cleanly parsed \textbf{$206/206$} layers, matched all \texttt{\%TF.FileFunction} roles, and verified $\ge 1.00\,\mathrm{mm}$ board-edge copper keepout across all designs ($\min$ \texttt{F\_Cu} $1.100\,\mathrm{mm}$ on 41c SA, $3.000\,\mathrm{mm}$ on det.; \texttt{B\_Cu} $1.500\,\mathrm{mm}$; 8L/16L $\ge 2.000\,\mathrm{mm}$).
+
+All $29$ modules compile under \texttt{-DwarningAsError=true} with $0$ \texttt{maxHeartbeats} overrides, pass stock \texttt{Lean.Environment.replay}~\cite{lean4checker} (\texttt{trustLevel := 0}, $121{,}579$ constants across $148$ modules, $558.6\,\mathrm{s}$, \texttt{missing=0, unsafeAudited=0}), pass axiom-closure auditing ($35{,}183$ loaded constants: $28{,}894$ public and $6{,}289$ private, with $0$ axioms and $0$ \texttt{unsafe}/\texttt{partial}), pass all $15/15$ hardened kernel-hygiene gates ($0$ private duplicates, $0$ disjoint conj.\ walls) and $12/12$ static gates, and pass external \texttt{Lean4Lean -{}-fresh}~\cite{Carneiro2026} ($0$ errors across $6$ Turnkey leaves: \lid{TurnkeyPcbaDaqSystemSignoff} [$427.6\,\mathrm{s}$, incl.\ 41c SA-compact \lid{dual\ub{}daq} in $60.7\,\mathrm{s}$], \lid{TurnkeyPcbaUniversalBoardEngine} [$233.9\,\mathrm{s}$, incl.\ 16c SA-compact \lid{buck\ub{}5v} in $15.9\,\mathrm{s}$ and 8L master in $<1\,\mathrm{s}$], \lid{TurnkeyPcbaUniversalCircuitTheory} [$217.8\,\mathrm{s}$], \lid{TurnkeyPcbaFrontierBridges} [$220.2\,\mathrm{s}$], \lid{TurnkeyPcbaNonThinCategoricalTheory} [$224.6\,\mathrm{s}$], and \lid{TurnkeyPcbaArbitraryNetlist} [$328.3\,\mathrm{s}$]). Table~\ref{tab:comparison} compares our compiler against prior EDA and formal hardware systems.
+
+\begin{table*}[!htbp]
+\centering
+\caption{Qualitative and Formal Comparison Against Analog IC Synthesis, Programmatic PCB Generators, and Verified Hardware Compilers.}
+\label{tab:comparison}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{1.04}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.85cm} >{\raggedright\arraybackslash}p{2.30cm} Y Y Y >{\raggedright\arraybackslash}p{2.45cm}@{}}
+\toprule
+\textbf{Framework} & \textbf{Formal Kernel / TCB} & \textbf{Turnkey Feeder Economics} & \textbf{Physical DRC \& 3D Copper LVS} & \textbf{Continuous Analog/Power Signoff} & \textbf{Foundry Output} \\
+\midrule
+ALIGN / MAGICAL / BAG~\cite{KunalAlign2019,XuMagical2019,CrossleyBag2013} & None (Python/C++ IC generators) & N/A (on-chip analog IC) & External Calibre/Magic DRC & External Spectre/ngspice sweeps & GDSII / OA layout \\
+TRouter~\cite{ChenTRouter2023} & None (PyTorch ML router) & None & Thermal-guided PCB routing & Neural thermal surrogate & Routed PCB tracks \\
+JITX / atopile / tscircuit~\cite{JITX2020,Atopile2024,Tscircuit2024} & None (Stanza/Python/TS) & Unverified heuristics & External EDA DRC post-pass & Manual external SPICE sweeps & Gerber / KiCad / BOM \\
+SKiDL / KiCad~\cite{SKiDL2020,KiCad2026} & None (Python / C++) & None & Manual/FreeRouting + DRC & External SPICE netlist export & Netlist / Gerber \\
+Kami / K\^{o}ika~\cite{ChoiKami2017,BourgeatKoika2020} & Coq (classical/stdlib) & N/A (digital RTL only) & External ASIC synthesis/P\&R & None (discrete cycle semantics) & Verilog RTL \\
+\textsc{FieldLean} Tile-PCB (\texttt{v2.0.1})~\cite{FieldLean2026} & Lean~4 ($0$ axioms) & Additive unit BOM only & 2D tile guard-band ($w_{\min}\propto\ell$) & Stationary 2-jet / Zobel cells & Integer-grid RS-274X \\
+\midrule
+\textbf{This Work (\texttt{v2.0.12}, 29 Mods)} & \textbf{Lean~4 + $6\times$\texttt{Lean4Lean} ($0$ ax)} & \textbf{Dual-Guided/Farkas B\&B + $25\%$ Gap + C-API MILP} & \textbf{Ext.\ SA Check-Only (16c/41c) + $\mathbb{Z}^2$ BSP/Kd + $O(1)$ BGA} & \textbf{Open Plugins + $LDL^\top$ + $\Pi$ + Tellegen + $s$-Plane 2-Khar.} & \textbf{2L/8L/16L CAM (206/206 \texttt{pygerber})} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\takeaway{Key Engineering Result}{Uniting arbitrary-circuit compilation, oracle-independent check-only certification of externally SA/A*-routed compact boards (16c \lid{buck\ub{}5v}: $10.12\,\mathrm{cm}^2$, $-65.0\%$ area; 41c \lid{dual\ub{}daq}: $26.68\,\mathrm{cm}^2$, $-68.3\%$ area, $-75.3\%$ ripple, $131.7\mathrm{k}$ hb), complete $\mathbb{Z}^2$ BSP DRC ($3.24\times$ fewer hb / $3.46\times$ faster on 41c DAQ), and $O(1)$ BGA/stackup scaling delivers practical zero-axiom PCBA compilation without an area penalty.}
+
+% =============================================================================
+\section{Scope Boundary, Related Work, and Conclusion}
+\label{sec:related_conclusion}
+
+\subsection{Trusted Computing Base (TCB) and Threats to Validity}
+
+Inside the zero-axiom Lean~4.15.0 kernel TCB (replayed by \texttt{Lean.Environment.replay} and $6\times$ \texttt{Lean4Lean}) lie: (1) submodular SKU-mask optimality, $2^k$ DP bounds, $25\%$ integrality-gap obstruction, dual-guided/Farkas B\&B, and $0$-axiom MILP certification; (2) Manhattan HPWL bounds, sweep-line / $\mathbb{Z}^2$ BSP / $O(1)$ BGA / $L$-layer DRC, blind 3D LVS, check-only external SA signoff (16c \& 41c), and 2D/3D Rayleigh parallel ground corridors; (3) \lid{emitUmAsMmDec3}, \texttt{\%}-free $L$-layer \texttt{G04}, inductive \texttt{\%FSLAX46Y46*\%} round-trips, and SMD \lid{CPL} bijections; and (4) arbitrary-netlist soundness, open physics plugins + Schur/Tellegen passivity, $LDL^\top$ Hermite, Buckingham-$\Pi$ transport, catalog LDO Routh, and unnormalized $s$-plane 2-Kharitonov stability. Outside the kernel lie five explicit boundaries:
+\begin{enumerate}\setlength{\itemsep}{0.6pt}\setlength{\parskip}{0pt}
+  \item \emph{Native CLI vs.\ Per-Board Kernel Replay:} Running native \lid{field\ub{}lean\ub{}pcba\ub{}fab} ($14$--$25\,\mathrm{ms}$) trusts \texttt{lean2c}/C/OS I/O; replaying a materialized board witness through \texttt{Lean.Environment.replay} and \texttt{Lean4Lean} eliminates the Lean-to-C compiler from the TCB (audited via $206/206$ \texttt{pygerber~\mbox{2.4.3}}).
+  \item \emph{Macromodels \& DC Ground Impedance:} \texttt{ngspice-36} uses datasheet macromodels and ground verification bounds DC sheet resistance ($105^\circ\mathrm{C}$); 2.5D/3D EM loop-inductance ($Z_{\mathrm{PDN}}(f)$) extraction and physical bench fabrication remain follow-on work.
+  \item \emph{Multi-Layer Routing Scope:} While Check-Only SA Certification closes the 2-layer area gap across both 16-comp ($10.12\,\mathrm{cm}^2$) and 41-comp ($26.68\,\mathrm{cm}^2$) boards and \lid{TurnkeyPcbaUniversalBoardEngine} certifies hierarchical $L$-layer pad/plane stackups ($8$L/$16$L, $26/26$ \texttt{pygerber}), dense multi-layer BGA dogbone escape routing~\cite{OzdalWong2006} with multi-layer 3D LVS remains future work.
+  \item \emph{Heartbeat Scaling:} Flat check-only reflection keeps all gates $<200\mathrm{k}$ hb through $61$ comps ($198.9\mathrm{k}$ max; 41c SA \lid{dual\ub{}daq} max gate $42.1\mathrm{k}$ hb); $\mathbb{Z}^2$ \lid{BspDrcTree} cuts 41-comp DAQ DRC to $4.82\mathrm{k}$--$6.55\mathrm{k}$ hb, and hierarchical excision/$O(1)$ BGA signoff scales to $1{,}025$ comps / $8$L in $473$ hb.
+  \item \emph{Recursion Depth:} Only the $5$ board-signoff leaf modules set \texttt{maxRecDepth 65536}, with zero impact on soundness or axioms.
+\end{enumerate}
+
+\subsection{Related Work}
+
+Verified digital hardware flows (Kami~\cite{ChoiKami2017}, K\^{o}ika~\cite{BourgeatKoika2020}, Bluespec~\cite{NikhilBluespec2004}, and verified Verilog compilation~\cite{LoowVerilog2019}) target discrete synchronous logic rather than continuous analog/power physics or SMT economics. Automated analog IC generators (BAG~\cite{CrossleyBag2013}, ALIGN~\cite{KunalAlign2019}, MAGICAL~\cite{XuMagical2019,ChenMagical2021}), thermal PCB routers (TRouter~\cite{ChenTRouter2023}), and dense BGA escape routers~\cite{OzdalWong2006} optimize physical layout without proof-carrying kernels. In computational geometry and optimization, Shamos--Hoey~\cite{ShamosHoey1976}, Bentley--Ottmann~\cite{BentleyOttmann1979}, submodular optimization~\cite{NemhauserWolseyFisher1978,Fujishige2005}, and certifying algorithms~\cite{McConnellCertifying2011} underpin our sweep-line/BSP DRC, dual-guided B\&B, and LVS reflection. In analog verification, interval arithmetic~\cite{MooreInterval1966}, nonlinear $\delta$-SMT solvers (\texttt{dReal}~\cite{GaoDReal2013}), Kharitonov stability~\cite{Kharitonov1978,AndersonJuryMansour1987}, Middlebrook criteria~\cite{Middlebrook1976}, converter modeling~\cite{EricksonMaksimovic2020}, and hybrid reachability~\cite{FrehseSpaceEx2011,ZakiAnalogFormal2008} analyze fixed circuits post-hoc, whereas our physics gate certifies continuous-domain stability as a compile-time precondition of manufacturing output.
+
+\subsection{Conclusion}
+
+We presented a zero-axiom Turnkey PCBA compiler in stock \texttt{Init}-only Lean~4.15.0 ($29$ modules, $52{,}357$ lines, $715$ theorems, $1{,}381$ defs, $0$ axioms) unifying multi-stage requirement synthesis, arbitrary COTS netlists, oracle-independent check-only certification of externally SA/A*-routed compact PCBs (16-comp \lid{buck\ub{}5v}: $10.12\,\mathrm{cm}^2$, $-65.0\%$ area, $-42.6\%$ ripple, $37.5\mathrm{k}$ hb; 41-comp \lid{dual\ub{}daq}: $26.68\,\mathrm{cm}^2$, $-68.3\%$ area, $-81.6\%$ WL, $-75.3\%$ ripple, $131.7\mathrm{k}$ hb), and hierarchical scaling proofs ($\mathbb{Z}^2$ \lid{BspDrcTree} $3.24\times$ fewer hb / $3.46\times$ faster vs.\ sweep-line on 41c DAQ, $O(1)$ BGA quotient up to $16{,}384$ balls in $6$ hb, and $L$-layer zero-recheck plane insertion). Validated across $20$ routed 2L boards, $8$L/$16$L pad/plane CAM demos, $206/206$ \texttt{pygerber~\mbox{2.4.3}}, \texttt{ngspice-36}, \texttt{Lean.Environment.replay}, and $6\times$ \texttt{Lean4Lean -{}-fresh}, this demonstrates scalable machine-checked board-level EDA without classical axioms or area penalties.
+
+% =============================================================================
+\section*{Statements and Declarations}
+
+\noindent\textbf{Artifact Availability:} All $29$ Lean~4.15.0 modules, \lid{field\ub{}lean\ub{}pcba\ub{}fab}, the E2E suite, and all benchmark harnesses (\lid{run\ub{}turnkey\ub{}pcba\ub{}benchmarks.py}, \lid{tcad\ub{}baselines.py}, \lid{sa\ub{}checkonly\ub{}router.py}, \lid{run\ub{}universal\ub{}scaling\ub{}benchmarks.py}) are open-source (Apache-2.0) at \url{https://github.com/ai-personas/field-lean}, Zenodo (\href{https://doi.org/10.5281/zenodo.25780123}{10.5281/zenodo.25780123}; Concept DOI: \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}), and Software Heritage (\texttt{swh:1:snp:\allowbreak{}37a00066771766ba\allowbreak{}eddc0b21f65a814a\allowbreak{}6e1c60cf}).
+
+\noindent\textbf{Funding, Competing Interests \& AI Disclosure:} No external funding was received; the author declares no competing interests. Google Gemini assisted in candidate Lean proof-script, benchmark-harness, and LaTeX/TikZ drafting under the author's direction; every formal theorem is mechanically checked at zero axioms by stock Lean~4.15.0 (\texttt{Lean.Environment.replay}) and $6\times$ \texttt{Lean4Lean -{}-fresh} ($0$ errors), and the author assumes sole scholarly responsibility.
+
+% =============================================================================
+\begin{thebibliography}{35}\scriptsize\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}\setlength{\parskip}{0pt}
+
+\bibitem{CrossleyBag2013}
+J.~Crossley \emph{et al.}, ``BAG: A designer-oriented integrated framework for the development of AMS circuit generators,'' in \emph{Proc.\ IEEE/ACM Int.\ Conf.\ Comput.-Aided Des.\ (ICCAD)}, 2013, pp.~74--81.
+
+\bibitem{KunalAlign2019}
+K.~Kunal \emph{et al.}, ``INVITED: ALIGN---Open-source analog layout automation from the ground up,'' in \emph{Proc.\ 56th ACM/IEEE Design Autom.\ Conf.\ (DAC)}, 2019, pp.~1--4.
+
+\bibitem{XuMagical2019}
+B.~Xu \emph{et al.}, ``MAGICAL: Toward fully automated analog IC layout leveraging human and machine intelligence,'' in \emph{Proc.\ IEEE/ACM Int.\ Conf.\ Comput.-Aided Des.\ (ICCAD)}, 2019, pp.~1--8.
+
+\bibitem{ChenMagical2021}
+H.~Chen \emph{et al.}, ``MAGICAL~1.0: An open-source fully-automated AMS layout synthesis framework verified with a 40-nm 1~GS/s $\Delta\Sigma$ ADC,'' in \emph{Proc.\ IEEE Custom Integr.\ Circuits Conf.\ (CICC)}, 2021, pp.~1--2.
+
+\bibitem{ChenTRouter2023}
+T.~Chen, S.~Xiong, H.~He, and B.~Yu, ``TRouter: Thermal-driven PCB routing via nonlocal crisscross attention networks,'' \emph{IEEE Trans.\ Comput.-Aided Des.\ Integr.\ Circuits Syst.}, vol.~42, no.~10, pp.~3388--3401, Oct.\ 2023.
+
+\bibitem{JITX2020}
+J.~Bachrach \emph{et al.}, ``JITX: Software-defined printed circuit board synthesis,'' Technical Documentation, 2025. [Online]. Available: \url{https://www.jitx.com}
+
+\bibitem{Atopile2024}
+atopile Contributors, ``atopile: Code-driven electronic circuit board design,'' Open-Source Repository, 2025. [Online]. Available: \url{https://github.com/atopile/atopile}
+
+\bibitem{Tscircuit2024}
+tscircuit Contributors, ``tscircuit: React/TypeScript declarative PCB synthesis,'' Open-Source Repository, 2025. [Online]. Available: \url{https://github.com/tscircuit/tscircuit}
+
+\bibitem{SKiDL2020}
+D.~Vandenbout, ``SKiDL: Programmatic electronic schematic entry in Python,'' Open-Source Repository, 2025. [Online]. Available: \url{https://github.com/devbisme/skidl}
+
+\bibitem{KiCad2026}
+KiCad Development Team, ``KiCad EDA (Version~9): Cross-platform open-source electronics design automation suite,'' Software Release, 2025. [Online]. Available: \url{https://www.kicad.org}
+
+\bibitem{ChoiKami2017}
+J.~Choi, M.~Vijayaraghavan, B.~Sherman, A.~Chlipala, and Arvind, ``Kami: A platform for high-level parametric hardware specification and its modular verification,'' \emph{Proc.\ ACM Program.\ Lang.}, vol.~1, ICFP, art.~24, pp.~24:1--24:30, 2017.
+
+\bibitem{BourgeatKoika2020}
+T.~Bourgeat, C.~Pit-Claudel, A.~Chlipala, and Arvind, ``The essence of Bluespec: A core language for rule-based hardware design,'' in \emph{Proc.\ ACM SIGPLAN PLDI}, 2020, pp.~243--257.
+
+\bibitem{LoowVerilog2019}
+A.~L\"o\"ow \emph{et al.}, ``Verified compilation on a verified processor,'' in \emph{Proc.\ ACM SIGPLAN PLDI}, 2019, pp.~1041--1053.
+
+\bibitem{NikhilBluespec2004}
+R.~Nikhil, ``Bluespec SystemVerilog: Efficient, correct RTL from high-level specifications,'' in \emph{Proc.\ ACM/IEEE MEMOCODE}, 2004, pp.~69--70.
+
+\bibitem{Middlebrook1976}
+R.~D.~Middlebrook, ``Input filter considerations in design and application of switching regulators,'' in \emph{Proc.\ IEEE Ind.\ Appl.\ Soc.\ Annu.\ Meeting (IAS)}, 1976, pp.~366--382.
+
+\bibitem{Kharitonov1978}
+V.~L.~Kharitonov, ``Asymptotic stability of an equilibrium position of a family of systems of linear differential equations,'' \emph{Differentsial'nye Uravneniya}, vol.~14, no.~11, pp.~2086--2088, 1978.
+
+\bibitem{AndersonJuryMansour1987}
+B.~D.~O.~Anderson, E.~I.~Jury, and M.~Mansour, ``On robust Hurwitz polynomials,'' \emph{IEEE Trans.\ Autom.\ Control}, vol.~AC-32, no.~10, pp.~909--913, Oct.\ 1987.
+
+\bibitem{FieldLean2026}
+R.~Ganesan, ``FieldLean (\texttt{v2.0.12}): Constructive zero-axiom Lean~4 multiphysics \& circuit theory,'' \url{https://github.com/ai-personas/field-lean}, DOI: \href{https://doi.org/10.5281/zenodo.25780123}{10.5281/zenodo.25780123}, 2026.
+
+\bibitem{deMoura2021}
+L.~de~Moura and S.~Ullrich, ``The Lean~4 theorem prover and programming language,'' in \emph{Proc.\ CADE-28}, LNAI, vol.~12699. Cham: Springer, 2021, pp.~625--635.
+
+\bibitem{lean4checker}
+K.~Morrison and Lean FRO, ``\texttt{lean4checker}: Replay \texttt{.olean} files through the Lean~4 kernel,'' GitHub Repository, 2025. [Online]. Available: \url{https://github.com/leanprover/lean4checker}
+
+\bibitem{Carneiro2026}
+M.~Carneiro, ``Lean4Lean: Verifying a typechecker for Lean, in Lean,'' in \emph{Proc.\ TYPES 2025}, LIPIcs, vol.~384, Schloss Dagstuhl, 2026, pp.~2:1--2:23.
+
+\bibitem{UcamcoGerber2024}
+Ucamco NV, ``The Gerber Layer Format Specification,'' Rev.\ 2024.05, May 2024. [Online]. Available: \url{https://www.ucamco.com/en/gerber}
+
+\bibitem{PyGerber2026}
+K.~Jagiello, ``PyGerber v2.4.3: Independent Python RS-274X / Gerber~X2 parser and renderer,'' Open-Source Repository, Mar.\ 2025. [Online]. Available: \url{https://github.com/Argmaster/pygerber}
+
+\bibitem{ShamosHoey1976}
+M.~I.~Shamos and D.~Hoey, ``Geometric intersection problems,'' in \emph{Proc.\ 17th Annu.\ Symp.\ Found.\ Comput.\ Sci.\ (FOCS)}, IEEE, 1976, pp.~208--215.
+
+\bibitem{BentleyOttmann1979}
+J.~L.~Bentley and T.~A.~Ottmann, ``Algorithms for reporting and counting geometric intersections,'' \emph{IEEE Trans.\ Comput.}, vol.~C-28, no.~9, pp.~643--647, Sep.\ 1979.
+
+\bibitem{NemhauserWolseyFisher1978}
+G.~L.~Nemhauser, L.~A.~Wolsey, and M.~L.~Fisher, ``An analysis of approximations for maximizing submodular set functions---I,'' \emph{Math.\ Program.}, vol.~14, no.~1, pp.~265--294, 1978.
+
+\bibitem{Fujishige2005}
+S.~Fujishige, \emph{Submodular Functions and Optimization}, 2nd~ed., Annals of Discrete Mathematics, vol.~58. Amsterdam: Elsevier, 2005.
+
+\bibitem{McConnellCertifying2011}
+R.~M.~McConnell, K.~Mehlhorn, S.~N\"aher, and P.~Schweitzer, ``Certifying algorithms,'' \emph{Comput.\ Sci.\ Rev.}, vol.~5, no.~2, pp.~119--161, 2011.
+
+\bibitem{MooreInterval1966}
+R.~E.~Moore, \emph{Interval Analysis}. Englewood Cliffs, NJ: Prentice-Hall, 1966.
+
+\bibitem{EricksonMaksimovic2020}
+R.~W.~Erickson and D.~Maksimovi\'{c}, \emph{Fundamentals of Power Electronics}, 3rd~ed. Cham: Springer, 2020.
+
+\bibitem{FrehseSpaceEx2011}
+G.~Frehse \emph{et al.}, ``SpaceEx: Scalable verification of hybrid systems,'' in \emph{Proc.\ CAV}, LNCS, vol.~6806. Berlin: Springer, 2011, pp.~379--395.
+
+\bibitem{ZakiAnalogFormal2008}
+M.~H.~Zaki, S.~Tahar, and G.~Bois, ``Formal verification of analog and mixed signal designs: A survey,'' \emph{Microelectron.\ J.}, vol.~39, no.~12, pp.~1395--1404, Dec.\ 2008.
+
+\bibitem{LpSolve2004}
+M.~Berkelaar, K.~Eikland, and P.~Notebaert, ``\texttt{lp\_solve} 5.5.2.5: Open-source mixed integer linear programming (MILP) system,'' Open-Source Software, 2016. [Online]. Available: \url{https://lpsolve.sourceforge.net/5.5/}
+
+\bibitem{OzdalWong2006}
+M.~M.~Ozdal and M.~D.~F.~Wong, ``Algorithms for simultaneous escape routing and layer assignment of dense PCBs,'' \emph{IEEE Trans.\ Comput.-Aided Des.\ Integr.\ Circuits Syst.}, vol.~25, no.~8, pp.~1510--1522, Aug.\ 2006.
+
+\bibitem{GaoDReal2013}
+S.~Gao, S.~Kong, and E.~M.~Clarke, ``dReal: An SMT solver for nonlinear theories over the reals,'' in \emph{Proc.\ CADE-24}, LNCS, vol.~7898. Berlin: Springer, 2013, pp.~208--214.
+
+\end{thebibliography}
+
+\end{document}

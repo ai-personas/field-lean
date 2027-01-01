@@ -2336,21 +2336,8 @@ theorem optimal_turnkey_cost_antitone_under_catalog_inclusion :
         selectMinDynamicCostSchem_sound_and_le_all (first2 :: rest2) opt2 hSel2
       exact ⟨opt2, hSel2, hOpt2Mem2, hOpt2LeAll opt1 hOpt1Mem2⟩
   · intro cat1 cat2 sys hSub opt1 opt2 hSynth1 hSynth2 hCandSub
-    have hOpt1Enum1 : opt1 ∈ enumerateSystemGraphWithCatalog cat1 sys := by
-      unfold synthesizeComplexSystemWithCatalog at hSynth1
-      cases hValidCat1 : validCatalogInputBool cat1 with
-      | false => rw [hValidCat1] at hSynth1; exact nomatch hSynth1
-      | true =>
-        rw [hValidCat1, if_pos rfl] at hSynth1
-        have ⟨hInFilt1, _⟩ :=
-          selectMinDynamicCostSchem_sound_and_le_all
-            ((enumerateSystemGraphWithCatalog cat1 sys).filter
-              (checkComplexSchemValidWithCatalogBool cat1 sys))
-            opt1 hSynth1
-        exact (mem_filter_pred (checkComplexSchemValidWithCatalogBool cat1 sys)
-          (enumerateSystemGraphWithCatalog cat1 sys) hInFilt1).1
-    have ⟨_, hOpt1Valid1, _⟩ :=
-      synthesizeComplexSystemWithCatalog_sound_and_cost_optimal cat1 sys opt1 hSynth1
+    have ⟨_, hOpt1Enum1, hOpt1Valid1, _⟩ :=
+      synthesizeComplexSystemWithCatalog_mem_sound_and_cost_optimal cat1 sys opt1 hSynth1
     have hOpt1Enum2 : opt1 ∈ enumerateSystemGraphWithCatalog cat2 sys :=
       hCandSub opt1 hOpt1Enum1 hOpt1Valid1
     have hOpt1Valid2 : checkComplexSchemValidWithCatalogBool cat2 sys opt1 = true :=

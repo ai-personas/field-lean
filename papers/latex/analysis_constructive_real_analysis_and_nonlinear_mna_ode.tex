@@ -76,7 +76,7 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\footnotesize\itshape FieldLean (\texttt{v2.0.11}): Zero-Axiom Constructive Real Analysis \& Nonlinear MNA ODEs}
+\fancyhead[L]{\footnotesize\itshape FieldLean (\texttt{v2.0.12}): Zero-Axiom Constructive Real Analysis \& Nonlinear MNA ODEs}
 \fancyhead[R]{\footnotesize\itshape Journal Manuscript (Preprint)}
 \fancyfoot[C]{\footnotesize\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
@@ -139,7 +139,7 @@ In widely used proof-assistant libraries, this entire stack rests on classical f
 \end{enumerate}
 
 \paragraph{Contributions.}
-This paper presents the architecture, formalization techniques, and empirical evaluation of the \lid{FieldLean/Analysis/} tower and \lid{FieldLean/Synthesis/ContinuumEquivalence.lean} bridge inside \textsc{FieldLean} (\texttt{v2.0.11})~\cite{FieldLean2026}. Built from scratch exclusively on Lean 4.15.0's \texttt{Init} prelude~\cite{deMoura2021} with \texttt{-DwarningAsError=true} and independently replayed via Pass-0 \texttt{Lean.Environment.replay} to depend on \emph{zero axioms} (\texttt{propext = Quot.sound = Classical.choice = sorryAx = 0}, plus zero \texttt{simp} and zero \texttt{funext}), our contributions are fivefold:
+This paper presents the architecture, formalization techniques, and empirical evaluation of the \lid{FieldLean/Analysis/} tower and \lid{FieldLean/Synthesis/ContinuumEquivalence.lean} bridge inside \textsc{FieldLean} (\texttt{v2.0.12})~\cite{FieldLean2026}. Built from scratch exclusively on Lean 4.15.0's \texttt{Init} prelude~\cite{deMoura2021} with \texttt{-DwarningAsError=true} and independently replayed via Pass-0 \texttt{Lean.Environment.replay} to depend on \emph{zero axioms} (\texttt{propext = Quot.sound = Classical.choice = sorryAx = 0}, plus zero \texttt{simp} and zero \texttt{funext}), our contributions are fivefold:
 \begin{enumerate}
   \item \textbf{Choice-Free Setoid Continuum Tower (\S\ref{sec:tower}):} A complete constructive pipeline $\FieldLeanRat \hookrightarrow \mathbb{Q}(\sqrt{d}) \hookrightarrow \CauchyReal$ using fuel-halving Euclidean reduction, \texttt{Type}-valued positivity (\RealPos), computable reciprocals (\lid{realInvPos}), explicit sequential limits (\lid{realLim}), and universe-polymorphic Setoid field homomorphisms (\lid{SetoidOrderedFieldHom}).
   \item \textbf{Adaptive Transcendentals, Dyadic Range Reduction, and Trichotomy-Free $\ln$ (\S\ref{sec:transcend}):} Adaptive-degree Taylor \lid{realExp} paired with dyadic repeated-squaring \lid{realExpFast}, hyperbolic $\sinh/\cosh/\tanh$, bisection-certified $\pi$ with adaptive Taylor $\sin/\cos$, and a clamped-integral logarithm \lid{realLnPos} on $(0,\infty)$ that eliminates constructive order trichotomy ($x < 1 \lor x = 1 \lor x > 1$) while proving exact mutual inverses with $\exp$.
@@ -150,7 +150,7 @@ This paper presents the architecture, formalization techniques, and empirical ev
 
 \begin{table*}[t]
 \centering
-\caption{Exact module inventory and verified metrics of the 9-file constructive analysis and nonlinear MNA ODE suite in \textsc{FieldLean} (\texttt{v2.0.11}, measured directly on Lean 4.15.0 sources under \lid{FieldLean/}; Defs counts named \texttt{def}, \texttt{abbrev}, \texttt{structure}, \texttt{inductive}, \texttt{class}, and \texttt{instance} declarations).}
+\caption{Exact module inventory and verified metrics of the 9-file constructive analysis and nonlinear MNA ODE suite in \textsc{FieldLean} (\texttt{v2.0.12}, measured directly on Lean 4.15.0 sources under \lid{FieldLean/}; Defs counts named \texttt{def}, \texttt{abbrev}, \texttt{structure}, \texttt{inductive}, \texttt{class}, and \texttt{instance} declarations).}
 \label{tab:modules}
 \scriptsize
 \renewcommand{\arraystretch}{1.15}
@@ -690,7 +690,7 @@ C-CoRN~\cite{CruzFilipe2004} & Coq & Constructive (Setoid) & Constr. & Bundled $
 Coq Stdlib Reals~\cite{Semeria2020} & Coq & Constructive Cauchy & Constr. & No & Constructive Cauchy foundation & No \\
 Makarov--Spitters~\cite{MakarovSpitters2013} & Coq & Constructive (C-CoRN) & Constr. & No & Local scalar Picard ODE existence & No (local Picard) \\
 \midrule
-\textbf{FieldLean (\textup{\fontseries{b}\ttfamily v2.0.11})} & \textbf{Lean 4} & \textbf{Zero (\textup{\fontseries{b}\ttfamily Init}-only)} & \textbf{Constr.} & \textbf{Yes} & \textbf{Global $(V,E)$ MNA Picard--Lindel\"of + $C^1\!\to\!C^3$ bootstrap + Itoh--Abe gap} & \textbf{Yes (unconditional stiff damped-monotone $O(h^2)$, explicit \textup{\fontseries{b}\ttfamily Type} consts, any $h>0$)} \\
+\textbf{FieldLean (\textup{\fontseries{b}\ttfamily v2.0.12})} & \textbf{Lean 4} & \textbf{Zero (\textup{\fontseries{b}\ttfamily Init}-only)} & \textbf{Constr.} & \textbf{Yes} & \textbf{Global $(V,E)$ MNA Picard--Lindel\"of + $C^1\!\to\!C^3$ bootstrap + Itoh--Abe gap} & \textbf{Yes (unconditional stiff damped-monotone $O(h^2)$, explicit \textup{\fontseries{b}\ttfamily Type} consts, any $h>0$)} \\
 \bottomrule
 \end{tabularx}
 \end{table*}
@@ -703,7 +703,7 @@ Makarov--Spitters~\cite{MakarovSpitters2013} & Coq & Constructive (C-CoRN) & Con
 \renewcommand{\arraystretch}{1.08}
 \begin{tabularx}{\columnwidth}{@{}Y r@{}}
 \toprule
-\textbf{Analysis-Cluster Benchmark (FieldLean \textup{\fontseries{b}\ttfamily v2.0.11})} & \textbf{Verified Result} \\
+\textbf{Analysis-Cluster Benchmark (FieldLean \textup{\fontseries{b}\ttfamily v2.0.12})} & \textbf{Verified Result} \\
 \midrule
 Toolchain \& build flags & Lean 4.15.0 (\texttt{-DwarningAsError=true}) \\
 9-file Analysis \& ODE suite & 41{,}908\,L $\cdot$ 863 pub / 566 priv / 524 defs \\
@@ -800,7 +800,7 @@ L.~de~Moura and S.~Ullrich, ``The Lean 4 theorem prover and programming language
 C.~A.~Desoer and E.~S.~Kuh, \emph{Basic Circuit Theory}. New York: McGraw-Hill, 1969.
 
 \bibitem{FieldLean2026}
-R.~Ganesan, ``FieldLean (\texttt{v2.0.11}): Constructive Zero-Axiom Lean~4 Multiphysics \& Circuit Theory,'' GitHub \& Zenodo, \url{https://github.com/ai-personas/field-lean}, Release DOI: \href{https://doi.org/10.5281/zenodo.25780123}{10.5281/zenodo.25780123}, Concept DOI: \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}, 2026.
+R.~Ganesan, ``FieldLean (\texttt{v2.0.12}): Constructive Zero-Axiom Lean~4 Multiphysics \& Circuit Theory,'' GitHub \& Zenodo, \url{https://github.com/ai-personas/field-lean}, Release DOI: \href{https://doi.org/10.5281/zenodo.25780123}{10.5281/zenodo.25780123}, Concept DOI: \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}, 2026.
 
 \bibitem{Gonzalez1996}
 O.~Gonzalez, ``Time integration and discrete Hamiltonian systems,'' \emph{J.\ Nonlinear Sci.}, vol.~6, pp.~449--467, 1996.

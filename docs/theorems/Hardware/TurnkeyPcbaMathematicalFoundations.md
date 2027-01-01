@@ -1,7 +1,7 @@
 # `FieldLean.Hardware.TurnkeyPcbaMathematicalFoundations`
 
 - **Canonical Lean 4.15.0 Source:** [`FieldLean/Hardware/TurnkeyPcbaMathematicalFoundations.lean`](../../../FieldLean/Hardware/TurnkeyPcbaMathematicalFoundations.lean)
-- **Verified Metrics:** `2,476` lines · `20` public theorems · `18` private theorems · `40` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
+- **Verified Metrics:** `2,463` lines · `20` public theorems · `18` private theorems · `40` definitions/structures · **`0` axioms** (`trustLevel := 0` kernel reflection)
 - **Navigation:** [← Master Theorem Index](../../THEOREM_INDEX.md)
 
 ## Module Overview
@@ -31,4 +31,4 @@ Turnkey PCBA Mathematical, Geometric, Homological & Categorical Foundations Zero
 | [`L1775`](../../../FieldLean/Hardware/TurnkeyPcbaMathematicalFoundations.lean#L1775) | `nm_to_um_gerber_quantization_enclosure_and_monotonicity` | Cross-scale silicon-to-package foundry coordinate quantization, outward pad enclosure, guard-band DRC clearance preservation, and RS-274X Gerber `FSLAX33Y33`… |
 | [`L1965`](../../../FieldLean/Hardware/TurnkeyPcbaMathematicalFoundations.lean#L1965) | `feasibleSchematic_covariant_under_catalog_inclusion` | Covariant preservation of schematic feasibility and post-layout board catalog provenance under sub-catalog inclusion `∀ p ∈ cat1, p ∈ cat2`. |
 | [`L2281`](../../../FieldLean/Hardware/TurnkeyPcbaMathematicalFoundations.lean#L2281) | `optimal_turnkey_cost_antitone_under_catalog_inclusion` | Contravariant (antitone) turnkey cost monotonicity under sub-catalog inclusion `∀ p ∈ cat1, p ∈ cat2` and candidate-pool inclusion `S1 ⊆ S2`. |
-| [`L2364`](../../../FieldLean/Hardware/TurnkeyPcbaMathematicalFoundations.lean#L2364) | `catalogDesignFiber_grothendieck_fibration_and_contravariant_cost_cocycle` | Grothendieck fibration coherence and contravariant turnkey cost cocycle theorem for parametric COTS hardware synthesis. |
+| [`L2351`](../../../FieldLean/Hardware/TurnkeyPcbaMathematicalFoundations.lean#L2351) | `catalogDesignFiber_grothendieck_fibration_and_contravariant_cost_cocycle` | Grothendieck fibration coherence and contravariant turnkey cost cocycle theorem for parametric COTS hardware synthesis. |

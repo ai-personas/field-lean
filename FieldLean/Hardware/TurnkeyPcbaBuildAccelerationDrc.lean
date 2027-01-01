@@ -27,14 +27,44 @@ def natBstLookup {α : Type} : NatBst α → Nat → Option α
     else if Nat.ble q k then natBstLookup l q
     else natBstLookup r q
 
+/-- Constructive `⌈log₂(n)⌉` helper (`0` axioms): returns smallest `d` with `n ≤ 2^d` (using fuel `fuel`). -/
+def natLog2CeilAux : Nat → Nat → Nat → Nat → Nat
+  | 0, _, _, d => d
+  | fuel + 1, n, pow2, d =>
+    if Nat.ble n pow2 then d
+    else natLog2CeilAux fuel n (pow2 + pow2) (d + 1)
+
+/-- Constructive logarithmic tree depth `⌈log₂(n)⌉` for arbitrary-size balanced BST construction (`0` axioms). -/
+def natLog2Ceil (n : Nat) : Nat :=
+  natLog2CeilAux n n 1 0
+
+/-- Node count of a `NatBst α`. -/
+def natBstSize {α : Type} : NatBst α → Nat
+  | .leaf => 0
+  | .node _ _ l r => 1 + natBstSize l + natBstSize r
+
+/-- Height of a `NatBst α`. -/
+def natBstHeight {α : Type} : NatBst α → Nat
+  | .leaf => 0
+  | .node _ _ l r =>
+    let hl := natBstHeight l
+    let hr := natBstHeight r
+    1 + if Nat.ble hl hr then hr else hl
+
+/-- Structurally recursive binary halving `⌊n / 2⌋` (`0` axioms, zero `WellFounded.fix`). -/
+def natHalf : Nat → Nat
+  | 0 => 0
+  | 1 => 0
+  | n + 2 => natHalf n + 1
+
 /-- Structurally recursive `O(M)` bottom-up balanced BST builder returning non-eta-projectable
     `StrictPair` (`0` `Prod` projection re-evaluation, `0` overlapping patterns, `0` axioms!).
-    Depth `12` balances up to `4,095` entries in strictly linear `O(M)` kernel steps. -/
+    Dynamically parameterized by `d := natLog2Ceil (M + 1)` for arbitrary `M : Nat` (zero size cap!). -/
 def buildNatBstAux {α : Type} : Nat → Nat → List (Nat × α) → StrictPair (NatBst α) (List (Nat × α))
   | 0, _, xs => .ok .leaf xs
   | _ + 1, 0, xs => .ok .leaf xs
   | d + 1, n + 1, xs =>
-    let half := n / 2
+    let half := natHalf n
     match buildNatBstAux d half xs with
     | .err => .err
     | .ok l [] => .ok l []
@@ -43,11 +73,188 @@ def buildNatBstAux {α : Type} : Nat → Nat → List (Nat × α) → StrictPair
       | .err => .err
       | .ok r rem => .ok (.node k v l r) rem
 
-/-- Build a balanced `NatBst α` in one structurally recursive `O(M)` pass over `xs` (depth `12`). -/
+/-- Build a balanced `NatBst α` in one structurally recursive `O(M)` pass over `xs` with dynamic
+    logarithmic depth `natLog2Ceil (len + 1)` (unbounded `M : Nat`, zero `4,095` ceiling!). -/
 def buildNatBst {α : Type} (xs : List (Nat × α)) : NatBst α :=
-  match buildNatBstAux 12 (listLenSortTR 0 xs) xs with
+  let len := listLenSortTR 0 xs
+  match buildNatBstAux (natLog2Ceil (len + 1)) len xs with
   | .err => .leaf
   | .ok t _ => t
+
+/-- **Theorem (`buildNatBst_complete_unbounded`)**:
+    For EVERY list `xs : List (Nat × α)` of arbitrary length `M` (no hardcoded `4,095` cap!),
+    `natLog2Ceil (M + 1)` guarantees `M < 2 ^ natLog2Ceil (M + 1)` and `buildNatBstAux` consumes
+    100% of `xs` (`rem = []`) producing a balanced tree with `natBstSize t = xs.length` and
+    `natBstHeight t ≤ natLog2Ceil (xs.length + 1)` (`0` axioms). -/
+theorem buildNatBst_complete_unbounded {α : Type} (xs : List (Nat × α)) :
+    let d := natLog2Ceil (xs.length + 1)
+    xs.length < 2 ^ d ∧
+    ∃ t : NatBst α,
+      buildNatBstAux d xs.length xs = .ok t [] ∧
+      natBstSize t = xs.length ∧
+      natBstHeight t ≤ d := by
+  have hPow2Add : ∀ d : Nat, 2 ^ d + 2 ^ d = 2 ^ (d + 1) := by
+    intro d
+    calc 2 ^ d + 2 ^ d = 2 ^ d * 1 + 2 ^ d * 1 := by rw [Nat.mul_one]
+      _ = 2 ^ d * (1 + 1) := (Nat.mul_add (2 ^ d) 1 1).symm
+      _ = 2 ^ (d + 1) := rfl
+  have hLogGe : ∀ (fuel n d : Nat), n ≤ fuel + 2 ^ d → n ≤ 2 ^ (natLog2CeilAux fuel n (2 ^ d) d) := by
+    intro fuel; induction fuel with
+    | zero =>
+      intro n d hLe; unfold natLog2CeilAux; rw [Nat.zero_add] at hLe; exact hLe
+    | succ f0 ih =>
+      intro n d hLe; unfold natLog2CeilAux
+      cases hBle : Nat.ble n (2 ^ d) with
+      | true => rw [if_pos rfl]; exact Nat.le_of_ble_eq_true hBle
+      | false =>
+        rw [if_neg Bool.noConfusion, hPow2Add d]
+        have hPowPos : 1 ≤ 2 ^ d := by
+          clear hLe hBle ih f0 n
+          induction d with
+          | zero => exact Nat.le_refl 1
+          | succ k ihk => rw [← hPow2Add k]; exact Nat.le_trans ihk (Nat.le_add_right _ _)
+        have hNext : n ≤ f0 + 2 ^ (d + 1) := by
+          rw [← hPow2Add d]
+          have hStep : f0 + 1 + 2 ^ d ≤ f0 + (2 ^ d + 2 ^ d) := by
+            rw [Nat.add_assoc f0 1 (2 ^ d), ← Nat.add_assoc f0 (2 ^ d) (2 ^ d), Nat.add_assoc f0 (2 ^ d) (2 ^ d)]
+            exact Nat.add_le_add_left (Nat.add_le_add_right hPowPos (2 ^ d)) f0
+          exact Nat.le_trans hLe hStep
+        exact ih n (d + 1) hNext
+  have hLtPow : xs.length < 2 ^ natLog2Ceil (xs.length + 1) := by
+    unfold natLog2Ceil
+    have hInit : xs.length + 1 ≤ (xs.length + 1) + 2 ^ 0 := Nat.le_add_right _ _
+    exact hLogGe (xs.length + 1) (xs.length + 1) 0 hInit
+  have hHalfBounds : ∀ m : Nat,
+      natHalf m + natHalf m ≤ m ∧ m ≤ natHalf m + natHalf m + 1 := by
+    have hPair : ∀ n : Nat,
+        (natHalf n + natHalf n ≤ n ∧ n ≤ natHalf n + natHalf n + 1) ∧
+        (natHalf (n + 1) + natHalf (n + 1) ≤ n + 1 ∧ n + 1 ≤ natHalf (n + 1) + natHalf (n + 1) + 1) := by
+      intro n; induction n with
+      | zero => exact ⟨⟨Nat.le_refl 0, Nat.zero_le 1⟩, ⟨Nat.zero_le 1, Nat.le_refl 1⟩⟩
+      | succ n0 ih =>
+        refine ⟨ih.2, ?_⟩
+        have ⟨hLo, hHi⟩ := ih.1
+        change (natHalf n0 + 1) + (natHalf n0 + 1) ≤ n0 + 2 ∧ n0 + 2 ≤ (natHalf n0 + 1) + (natHalf n0 + 1) + 1
+        have hEq : (natHalf n0 + 1) + (natHalf n0 + 1) = (natHalf n0 + natHalf n0) + 2 := by
+          rw [Nat.add_assoc (natHalf n0) 1 (natHalf n0 + 1), Nat.add_comm 1 (natHalf n0 + 1),
+              ← Nat.add_assoc (natHalf n0) (natHalf n0 + 1) 1, ← Nat.add_assoc (natHalf n0) (natHalf n0) 1,
+              Nat.add_assoc (natHalf n0 + natHalf n0) 1 1]
+        rw [hEq]
+        refine ⟨Nat.add_le_add_right hLo 2, ?_⟩
+        have hRearr : (natHalf n0 + natHalf n0) + 2 + 1 = (natHalf n0 + natHalf n0 + 1) + 2 := by
+          rw [Nat.add_assoc (natHalf n0 + natHalf n0) 2 1, Nat.add_comm 2 1, ← Nat.add_assoc]
+        rw [hRearr]
+        exact Nat.add_le_add_right hHi 2
+    intro m; exact (hPair m).1
+  have hSubAddZeroAx : ∀ {a b : Nat}, b ≤ a → (a - b) + b = a := by
+    intro a b; induction b generalizing a with
+    | zero => intro _; rw [Nat.sub_zero, Nat.add_zero]
+    | succ b0 ih =>
+      intro hLe
+      cases a with
+      | zero => exact nomatch hLe
+      | succ a0 =>
+        rw [Nat.succ_sub_succ, Nat.add_succ]
+        exact congrArg Nat.succ (ih (Nat.le_of_succ_le_succ hLe))
+  have hLeOfAddR : ∀ {a b c : Nat}, a + c ≤ b + c → a ≤ b := by
+    intro a b c; induction c with
+    | zero => intro h; rw [Nat.add_zero, Nat.add_zero] at h; exact h
+    | succ c0 ih => intro h; exact ih (Nat.le_of_succ_le_succ h)
+  have hAuxComp : ∀ (d n : Nat) (ys : List (Nat × α)),
+      n < 2 ^ d → n ≤ ys.length →
+      ∃ t rem,
+        buildNatBstAux d n ys = .ok t rem ∧
+        natBstSize t = n ∧
+        natBstHeight t ≤ d ∧
+        rem.length + n = ys.length := by
+    intro d; induction d with
+    | zero =>
+      intro n ys hLt _
+      cases n with
+      | zero => exact ⟨.leaf, ys, rfl, rfl, Nat.le_refl 0, Nat.add_zero ys.length⟩
+      | succ m => exact False.elim (Nat.not_succ_le_zero m (Nat.le_of_succ_le_succ hLt))
+    | succ d0 ih =>
+      intro n ys hLt hLen
+      cases n with
+      | zero => exact ⟨.leaf, ys, rfl, rfl, Nat.zero_le _, Nat.add_zero ys.length⟩
+      | succ m =>
+        have ⟨h2hLeM, hMLe2h1⟩ := hHalfBounds m
+        have hPowSplit : m < 2 ^ d0 + 2 ^ d0 := by
+          have hS : m + 1 < 2 ^ d0 + 2 ^ d0 := by rw [hPow2Add d0]; exact hLt
+          exact Nat.lt_of_succ_lt hS
+        have hHalfLt : natHalf m < 2 ^ d0 := by
+          have hLt2 : natHalf m + natHalf m < 2 ^ d0 + 2 ^ d0 := Nat.lt_of_le_of_lt h2hLeM hPowSplit
+          cases Nat.lt_or_ge (natHalf m) (2 ^ d0) with
+          | inl h => exact h
+          | inr hGe => exact False.elim (Nat.not_lt_of_ge (Nat.add_le_add hGe hGe) hLt2)
+        have hHalfLeM : natHalf m ≤ m := Nat.le_trans (Nat.le_add_right (natHalf m) (natHalf m)) h2hLeM
+        have hRemHalfLt : m - natHalf m < 2 ^ d0 := by
+          have hRemLeH1 : m - natHalf m ≤ natHalf m + 1 := by
+            have h1 : (m - natHalf m) + natHalf m ≤ (natHalf m + 1) + natHalf m := by
+              rw [hSubAddZeroAx hHalfLeM, Nat.add_assoc (natHalf m) 1 (natHalf m),
+                  Nat.add_comm 1 (natHalf m), ← Nat.add_assoc]
+              exact hMLe2h1
+            exact hLeOfAddR h1
+          have hSum2 : (m - natHalf m) + (m - natHalf m) ≤ m + 1 := by
+            have hAdd := Nat.add_le_add_left hRemLeH1 (m - natHalf m)
+            have hR : (m - natHalf m) + (natHalf m + 1) = m + 1 := by
+              rw [← Nat.add_assoc, hSubAddZeroAx hHalfLeM]
+            rw [hR] at hAdd; exact hAdd
+          have hLtS : (m - natHalf m) + (m - natHalf m) < 2 ^ d0 + 2 ^ d0 := by
+            rw [hPow2Add d0]; exact Nat.lt_of_le_of_lt hSum2 hLt
+          cases Nat.lt_or_ge (m - natHalf m) (2 ^ d0) with
+          | inl h => exact h
+          | inr hGe => exact False.elim (Nat.not_lt_of_ge (Nat.add_le_add hGe hGe) hLtS)
+        have hHalfLeYs : natHalf m ≤ ys.length := Nat.le_trans hHalfLeM (Nat.le_of_succ_le hLen)
+        have ⟨l, rem1, hL, hSzL, hHtL, hLen1⟩ := ih (natHalf m) ys hHalfLt hHalfLeYs
+        cases rem1 with
+        | nil =>
+          have hYsEq : natHalf m = ys.length := by rw [← hLen1]; exact (Nat.zero_add _).symm
+          have hContra : m + 1 ≤ natHalf m := by rw [hYsEq]; exact hLen
+          exact False.elim (Nat.not_succ_le_self m (Nat.le_trans hContra hHalfLeM))
+        | cons kv rest =>
+          cases kv with
+          | mk k0 v0 =>
+            have hRemLeRest : m - natHalf m ≤ rest.length := by
+              have hS : rest.length + 1 + natHalf m = ys.length := hLen1
+              have hLe1 : (m - natHalf m) + 1 + natHalf m ≤ rest.length + 1 + natHalf m := by
+                rw [hS, Nat.add_assoc (m - natHalf m) 1 (natHalf m), Nat.add_comm 1 (natHalf m),
+                    ← Nat.add_assoc (m - natHalf m) (natHalf m) 1, hSubAddZeroAx hHalfLeM]
+                exact hLen
+              exact Nat.le_of_succ_le_succ (hLeOfAddR hLe1)
+            have ⟨r, rem2, hR, hSzR, hHtR, hLen2⟩ := ih (m - natHalf m) rest hRemHalfLt hRemLeRest
+            refine ⟨.node k0 v0 l r, rem2, ?_, ?_, ?_, ?_⟩
+            · dsimp only [buildNatBstAux]; rw [hL]; dsimp only; rw [hR]
+            · unfold natBstSize; rw [hSzL, hSzR, Nat.add_assoc 1, Nat.add_comm (natHalf m),
+                  hSubAddZeroAx hHalfLeM, Nat.add_comm 1 m]
+            · unfold natBstHeight; dsimp only
+              have hMax : (if Nat.ble (natBstHeight l) (natBstHeight r) then natBstHeight r else natBstHeight l) ≤ d0 := by
+                cases Nat.ble (natBstHeight l) (natBstHeight r) with
+                | true => rw [if_pos rfl]; exact hHtR
+                | false => rw [if_neg Bool.noConfusion]; exact hHtL
+              rw [Nat.add_comm 1]; exact Nat.succ_le_succ hMax
+            · calc rem2.length + (m + 1)
+                _ = rem2.length + ((m - natHalf m) + natHalf m + 1) := by rw [hSubAddZeroAx hHalfLeM]
+                _ = (rem2.length + (m - natHalf m)) + 1 + natHalf m := by
+                  rw [Nat.add_assoc (m - natHalf m) (natHalf m) 1, Nat.add_comm (natHalf m) 1,
+                      ← Nat.add_assoc (m - natHalf m) 1 (natHalf m), ← Nat.add_assoc, ← Nat.add_assoc]
+                _ = rest.length + 1 + natHalf m := by rw [hLen2]
+                _ = ys.length := hLen1
+  have ⟨t, rem, hOk, hSz, hHt, hRemLen⟩ := hAuxComp (natLog2Ceil (xs.length + 1)) xs.length xs hLtPow (Nat.le_refl xs.length)
+  have hRemNil : rem = [] := by
+    cases rem with
+    | nil => rfl
+    | cons _ tl =>
+      have hGt : xs.length < (tl.length + 1) + xs.length := by
+        have h1 : xs.length + 1 ≤ xs.length + (tl.length + 1) :=
+          Nat.add_le_add_left (Nat.succ_le_succ (Nat.zero_le tl.length)) xs.length
+        rw [Nat.add_comm xs.length (tl.length + 1)] at h1
+        exact h1
+      change (tl.length + 1) + xs.length = xs.length at hRemLen
+      rw [hRemLen] at hGt
+      exact False.elim (Nat.lt_irrefl xs.length hGt)
+  rw [hRemNil] at hOk
+  exact ⟨hLtPow, t, hOk, hSz, hHt⟩
 
 /-- Soundness of `natBstLookup` on `buildNatBst`: any `some v` returned for key `k` guarantees
     `(k, v) ∈ xs` (`0` axioms, `0` ordering assumptions needed!). -/
@@ -72,9 +279,9 @@ theorem buildNatBst_lookup_mem {α : Type} (xs : List (Nat × α)) (k : Nat) (v 
         dsimp only [buildNatBstAux]
         exact ⟨(fun _ _ h => nomatch h), (fun _ h => h)⟩
       | succ m =>
-        have ihL := ih (m / 2) ys
+        have ihL := ih (natHalf m) ys
         dsimp only [buildNatBstAux]
-        cases hL : buildNatBstAux d0 (m / 2) ys with
+        cases hL : buildNatBstAux d0 (natHalf m) ys with
         | err => rw [hL] at ihL; exact False.elim ihL
         | ok l rem1 =>
           rw [hL] at ihL
@@ -85,8 +292,8 @@ theorem buildNatBst_lookup_mem {α : Type} (xs : List (Nat × α)) (k : Nat) (v 
             cases kv with
             | mk k0 v0 =>
               dsimp only
-              have ihR := ih (m - m / 2) rest
-              cases hR : buildNatBstAux d0 (m - m / 2) rest with
+              have ihR := ih (m - natHalf m) rest
+              cases hR : buildNatBstAux d0 (m - natHalf m) rest with
               | err => rw [hR] at ihR; exact False.elim ihR
               | ok r rem2 =>
                 rw [hR] at ihR
@@ -108,8 +315,10 @@ theorem buildNatBst_lookup_mem {α : Type} (xs : List (Nat × α)) (k : Nat) (v 
                     rw [hLe, if_neg Bool.noConfusion] at hLook
                     exact ihL.2 (q, w) (.tail (k0, v0) (ihR.1 q w hLook))
   unfold buildNatBst at hHit
-  have hTop := hAux 12 (listLenSortTR 0 xs) xs
-  cases hRes : buildNatBstAux 12 (listLenSortTR 0 xs) xs with
+  dsimp only at hHit
+  let len := listLenSortTR 0 xs
+  have hTop := hAux (natLog2Ceil (len + 1)) len xs
+  cases hRes : buildNatBstAux (natLog2Ceil (len + 1)) len xs with
   | err => rw [hRes] at hTop; exact False.elim hTop
   | ok t rem =>
     rw [hRes] at hTop hHit
@@ -2071,5 +2280,175 @@ theorem synthesizeAndRoute_isSome_of_geomEquiv
     hEq.2.trans hLvsRef
   exact (synthesizeAndRouteTurnkeyBoard_preRouted_witness_sound
     spec schem (placeAndRoutePcbaBoard schem) hSynth rfl hDrc hLvs).2
+
+/-! ## 10. Pure Check-Only Materialized-Board Witness-Reflection API -/
+
+/-- Pure check-only Gate-1 multi-layer copper + solder-mask + silkscreen DRC predicate taking a
+    pre-routed `board : RoutedPcbaBoard` directly (ZERO calls to `placeAndRoutePcbaBoard`). -/
+def checkBoardOnlyDrcBool (board : RoutedPcbaBoard) : Bool :=
+  checkMultiLayerCopperDrcBool board
+
+/-- Pure check-only Gate-2a Zero-Shorts proper-coloring homomorphism predicate taking a
+    pre-routed `board : RoutedPcbaBoard` directly (ZERO calls to `placeAndRoutePcbaBoard`). -/
+def checkBoardOnlyLvsColoringBool (board : RoutedPcbaBoard) : Bool :=
+  checkBoardBlindLvsColoringBool board
+
+/-- Pure check-only Gate-2b Zero-Opens spanning-forest reachability predicate taking a
+    pre-routed `board : RoutedPcbaBoard` directly (ZERO calls to `placeAndRoutePcbaBoard`). -/
+def checkBoardOnlyLvsSpanningBool (board : RoutedPcbaBoard) : Bool :=
+  checkBoardBlindLvsSpanningBool board
+
+/-- Pure check-only Gates 3–7 + proof-based continuous physics + SKU-keyed catalog provenance +
+    minimum-component predicate taking a pre-routed `board : RoutedPcbaBoard` directly
+    (ONE cached feature-box extraction, ZERO calls to `placeAndRoutePcbaBoard`). -/
+def checkBoardOnlyTailGatesBool (cat : List OrderableCotsPart) (sys : SystemGraphSpec) (minComps : Nat)
+    (board : RoutedPcbaBoard) : Bool :=
+  shallowBoardK board fun fb =>
+    match extractBoardFeatureBoxes fb with
+    | cache@⟨_, _, _, _, _⟩ =>
+      checkKeepoutFromCachedBoxes fb cache 1000 &&
+      checkDrillToDrillWebClearanceBool fb 500 &&
+      checkSmemaFiducialsFromCachedBoxes fb cache &&
+      checkZeroAcidTrapOrthogonalTracesBool fb &&
+      checkFastTableDivisionFreeIrDropBudgetBool fb &&
+      checkBoardProofBasedPhysicsBool sys fb &&
+      checkBoardPlacedBySkuKeyBool cat fb &&
+      Nat.ble minComps fb.placedComps.length
+
+/-- Unified pure check-only all-gates + proof-based physics predicate on a pre-routed
+    `board : RoutedPcbaBoard` (ZERO calls to `placeAndRoutePcbaBoard`). -/
+def checkBoardOnlyAllGatesBool (cat : List OrderableCotsPart) (sys : SystemGraphSpec) (minComps : Nat)
+    (board : RoutedPcbaBoard) : Bool :=
+  shallowBoardK board fun fb =>
+    checkBoardOnlyDrcBool fb &&
+    checkBoardOnlyLvsColoringBool fb &&
+    checkBoardOnlyLvsSpanningBool fb &&
+    checkBoardOnlyTailGatesBool cat sys minComps fb
+
+/-- **Pure Check-Only Four-Way Board Certification Theorem (`0` axioms)**:
+    For ANY pre-routed `board : RoutedPcbaBoard` (from our router OR any external untrusted
+    placement/routing oracle), passing the 4 pure check-only predicates (`checkBoardOnlyDrcBool`,
+    `checkBoardOnlyLvsColoringBool`, `checkBoardOnlyLvsSpanningBool`, `checkBoardOnlyTailGatesBool`)
+    certifies full 7-gate industry signoff, all-topology proof-based continuous physics, low-impedance
+    excised-ground-pour connectivity, SKU-keyed catalog provenance, and `minComps ≤ board.placedComps.length`. -/
+theorem checkOnly_board_fourWay_certifies_all_gates_and_physics
+    (cat : List OrderableCotsPart) (sys : SystemGraphSpec) (minComps : Nat)
+    (board : RoutedPcbaBoard)
+    (hDrc : checkBoardOnlyDrcBool board = true)
+    (hLvsCol : checkBoardOnlyLvsColoringBool board = true)
+    (hLvsSpan : checkBoardOnlyLvsSpanningBool board = true)
+    (hTail : checkBoardOnlyTailGatesBool cat sys minComps board = true) :
+    checkIndustryAboveAndBeyondSignoffBool board = true ∧
+    checkBoardProofBasedPhysicsBool sys board = true ∧
+    checkExcisedGndPourConnectivityBool board = true ∧
+    checkBoardPlacedBySkuKeyBool cat board = true ∧
+    minComps ≤ board.placedComps.length := by
+  have hAnd : ∀ {u v : Bool}, (u && v) = true → u = true ∧ v = true :=
+    fun h => _root_.AxiomaticCircuits.shared_644_vfg_bool_and_elim h
+  unfold checkBoardOnlyDrcBool at hDrc
+  unfold checkBoardOnlyLvsColoringBool at hLvsCol
+  unfold checkBoardOnlyLvsSpanningBool at hLvsSpan
+  unfold checkBoardOnlyTailGatesBool at hTail
+  rw [shallowBoardK_eq] at hTail
+  have hTailFlat :
+      (checkKeepoutFromCachedBoxes board (extractBoardFeatureBoxes board) 1000 &&
+       checkDrillToDrillWebClearanceBool board 500 &&
+       checkSmemaFiducialsFromCachedBoxes board (extractBoardFeatureBoxes board) &&
+       checkZeroAcidTrapOrthogonalTracesBool board &&
+       checkFastTableDivisionFreeIrDropBudgetBool board &&
+       checkBoardProofBasedPhysicsBool sys board &&
+       checkBoardPlacedBySkuKeyBool cat board &&
+       Nat.ble minComps board.placedComps.length) = true := by
+    cases hC : extractBoardFeatureBoxes board with
+    | mk p a t v c => rw [hC] at hTail; exact hTail
+  have ⟨h7, hMin⟩  := hAnd hTailFlat
+  have ⟨h6, hSku⟩  := hAnd h7
+  have ⟨h5, hPhys⟩ := hAnd h6
+  have ⟨h4, g7c⟩   := hAnd h5
+  have ⟨h3, g6⟩    := hAnd h4
+  have ⟨h2, g5c⟩   := hAnd h3
+  have ⟨g3c, g4⟩   := hAnd h2
+  have g2 := certifiedBoardBlindLvsSplit_implies_pinPartitionLvs board hLvsCol hLvsSpan
+  have g3 : checkBoardEdgeCopperKeepoutBool board 1000 = true := by
+    rw [← cachedBoardFeatureBoxes_keepout_eq board 1000]; exact g3c
+  have g5 : checkSmemaOpticalFiducialsBool board = true := by
+    rw [← cachedBoardFeatureBoxes_smemaFiducials_eq board]; exact g5c
+  have g7 := fastTableDivisionFreeIrDrop_certifies_postLayoutIrDropBudget board g7c
+  have hSignoff : checkIndustryAboveAndBeyondSignoffBool board = true := by
+    unfold checkIndustryAboveAndBeyondSignoffBool
+    rw [strictRoutedBoardK_eq, hDrc, g2, g3, g4, g5, g6, g7]; rfl
+  have hGnd : checkExcisedGndPourConnectivityBool board = true := by
+    have hP := hPhys
+    unfold checkBoardProofBasedPhysicsBool at hP
+    have ⟨hP1, _⟩ := hAnd hP
+    have ⟨hP2, _⟩ := hAnd hP1
+    exact (hAnd hP2).2
+  exact ⟨hSignoff, hPhys, hGnd, hSku, Nat.le_of_ble_eq_true hMin⟩
+
+/-- **Pure Check-Only Four-Way End-to-End Compilation Theorem (`0` axioms)**:
+    Combines `synthesizeComplexSystemWithCatalog cat sys = some schem`, ONE pre-routed equality
+    `placeAndRoutePcbaBoard schem = board`, and the 4 pure check-only materialized-board certificates
+    to prove `(compileComplexSystemWithCatalog cat sys).isSome = true` and
+    `bundleHasMinPlacedCompsBool minComps (compileComplexSystemWithCatalog cat sys) = true`
+    without EVER re-running `placeAndRoutePcbaBoard` inside the 4 checks! -/
+theorem checkOnly_board_fourWay_certifies_compile
+    (cat : List OrderableCotsPart) (sys : SystemGraphSpec)
+    (schem : SynthesizedSchematic) (board : RoutedPcbaBoard) (minComps : Nat)
+    (hSynth : synthesizeComplexSystemWithCatalog cat sys = some schem)
+    (hRoute : placeAndRoutePcbaBoard schem = board)
+    (hDrc : checkBoardOnlyDrcBool board = true)
+    (hLvsCol : checkBoardOnlyLvsColoringBool board = true)
+    (hLvsSpan : checkBoardOnlyLvsSpanningBool board = true)
+    (hTail : checkBoardOnlyTailGatesBool cat sys minComps board = true) :
+    (compileComplexSystemWithCatalog cat sys).isSome = true ∧
+    bundleHasMinPlacedCompsBool minComps (compileComplexSystemWithCatalog cat sys) = true := by
+  have hBleOfLe : ∀ (a b : Nat), a ≤ b → Nat.ble a b = true := by
+    intro a; induction a with
+    | zero => intro b _; cases b <;> rfl
+    | succ a ih => intro b h; cases b with | zero => exact nomatch h | succ b => exact ih b (Nat.le_of_succ_le_succ h)
+  have ⟨hSignoff, hPhys, _, hSku, hMinLe⟩ :=
+    checkOnly_board_fourWay_certifies_all_gates_and_physics cat sys minComps board hDrc hLvsCol hLvsSpan hTail
+  have hFact := routed_board_single_pass_signoff_factorization cat sys schem board minComps
+    hSynth hRoute hSignoff hPhys hSku
+  exact ⟨hFact.1, hFact.2.trans (hBleOfLe minComps board.placedComps.length hMinLe)⟩
+
+/-- Unified single-predicate convenience bridge from `checkBoardOnlyAllGatesBool` (`0` axioms). -/
+theorem checkOnly_board_allGates_certifies_all_gates_and_physics
+    (cat : List OrderableCotsPart) (sys : SystemGraphSpec) (minComps : Nat)
+    (board : RoutedPcbaBoard)
+    (hAll : checkBoardOnlyAllGatesBool cat sys minComps board = true) :
+    checkIndustryAboveAndBeyondSignoffBool board = true ∧
+    checkBoardProofBasedPhysicsBool sys board = true ∧
+    checkExcisedGndPourConnectivityBool board = true ∧
+    checkBoardPlacedBySkuKeyBool cat board = true ∧
+    minComps ≤ board.placedComps.length := by
+  have hAnd : ∀ {u v : Bool}, (u && v) = true → u = true ∧ v = true :=
+    fun h => _root_.AxiomaticCircuits.shared_644_vfg_bool_and_elim h
+  unfold checkBoardOnlyAllGatesBool at hAll
+  rw [shallowBoardK_eq] at hAll
+  have ⟨h3, hTail⟩ := hAnd hAll
+  have ⟨h2, hLvsSpan⟩ := hAnd h3
+  have ⟨hDrc, hLvsCol⟩ := hAnd h2
+  exact checkOnly_board_fourWay_certifies_all_gates_and_physics
+    cat sys minComps board hDrc hLvsCol hLvsSpan hTail
+
+/-- Unified single-predicate end-to-end compilation bridge from `checkBoardOnlyAllGatesBool` (`0` axioms). -/
+theorem checkOnly_board_allGates_certifies_compile
+    (cat : List OrderableCotsPart) (sys : SystemGraphSpec)
+    (schem : SynthesizedSchematic) (board : RoutedPcbaBoard) (minComps : Nat)
+    (hSynth : synthesizeComplexSystemWithCatalog cat sys = some schem)
+    (hRoute : placeAndRoutePcbaBoard schem = board)
+    (hAll : checkBoardOnlyAllGatesBool cat sys minComps board = true) :
+    (compileComplexSystemWithCatalog cat sys).isSome = true ∧
+    bundleHasMinPlacedCompsBool minComps (compileComplexSystemWithCatalog cat sys) = true := by
+  have hAnd : ∀ {u v : Bool}, (u && v) = true → u = true ∧ v = true :=
+    fun h => _root_.AxiomaticCircuits.shared_644_vfg_bool_and_elim h
+  unfold checkBoardOnlyAllGatesBool at hAll
+  rw [shallowBoardK_eq] at hAll
+  have ⟨h3, hTail⟩ := hAnd hAll
+  have ⟨h2, hLvsSpan⟩ := hAnd h3
+  have ⟨hDrc, hLvsCol⟩ := hAnd h2
+  exact checkOnly_board_fourWay_certifies_compile
+    cat sys schem board minComps hSynth hRoute hDrc hLvsCol hLvsSpan hTail
 
 end AxiomaticCircuits.TurnkeyPcba

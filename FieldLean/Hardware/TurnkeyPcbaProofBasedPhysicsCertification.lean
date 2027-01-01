@@ -287,6 +287,220 @@ theorem syncBuck_allCorner_ripple_and_ccm_nonSaturation_enclosure
         (_root_.AxiomaticCircuits.radSky_mul_le_mul_of_nonneg_left (le_of_lt hEightPos) hf.1) hC.1
     exact _root_.AxiomaticCircuits.hyst_add_le_add hEsrTerm (pb_div_le_div hDIlMaxNonneg hDenLoPos hRippleBound hDenLe)
 
+/-- **Theorem TKP-P1B (`syncBuck_exact_singleCorner_and_concave_ripple_enclosure`)**:
+    Refines the decoupled 6D Buck ripple enclosure into two exact zero-calculus regimes over ANY
+    `[OrderedField F]` (`0` axioms):
+    1. **Exact Global Concave Ceiling (all duty cycles `0 < vOut ≤ vIn ≤ vInHi`):**
+       Using `vInHi / 4 - vOut * (1 - vOut / vInHi) = (vInHi - 2 * vOut)² / (4 * vInHi) ≥ 0`,
+       `syncBuckRipplePp vIn vOut L fSw ≤ vInHi / ((4 * LLo) * fSwLo)` and
+       `syncBuckInductorPeak iLoad vIn vOut L fSw ≤ iLoadMax + vInHi / (((4 * 2) * LLo) * fSwLo)`.
+    2. **Exact Attained Single-Corner Monotone Regime (`2 * vOutHi ≤ vInHi`):**
+       Whenever `2 * vOutHi ≤ vInHi` (e.g. `12 V → 5 V` or `3.3 V`),
+       `syncBuckRipplePp vIn vOut L fSw ≤ syncBuckRipplePp vInHi vOutHi LLo fSwLo` with equality
+       attained at the single extremal hypercube corner `(vInHi, vOutHi, LLo, fSwLo)`! -/
+theorem syncBuck_exact_singleCorner_and_concave_ripple_enclosure
+    {F : Type u} [OrderedField F]
+    {vIn vInHi vOut vOutHi L LLo fSw fSwLo iLoad iLoadMax : F}
+    (hvOutPos : (0 : F) < vOut) (hvOutLeVIn : vOut ≤ vIn) (hvInLeHi : vIn ≤ vInHi)
+    (hLLoPos : (0 : F) < LLo) (hLLoLe : LLo ≤ L)
+    (hfLoPos : (0 : F) < fSwLo) (hfLoLe : fSwLo ≤ fSw)
+    (hLoad : iLoad ≤ iLoadMax) :
+    let dIlConc := vInHi / ((4 * LLo) * fSwLo)
+    syncBuckRipplePp vIn vOut L fSw ≤ dIlConc ∧
+    syncBuckInductorPeak iLoad vIn vOut L fSw ≤ iLoadMax + vInHi / (((4 * 2) * LLo) * fSwLo) ∧
+    (vOut ≤ vOutHi → 2 * vOutHi ≤ vInHi →
+      syncBuckRipplePp vIn vOut L fSw ≤ syncBuckRipplePp vInHi vOutHi LLo fSwLo) := by
+  intro dIlConc
+  have hvInPos : (0 : F) < vIn :=
+    match (OrderedField.le_def vOut vIn).1 hvOutLeVIn with
+    | .inl hlt => OrderedField.lt_trans hvOutPos hlt
+    | .inr heq => heq ▸ hvOutPos
+  have hvInHiPos : (0 : F) < vInHi :=
+    match (OrderedField.le_def vIn vInHi).1 hvInLeHi with
+    | .inl hlt => OrderedField.lt_trans hvInPos hlt
+    | .inr heq => heq ▸ hvInPos
+  have hLPos : (0 : F) < L :=
+    match (OrderedField.le_def LLo L).1 hLLoLe with
+    | .inl hlt => OrderedField.lt_trans hLLoPos hlt
+    | .inr heq => heq ▸ hLLoPos
+  have hfPos : (0 : F) < fSw :=
+    match (OrderedField.le_def fSwLo fSw).1 hfLoLe with
+    | .inl hlt => OrderedField.lt_trans hfLoPos hlt
+    | .inr heq => heq ▸ hfLoPos
+  have hLFPos : (0 : F) < L * fSw := OrderedField.mul_pos hLPos hfPos
+  have hLFLoPos : (0 : F) < LLo * fSwLo := OrderedField.mul_pos hLLoPos hfLoPos
+  have hLFLoLe : LLo * fSwLo ≤ L * fSw :=
+    pb_mul_le_mul (le_of_lt hLPos) (le_of_lt hfLoPos) hLLoLe hfLoLe
+  have hOneSubEq : ∀ (a b : F), b ≠ 0 → (b - a) / b = 1 - a / b := by
+    intro a b hb
+    rw [div_eq_mul_inv, sub_eq_add_neg, NonOrderedField.right_distrib,
+        mul_inv_cancel hb, _root_.AxiomaticCircuits.shared_828_neg_mul,
+        ← div_eq_mul_inv, ← sub_eq_add_neg]
+  -- Monotonicity in `vIn` and `(L, fSw)`: `ΔI_L(vIn, vOut, L, fSw) ≤ ΔI_L(vInHi, vOut, LLo, fSwLo)`
+  have hMonoVIn : syncBuckRipplePp vIn vOut L fSw ≤ syncBuckRipplePp vInHi vOut LLo fSwLo := by
+    unfold syncBuckRipplePp
+    have hDuty : (vIn - vOut) / vIn ≤ (vInHi - vOut) / vInHi := by
+      rw [hOneSubEq vOut vIn (ne_of_gt hvInPos), hOneSubEq vOut vInHi (ne_of_gt hvInHiPos)]
+      exact _root_.AxiomaticCircuits.shared_45_w1a4_sub_le_sub_of_le_of_le (le_refl (1 : F))
+        (pb_div_le_div (le_of_lt hvOutPos) hvInPos (le_refl vOut) hvInLeHi)
+    have hFirst : vOut / (L * fSw) ≤ vOut / (LLo * fSwLo) :=
+      pb_div_le_div (le_of_lt hvOutPos) hLFLoPos (le_refl vOut) hLFLoLe
+    have hDutyNonneg : (0 : F) ≤ (vIn - vOut) / vIn := by
+      rw [div_eq_mul_inv]
+      exact mul_nonneg (_root_.AxiomaticCircuits.efuse_sub_nonneg_of_le hvOutLeVIn) (le_of_lt (inv_pos hvInPos))
+    have hFirstHiNonneg : (0 : F) ≤ vOut / (LLo * fSwLo) :=
+      le_of_lt (_root_.AxiomaticCircuits.div_pos hvOutPos hLFLoPos)
+    rw [pb_mul_div_mul (ne_of_gt hLFPos) (ne_of_gt hvInPos),
+        pb_mul_div_mul (ne_of_gt hLFLoPos) (ne_of_gt hvInHiPos)]
+    exact pb_mul_le_mul hFirstHiNonneg hDutyNonneg hFirst hDuty
+  -- Exact concave square-completing bound: `4 * (vOut * (vInHi - vOut)) ≤ vInHi * vInHi`
+  have hNegNeg : ∀ a : F, -(-a) = a := fun a => by
+    calc -(-a)
+      _ = -(-a) + 0 := (add_zero _).symm
+      _ = -(-a) + (-a + a) := by rw [neg_add_cancel]
+      _ = (-(-a) + -a) + a := (add_assoc _ _ _).symm
+      _ = 0 + a := by rw [neg_add_cancel]
+      _ = a := zero_add a
+  have hFourQuad : 4 * (vOut * (vInHi - vOut)) ≤ vInHi * vInHi := by
+    apply _root_.AxiomaticCircuits.efuse_le_of_sub_nonneg
+    have hId : vInHi * vInHi - 4 * (vOut * (vInHi - vOut)) = (vInHi - 2 * vOut) * (vInHi - 2 * vOut) := by
+      have h2 : (2 : F) = 1 + 1 := rfl
+      have h4 : (4 : F) = 2 * 2 := by
+        calc (4 : F) = (1 + 1) + (1 + 1) := rfl
+          _ = 2 + 2 := rfl
+          _ = 2 * 1 + 2 * 1 := by rw [mul_one]
+          _ = 2 * 2 := by rw [← mul_add, ← h2]
+      have hRhs : (vInHi - 2 * vOut) * (vInHi - 2 * vOut) =
+          vInHi * vInHi + (-(4 * (vOut * vInHi)) + 4 * (vOut * vOut)) := by
+        calc (vInHi - 2 * vOut) * (vInHi - 2 * vOut)
+          _ = vInHi * (vInHi + -(2 * vOut)) + (-(2 * vOut)) * (vInHi + -(2 * vOut)) := by
+            rw [sub_eq_add_neg, NonOrderedField.right_distrib]
+          _ = (vInHi * vInHi + -(vInHi * (2 * vOut))) +
+                (-((2 * vOut) * vInHi) + (2 * vOut) * (2 * vOut)) := by
+            rw [mul_add, mul_add, _root_.AxiomaticCircuits.shared_614_mul_neg,
+                _root_.AxiomaticCircuits.shared_828_neg_mul, _root_.AxiomaticCircuits.shared_828_neg_mul,
+                _root_.AxiomaticCircuits.shared_614_mul_neg, hNegNeg]
+          _ = vInHi * vInHi + ((-(vInHi * (2 * vOut)) + -((2 * vOut) * vInHi)) + (2 * vOut) * (2 * vOut)) := by
+            rw [add_assoc (vInHi * vInHi), ← add_assoc (-(vInHi * (2 * vOut)))]
+          _ = vInHi * vInHi + (-(4 * (vOut * vInHi)) + 4 * (vOut * vOut)) := by
+            have hMid : -(vInHi * (2 * vOut)) + -((2 * vOut) * vInHi) = -(4 * (vOut * vInHi)) := by
+              have hEq1 : vInHi * (2 * vOut) = 2 * (vOut * vInHi) := by
+                rw [mul_comm vInHi (2 * vOut), mul_assoc]
+              have hEq2 : (2 * vOut) * vInHi = 2 * (vOut * vInHi) := mul_assoc 2 vOut vInHi
+              rw [hEq1, hEq2, ← _root_.AxiomaticCircuits.shared_631_foc_neg_add]
+              apply congrArg Neg.neg
+              rw [← NonOrderedField.right_distrib, h4]
+              calc (2 + 2 : F) * (vOut * vInHi)
+                _ = (2 * 1 + 2 * 1) * (vOut * vInHi) := by rw [mul_one]
+                _ = (2 * 2) * (vOut * vInHi) := by rw [← mul_add, ← h2]
+            have hSq : (2 * vOut) * (2 * vOut) = 4 * (vOut * vOut) := by
+              rw [h4, mul_assoc (2 : F) vOut (2 * vOut), ← mul_assoc vOut (2 : F) vOut,
+                  mul_comm vOut (2 : F), mul_assoc (2 : F) vOut vOut, ← mul_assoc (2 : F) (2 : F)]
+            rw [hMid, hSq]
+      have hLhs : vInHi * vInHi - 4 * (vOut * (vInHi - vOut)) =
+          vInHi * vInHi + (-(4 * (vOut * vInHi)) + 4 * (vOut * vOut)) := by
+        rw [sub_eq_add_neg, sub_eq_add_neg, mul_add vOut vInHi (-vOut),
+            _root_.AxiomaticCircuits.shared_614_mul_neg, mul_add (4 : F),
+            _root_.AxiomaticCircuits.shared_614_mul_neg, _root_.AxiomaticCircuits.shared_631_foc_neg_add,
+            hNegNeg]
+      rw [hLhs, hRhs]
+    rw [hId]
+    exact _root_.AxiomaticCircuits.sq_nonneg (vInHi - 2 * vOut)
+  have hConcStep : syncBuckRipplePp vInHi vOut LLo fSwLo ≤ dIlConc := by
+    unfold syncBuckRipplePp
+    dsimp only [dIlConc]
+    have h4Pos : (0 : F) < 4 := _root_.AxiomaticCircuits.four_pos
+    have hDenPos : (0 : F) < (4 * ((LLo * fSwLo) * vInHi)) :=
+      OrderedField.mul_pos h4Pos (OrderedField.mul_pos hLFLoPos hvInHiPos)
+    have hScaled := _root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_right hFourQuad (le_of_lt (inv_pos hDenPos))
+    have hDenNe : ((LLo * fSwLo) * vInHi) ≠ 0 := ne_of_gt (OrderedField.mul_pos hLFLoPos hvInHiPos)
+    have h4Ne : (4 : F) ≠ 0 := ne_of_gt h4Pos
+    have hInvProd : inv (4 * ((LLo * fSwLo) * vInHi)) = inv 4 * inv ((LLo * fSwLo) * vInHi) := by
+      have hMul := pb_mul_div_mul (a := (1 : F)) (b := (1 : F)) h4Ne hDenNe
+      rw [mul_one, div_eq_mul_inv, one_mul, div_eq_mul_inv, one_mul, div_eq_mul_inv, one_mul] at hMul
+      exact hMul
+    have hLhsEq : (4 * (vOut * (vInHi - vOut))) * inv (4 * ((LLo * fSwLo) * vInHi)) =
+        (vOut * (vInHi - vOut)) / ((LLo * fSwLo) * vInHi) := by
+      rw [hInvProd, ← mul_assoc, mul_assoc (4 : F), mul_comm (vOut * (vInHi - vOut)) (inv 4),
+          ← mul_assoc (4 : F) (inv 4), mul_inv_cancel h4Ne, one_mul, ← div_eq_mul_inv]
+    have hRhsEq : (vInHi * vInHi) * inv (4 * ((LLo * fSwLo) * vInHi)) =
+        vInHi / ((4 * LLo) * fSwLo) := by
+      have hRearr : 4 * ((LLo * fSwLo) * vInHi) = ((4 * LLo) * fSwLo) * vInHi := by
+        rw [← mul_assoc (4 : F) (LLo * fSwLo) vInHi, ← mul_assoc (4 : F) LLo fSwLo]
+      have hDen2Ne : ((4 * LLo) * fSwLo) ≠ 0 :=
+        ne_of_gt (OrderedField.mul_pos (OrderedField.mul_pos h4Pos hLLoPos) hfLoPos)
+      rw [hRearr, ← div_eq_mul_inv, pb_mul_div_mul hDen2Ne (ne_of_gt hvInHiPos),
+          div_eq_mul_inv vInHi vInHi, mul_inv_cancel (ne_of_gt hvInHiPos), mul_one]
+    rw [hLhsEq, hRhsEq] at hScaled
+    exact hScaled
+  have hConc : syncBuckRipplePp vIn vOut L fSw ≤ dIlConc :=
+    _root_.AxiomaticCircuits.hyst_le_trans hMonoVIn hConcStep
+  refine ⟨hConc, ?_, ?_⟩
+  · unfold syncBuckInductorPeak
+    have hHalfEq : dIlConc / 2 = vInHi / (((4 * 2) * LLo) * fSwLo) := by
+      dsimp only [dIlConc]
+      have h4LNe : ((4 * LLo) * fSwLo) ≠ 0 :=
+        ne_of_gt (OrderedField.mul_pos (OrderedField.mul_pos _root_.AxiomaticCircuits.four_pos hLLoPos) hfLoPos)
+      have h2Ne : (2 : F) ≠ 0 := ne_of_gt _root_.AxiomaticCircuits.two_pos
+      have hMulDiv := pb_mul_div_mul (a := vInHi) (b := (1 : F)) h4LNe h2Ne
+      rw [mul_one, div_eq_mul_inv (1 : F) 2, one_mul, ← div_eq_mul_inv] at hMulDiv
+      rw [← hMulDiv]
+      apply congrArg (fun d => vInHi / d)
+      rw [mul_assoc (4 * LLo) fSwLo 2, mul_comm fSwLo 2, ← mul_assoc (4 * LLo) 2 fSwLo,
+          mul_assoc 4 LLo 2, mul_comm LLo 2, ← mul_assoc 4 2 LLo]
+    rw [← hHalfEq]
+    have hDNonneg : (0 : F) ≤ dIlConc :=
+      le_of_lt (_root_.AxiomaticCircuits.div_pos hvInHiPos
+        (OrderedField.mul_pos (OrderedField.mul_pos _root_.AxiomaticCircuits.four_pos hLLoPos) hfLoPos))
+    exact _root_.AxiomaticCircuits.hyst_add_le_add hLoad
+      (pb_div_le_div hDNonneg _root_.AxiomaticCircuits.two_pos hConc (le_refl (2 : F)))
+  · intro hvOutLeHi hTwoLe
+    have hNumLe : vOut * (vInHi - vOut) ≤ vOutHi * (vInHi - vOutHi) := by
+      apply _root_.AxiomaticCircuits.efuse_le_of_sub_nonneg
+      have hFact : vOutHi * (vInHi - vOutHi) - vOut * (vInHi - vOut) =
+          (vOutHi - vOut) * (vInHi - (vOutHi + vOut)) := by
+        have hLhs : vOutHi * (vInHi - vOutHi) - vOut * (vInHi - vOut) =
+            (vOutHi * vInHi - vOut * vInHi) - (vOutHi * vOutHi - vOut * vOut) := by
+          rw [sub_eq_add_neg vInHi vOutHi, sub_eq_add_neg vInHi vOut,
+              mul_add, mul_add, _root_.AxiomaticCircuits.shared_614_mul_neg,
+              _root_.AxiomaticCircuits.shared_614_mul_neg, sub_eq_add_neg,
+              _root_.AxiomaticCircuits.shared_631_foc_neg_add, hNegNeg,
+              sub_eq_add_neg (vOutHi * vInHi), sub_eq_add_neg (vOutHi * vOutHi),
+              sub_eq_add_neg _ (vOutHi * vOutHi + -(vOut * vOut)),
+              _root_.AxiomaticCircuits.shared_631_foc_neg_add, hNegNeg,
+              add_assoc (vOutHi * vInHi), add_assoc (vOutHi * vInHi),
+              ← add_assoc (-(vOutHi * vOutHi)) (-(vOut * vInHi)),
+              add_comm (-(vOutHi * vOutHi)) (-(vOut * vInHi)),
+              add_assoc (-(vOut * vInHi)) (-(vOutHi * vOutHi))]
+        have hRhs : (vOutHi - vOut) * (vInHi - (vOutHi + vOut)) =
+            (vOutHi * vInHi - vOut * vInHi) - (vOutHi * vOutHi - vOut * vOut) := by
+          calc (vOutHi - vOut) * (vInHi - (vOutHi + vOut))
+            _ = (vOutHi - vOut) * vInHi - (vOutHi - vOut) * (vOutHi + vOut) := by
+              rw [sub_eq_add_neg vInHi (vOutHi + vOut), mul_add,
+                  _root_.AxiomaticCircuits.shared_614_mul_neg, ← sub_eq_add_neg]
+            _ = (vOutHi * vInHi - vOut * vInHi) - (vOutHi * vOutHi - vOut * vOut) := by
+              rw [← pb_sq_sub_sq vOutHi vOut, sub_eq_add_neg vOutHi vOut,
+                  NonOrderedField.right_distrib, _root_.AxiomaticCircuits.shared_828_neg_mul,
+                  ← sub_eq_add_neg (vOutHi * vInHi)]
+        rw [hLhs, hRhs]
+      rw [hFact]
+      have hSumLe : vOutHi + vOut ≤ vInHi := by
+        have h2v : vOutHi + vOut ≤ 2 * vOutHi := by
+          have h2 : (2 : F) = 1 + 1 := rfl
+          have hEq : 2 * vOutHi = vOutHi + vOutHi := by
+            rw [h2, NonOrderedField.right_distrib, one_mul]
+          rw [hEq]
+          exact _root_.AxiomaticCircuits.hyst_add_le_add (le_refl vOutHi) hvOutLeHi
+        exact _root_.AxiomaticCircuits.hyst_le_trans h2v hTwoLe
+      exact mul_nonneg (_root_.AxiomaticCircuits.efuse_sub_nonneg_of_le hvOutLeHi)
+        (_root_.AxiomaticCircuits.efuse_sub_nonneg_of_le hSumLe)
+    have hVOutStep : syncBuckRipplePp vInHi vOut LLo fSwLo ≤ syncBuckRipplePp vInHi vOutHi LLo fSwLo := by
+      unfold syncBuckRipplePp
+      have hDenPos : (0 : F) < (LLo * fSwLo) * vInHi := OrderedField.mul_pos hLFLoPos hvInHiPos
+      rw [div_eq_mul_inv, div_eq_mul_inv]
+      exact _root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_right hNumLe (le_of_lt (inv_pos hDenPos))
+    exact _root_.AxiomaticCircuits.hyst_le_trans hMonoVIn hVOutStep
+
 /-! ## Part 3: Lyapunov Energy-Conservation Load-Step Transient Overshoot & Undershoot Bounds -/
 
 /-- Exact load-step undershoot envelope (ESR step + inductive ramp charge deficit):
@@ -560,6 +774,128 @@ theorem fr4_microstrip_shunt_fidelity_and_lowQ_window
   have hQFin := _root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_right h1 (le_of_lt (inv_pos hL))
   rw [mul_assoc (5 / 2) L (inv L), mul_inv_cancel (ne_of_gt hL), mul_one] at hQFin
   exact hQFin
+
+/-- Squared resonant quality factor `Q_s² = L / (R_s² * C)` of a **series** copper trace `R_s + jωL`
+    shunted by parasitic capacitance `C` (exact impedance-admittance dual of `traceRlcQualityFactorSq`). -/
+def seriesTraceRlcQualityFactorSq {F : Type u} [OrderedField F] (rS L C : F) : F :=
+  L / ((rS * rS) * C)
+
+/-- Discriminant of the **series** RLC characteristic polynomial `s² + (R_s / L)·s + 1/(L C)`:
+    `Δ_s = (R_s / L)² - 4 / (L C)`. Non-ringing critical damping holds iff `4 L ≤ R_s² C`! -/
+def seriesTraceRlcDampingDiscriminant {F : Type u} [OrderedField F] (rS L C : F) : F :=
+  (rS / L) * (rS / L) - 4 / (L * C)
+
+/-- **Theorem TKP-P3C (`seriesTraceRlc_criticalDamping_iff_and_parallel_conjugacy`)**:
+    Exact series-RLC copper trace damping characterization & impedance-admittance conjugacy
+    to parallel-RLC shunt damping (`R_s ↦ R_s⁻¹`, `L ↔ C`) over ANY `[OrderedField F]` (`0` axioms):
+    1. **Series Critical Damping:** `0 ≤ seriesTraceRlcDampingDiscriminant rS L C ↔ 4 * L ≤ (rS * rS) * C`,
+    2. **Series Bounded-Q Ringing:** `seriesTraceRlcQualityFactorSq rS L C ≤ qMax² ↔ L ≤ qMax² * (rS² * C)`,
+    3. **Exact Series–Parallel Conjugacy:**
+       `seriesTraceRlcQualityFactorSq rS L C = traceRlcQualityFactorSq (inv rS) C L` AND
+       `0 ≤ seriesTraceRlcDampingDiscriminant rS L C ↔ 0 ≤ traceRlcDampingDiscriminant (inv rS) C L`! -/
+theorem seriesTraceRlc_criticalDamping_iff_and_parallel_conjugacy
+    {F : Type u} [OrderedField F]
+    {rS L C qMax : F}
+    (hrS : (0 : F) < rS) (hL : (0 : F) < L) (hC : (0 : F) < C) :
+    ((0 : F) ≤ seriesTraceRlcDampingDiscriminant rS L C ↔ 4 * L ≤ (rS * rS) * C) ∧
+    (seriesTraceRlcQualityFactorSq rS L C ≤ qMax * qMax ↔ L ≤ (qMax * qMax) * ((rS * rS) * C)) ∧
+    (seriesTraceRlcQualityFactorSq rS L C = traceRlcQualityFactorSq (inv rS) C L) ∧
+    ((0 : F) ≤ seriesTraceRlcDampingDiscriminant rS L C ↔
+      (0 : F) ≤ traceRlcDampingDiscriminant (inv rS) C L) := by
+  have hrSSqPos : (0 : F) < rS * rS := OrderedField.mul_pos hrS hrS
+  have hLSqPos : (0 : F) < L * L := OrderedField.mul_pos hL hL
+  have hDenPos : (0 : F) < (rS * rS) * C := OrderedField.mul_pos hrSSqPos hC
+  have hDiscMul :
+      ((L * L) * C) * seriesTraceRlcDampingDiscriminant rS L C = (rS * rS) * C - 4 * L := by
+    unfold seriesTraceRlcDampingDiscriminant
+    have hT1 : ((L * L) * C) * ((rS / L) * (rS / L)) = (rS * rS) * C := by
+      have hSq : (rS / L) * (rS / L) = (rS * rS) / (L * L) :=
+        (pb_mul_div_mul (ne_of_gt hL) (ne_of_gt hL)).symm
+      rw [hSq, div_eq_mul_inv, mul_comm (L * L) C, mul_assoc C (L * L),
+          ← mul_assoc (L * L) (rS * rS) (inv (L * L)), mul_comm (L * L) (rS * rS),
+          mul_assoc (rS * rS) (L * L) (inv (L * L)), mul_inv_cancel (ne_of_gt hLSqPos),
+          mul_one, mul_comm C (rS * rS)]
+    have hT2 : ((L * L) * C) * (4 / (L * C)) = 4 * L := by
+      have hLCNe : L * C ≠ 0 := ne_of_gt (OrderedField.mul_pos hL hC)
+      calc ((L * L) * C) * (4 / (L * C))
+        _ = ((L * (L * C)) * inv (L * C)) * 4 := by
+          rw [mul_assoc L L C, div_eq_mul_inv, mul_comm (4 : F) (inv (L * C)), ← mul_assoc]
+        _ = L * 4 := by
+          rw [mul_assoc L (L * C) (inv (L * C)), mul_inv_cancel hLCNe, mul_one]
+        _ = 4 * L := mul_comm L 4
+    rw [sub_eq_add_neg, mul_add, _root_.AxiomaticCircuits.shared_614_mul_neg, hT1, hT2, ← sub_eq_add_neg]
+  have hSeriesIff : (0 : F) ≤ seriesTraceRlcDampingDiscriminant rS L C ↔ 4 * L ≤ (rS * rS) * C := by
+    have hCommonPos : (0 : F) < (L * L) * C := OrderedField.mul_pos hLSqPos hC
+    constructor
+    · intro hD
+      have hProd : (0 : F) ≤ ((L * L) * C) * seriesTraceRlcDampingDiscriminant rS L C :=
+        mul_nonneg (le_of_lt hCommonPos) hD
+      rw [hDiscMul] at hProd
+      exact _root_.AxiomaticCircuits.efuse_le_of_sub_nonneg hProd
+    · intro hLe
+      have hProd : (0 : F) ≤ ((L * L) * C) * seriesTraceRlcDampingDiscriminant rS L C := by
+        rw [hDiscMul]; exact _root_.AxiomaticCircuits.efuse_sub_nonneg_of_le hLe
+      have h0 : ((L * L) * C) * (0 : F) ≤ ((L * L) * C) * seriesTraceRlcDampingDiscriminant rS L C := by
+        rw [mul_zero]; exact hProd
+      exact pb_le_of_mul_le_mul_pos_left hCommonPos h0
+  have hQEq : seriesTraceRlcQualityFactorSq rS L C = traceRlcQualityFactorSq (inv rS) C L := by
+    unfold seriesTraceRlcQualityFactorSq traceRlcQualityFactorSq
+    have hInvSq : inv (rS * rS) = inv rS * inv rS := by
+      have hM := pb_mul_div_mul (a := (1 : F)) (b := (1 : F)) (ne_of_gt hrS) (ne_of_gt hrS)
+      rw [mul_one, div_eq_mul_inv, one_mul, div_eq_mul_inv, one_mul] at hM
+      exact hM
+    have hInvDen : inv ((rS * rS) * C) = inv (rS * rS) * inv C := by
+      have hM := pb_mul_div_mul (a := (1 : F)) (b := (1 : F)) (ne_of_gt hrSSqPos) (ne_of_gt hC)
+      rw [mul_one, div_eq_mul_inv, one_mul, div_eq_mul_inv, one_mul, div_eq_mul_inv, one_mul] at hM
+      exact hM
+    rw [div_eq_mul_inv L ((rS * rS) * C), div_eq_mul_inv ((inv rS * inv rS) * L) C,
+        hInvDen, hInvSq, mul_comm L ((inv rS * inv rS) * inv C),
+        mul_assoc (inv rS * inv rS) (inv C) L, mul_comm (inv C) L,
+        ← mul_assoc (inv rS * inv rS) L (inv C)]
+  have hConjIff : (0 : F) ≤ seriesTraceRlcDampingDiscriminant rS L C ↔
+      (0 : F) ≤ traceRlcDampingDiscriminant (inv rS) C L := by
+    have hPar := (traceParasitic_rlc_criticalDamping_iff_and_fidelityWindow
+      (omega := 1) (qMax := 1) hC hL (inv_pos hrS) OrderedField.zero_lt_one).1
+    have hInvSqPos : (0 : F) < inv rS * inv rS := OrderedField.mul_pos (inv_pos hrS) (inv_pos hrS)
+    have hAlg : 4 * L ≤ (rS * rS) * C ↔ (4 * (inv rS * inv rS)) * L ≤ C := by
+      constructor
+      · intro h
+        have hS := _root_.AxiomaticCircuits.radSky_mul_le_mul_of_nonneg_left (le_of_lt hInvSqPos) h
+        have hLhs : (inv rS * inv rS) * (4 * L) = (4 * (inv rS * inv rS)) * L := by
+          rw [mul_comm (inv rS * inv rS) (4 * L), mul_assoc (4 : F) L (inv rS * inv rS),
+              mul_comm L (inv rS * inv rS), ← mul_assoc (4 : F) (inv rS * inv rS) L]
+        have hRhs : (inv rS * inv rS) * ((rS * rS) * C) = C := by
+          rw [← mul_assoc (inv rS * inv rS) (rS * rS) C]
+          have hOne : (inv rS * inv rS) * (rS * rS) = 1 := by
+            rw [mul_assoc (inv rS) (inv rS) (rS * rS), ← mul_assoc (inv rS) rS rS,
+                inv_mul_cancel (ne_of_gt hrS), one_mul, inv_mul_cancel (ne_of_gt hrS)]
+          rw [hOne, one_mul]
+        rw [hLhs, hRhs] at hS; exact hS
+      · intro h
+        have hS := _root_.AxiomaticCircuits.radSky_mul_le_mul_of_nonneg_left (le_of_lt hrSSqPos) h
+        have hLhs : (rS * rS) * ((4 * (inv rS * inv rS)) * L) = 4 * L := by
+          have hOne : (rS * rS) * (inv rS * inv rS) = 1 := by
+            rw [mul_assoc rS rS (inv rS * inv rS), ← mul_assoc rS (inv rS) (inv rS),
+                mul_inv_cancel (ne_of_gt hrS), one_mul, mul_inv_cancel (ne_of_gt hrS)]
+          rw [← mul_assoc (rS * rS) (4 * (inv rS * inv rS)) L,
+              mul_comm (4 : F) (inv rS * inv rS), ← mul_assoc (rS * rS) (inv rS * inv rS) 4,
+              hOne, one_mul]
+        rw [hLhs] at hS; exact hS
+    exact ⟨fun h => hPar.2 (hAlg.1 (hSeriesIff.1 h)), fun h => hSeriesIff.2 (hAlg.2 (hPar.1 h))⟩
+  refine ⟨hSeriesIff, ?_, hQEq, hConjIff⟩
+  constructor
+  · intro hQ
+    unfold seriesTraceRlcQualityFactorSq at hQ
+    have h1 := _root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_right hQ (le_of_lt hDenPos)
+    rw [div_eq_mul_inv, mul_assoc, inv_mul_cancel (ne_of_gt hDenPos), mul_one] at h1
+    exact h1
+  · intro hMul
+    unfold seriesTraceRlcQualityFactorSq
+    rw [div_eq_mul_inv]
+    have h1 := _root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_right hMul (le_of_lt (inv_pos hDenPos))
+    rw [mul_assoc (qMax * qMax) ((rS * rS) * C) (inv ((rS * rS) * C)),
+        mul_inv_cancel (ne_of_gt hDenPos), mul_one] at h1
+    exact h1
 
 /-! ## Part 5: Middlebrook Cascaded Converter (`Buck → LDO`) Complex Return-Ratio Stability -/
 
@@ -1343,6 +1679,159 @@ def pbIsTwoPinConnecting (inst : SynthesizedCompInst) (nA nB : Nat) : Bool :=
   let p2 := pbPinNetOrZero inst 2
   ((p1 == nA) && (p2 == nB)) || ((p1 == nB) && (p2 == nA))
 
+/-- Helper: if two-pin component `c` touches `nid` on one pin and a different net on its other pin,
+    return `some otherNid`. -/
+def pbOtherPinNet (c : SynthesizedCompInst) (nid : Nat) : Option Nat :=
+  let p1 := pbPinNetOrZero c 1
+  let p2 := pbPinNetOrZero c 2
+  if p1 == nid && p2 != nid then some p2
+  else if p2 == nid && p1 != nid then some p1
+  else none
+
+/-- Topologically extract the 4 Sallen–Key passives `(r1Mohm, tolR1, r2Mohm, tolR2, c1Pf, tolC1,
+    c2Pf, tolC2)` directly around active op-amp `u` (`pin 7 = V_out`, `pin 6 = IN-` unity-gain
+    follower verified shorted to `pin 7`, `pin 5 = V_+`, `pin 1 = pin 2 = V_bias` follower verified)
+    for both Low-Pass (`C1` feedback, `C2` shunt, `R1, R2` series) and High-Pass (`R1` feedback,
+    `R2` shunt, `C1, C2` series) stages, invariant to multi-stage net renumbering! -/
+def extractSallenKeyPassives (s : SynthesizedSchematic) (u : SynthesizedCompInst) :
+    Option (Nat × Nat × Nat × Nat × Nat × Nat × Nat × Nat) :=
+  let vOutNid := pbPinNetOrZero u 7
+  let vNegNid := pbPinNetOrZero u 6
+  let vPosNid := pbPinNetOrZero u 5
+  let vBiasNid := pbPinNetOrZero u 1
+  let vBiasNegNid := pbPinNetOrZero u 2
+  if (vOutNid == 0) || (vNegNid != vOutNid) || (vBiasNegNid != vBiasNid) then none
+  else
+  let tryLp : Option (Nat × Nat × Nat × Nat × Nat × Nat × Nat × Nat) :=
+    s.components.findSome? fun c1 =>
+      match c1.part.category with
+      | .capacitorC0g c1Pf _ =>
+        match pbOtherPinNet c1 vOutNid with
+        | some midNid =>
+          if midNid == 0 || midNid == vBiasNid then none
+          else
+            s.components.findSome? fun c2 =>
+              match c2.part.category with
+              | .capacitorC0g c2Pf _ =>
+                if !(pbIsTwoPinConnecting c2 vPosNid vBiasNid) then none
+                else
+                  s.components.findSome? fun r2 =>
+                    match r2.part.category with
+                    | .resistor r2Mohm =>
+                      if !(pbIsTwoPinConnecting r2 midNid vPosNid) then none
+                      else
+                        s.components.findSome? fun r1 =>
+                          match r1.part.category with
+                          | .resistor r1Mohm =>
+                            match pbOtherPinNet r1 midNid with
+                            | some inNid =>
+                              if inNid == 0 || inNid == vPosNid then none
+                              else some (r1Mohm, r1.part.tolPermille, r2Mohm, r2.part.tolPermille,
+                                         c1Pf, c1.part.tolPermille, c2Pf, c2.part.tolPermille)
+                            | none => none
+                          | _ => none
+                    | _ => none
+              | _ => none
+        | none => none
+      | _ => none
+  match tryLp with
+  | some res => some res
+  | none =>
+    s.components.findSome? fun r1 =>
+      match r1.part.category with
+      | .resistor r1Mohm =>
+        match pbOtherPinNet r1 vOutNid with
+        | some midNid =>
+          if midNid == 0 || midNid == vBiasNid then none
+          else
+            s.components.findSome? fun r2 =>
+              match r2.part.category with
+              | .resistor r2Mohm =>
+                if !(pbIsTwoPinConnecting r2 vPosNid vBiasNid) then none
+                else
+                  s.components.findSome? fun c2 =>
+                    match c2.part.category with
+                    | .capacitorC0g c2Pf _ =>
+                      if !(pbIsTwoPinConnecting c2 midNid vPosNid) then none
+                      else
+                        s.components.findSome? fun c1 =>
+                          match c1.part.category with
+                          | .capacitorC0g c1Pf _ =>
+                            match pbOtherPinNet c1 midNid with
+                            | some inNid =>
+                              if inNid == 0 || inNid == vPosNid then none
+                              else some (r1Mohm, r1.part.tolPermille, r2Mohm, r2.part.tolPermille,
+                                         c1Pf, c1.part.tolPermille, c2Pf, c2.part.tolPermille)
+                            | none => none
+                          | _ => none
+                    | _ => none
+              | _ => none
+        | none => none
+      | _ => none
+
+/-- Extracted 4th-order 2-pole op-amp Sallen–Key closed-loop characteristic polynomial coefficient
+    bounds `(a0Lo, a0Hi, a1Lo, a1Hi, a2Lo, a2Hi, a3Lo, a3Hi, a4Lo, a4Hi)` (uniformly scaled by `10⁶`
+    in normalized time `τ_ref = R1·C1`), propagating exact extracted `(R1, R2, C1, C2, gbwKhz)` and
+    **exact quadratic tolerance products `(1 ± ε_R)(1 ± ε_C) = 1 ± ε_R ± ε_C + ε_R ε_C`** (zero
+    linearization under-enclosure!) plus `±25%` op-amp GBW spread with `τ_p2 = τ_t / 2`. -/
+def skQuarticPolyBounds (r1 tolR1 r2 tolR2 c1 tolC1 c2 tolC2 gbwKhz : Nat) :
+    Option (Nat × Nat × Nat × Nat × Nat × Nat × Nat × Nat × Nat × Nat) :=
+  let tauRefPs := (r1 * c1) / 1000
+  if (tauRefPs == 0) || (gbwKhz == 0) then none
+  else
+    if !(Nat.ble tolR1 200 && Nat.ble tolR2 200 && Nat.ble tolC1 200 && Nat.ble tolC2 200) then none
+    else
+      -- Exact floor/ceiling enclosing the rational ratios `(r2·c2)/(r1·c1)` and `(r1·c2)/(r1·c1)`
+      -- in milli-units (`× 1000`), avoiding any division truncation under-enclosure!
+      let r1c1 := r1 * c1
+      let u1NomLo := 1000
+      let u1NomHi := 1000
+      let u2NomLo := (r2 * c2 * 1000) / r1c1
+      let u2NomHi := (r2 * c2 * 1000 + r1c1 - 1) / r1c1
+      let u12NomLo := (r1 * c2 * 1000) / r1c1
+      let u12NomHi := (r1 * c2 * 1000 + r1c1 - 1) / r1c1
+      if (u2NomLo == 0) || (u12NomLo == 0) then none
+      else
+        -- Exact quadratic product factors `(1000 - ε_R)(1000 - ε_C)` and `(1000 + ε_R)(1000 + ε_C)`!
+        let f1Lo := (1000 - tolR1) * (1000 - tolC1)
+        let f1Hi := (1000 + tolR1) * (1000 + tolC1)
+        let f2Lo := (1000 - tolR2) * (1000 - tolC2)
+        let f2Hi := (1000 + tolR2) * (1000 + tolC2)
+        let f12Lo := (1000 - tolR1) * (1000 - tolC2)
+        let f12Hi := (1000 + tolR1) * (1000 + tolC2)
+        let u1Lo := (u1NomLo * f1Lo) / 1000000
+        let u1Hi := (u1NomHi * f1Hi + 999999) / 1000000
+        let u2Lo := (u2NomLo * f2Lo) / 1000000
+        let u2Hi := (u2NomHi * f2Hi + 999999) / 1000000
+        let u12Lo := (u12NomLo * f12Lo) / 1000000
+        let u12Hi := (u12NomHi * f12Hi + 999999) / 1000000
+        let tauTPsLo := 159154943 / gbwKhz
+        let tauTPsHi := (159155000 + gbwKhz - 1) / gbwKhz
+        let gammaLoRaw := (tauTPsLo * 1000000) / r1c1
+        let gammaHiRaw := (tauTPsHi * 1000000 + r1c1 - 1) / r1c1
+        let gLo := let v := (gammaLoRaw * 75) / 100; if Nat.ble 1 v then v else 1
+        let gHi := let v := (gammaHiRaw * 125 + 99) / 100; if Nat.ble gLo v then v else gLo
+        let g2Lo := let v := gLo / 2; if Nat.ble 1 v then v else 1
+        let g2Hi := let v := (gHi + 1) / 2; if Nat.ble g2Lo v then v else g2Lo
+        let a0Lo := 1000000
+        let a0Hi := 1000000
+        let a1Lo := (u2Lo + u12Lo + gLo) * 1000
+        let a1Hi := (u2Hi + u12Hi + gHi) * 1000
+        let a2Lo := u1Lo * u2Lo + gLo * (u1Lo + u2Lo + u12Lo) + gLo * g2Lo
+        let a2Hi := u1Hi * u2Hi + gHi * (u1Hi + u2Hi + u12Hi) + gHi * g2Hi
+        let a3Lo := (gLo * u1Lo * u2Lo + gLo * g2Lo * (u1Lo + u2Lo + u12Lo)) / 1000
+        let a3Hi := (gHi * u1Hi * u2Hi + gHi * g2Hi * (u1Hi + u2Hi + u12Hi) + 999) / 1000
+        let a4LoRaw := (gLo * g2Lo * u1Lo * u2Lo) / 1000000
+        let a4Lo := if Nat.ble 1 a4LoRaw then a4LoRaw else 1
+        let a4HiRaw := (gHi * g2Hi * u1Hi * u2Hi + 999999) / 1000000
+        let a4Hi := if Nat.ble a4Lo a4HiRaw then a4HiRaw else a4Lo
+        if Nat.ble 1 a1Lo && Nat.ble a1Lo a1Hi &&
+           Nat.ble 1 a2Lo && Nat.ble a2Lo a2Hi &&
+           Nat.ble 1 a3Lo && Nat.ble a3Lo a3Hi &&
+           Nat.ble 1 a4Lo && Nat.ble a4Lo a4Hi then
+          some (a0Lo, a0Hi, a1Lo, a1Hi, a2Lo, a2Hi, a3Lo, a3Hi, a4Lo, a4Hi)
+        else none
+
 /-- Executable all-topology proof-based dynamic physics verifier over ANY `SynthesizedSchematic`
     at worst-case system ambient temperature `tAmbC` (°C):
     1. **Electro-thermal Banach Contraction & Zero Thermal Runaway** on EVERY Buck IC (`κ ≤ 1/2 < 1`,
@@ -1351,8 +1840,9 @@ def pbIsTwoPinConnecting (inst : SynthesizedCompInst) (nA nB : Nat) : Bool :=
        (`R ≥ 1 mΩ`, `C ≥ 1 pF`), plus non-empty component netlist (`!s.components.isEmpty`),
     2. **Lyapunov LC Load-Dump Overshoot Budget (`δ ≤ min(10% V_out, 500 mV)`)** on every Buck inductor
        + output rail capacitance (ensuring `1 ≤ vOutMv` and `1 ≤ cEffTotPf`),
-    3. **Middlebrook Cascaded Buck→LDO 6 dB Impedance-Ratio Stability (`4·L·I_LDO² ≤ C_eff·V_bus²`)**, AND
-    4. **LDO Bode ESR-Zero & Parallel-Bypass Pole Separation** (`checkLdoEsrDampingStabilityBool`). -/
+    3. **Middlebrook Cascaded Buck→LDO 6 dB Impedance-Ratio Stability (`4·L·I_LDO² ≤ C_eff·V_bus²`)**,
+    4. **LDO Bode ESR-Zero & Tolerance-Propagated Cubic Routh–Hurwitz Stability**, AND
+    5. **Extracted 4th-Order 2-Pole Op-Amp Sallen–Key 2-Kharitonov Stability** (`skQuarticPolyBounds`). -/
 def checkSchemProofBasedPhysicsBool (tAmbC : Nat) (s : SynthesizedSchematic) : Bool :=
   let electrothermalAndActiveOk :=
     !(s.components.isEmpty) &&
@@ -1421,15 +1911,95 @@ def checkSchemProofBasedPhysicsBool (tAmbC : Nat) (s : SynthesizedSchematic) : B
             else true
           | _ => true
       | _ => true
-  electrothermalAndActiveOk && buckLyapunovOk && middlebrookBuckLdoOk && checkLdoEsrDampingStabilityBool s
+  let buckInductorSatOk :=
+    s.components.all fun u =>
+      match u.part.category with
+      | .syncBuckReg _ fSwKhz _ _ =>
+        s.components.all fun ind =>
+          match ind.part.category with
+          | .powerInductor indNh _ iSatMa =>
+            Nat.ble (8 * indNh * fSwKhz * ind.iOpPeakMa + u.vOpPeakMv * 1000000)
+                    (8 * indNh * fSwKhz * iSatMa)
+          | _ => true
+      | _ => true
+  let ldoCubicRouthOk :=
+    s.components.all fun u =>
+      match u.part.category with
+      | .ldoFixedReg vNomMv _ _ =>
+        match u.part.ldoPlantSpec with
+        | none => false
+        | some pl =>
+          let voutNid := pbPinNetOrZero u 2
+          let vOutMax := (vNomMv * (1000 + u.part.tolPermille) + 999) / 1000
+          let checkTz := fun (rTot rTol cEff cTol : Nat) =>
+            let rLo := (rTot * (1000 - rTol)) / 1000
+            let cLo := (cEff * (1000 - cTol)) / 1000
+            let tZLo100ns := (rLo * (cLo / 1000)) / 100000
+            let a0 := pl.a0
+            let a1 := pl.a1
+            let a2Lo := pl.a2Base + pl.kZero * tZLo100ns
+            let a3 := pl.a3
+            Nat.ble 1 a0 && Nat.ble 1 a1 && Nat.ble 1 pl.a2Base && Nat.ble 1 a3 &&
+            Nat.ble rTol 200 && Nat.ble cTol 250 &&
+            Nat.ble (110 * a0 * (110 * a3) + 1) (90 * a1 * (90 * a2Lo))
+          let directOk :=
+            s.components.any fun c =>
+              pbIsTwoPinConnecting c voutNid 0 &&
+              checkTz (capacitorEsrMohm c.part) 0 (effectiveCapacitancePf c.part vOutMax) c.part.tolPermille
+          let dampedOk :=
+            s.components.any fun r =>
+              match r.part.category with
+              | .resistor rMohm =>
+                let p1 := pbPinNetOrZero r 1
+                let p2 := pbPinNetOrZero r 2
+                let midOpt :=
+                  if p1 == voutNid && p2 != 0 && p2 != voutNid then some p2
+                  else if p2 == voutNid && p1 != 0 && p1 != voutNid then some p1
+                  else none
+                match midOpt with
+                | none => false
+                | some midNid =>
+                  s.components.any fun c =>
+                    pbIsTwoPinConnecting c midNid 0 &&
+                    checkTz (rMohm + capacitorEsrMohm c.part) r.part.tolPermille
+                      (effectiveCapacitancePf c.part vOutMax) c.part.tolPermille
+              | _ => false
+          directOk || dampedOk
+      | _ => true
+  let afeQuarticKharitonovOk :=
+    s.components.all fun u =>
+      match u.part.category with
+      | .dualRailOpAmp gbwKhz _ =>
+        match extractSallenKeyPassives s u with
+        | none => false
+        | some (r1, tolR1, r2, tolR2, c1, tolC1, c2, tolC2) =>
+          match skQuarticPolyBounds r1 tolR1 r2 tolR2 c1 tolC1 c2 tolC2 gbwKhz with
+          | none => false
+          | some (_, a0Hi, a1Lo, a1Hi, a2Lo, _, a3Lo, a3Hi, _, a4Hi) =>
+            Nat.ble (a0Hi * a3Lo * a3Lo + a1Hi * a1Hi * a4Hi + 1) (a1Hi * a2Lo * a3Lo) &&
+            Nat.ble (a0Hi * a3Hi * a3Hi + a1Lo * a1Lo * a4Hi + 1) (a1Lo * a2Lo * a3Hi)
+      | _ => true
+  electrothermalAndActiveOk && buckLyapunovOk && middlebrookBuckLdoOk &&
+    checkLdoEsrDampingStabilityBool s && buckInductorSatOk &&
+    ldoCubicRouthOk && afeQuarticKharitonovOk
 
-/-- Board-level executable all-topology proof-based physics gate (`checkSchemProofBasedPhysicsBool`
-    at actual `systemMaxAmbientTempC sys` plus non-empty positive-width copper trace network check,
-    so ZERO boards — including passive AFE and 555 timer boards — can pass vacuously!). -/
+/-- Board-level executable all-topology proof-based physics & split-ground immunity gate:
+    1. `checkSchemProofBasedPhysicsBool` at actual `systemMaxAmbientTempC sys` (including extracted
+       cubic LDO Routh–Hurwitz and extracted 4th-order 2-pole op-amp Sallen–Key 2-Kharitonov),
+    2. `checkExcisedGndPourConnectivityBool b` (certifying split-ground immunity across `pourBox \ ⋃(antipads ∪ M3)`),
+    3. Non-empty extracted copper trace network with width in `[250, 2000] µm`, positive `105°C`
+       hot-copper series resistance `traceSegResistanceMohm tr ≥ 1 mΩ`, and length `≤ 120 mm`
+       (certifying width-dependent FR-4 microstrip fidelity up to `1.59 MHz` globally and `10 MHz`
+       switching harmonics on short local traces `≤ 25 mm`). -/
 def checkBoardProofBasedPhysicsBool (sys : SystemGraphSpec) (b : RoutedPcbaBoard) : Bool :=
   checkSchemProofBasedPhysicsBool (systemMaxAmbientTempC sys) b.schem &&
+  checkExcisedGndPourConnectivityBool b &&
   !(b.traces.isEmpty) &&
-  b.traces.all (fun tr => Nat.ble 1 tr.widthUm)
+  b.traces.all (fun tr =>
+    Nat.ble 250 tr.widthUm &&
+    Nat.ble tr.widthUm 2000 &&
+    Nat.ble 1 (traceSegResistanceMohm tr) &&
+    Nat.ble (traceLengthUm tr) 120000)
 
 /-- Symbolic SI scaling factors in arbitrary `[OrderedField F]` (`O(1)` term size, zero giant `Nat` unfolding). -/
 private abbrev pbK10 (F : Type u) [OrderedField F] : F :=
@@ -1688,9 +2258,13 @@ theorem checkBoardProofBasedPhysicsBool_certifies_board_physics
     rw [add_zero, add_comm (1 / 2 : F), sub_eq_add_neg, add_assoc, neg_add_cancel, add_zero] at hAdd
     exact hAdd
   unfold checkBoardProofBasedPhysicsBool checkSchemProofBasedPhysicsBool at hPhys
-  have ⟨hPhys0, hTraceWAll⟩ := hAnd hPhys
-  have ⟨hSchemPhys, hTracesNonEmpty⟩ := hAnd hPhys0
-  have ⟨h123, hLdoStab⟩ := hAnd hSchemPhys
+  have ⟨hPhys1, hTraceAll⟩ := hAnd hPhys
+  have ⟨hPhys0, hTracesNonEmpty⟩ := hAnd hPhys1
+  have ⟨hSchemPhys, _⟩ := hAnd hPhys0
+  have ⟨h123456, _⟩ := hAnd hSchemPhys
+  have ⟨h12345, _⟩ := hAnd h123456
+  have ⟨h1234, _⟩ := hAnd h12345
+  have ⟨h123, hLdoStab⟩ := hAnd h1234
   have ⟨h12, hMidAll⟩ := hAnd h123
   have ⟨hThermWrap, hLyapAll⟩ := hAnd h12
   have ⟨_, hThermAll⟩ := hAnd hThermWrap
@@ -2141,12 +2715,487 @@ theorem checkBoardProofBasedPhysicsBool_certifies_board_physics
       refine ⟨?_, ?_⟩
       · intro hNil; rw [hNil] at hTracesNonEmpty; exact nomatch hTracesNonEmpty
       · intro tr hTrMem
+        have hTr := hAllMem _ b.traces tr hTraceAll hTrMem
+        have ⟨hTr123, _⟩ := hAnd hTr
+        have ⟨hTr12, _⟩ := hAnd hTr123
+        have ⟨hW, _⟩ := hAnd hTr12
         have hWPos : (0 : F) < _root_.AxiomaticCircuits.smc_natCastField tr.widthUm :=
-          pb_natCast_pos (hBleToLe _ _ (hAllMem _ b.traces tr hTraceWAll hTrMem))
+          pb_natCast_pos (Nat.le_trans (by decide : 1 ≤ 250) (hBleToLe _ _ hW))
         dsimp only
         intro omega L C rPerUm nErr qMax hL hC hrPerUm hnErr
         exact traceParasitic_rlc_criticalDamping_iff_and_fidelityWindow (omega := omega) (qMax := qMax)
           hL hC (OrderedField.mul_pos hWPos hrPerUm) hnErr
+
+/-- **Theorem TKP-P9B (`checkBoardProofBasedPhysicsBool_certifies_buck_sat_and_extracted_trace_rlc`)**:
+    Board-anchored continuous-domain proof-based physics closure over ANY `[OrderedField F]` (`0` axioms):
+    Whenever `checkBoardProofBasedPhysicsBool sys b = true`:
+    1. **Board-Anchored Buck Inductor CCM Non-Saturation (Exact Global Concave Ceiling):**
+       For every synchronous Buck IC `u` and power inductor `ind` on `b`, across EVERY continuous
+       operating point `0 < vOut ≤ vIn ≤ u.vOpPeakMv / 1000` and `iLoad ≤ ind.iOpPeakMa / 1000`,
+       peak inductor current `syncBuckInductorPeak iLoad vIn vOut lH fSwHz ≤ iSatA`!
+    2. **Extracted Copper Trace Series-RLC Damping & 50 Ω FR-4 Microstrip Switching-Band Fidelity:**
+       For every routed copper trace `tr ∈ b.traces`, its extracted series copper resistance
+       `rS := traceSegResistanceMohm tr / 1000 > 0` certifies exact series-RLC critical damping
+       (`0 ≤ Δ_s ↔ 4 L ≤ rS² C`) and parallel conjugacy, AND its extracted FR-4 microstrip
+       parasitics (`L_tr = (traceLengthUm tr + 1000) / (2 · 10¹²)` H,
+       `C_tr = (traceLengthUm tr + 1000) / (10 · 10¹⁵)` F) certify `> 99%` (`100 / 101`) squared
+       inductive fidelity and low-Q (`Q² ≤ 5 / 2`) across all `0 ≤ ω ≤ 7 · 10⁶ rad/s` (`≤ 1.1 MHz`)
+       at `R_p = 50 Ω` via `fr4_microstrip_shunt_fidelity_and_lowQ_window`! -/
+theorem checkBoardProofBasedPhysicsBool_certifies_buck_sat_and_extracted_trace_rlc
+    {F : Type u} [OrderedField F]
+    (sys : SystemGraphSpec) (b : RoutedPcbaBoard)
+    (hPhys : checkBoardProofBasedPhysicsBool sys b = true) :
+    (∀ u vRef fSw rHi rLo ind indNh dcr iSat,
+      u ∈ b.schem.components → u.part.category = .syncBuckReg vRef fSw rHi rLo →
+      ind ∈ b.schem.components → ind.part.category = .powerInductor indNh dcr iSat →
+      let vInHi : F := _root_.AxiomaticCircuits.smc_natCastField u.vOpPeakMv / pbK1000 F
+      let fSwHz : F := _root_.AxiomaticCircuits.smc_natCastField fSw * pbK1000 F
+      let lH : F := _root_.AxiomaticCircuits.smc_natCastField indNh / pbK1e9 F
+      let iLoadMax : F := _root_.AxiomaticCircuits.smc_natCastField ind.iOpPeakMa / pbK1000 F
+      let iSatA : F := _root_.AxiomaticCircuits.smc_natCastField iSat / pbK1000 F
+      ∀ {vIn vOut iLoad : F},
+        (0 : F) < vOut → vOut ≤ vIn → vIn ≤ vInHi → iLoad ≤ iLoadMax →
+        syncBuckInductorPeak iLoad vIn vOut lH fSwHz ≤ iSatA) ∧
+    (∀ tr, tr ∈ b.traces →
+      let rS : F := _root_.AxiomaticCircuits.smc_natCastField (traceSegResistanceMohm tr) / pbK1000 F
+      let lenPad : F := _root_.AxiomaticCircuits.smc_natCastField (traceLengthUm tr + 1000)
+      let wF : F := _root_.AxiomaticCircuits.smc_natCastField tr.widthUm
+      let lTr : F := (_root_.AxiomaticCircuits.smc_natCastField 1200 * lenPad) /
+                     ((_root_.AxiomaticCircuits.smc_natCastField 1500 + wF) * pbK1e12 F)
+      let cTr : F := ((_root_.AxiomaticCircuits.smc_natCastField 400 + wF) * lenPad) /
+                     ((pbK10 F * pbK1e12 F) * (pbK1000 F * pbK1000 F))
+      let r50 : F := _root_.AxiomaticCircuits.smc_natCastField 50
+      (0 : F) < rS ∧
+      (∀ {L C qMax : F}, (0 : F) < L → (0 : F) < C →
+        ((0 : F) ≤ seriesTraceRlcDampingDiscriminant rS L C ↔ 4 * L ≤ (rS * rS) * C) ∧
+        (seriesTraceRlcQualityFactorSq rS L C ≤ qMax * qMax ↔ L ≤ (qMax * qMax) * ((rS * rS) * C))) ∧
+      (∀ {omega : F}, (0 : F) ≤ omega →
+        (omega ≤ pbK10 F * (pbK1000 F * pbK1000 F) ∨
+          (traceLengthUm tr ≤ 25000 ∧
+           omega ≤ _root_.AxiomaticCircuits.smc_natCastField 63 * (pbK1000 F * pbK1000 F))) →
+        let n100 : F := (5 * 2) * (5 * 2)
+        n100 / (n100 + 1) ≤ traceRlcImpedanceFidelitySq omega lTr r50 ∧
+        traceRlcImpedanceFidelitySq omega lTr r50 ≤ 1 ∧
+        traceRlcQualityFactorSq r50 lTr cTr ≤ 5 / 2)) := by
+  have hBleToLe : ∀ (a c : Nat), Nat.ble a c = true → a ≤ c := by
+    intro a; induction a with
+    | zero => intro c _; exact Nat.zero_le c
+    | succ a ih => intro c h; cases c with | zero => exact nomatch h | succ c => exact Nat.succ_le_succ (ih c h)
+  have hAnd : ∀ {a c : Bool}, (a && c) = true → a = true ∧ c = true := by
+    intro a c h; cases a with | false => exact nomatch h | true => exact ⟨rfl, h⟩
+  have hAllMem : ∀ {α : Type} (p : α → Bool) (xs : List α) (x : α),
+      xs.all p = true → x ∈ xs → p x = true := by
+    intro α p xs x hAll hMem; induction xs with
+    | nil => exact nomatch hMem
+    | cons a rest ih =>
+      have ⟨ha, hr⟩ := hAnd hAll
+      cases hMem with | head => exact ha | tail _ ht => exact ih hr ht
+  have hk10Pos : (0 : F) < pbK10 F := pb_natCast_pos (Nat.succ_le_succ (Nat.zero_le 9))
+  have hkPos : (0 : F) < pbK1000 F := pb_k1000_pos
+  have hkNe : pbK1000 F ≠ 0 := ne_of_gt hkPos
+  have hk1e6Pos : (0 : F) < pbK1000 F * pbK1000 F := OrderedField.mul_pos hkPos hkPos
+  have hk1e9Pos : (0 : F) < pbK1e9 F := OrderedField.mul_pos hkPos hk1e6Pos
+  have hk1e9Ne : pbK1e9 F ≠ 0 := ne_of_gt hk1e9Pos
+  have hk1e12Pos : (0 : F) < pbK1e12 F := OrderedField.mul_pos hk1e6Pos hk1e6Pos
+  have hk1e12Ne : pbK1e12 F ≠ 0 := ne_of_gt hk1e12Pos
+  unfold checkBoardProofBasedPhysicsBool checkSchemProofBasedPhysicsBool at hPhys
+  have ⟨hPhys1, hTraceAll⟩ := hAnd hPhys
+  have ⟨hPhys0, _⟩ := hAnd hPhys1
+  have ⟨hSchemPhys, _⟩ := hAnd hPhys0
+  have ⟨h123456, _⟩ := hAnd hSchemPhys
+  have ⟨h12345, _⟩ := hAnd h123456
+  have ⟨h1234, hSatAll⟩ := hAnd h12345
+  have ⟨h123, _⟩ := hAnd h1234
+  have ⟨h12, _⟩ := hAnd h123
+  have ⟨hThermWrap, _⟩ := hAnd h12
+  have ⟨_, hThermAll⟩ := hAnd hThermWrap
+  constructor
+  · intro u vRef fSw rHi rLo ind indNh dcr iSat huMem huCat hindMem hindCat
+    have hU := hAllMem _ b.schem.components u hThermAll huMem
+    dsimp only at hU; rw [huCat] at hU; dsimp only at hU
+    have ⟨hU123, _⟩ := hAnd hU
+    have ⟨_, hFswB⟩ := hAnd hU123
+    have hFswPos : (0 : F) < _root_.AxiomaticCircuits.smc_natCastField fSw * pbK1000 F :=
+      OrderedField.mul_pos (pb_natCast_pos (hBleToLe _ _ hFswB)) hkPos
+    have hI := hAllMem _ b.schem.components ind hThermAll hindMem
+    dsimp only at hI; rw [hindCat] at hI; dsimp only at hI
+    have hLPos : (0 : F) < _root_.AxiomaticCircuits.smc_natCastField indNh / pbK1e9 F :=
+      _root_.AxiomaticCircuits.div_pos (pb_natCast_pos (hBleToLe _ _ hI)) hk1e9Pos
+    have hSatU := hAllMem _ b.schem.components u hSatAll huMem
+    rw [huCat] at hSatU
+    have hSatUI := hAllMem _ b.schem.components ind hSatU hindMem
+    rw [hindCat] at hSatUI
+    have hSatNat := hBleToLe _ _ hSatUI
+    dsimp only
+    intro vIn vOut iLoad hvOutPos hvOutLeVIn hvInLeHi hLoad
+    let vInHi : F := _root_.AxiomaticCircuits.smc_natCastField u.vOpPeakMv / pbK1000 F
+    let fSwHz : F := _root_.AxiomaticCircuits.smc_natCastField fSw * pbK1000 F
+    let lH : F := _root_.AxiomaticCircuits.smc_natCastField indNh / pbK1e9 F
+    let iLoadMax : F := _root_.AxiomaticCircuits.smc_natCastField ind.iOpPeakMa / pbK1000 F
+    let iSatA : F := _root_.AxiomaticCircuits.smc_natCastField iSat / pbK1000 F
+    have hConcPeak := (syncBuck_exact_singleCorner_and_concave_ripple_enclosure
+      (vOutHi := vOut) hvOutPos hvOutLeVIn hvInLeHi hLPos (le_refl lH) hFswPos (le_refl fSwHz) hLoad).2.1
+    -- Convert `8 * indNh * fSw * ind.iOpPeakMa + u.vOpPeakMv * 1000000 ≤ 8 * indNh * fSw * iSat`
+    -- into `iLoadMax + vInHi / (((4 * 2) * lH) * fSwHz) ≤ iSatA`
+    have hSatF : _root_.AxiomaticCircuits.smc_natCastField (F := F)
+        (8 * indNh * fSw * ind.iOpPeakMa + u.vOpPeakMv * 1000000) ≤
+      _root_.AxiomaticCircuits.smc_natCastField (F := F) (8 * indNh * fSw * iSat) :=
+      pb_natCast_le hSatNat
+    have h8Eq : _root_.AxiomaticCircuits.smc_natCastField (F := F) 8 = 4 * 2 := by
+      have h4 := pb_natCast_four (F := F)
+      have h2 := pb_natCast_two (F := F)
+      change _root_.AxiomaticCircuits.smc_natCastField (4 * 2) = 4 * 2
+      rw [pb_natCast_mul, h4, h2]
+    have h1e6Eq : _root_.AxiomaticCircuits.smc_natCastField (F := F) 1000000 = pbK1000 F * pbK1000 F := by
+      have h1000 : _root_.AxiomaticCircuits.smc_natCastField (F := F) 1000 = pbK1000 F := by
+        change _root_.AxiomaticCircuits.smc_natCastField (10 * (10 * 10)) = pbK10 F * (pbK10 F * pbK10 F)
+        rw [pb_natCast_mul, pb_natCast_mul]
+      change _root_.AxiomaticCircuits.smc_natCastField (1000 * 1000) = pbK1000 F * pbK1000 F
+      rw [pb_natCast_mul, h1000]
+    rw [pb_natCast_add, pb_natCast_mul, pb_natCast_mul, pb_natCast_mul,
+        pb_natCast_mul, pb_natCast_mul, pb_natCast_mul, pb_natCast_mul, h8Eq, h1e6Eq] at hSatF
+    have hDenFPos : (0 : F) < ((4 * 2) * lH) * fSwHz :=
+      OrderedField.mul_pos (OrderedField.mul_pos
+        (OrderedField.mul_pos _root_.AxiomaticCircuits.four_pos _root_.AxiomaticCircuits.two_pos) hLPos) hFswPos
+    have hCoeffEq : (((4 * 2) * lH) * fSwHz) * (pbK1000 F * pbK1000 F) =
+        ((4 * 2) * _root_.AxiomaticCircuits.smc_natCastField indNh) *
+          _root_.AxiomaticCircuits.smc_natCastField fSw := by
+      dsimp only [lH, fSwHz]
+      have hK9 : pbK1e9 F = pbK1000 F * (pbK1000 F * pbK1000 F) := rfl
+      let c8 : F := (4 * 2) * _root_.AxiomaticCircuits.smc_natCastField indNh
+      let fF : F := _root_.AxiomaticCircuits.smc_natCastField fSw
+      have hStepA : (4 * 2) * (_root_.AxiomaticCircuits.smc_natCastField indNh / pbK1e9 F) =
+          c8 * inv (pbK1e9 F) := by
+        dsimp only [c8]; rw [div_eq_mul_inv, ← mul_assoc]
+      rw [hStepA]
+      calc ((c8 * inv (pbK1e9 F)) * (fF * pbK1000 F)) * (pbK1000 F * pbK1000 F)
+        _ = (c8 * (inv (pbK1e9 F) * (fF * pbK1000 F))) * (pbK1000 F * pbK1000 F) := by
+          rw [mul_assoc c8 (inv (pbK1e9 F)) (fF * pbK1000 F)]
+        _ = (c8 * (fF * (inv (pbK1e9 F) * pbK1000 F))) * (pbK1000 F * pbK1000 F) := by
+          rw [← mul_assoc (inv (pbK1e9 F)) fF (pbK1000 F), mul_comm (inv (pbK1e9 F)) fF,
+              mul_assoc fF (inv (pbK1e9 F)) (pbK1000 F)]
+        _ = (c8 * fF) * ((inv (pbK1e9 F) * pbK1000 F) * (pbK1000 F * pbK1000 F)) := by
+          rw [← mul_assoc c8 fF (inv (pbK1e9 F) * pbK1000 F), mul_assoc (c8 * fF)]
+        _ = (c8 * fF) * (inv (pbK1e9 F) * pbK1e9 F) := by
+          rw [hK9, mul_assoc (inv (pbK1e9 F)) (pbK1000 F) (pbK1000 F * pbK1000 F)]
+        _ = c8 * fF := by rw [inv_mul_cancel hk1e9Ne, mul_one]
+    have hPeakBound : iLoadMax + vInHi / (((4 * 2) * lH) * fSwHz) ≤ iSatA := by
+      have hScalePos : (0 : F) < (((4 * 2) * lH) * fSwHz) * (pbK1000 F * (pbK1000 F * pbK1000 F)) :=
+        OrderedField.mul_pos hDenFPos hk1e9Pos
+      apply pb_le_of_mul_le_mul_pos_left hScalePos
+      have hLhsMul :
+          ((((4 * 2) * lH) * fSwHz) * (pbK1000 F * (pbK1000 F * pbK1000 F))) *
+            (iLoadMax + vInHi / (((4 * 2) * lH) * fSwHz)) =
+          (((4 * 2) * _root_.AxiomaticCircuits.smc_natCastField indNh) *
+            _root_.AxiomaticCircuits.smc_natCastField fSw) *
+            _root_.AxiomaticCircuits.smc_natCastField ind.iOpPeakMa +
+          _root_.AxiomaticCircuits.smc_natCastField u.vOpPeakMv * (pbK1000 F * pbK1000 F) := by
+        rw [mul_add]
+        have hT1 :
+            ((((4 * 2) * lH) * fSwHz) * (pbK1000 F * (pbK1000 F * pbK1000 F))) * iLoadMax =
+            (((4 * 2) * _root_.AxiomaticCircuits.smc_natCastField indNh) *
+              _root_.AxiomaticCircuits.smc_natCastField fSw) *
+              _root_.AxiomaticCircuits.smc_natCastField ind.iOpPeakMa := by
+          dsimp only [iLoadMax]
+          calc ((((4 * 2) * lH) * fSwHz) * (pbK1000 F * (pbK1000 F * pbK1000 F))) *
+                (_root_.AxiomaticCircuits.smc_natCastField ind.iOpPeakMa / pbK1000 F)
+            _ = (((((4 * 2) * lH) * fSwHz) * (pbK1000 F * pbK1000 F)) *
+                  _root_.AxiomaticCircuits.smc_natCastField ind.iOpPeakMa) *
+                (pbK1000 F * inv (pbK1000 F)) := by
+              rw [div_eq_mul_inv, mul_comm (pbK1000 F) (pbK1000 F * pbK1000 F),
+                  ← mul_assoc (((4 * 2) * lH) * fSwHz) (pbK1000 F * pbK1000 F) (pbK1000 F),
+                  mul_assoc ((((4 * 2) * lH) * fSwHz) * (pbK1000 F * pbK1000 F)) (pbK1000 F),
+                  ← mul_assoc (pbK1000 F) (_root_.AxiomaticCircuits.smc_natCastField ind.iOpPeakMa),
+                  mul_comm (pbK1000 F) (_root_.AxiomaticCircuits.smc_natCastField ind.iOpPeakMa),
+                  mul_assoc (_root_.AxiomaticCircuits.smc_natCastField ind.iOpPeakMa) (pbK1000 F),
+                  ← mul_assoc ((((4 * 2) * lH) * fSwHz) * (pbK1000 F * pbK1000 F))]
+            _ = (((4 * 2) * _root_.AxiomaticCircuits.smc_natCastField indNh) *
+                  _root_.AxiomaticCircuits.smc_natCastField fSw) *
+                  _root_.AxiomaticCircuits.smc_natCastField ind.iOpPeakMa := by
+              rw [mul_inv_cancel hkNe, mul_one, hCoeffEq]
+        have hT2 :
+            ((((4 * 2) * lH) * fSwHz) * (pbK1000 F * (pbK1000 F * pbK1000 F))) *
+              (vInHi / (((4 * 2) * lH) * fSwHz)) =
+            _root_.AxiomaticCircuits.smc_natCastField u.vOpPeakMv * (pbK1000 F * pbK1000 F) := by
+          dsimp only [vInHi]
+          calc ((((4 * 2) * lH) * fSwHz) * (pbK1000 F * (pbK1000 F * pbK1000 F))) *
+                ((_root_.AxiomaticCircuits.smc_natCastField u.vOpPeakMv / pbK1000 F) / (((4 * 2) * lH) * fSwHz))
+            _ = ((((4 * 2) * lH) * fSwHz) * inv (((4 * 2) * lH) * fSwHz)) *
+                ((pbK1000 F * inv (pbK1000 F)) *
+                  (_root_.AxiomaticCircuits.smc_natCastField u.vOpPeakMv * (pbK1000 F * pbK1000 F))) := by
+              rw [div_eq_mul_inv, div_eq_mul_inv,
+                  mul_assoc ((((4 * 2) * lH) * fSwHz)) (pbK1000 F * (pbK1000 F * pbK1000 F)),
+                  mul_comm (pbK1000 F * (pbK1000 F * pbK1000 F)),
+                  ← mul_assoc ((((4 * 2) * lH) * fSwHz))
+                    ((_root_.AxiomaticCircuits.smc_natCastField u.vOpPeakMv * inv (pbK1000 F)) *
+                      inv (((4 * 2) * lH) * fSwHz)),
+                  mul_comm (_root_.AxiomaticCircuits.smc_natCastField u.vOpPeakMv * inv (pbK1000 F))
+                    (inv (((4 * 2) * lH) * fSwHz)),
+                  ← mul_assoc ((((4 * 2) * lH) * fSwHz)) (inv (((4 * 2) * lH) * fSwHz)),
+                  mul_assoc ((((4 * 2) * lH) * fSwHz) * inv (((4 * 2) * lH) * fSwHz)),
+                  mul_comm (_root_.AxiomaticCircuits.smc_natCastField u.vOpPeakMv * inv (pbK1000 F))
+                    (pbK1000 F * (pbK1000 F * pbK1000 F)),
+                  mul_assoc (pbK1000 F) (pbK1000 F * pbK1000 F),
+                  mul_comm (pbK1000 F * pbK1000 F) (_root_.AxiomaticCircuits.smc_natCastField u.vOpPeakMv * inv (pbK1000 F)),
+                  mul_assoc (_root_.AxiomaticCircuits.smc_natCastField u.vOpPeakMv) (inv (pbK1000 F)) (pbK1000 F * pbK1000 F),
+                  mul_comm (_root_.AxiomaticCircuits.smc_natCastField u.vOpPeakMv) (inv (pbK1000 F) * (pbK1000 F * pbK1000 F)),
+                  mul_assoc (inv (pbK1000 F)) (pbK1000 F * pbK1000 F) (_root_.AxiomaticCircuits.smc_natCastField u.vOpPeakMv),
+                  ← mul_assoc (pbK1000 F) (inv (pbK1000 F)),
+                  mul_comm (pbK1000 F * pbK1000 F) (_root_.AxiomaticCircuits.smc_natCastField u.vOpPeakMv)]
+            _ = _root_.AxiomaticCircuits.smc_natCastField u.vOpPeakMv * (pbK1000 F * pbK1000 F) := by
+              rw [mul_inv_cancel (ne_of_gt hDenFPos), one_mul, mul_inv_cancel hkNe, one_mul]
+        rw [hT1, hT2]
+      have hRhsMul :
+          ((((4 * 2) * lH) * fSwHz) * (pbK1000 F * (pbK1000 F * pbK1000 F))) * iSatA =
+          (((4 * 2) * _root_.AxiomaticCircuits.smc_natCastField indNh) *
+            _root_.AxiomaticCircuits.smc_natCastField fSw) *
+            _root_.AxiomaticCircuits.smc_natCastField iSat := by
+        dsimp only [iSatA]
+        calc ((((4 * 2) * lH) * fSwHz) * (pbK1000 F * (pbK1000 F * pbK1000 F))) *
+              (_root_.AxiomaticCircuits.smc_natCastField iSat / pbK1000 F)
+          _ = (((((4 * 2) * lH) * fSwHz) * (pbK1000 F * pbK1000 F)) *
+                _root_.AxiomaticCircuits.smc_natCastField iSat) *
+              (pbK1000 F * inv (pbK1000 F)) := by
+            rw [div_eq_mul_inv, mul_comm (pbK1000 F) (pbK1000 F * pbK1000 F),
+                ← mul_assoc (((4 * 2) * lH) * fSwHz) (pbK1000 F * pbK1000 F) (pbK1000 F),
+                mul_assoc ((((4 * 2) * lH) * fSwHz) * (pbK1000 F * pbK1000 F)) (pbK1000 F),
+                ← mul_assoc (pbK1000 F) (_root_.AxiomaticCircuits.smc_natCastField iSat),
+                mul_comm (pbK1000 F) (_root_.AxiomaticCircuits.smc_natCastField iSat),
+                mul_assoc (_root_.AxiomaticCircuits.smc_natCastField iSat) (pbK1000 F),
+                ← mul_assoc ((((4 * 2) * lH) * fSwHz) * (pbK1000 F * pbK1000 F))]
+          _ = (((4 * 2) * _root_.AxiomaticCircuits.smc_natCastField indNh) *
+                _root_.AxiomaticCircuits.smc_natCastField fSw) *
+                _root_.AxiomaticCircuits.smc_natCastField iSat := by
+            rw [mul_inv_cancel hkNe, mul_one, hCoeffEq]
+      rw [hLhsMul, hRhsMul]
+      exact hSatF
+    exact _root_.AxiomaticCircuits.hyst_le_trans hConcPeak hPeakBound
+  · intro tr hTrMem
+    have hTr := hAllMem _ b.traces tr hTraceAll hTrMem
+    have ⟨hTr123, hLenB⟩ := hAnd hTr
+    have ⟨hTr12, hResB⟩ := hAnd hTr123
+    have ⟨hWLoB, hWHiB⟩ := hAnd hTr12
+    have hWLoNat : 250 ≤ tr.widthUm := hBleToLe _ _ hWLoB
+    have hWHiNat : tr.widthUm ≤ 2000 := hBleToLe _ _ hWHiB
+    have hResPos : (0 : F) < _root_.AxiomaticCircuits.smc_natCastField (traceSegResistanceMohm tr) / pbK1000 F :=
+      _root_.AxiomaticCircuits.div_pos (pb_natCast_pos (hBleToLe _ _ hResB)) hkPos
+    have hLenNat : traceLengthUm tr ≤ 120000 := hBleToLe _ _ hLenB
+    have hLenPadLe : traceLengthUm tr + 1000 ≤ 121000 := Nat.add_le_add_right hLenNat 1000
+    have hLenPadPos : (0 : F) < _root_.AxiomaticCircuits.smc_natCastField (traceLengthUm tr + 1000) :=
+      pb_natCast_pos (Nat.le_add_left 1000 (traceLengthUm tr) |> Nat.le_trans (Nat.succ_le_succ (Nat.zero_le 999)))
+    dsimp only
+    let rS : F := _root_.AxiomaticCircuits.smc_natCastField (traceSegResistanceMohm tr) / pbK1000 F
+    let lenPad : F := _root_.AxiomaticCircuits.smc_natCastField (traceLengthUm tr + 1000)
+    let wF : F := _root_.AxiomaticCircuits.smc_natCastField tr.widthUm
+    let wDen : F := _root_.AxiomaticCircuits.smc_natCastField 1500 + wF
+    let lTr : F := (_root_.AxiomaticCircuits.smc_natCastField 1200 * lenPad) / (wDen * pbK1e12 F)
+    let cTr : F := ((_root_.AxiomaticCircuits.smc_natCastField 400 + wF) * lenPad) /
+                   ((pbK10 F * pbK1e12 F) * (pbK1000 F * pbK1000 F))
+    let r50 : F := _root_.AxiomaticCircuits.smc_natCastField 50
+    have hWDenEq : wDen = _root_.AxiomaticCircuits.smc_natCastField (1500 + tr.widthUm) :=
+      (pb_natCast_add 1500 tr.widthUm).symm
+    have hWNumEq : _root_.AxiomaticCircuits.smc_natCastField (F := F) 400 + wF =
+        _root_.AxiomaticCircuits.smc_natCastField (400 + tr.widthUm) :=
+      (pb_natCast_add 400 tr.widthUm).symm
+    have hWDenPos : (0 : F) < wDen := by
+      rw [hWDenEq]; exact pb_natCast_pos (Nat.le_trans (by decide : 1 ≤ 1500) (Nat.le_add_right 1500 _))
+    have hWNumPos : (0 : F) < _root_.AxiomaticCircuits.smc_natCastField 400 + wF := by
+      rw [hWNumEq]; exact pb_natCast_pos (Nat.le_trans (by decide : 1 ≤ 400) (Nat.le_add_right 400 _))
+    have hLTrPos : (0 : F) < lTr :=
+      _root_.AxiomaticCircuits.div_pos
+        (OrderedField.mul_pos (pb_natCast_pos (by decide)) hLenPadPos)
+        (OrderedField.mul_pos hWDenPos hk1e12Pos)
+    have hCTrPos : (0 : F) < cTr :=
+      _root_.AxiomaticCircuits.div_pos
+        (OrderedField.mul_pos hWNumPos hLenPadPos)
+        (OrderedField.mul_pos (OrderedField.mul_pos hk10Pos hk1e12Pos) hk1e6Pos)
+    have hR50Pos : (0 : F) < r50 := pb_natCast_pos (Nat.succ_le_succ (Nat.zero_le 49))
+    refine ⟨hResPos, ?_, ?_⟩
+    · intro L C qMax hL hC
+      have hSer := seriesTraceRlc_criticalDamping_iff_and_parallel_conjugacy (qMax := qMax) hResPos hL hC
+      exact ⟨hSer.1, hSer.2.1⟩
+    · intro omega hOmegaNonneg hOmegaBand
+      have h5Pos : (0 : F) < 5 := add_pos _root_.AxiomaticCircuits.four_pos OrderedField.zero_lt_one
+      have h10Eq : pbK10 F = 5 * 2 := by
+        have h5Eq : _root_.AxiomaticCircuits.smc_natCastField (F := F) 5 = 5 := by
+          change _root_.AxiomaticCircuits.smc_natCastField 4 + 1 = 4 + 1
+          rw [pb_natCast_four]
+        change _root_.AxiomaticCircuits.smc_natCastField (5 * 2) = 5 * 2
+        rw [pb_natCast_mul, h5Eq, pb_natCast_two]
+      have h1000Eq : _root_.AxiomaticCircuits.smc_natCastField (F := F) 1000 = pbK1000 F := by
+        change _root_.AxiomaticCircuits.smc_natCastField (10 * (10 * 10)) = pbK10 F * (pbK10 F * pbK10 F)
+        rw [pb_natCast_mul, pb_natCast_mul]
+      -- Prove `10 * (ω * L_tr) ≤ 50` in both bands: global `1.59 MHz` (len ≤ 120 mm) and short `10 MHz` (len ≤ 25 mm)
+      have h10WL : (5 * 2) * (omega * lTr) ≤ r50 := by
+        have hDenPos : (0 : F) < wDen * pbK1e12 F := OrderedField.mul_pos hWDenPos hk1e12Pos
+        apply pb_le_of_mul_le_mul_pos_left hDenPos
+        have hLhsEq : (wDen * pbK1e12 F) * ((5 * 2) * (omega * lTr)) =
+            (5 * 2) * (omega * (_root_.AxiomaticCircuits.smc_natCastField 1200 * lenPad)) := by
+          dsimp only [lTr]
+          calc (wDen * pbK1e12 F) * ((5 * 2) * (omega * ((_root_.AxiomaticCircuits.smc_natCastField 1200 * lenPad) / (wDen * pbK1e12 F))))
+            _ = (5 * 2) * ((omega * (_root_.AxiomaticCircuits.smc_natCastField 1200 * lenPad)) *
+                  ((wDen * pbK1e12 F) * inv (wDen * pbK1e12 F))) := by
+              rw [div_eq_mul_inv, mul_comm (wDen * pbK1e12 F) ((5 * 2) * _),
+                  mul_assoc (5 * 2 : F) _ (wDen * pbK1e12 F),
+                  ← mul_assoc omega (_root_.AxiomaticCircuits.smc_natCastField 1200 * lenPad) (inv (wDen * pbK1e12 F)),
+                  mul_assoc (omega * (_root_.AxiomaticCircuits.smc_natCastField 1200 * lenPad)) (inv (wDen * pbK1e12 F)) (wDen * pbK1e12 F),
+                  mul_comm (inv (wDen * pbK1e12 F)) (wDen * pbK1e12 F)]
+            _ = (5 * 2) * (omega * (_root_.AxiomaticCircuits.smc_natCastField 1200 * lenPad)) := by
+              rw [mul_inv_cancel (ne_of_gt hDenPos), mul_one]
+        rw [hLhsEq]
+        have hWGe1750 : _root_.AxiomaticCircuits.smc_natCastField (F := F) 1750 ≤ wDen := by
+          rw [hWDenEq]; exact pb_natCast_le (Nat.add_le_add_left hWLoNat 1500)
+        have hRhsGe : (_root_.AxiomaticCircuits.smc_natCastField (F := F) 1750 * pbK1e12 F) * r50 ≤
+            (wDen * pbK1e12 F) * r50 :=
+          _root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_right
+            (_root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_right hWGe1750 (le_of_lt hk1e12Pos))
+            (le_of_lt hR50Pos)
+        have hBandBound :
+            (5 * 2) * (omega * (_root_.AxiomaticCircuits.smc_natCastField 1200 * lenPad)) ≤
+            (_root_.AxiomaticCircuits.smc_natCastField 1750 * pbK1e12 F) * r50 := by
+          have hFinish : ∀ (wCoeff lenMaxK : Nat),
+              omega ≤ _root_.AxiomaticCircuits.smc_natCastField wCoeff * (pbK1000 F * pbK1000 F) →
+              traceLengthUm tr + 1000 ≤ lenMaxK * 1000 →
+              10 * (wCoeff * (1200 * lenMaxK)) ≤ 1750 * 50 * 1000 →
+              (5 * 2) * (omega * (_root_.AxiomaticCircuits.smc_natCastField 1200 * lenPad)) ≤
+              (_root_.AxiomaticCircuits.smc_natCastField 1750 * pbK1e12 F) * r50 := by
+            intro wCoeff lenMaxK hOm hLenK hNatIneq
+            have hLenF : lenPad ≤ _root_.AxiomaticCircuits.smc_natCastField lenMaxK * pbK1000 F := by
+              have h1 := pb_natCast_le (F := F) hLenK
+              rw [pb_natCast_mul, h1000Eq] at h1; exact h1
+            have h1200Len : _root_.AxiomaticCircuits.smc_natCastField 1200 * lenPad ≤
+                (_root_.AxiomaticCircuits.smc_natCastField 1200 * _root_.AxiomaticCircuits.smc_natCastField lenMaxK) * pbK1000 F := by
+              have h := _root_.AxiomaticCircuits.radSky_mul_le_mul_of_nonneg_left
+                (le_of_lt (pb_natCast_pos (by decide : 1 ≤ 1200))) hLenF
+              rw [← mul_assoc] at h; exact h
+            have hProd := pb_mul_le_mul
+              (mul_nonneg (pb_natCast_le (Nat.zero_le wCoeff)) (le_of_lt hk1e6Pos))
+              (mul_nonneg (le_of_lt (pb_natCast_pos (by decide : 1 ≤ 1200))) (le_of_lt hLenPadPos))
+              hOm h1200Len
+            have hMul10 := _root_.AxiomaticCircuits.radSky_mul_le_mul_of_nonneg_left
+              (le_of_lt (OrderedField.mul_pos h5Pos _root_.AxiomaticCircuits.two_pos)) hProd
+            have hNatF := pb_natCast_le (F := F) hNatIneq
+            rw [pb_natCast_mul, pb_natCast_mul, pb_natCast_mul, pb_natCast_mul, pb_natCast_mul, h1000Eq] at hNatF
+            change pbK10 F * _ ≤ _ at hNatF
+            rw [h10Eq] at hNatF
+            have hScaled := _root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_right hNatF (le_of_lt hk1e9Pos)
+            have hLhsR :
+                ((5 * 2) * (_root_.AxiomaticCircuits.smc_natCastField wCoeff *
+                  (_root_.AxiomaticCircuits.smc_natCastField 1200 * _root_.AxiomaticCircuits.smc_natCastField lenMaxK))) * pbK1e9 F =
+                (5 * 2) * ((_root_.AxiomaticCircuits.smc_natCastField wCoeff * (pbK1000 F * pbK1000 F)) *
+                  ((_root_.AxiomaticCircuits.smc_natCastField 1200 * _root_.AxiomaticCircuits.smc_natCastField lenMaxK) * pbK1000 F)) := by
+              change ((5 * 2) * (_root_.AxiomaticCircuits.smc_natCastField wCoeff *
+                (_root_.AxiomaticCircuits.smc_natCastField 1200 * _root_.AxiomaticCircuits.smc_natCastField lenMaxK))) *
+                (pbK1000 F * (pbK1000 F * pbK1000 F)) = _
+              rw [mul_assoc (5 * 2 : F),
+                  mul_assoc (_root_.AxiomaticCircuits.smc_natCastField wCoeff)
+                    (_root_.AxiomaticCircuits.smc_natCastField 1200 * _root_.AxiomaticCircuits.smc_natCastField lenMaxK),
+                  mul_comm (pbK1000 F) (pbK1000 F * pbK1000 F),
+                  ← mul_assoc (_root_.AxiomaticCircuits.smc_natCastField 1200 * _root_.AxiomaticCircuits.smc_natCastField lenMaxK)
+                    (pbK1000 F * pbK1000 F) (pbK1000 F),
+                  mul_comm (_root_.AxiomaticCircuits.smc_natCastField 1200 * _root_.AxiomaticCircuits.smc_natCastField lenMaxK)
+                    (pbK1000 F * pbK1000 F),
+                  mul_assoc (pbK1000 F * pbK1000 F)
+                    (_root_.AxiomaticCircuits.smc_natCastField 1200 * _root_.AxiomaticCircuits.smc_natCastField lenMaxK) (pbK1000 F),
+                  ← mul_assoc (_root_.AxiomaticCircuits.smc_natCastField wCoeff) (pbK1000 F * pbK1000 F)]
+            have hRhsR :
+                ((_root_.AxiomaticCircuits.smc_natCastField 1750 * r50) * pbK1000 F) * pbK1e9 F =
+                (_root_.AxiomaticCircuits.smc_natCastField 1750 * pbK1e12 F) * r50 := by
+              change ((_root_.AxiomaticCircuits.smc_natCastField 1750 * r50) * pbK1000 F) *
+                (pbK1000 F * (pbK1000 F * pbK1000 F)) =
+                (_root_.AxiomaticCircuits.smc_natCastField 1750 *
+                  ((pbK1000 F * pbK1000 F) * (pbK1000 F * pbK1000 F))) * r50
+              rw [mul_assoc (_root_.AxiomaticCircuits.smc_natCastField 1750 * r50) (pbK1000 F),
+                  ← mul_assoc (pbK1000 F) (pbK1000 F) (pbK1000 F * pbK1000 F),
+                  mul_assoc (_root_.AxiomaticCircuits.smc_natCastField 1750) r50,
+                  mul_comm r50 ((pbK1000 F * pbK1000 F) * (pbK1000 F * pbK1000 F)),
+                  ← mul_assoc (_root_.AxiomaticCircuits.smc_natCastField 1750)]
+            rw [hLhsR, hRhsR] at hScaled
+            exact _root_.AxiomaticCircuits.hyst_le_trans hMul10 hScaled
+          cases hOmegaBand with
+          | inl hGlob =>
+            exact hFinish 10 121 hGlob hLenPadLe (by decide)
+          | inr hShort =>
+            exact hFinish 63 26 hShort.2 (Nat.add_le_add_right hShort.1 1000) (by decide)
+        exact _root_.AxiomaticCircuits.hyst_le_trans hBandBound hRhsGe
+      have hFid : ((5 * 2) * (5 * 2)) * ((omega * lTr) * (omega * lTr)) ≤ r50 * r50 := by
+        have hSq := pb_sq_le_sq
+          (mul_nonneg (le_of_lt (OrderedField.mul_pos h5Pos _root_.AxiomaticCircuits.two_pos))
+            (mul_nonneg hOmegaNonneg (le_of_lt hLTrPos))) h10WL
+        have hRearr : ((5 * 2) * (omega * lTr)) * ((5 * 2) * (omega * lTr)) =
+            ((5 * 2) * (5 * 2)) * ((omega * lTr) * (omega * lTr)) := by
+          rw [mul_assoc (5 * 2 : F) (omega * lTr), ← mul_assoc (omega * lTr) (5 * 2 : F),
+              mul_comm (omega * lTr) (5 * 2 : F), mul_assoc (5 * 2 : F) (omega * lTr) (omega * lTr),
+              ← mul_assoc (5 * 2 : F) (5 * 2 : F)]
+        rw [hRearr] at hSq; exact hSq
+      -- Prove `2 * (r50² * cTr) ≤ 5 * lTr` for ALL widths `250 ≤ w ≤ 2000 µm`:
+      -- Clear positive denominators: `2 * 2500 * (400 + w) * (1500 + w) ≤ 5 * 1200 * 10 * 10⁶`!
+      have hLowQ : 2 * ((r50 * r50) * cTr) ≤ 5 * lTr := by
+        have hCDenPos : (0 : F) < (pbK10 F * pbK1e12 F) * (pbK1000 F * pbK1000 F) :=
+          OrderedField.mul_pos (OrderedField.mul_pos hk10Pos hk1e12Pos) hk1e6Pos
+        have hLDenPos : (0 : F) < wDen * pbK1e12 F := OrderedField.mul_pos hWDenPos hk1e12Pos
+        have hMulDenPos : (0 : F) < ((pbK10 F * pbK1e12 F) * (pbK1000 F * pbK1000 F)) * (wDen * pbK1e12 F) :=
+          OrderedField.mul_pos hCDenPos hLDenPos
+        have hCancelDiv : ∀ (a b c d : F), a ≠ 0 → (a * b) * (c * (d / a)) = (c * d) * b := by
+          intro a b c d ha
+          calc (a * b) * (c * (d / a))
+            _ = (a * inv a) * ((c * d) * b) := by
+              rw [div_eq_mul_inv, mul_comm a b, mul_assoc b a,
+                  mul_comm b (a * (c * (d * inv a))), ← mul_assoc c d (inv a),
+                  ← mul_assoc a (c * d) (inv a), mul_comm a (c * d), mul_assoc (c * d) a (inv a),
+                  mul_comm (c * d) (a * inv a), mul_assoc (a * inv a) (c * d) b]
+            _ = (c * d) * b := by rw [mul_inv_cancel ha, one_mul]
+        apply pb_le_of_mul_le_mul_pos_left hMulDenPos
+        have hLhsClear :
+            (((pbK10 F * pbK1e12 F) * (pbK1000 F * pbK1000 F)) * (wDen * pbK1e12 F)) * (2 * ((r50 * r50) * cTr)) =
+            (((2 * (r50 * r50)) * ((_root_.AxiomaticCircuits.smc_natCastField 400 + wF) * wDen)) * lenPad) * pbK1e12 F := by
+          dsimp only [cTr]
+          rw [← mul_assoc (2 : F) (r50 * r50),
+              hCancelDiv ((pbK10 F * pbK1e12 F) * (pbK1000 F * pbK1000 F)) (wDen * pbK1e12 F)
+                (2 * (r50 * r50)) ((_root_.AxiomaticCircuits.smc_natCastField 400 + wF) * lenPad)
+                (ne_of_gt hCDenPos)]
+          rw [← mul_assoc ((2 * (r50 * r50)) * ((_root_.AxiomaticCircuits.smc_natCastField 400 + wF) * lenPad)) wDen (pbK1e12 F),
+              ← mul_assoc (2 * (r50 * r50)) (_root_.AxiomaticCircuits.smc_natCastField 400 + wF) lenPad,
+              mul_assoc ((2 * (r50 * r50)) * (_root_.AxiomaticCircuits.smc_natCastField 400 + wF)) lenPad wDen,
+              mul_comm lenPad wDen,
+              ← mul_assoc ((2 * (r50 * r50)) * (_root_.AxiomaticCircuits.smc_natCastField 400 + wF)) wDen lenPad,
+              mul_assoc (2 * (r50 * r50)) (_root_.AxiomaticCircuits.smc_natCastField 400 + wF) wDen]
+        have hRhsClear :
+            (((pbK10 F * pbK1e12 F) * (pbK1000 F * pbK1000 F)) * (wDen * pbK1e12 F)) * (5 * lTr) =
+            ((((5 * _root_.AxiomaticCircuits.smc_natCastField 1200) * pbK10 F) * (pbK1000 F * pbK1000 F)) * lenPad) * pbK1e12 F := by
+          dsimp only [lTr]
+          rw [mul_comm ((pbK10 F * pbK1e12 F) * (pbK1000 F * pbK1000 F)) (wDen * pbK1e12 F),
+              hCancelDiv (wDen * pbK1e12 F) ((pbK10 F * pbK1e12 F) * (pbK1000 F * pbK1000 F))
+                (5 : F) (_root_.AxiomaticCircuits.smc_natCastField 1200 * lenPad)
+                (ne_of_gt hLDenPos)]
+          rw [← mul_assoc (5 : F) (_root_.AxiomaticCircuits.smc_natCastField 1200) lenPad,
+              mul_assoc (5 * _root_.AxiomaticCircuits.smc_natCastField 1200) lenPad ((pbK10 F * pbK1e12 F) * (pbK1000 F * pbK1000 F)),
+              mul_comm lenPad ((pbK10 F * pbK1e12 F) * (pbK1000 F * pbK1000 F)),
+              ← mul_assoc (5 * _root_.AxiomaticCircuits.smc_natCastField 1200) ((pbK10 F * pbK1e12 F) * (pbK1000 F * pbK1000 F)) lenPad,
+              mul_assoc (pbK10 F) (pbK1e12 F) (pbK1000 F * pbK1000 F),
+              mul_comm (pbK1e12 F) (pbK1000 F * pbK1000 F),
+              ← mul_assoc (pbK10 F) (pbK1000 F * pbK1000 F) (pbK1e12 F),
+              ← mul_assoc (5 * _root_.AxiomaticCircuits.smc_natCastField 1200) (pbK10 F * (pbK1000 F * pbK1000 F)) (pbK1e12 F),
+              mul_assoc ((5 * _root_.AxiomaticCircuits.smc_natCastField 1200) * (pbK10 F * (pbK1000 F * pbK1000 F))) (pbK1e12 F) lenPad,
+              mul_comm (pbK1e12 F) lenPad,
+              ← mul_assoc ((5 * _root_.AxiomaticCircuits.smc_natCastField 1200) * (pbK10 F * (pbK1000 F * pbK1000 F))) lenPad (pbK1e12 F),
+              ← mul_assoc (5 * _root_.AxiomaticCircuits.smc_natCastField 1200) (pbK10 F) (pbK1000 F * pbK1000 F)]
+        rw [hLhsClear, hRhsClear]
+        have hWProdNat : (2 * (50 * 50)) * ((400 + tr.widthUm) * (1500 + tr.widthUm)) ≤
+            ((5 * 1200) * 10) * (1000 * 1000) := by
+          have h1 : (400 + tr.widthUm) * (1500 + tr.widthUm) ≤ 2400 * 3500 :=
+            Nat.mul_le_mul (Nat.add_le_add_left hWHiNat 400) (Nat.add_le_add_left hWHiNat 1500)
+          exact Nat.le_trans (Nat.mul_le_mul_left (2 * (50 * 50)) h1) (by decide)
+        have hWProdF := pb_natCast_le (F := F) hWProdNat
+        have h5Eq : _root_.AxiomaticCircuits.smc_natCastField (F := F) 5 = 5 := by
+          change _root_.AxiomaticCircuits.smc_natCastField 4 + 1 = 4 + 1; rw [pb_natCast_four]
+        rw [pb_natCast_mul, pb_natCast_mul, pb_natCast_mul, pb_natCast_mul, pb_natCast_mul,
+            pb_natCast_mul, pb_natCast_mul, pb_natCast_mul, pb_natCast_two, h5Eq, h1000Eq,
+            ← hWNumEq, ← hWDenEq] at hWProdF
+        exact _root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_right
+          (_root_.AxiomaticCircuits.ord_mul_le_mul_of_nonneg_right hWProdF (le_of_lt hLenPadPos))
+          (le_of_lt hk1e12Pos)
+      exact fr4_microstrip_shunt_fidelity_and_lowQ_window hLTrPos hCTrPos hR50Pos hFid hLowQ
 
 /-- **Theorem TKP-P10 (`routedBoard_complete_proofBased_signoff_closure`)**:
     Master connected proof-based physical & electrical closure over ANY `RoutedPcbaBoard` (`0` axioms):

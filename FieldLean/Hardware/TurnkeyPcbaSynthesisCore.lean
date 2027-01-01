@@ -1038,10 +1038,10 @@ def buildCandidateSyncBuckBoard (req : PowerRegulatorReq)
                     pinNets := [(1, 0), (2, 4), (3, 3), (4, 6), (5, 3), (6, 5)] }
                 , { refDes := "C_BST",  part := cBst,  vOpPeakMv := 6000,         iOpPeakMa := 50,         pOpPeakMw := 2,           pinNets := [(1, 5), (2, 4)] }
                 , { refDes := "L1",     part := lPwr,  vOpPeakMv := vInProtMax,   iOpPeakMa := iIndPeakMa, pOpPeakMw := pIndMw,      pinNets := [(1, 4), (2, 7)] }
-                , { refDes := "R_FBT",  part := rTop,  vOpPeakMv := vOutMax,      iOpPeakMa := 1,          pOpPeakMw := 2,           pinNets := [(1, 7), (2, 6)] }
-                , { refDes := "R_FBB",  part := rBot,  vOpPeakMv := 900,          iOpPeakMa := 1,          pOpPeakMw := 1,           pinNets := [(1, 6), (2, 0)] }
                 , { refDes := "C_OUT1", part := cOut1, vOpPeakMv := vOutMax,      iOpPeakMa := dIlMa,      pOpPeakMw := 12,          pinNets := [(1, 7), (2, 0)] }
                 , { refDes := "C_OUT2", part := cOut2, vOpPeakMv := vOutMax,      iOpPeakMa := dIlMa,      pOpPeakMw := 12,          pinNets := [(1, 7), (2, 0)] }
+                , { refDes := "R_FBT",  part := rTop,  vOpPeakMv := vOutMax,      iOpPeakMa := 1,          pOpPeakMw := 2,           pinNets := [(1, 7), (2, 6)] }
+                , { refDes := "R_FBB",  part := rBot,  vOpPeakMv := 900,          iOpPeakMa := 1,          pOpPeakMw := 1,           pinNets := [(1, 6), (2, 0)] }
                 , { refDes := "R_LED",  part := rLed,  vOpPeakMv := vOutMax,      iOpPeakMa := iLedMa,     pOpPeakMw := (iLedMa * iLedMa * rLedOhm) / 1000 + 1, pinNets := [(1, 7), (2, 8)] }
                 , { refDes := "D_LED",  part := dLed,  vOpPeakMv := 2200,         iOpPeakMa := iLedMa,     pOpPeakMw := (2100 * iLedMa) / 1000 + 1, pinNets := [(1, 0), (2, 8)] }
                 , { refDes := "J_OUT",  part := jOut,  vOpPeakMv := vOutMax,      iOpPeakMa := req.iLoadMaxMa, pOpPeakMw := 8,       pinNets := [(1, 7), (2, 0)] } ]

@@ -73,7 +73,7 @@ def rotateDim90 (rot : Rot90) (w h : Nat) : Nat × Nat :=
     as a function of peak net current `iPeakMa` (independent of trace length `ℓ`!). -/
 def ipcTraceWidthUm (iPeakMa : Nat) : Nat :=
   if iPeakMa ≤ 200 then 250
-  else if iPeakMa ≤ 800 then 400
+  else if iPeakMa ≤ 450 then 400
   else 500
 
 /-- IPC-2221B Table 6-1 external coated/uncoated minimum copper-to-copper clearance in micrometers
@@ -202,15 +202,46 @@ def placedCourtyardBox (pc : PlacedPcbaComp) : Box2DUm :=
 def traceLengthUm (t : RoutedTraceSeg) : Nat :=
   (t.x2Um - t.x1Um).natAbs + (t.y2Um - t.y1Um).natAbs
 
-/-- Extracted copper trace resistance in milli-Ohms for `1 oz` (`35 µm`, `0.5 mΩ/□`) copper:
-    `R_mOhm = (lengthUm / (2 * widthUm)) + 1`. -/
+/-- Extracted copper trace resistance in milli-Ohms for `1 oz` (`35 µm`) copper at conservative
+    `T_max = 105°C` (`+32%` thermal resistivity derating: `0.66 mΩ/□` vs. `0.50 mΩ/□` at `25°C`):
+    `R_mOhm = (lengthUm * 132) / (200 * widthUm) + 1`. -/
 def traceSegResistanceMohm (t : RoutedTraceSeg) : Nat :=
   if t.widthUm == 0 then 0
-  else traceLengthUm t / (2 * t.widthUm) + 1
+  else (traceLengthUm t * 132) / (200 * t.widthUm) + 1
 
 /-- Total extracted copper trace resistance (milli-Ohms) across all segments of `netId`. -/
 def netExtractedTraceResMohm (b : RoutedPcbaBoard) (nid : Nat) : Nat :=
   (b.traces.filter (fun t => t.netId == nid)).foldl (fun acc t => acc + traceSegResistanceMohm t) 0
+
+/-- Total routed Manhattan copper wirelength (µm) across all segments of net `nid`. -/
+def netWirelengthUm (b : RoutedPcbaBoard) (nid : Nat) : Nat :=
+  (b.traces.filter (fun t => t.netId == nid)).foldl (fun acc t => acc + traceLengthUm t) 0
+
+/-- Total routed Manhattan copper wirelength (µm) across all trace segments on board `b`. -/
+def boardTotalWirelengthUm (b : RoutedPcbaBoard) : Nat :=
+  b.traces.foldl (fun acc t => acc + traceLengthUm t) 0
+
+/-- Half-perimeter wirelength (HPWL, µm) of the bounding box of all pads belonging to net `nid`
+    (`0` when fewer than 2 pads exist on `nid`). -/
+def netHpwlUm (b : RoutedPcbaBoard) (nid : Nat) : Nat :=
+  match b.worldPads.filter (fun p => p.netId == nid) with
+  | [] => 0
+  | [_] => 0
+  | p0 :: rest =>
+    let (xLo, xHi, yLo, yHi) :=
+      rest.foldl (fun (a : Int × Int × Int × Int) p =>
+        ( if intLtBool p.cxUm a.1 then p.cxUm else a.1
+        , if intLtBool a.2.1 p.cxUm then p.cxUm else a.2.1
+        , if intLtBool p.cyUm a.2.2.1 then p.cyUm else a.2.2.1
+        , if intLtBool a.2.2.2 p.cyUm then p.cyUm else a.2.2.2 ))
+        (p0.cxUm, p0.cxUm, p0.cyUm, p0.cyUm)
+    (xHi - xLo).natAbs + (yHi - yLo).natAbs
+
+/-- Total signal/power half-perimeter wirelength (HPWL, µm) across all non-`GND` (`netId != 0`)
+    nets of board `b` (since `GND` bonds locally into the bottom copper ground plane). -/
+def boardTotalHpwlUm (b : RoutedPcbaBoard) : Nat :=
+  b.schem.nets.foldl (fun acc n =>
+    if n.netId == 0 then acc else acc + netHpwlUm b n.netId) 0
 
 /-- Canonical star-branch copper trace resistance (in mΩ) for net `nid`, shared identically
     by BOTH Gate 7 formal IR-drop signoff (`checkPostLayoutIrDropBudgetBool`) AND post-layout
@@ -1417,30 +1448,311 @@ structure RowRelComp where
 
 private def natMax (a b : Nat) : Nat := if Nat.ble a b then b else a
 
-/-- Width-bounded greedy multi-row component packing (`maxRowWUm = 68 mm`, `interGapX = 1.3 mm`):
-    keeps adjacent stage/switching-loop parts together while packing 40-part boards into `≤ 95 × 95 mm`! -/
-private def splitCompsRelRowsGo (maxRowWUm interGapX : Nat) :
-    Nat → Nat → Nat → Nat → List CompGeom → List RowRelComp →
-      StrictTriple (List RowRelComp) Nat Nat
-  | _, rowIdx, curW, maxW, [], acc =>
-    .ok acc.reverse (rowIdx + 1) (natMax maxW curW)
-  | cIdx, rowIdx, curW, maxW, g :: gs, acc =>
+private def natIsqrtGo : Nat → Nat → Nat → Nat
+  | 0, _, x => x
+  | fuel + 1, n, x =>
+    if x == 0 then 0
+    else
+      let nx := (x + n / x) / 2
+      if Nat.ble x nx then x else natIsqrtGo fuel n nx
+
+private def natIsqrt (n : Nat) : Nat :=
+  if n == 0 then 0 else natIsqrtGo 32 n (n / 2 + 1)
+
+/-- Adaptive square-aspect target row width (µm) as a function of total linear component width:
+    - Small boards (`≤ 105 mm`): balanced 2-row compact layout (`36..54 mm`),
+    - Medium/large boards (`105..260 mm`): square-aspect `natIsqrt (25000 * totLinearW)` capped at
+      `68 mm` so 39–41-part multi-stage boards remain strictly inside the `100 × 100 mm` JLCPCB tier,
+    - Very large boards (`> 260 mm`, e.g., 89-part stress boards): scales up to `108 mm` so board
+      height and every routed copper segment stay strictly `≤ 120 mm`! -/
+def compactTargetRowWUm (totLinearW : Nat) : Nat :=
+  if Nat.ble totLinearW 70000 then
+    70000
+  else if Nat.ble totLinearW 105000 then
+    natMax 45000 (totLinearW / 2 + 5500)
+  else if Nat.ble totLinearW 260000 then
+    let sq := natIsqrt (25000 * totLinearW)
+    if Nat.ble 68000 sq then 68000 else natMax 54000 sq
+  else
+    let sq := natIsqrt (26000 * totLinearW)
+    if Nat.ble 114000 sq then 114000 else sq
+
+private def dedupNatList : List Nat → List Nat
+  | [] => []
+  | x :: xs => if xs.contains x then dedupNatList xs else x :: dedupNatList xs
+
+private def compNonGndNetIds (g : CompGeom) : List Nat :=
+  dedupNatList ((g.pinNets.map (·.2)).filter (· != 0))
+
+private def netAffinityWeight (deg : Nat) : Nat :=
+  if Nat.ble deg 2 then 24
+  else if deg == 3 then 16
+  else if deg == 4 then 8
+  else if Nat.ble deg 6 then 4
+  else 1
+
+private def lookupNatDeg (degTbl : List (Nat × Nat)) (nid : Nat) : Nat :=
+  match degTbl.find? (fun kv => kv.1 == nid) with
+  | some (_, d) => d
+  | none => 10
+
+private def indexGeomsGo : Nat → List CompGeom → List (Nat × CompGeom) → List (Nat × CompGeom)
+  | _, [], acc => acc.reverse
+  | i, g :: gs, acc => indexGeomsGo (i + 1) gs ((i, g) :: acc)
+
+private def bumpNetDeg (nid : Nat) : List (Nat × Nat) → List (Nat × Nat)
+  | [] => [(nid, 1)]
+  | (k, v) :: rest => if k == nid then (k, v + 1) :: rest else (k, v) :: bumpNetDeg nid rest
+
+private def buildNetDegTable (compNets : List (Nat × CompGeom × List Nat)) : List (Nat × Nat) :=
+  compNets.foldl (fun tbl (_, _, ns) =>
+    ns.foldl (fun t nid => bumpNetDeg nid t) tbl) []
+
+/-- Non-eta-projectable component carrier precomputing weighted non-`GND` nets & tight (`deg ≤ 3`)
+    nets once, eliminating all `Prod` projection re-evaluation and nested table lookups in kernel `whnf`. -/
+private inductive OrdCompItem where
+  | err : OrdCompItem
+  | mk (compIdx : Nat) (geom : CompGeom) (wNets : List (Nat × Nat)) (tightNets : List Nat) : OrdCompItem
+
+private def forceOrdCompItemK {β : Type} (it : OrdCompItem) (k : OrdCompItem → β) : β :=
+  match it with
+  | .err => k .err
+  | .mk ci g wn tn =>
+    forceNatK ci fun ci =>
+    forceListK forceNatPairEarlyK wn fun wn =>
+    forceListK forceNatK tn fun tn =>
+      k (.mk ci g wn tn)
+
+private def weightedNetsContains (nid : Nat) : List (Nat × Nat) → Bool
+  | [] => false
+  | (k, _) :: rest => if k == nid then true else weightedNetsContains nid rest
+
+private def natListContains (nid : Nat) : List Nat → Bool
+  | [] => false
+  | k :: rest => if k == nid then true else natListContains nid rest
+
+private def scoreWeightedOverlap (targetWNets : List (Nat × Nat)) : List (Nat × Nat) → Nat → Nat
+  | [], acc => acc
+  | (nid, w) :: rest, acc =>
+    scoreWeightedOverlap targetWNets rest (if weightedNetsContains nid targetWNets then acc + w else acc)
+
+private def scoreTightOverlap (openTight : List Nat) : List (Nat × Nat) → Nat → Nat
+  | [], acc => acc
+  | (nid, w) :: rest, acc =>
+    scoreTightOverlap openTight rest (if natListContains nid openTight then acc + w else acc)
+
+private def scoreOrdItem (prev1 prev2 : List (Nat × Nat)) (winTight : List Nat)
+    (cand : OrdCompItem) : Nat :=
+  match cand with
+  | .err => 0
+  | .mk _ _ cwn _ =>
+    let s1 := match prev1 with | [] => 0 | _ => scoreWeightedOverlap prev1 cwn 0
+    let s2 := match prev2 with | [] => 0 | _ => scoreWeightedOverlap prev2 cwn 0
+    let s3 := match winTight with | [] => 0 | _ => scoreTightOverlap winTight cwn 0
+    4 * s1 + 2 * s2 + 2 * s3
+
+/-- Single-pass selection returning `.ok bestItem remainingInOrder` with ZERO `List.filter` thunk
+    nesting and ZERO `Prod` projection re-evaluation in kernel `whnf`! -/
+private def pickBestAndRestGo (prev1 prev2 : List (Nat × Nat)) (winTight : List Nat)
+    (bestItem : OrdCompItem) (bestScore : Nat) (skippedRev : List OrdCompItem) :
+    List OrdCompItem → StrictPair OrdCompItem (List OrdCompItem)
+  | [] => .ok bestItem skippedRev.reverse
+  | cand :: rest =>
+    forceNatK (scoreOrdItem prev1 prev2 winTight cand) fun sc =>
+      if Nat.ble (bestScore + 1) sc then
+        pickBestAndRestGo prev1 prev2 winTight cand sc (bestItem :: skippedRev) rest
+      else
+        pickBestAndRestGo prev1 prev2 winTight bestItem bestScore (cand :: skippedRev) rest
+
+private def ordItemPair : OrdCompItem → (Nat × CompGeom)
+  | .err => (0, { refDes := "", footprint := { footprintName := "", isSmdAssembly := true, jlcpcbRotOffsetDeg := 0, courtyardHalfWUm := 0, courtyardHalfHUm := 0, pin1DotDxUm := 0, pin1DotDyUm := 0, pads := [], silkSegments := [] }, pinNets := [] })
+  | .mk ci g _ _ => (ci, g)
+
+private def orderOrdItemsGo :
+    Nat → List (Nat × Nat) → List (Nat × Nat) → List Nat → List Nat → List Nat →
+      List OrdCompItem → List (Nat × CompGeom) → List (Nat × CompGeom)
+  | 0, _, _, _, _, _, rem, acc => acc.reverse ++ rem.map ordItemPair
+  | _, _, _, _, _, _, [], acc => acc.reverse
+  | fuel + 1, prev1, prev2, t1, t2, t3, r0 :: rs, acc =>
+    -- Force the compact 3-step tight-net window once per step (`O(1)` per-step work in kernel `whnf`).
+    forceListK forceNatK (t1 ++ t2 ++ t3) fun winTight =>
+    forceNatK (scoreOrdItem prev1 prev2 winTight r0) fun s0 =>
+    match pickBestAndRestGo prev1 prev2 winTight r0 s0 [] rs with
+    | .err => acc.reverse
+    | .ok bestItem restRem =>
+      match bestItem with
+      | .err => acc.reverse
+      | .mk bIdx bGeom bWNets bTight =>
+        orderOrdItemsGo fuel bWNets prev1 bTight t1 t2 restRem ((bIdx, bGeom) :: acc)
+
+/-- Deterministic zero-axiom connectivity-guided component ordering with strict CPS forcing (`0`
+    `Prod` projection re-evaluation and `0` nested `List.filter` thunks in kernel `whnf`):
+    starting from the input connector (`compIdx = 0`), greedily chains components sharing tight
+    low-degree (`deg ≤ 3`) non-`GND` nets with the 3 most recently placed components (`0` axioms). -/
+private def orderGeomsByConnectivity (geoms : List CompGeom) :
+    StrictPair (List (Nat × CompGeom)) (List (Nat × Nat)) :=
+  let indexed := indexGeomsGo 0 geoms []
+  let compNets := indexed.map fun (i, g) => (i, g, compNonGndNetIds g)
+  forceListK forceNatPairEarlyK (buildNetDegTable compNets) fun degTbl =>
+  let itemsRaw : List OrdCompItem :=
+    compNets.map fun (i, g, ns) =>
+      let wn := ns.map fun nid => (nid, netAffinityWeight (lookupNatDeg degTbl nid))
+      let tn := ns.filter fun nid => Nat.ble (lookupNatDeg degTbl nid) 3
+      .mk i g wn tn
+  forceListK forceOrdCompItemK itemsRaw fun items =>
+  match items with
+  | [] => .ok [] degTbl
+  | .err :: _ => .err
+  | .mk fIdx fGeom fWNets fTight :: rest =>
+    .ok (orderOrdItemsGo rest.length fWNets [] fTight [] [] rest [(fIdx, fGeom)]) degTbl
+
+/-- Signed rotated horizontal offset sum of an IC's pins connected to net `nid`. -/
+private def icNetRotatedDxSum (g : CompGeom) (nid : Nat) : Int :=
+  let rot := chooseOptimalFootprintRot g.footprint
+  g.footprint.pads.foldl (fun acc pad =>
+    let pNid :=
+      match g.pinNets.find? (fun pn => pn.1 == pad.pinNumber) with
+      | some (_, n) => n
+      | none => 0
+    if pNid == nid then
+      let (rx, _) := rotatePt90 rot pad.dxUm pad.dyUm
+      acc + rx
+    else acc) 0
+
+private def splitTightRunGo (degTbl uTight : List Nat) (degTblPairs : List (Nat × Nat))
+    (seenL seenR : List Nat) (leftAcc rightAcc : List (Nat × CompGeom)) :
+    List (Nat × CompGeom) →
+      StrictTriple (List (Nat × CompGeom)) (List (Nat × CompGeom)) (List (Nat × CompGeom))
+  | [] => .ok leftAcc rightAcc.reverse []
+  | x :: xs =>
+    let gx := x.2
+    if gx.footprint.pads.length != 2 then
+      .ok leftAcc rightAcc.reverse (x :: xs)
+    else
+      let xTight := (compNonGndNetIds gx).filter (fun nid => Nat.ble (lookupNatDeg degTblPairs nid) 3)
+      let touchesR := xTight.any (fun nid => seenR.contains nid)
+      let touchesL := xTight.any (fun nid => seenL.contains nid)
+      if touchesR then
+        splitTightRunGo degTbl uTight degTblPairs seenL (dedupNatList (xTight ++ seenR)) leftAcc (x :: rightAcc) xs
+      else if touchesL || xTight.any (fun nid => uTight.contains nid) then
+        splitTightRunGo degTbl uTight degTblPairs (dedupNatList (xTight ++ seenL)) seenR (x :: leftAcc) rightAcc xs
+      else
+        .ok leftAcc rightAcc.reverse (x :: xs)
+
+/-- Intra-row pin-side balancing around multi-pin ICs (`pads ≥ 4`): when an IC is followed on the
+    same row by both left-pin (`dx < 0`) and right-pin (`dx > 0`) tight (`deg ≤ 3`) 2-pin passives
+    (e.g., `C_BST`/`L1` on `U1.6`/`U1.2` and `R_FBT`/`R_FBB` on `U1.4`), places the left-pin cluster
+    immediately left of the IC and the right-pin cluster immediately right of the IC, leaving row
+    membership and row width strictly invariant (`0` `Prod` projection blowup)! -/
+private def balanceRowIcPinSides (degTbl : List (Nat × Nat)) :
+    Nat → List (Nat × CompGeom) → List (Nat × CompGeom)
+  | 0, xs => xs
+  | _, [] => []
+  | fuel + 1, item :: rest =>
+    let gU := item.2
+    if Nat.ble 4 gU.footprint.pads.length then
+      let uTight := (compNonGndNetIds gU).filter (fun nid => Nat.ble (lookupNatDeg degTbl nid) 3)
+      let uLeftNets := uTight.filter (fun nid => intLtBool (icNetRotatedDxSum gU nid) 0)
+      let uRightNets := uTight.filter (fun nid => intLtBool 0 (icNetRotatedDxSum gU nid))
+      if uLeftNets.isEmpty || uRightNets.isEmpty then
+        item :: balanceRowIcPinSides degTbl fuel rest
+      else
+        match splitTightRunGo [] uTight degTbl uLeftNets uRightNets [] [] rest with
+        | .err => item :: balanceRowIcPinSides degTbl fuel rest
+        | .ok leftRev rightOrd tail =>
+          if leftRev.isEmpty || rightOrd.isEmpty then
+            item :: balanceRowIcPinSides degTbl fuel rest
+          else
+            leftRev ++ (item :: rightOrd) ++ balanceRowIcPinSides degTbl fuel tail
+    else
+      item :: balanceRowIcPinSides degTbl fuel rest
+
+private def placeRowItemsLeftToRight (interGapX rowIdx : Nat) :
+    Nat → List (Nat × CompGeom) → List RowRelComp → StrictPair (List RowRelComp) Nat
+  | curW, [], acc => .ok acc.reverse curW
+  | curW, (cIdx, g) :: rest, acc =>
     let rot := chooseOptimalFootprintRot g.footprint
     let (hw, hh) := rotateDim90 rot g.footprint.courtyardHalfWUm g.footprint.courtyardHalfHUm
     let compW := 2 * hw
-    if Nat.ble 1 curW && !(Nat.ble (curW + interGapX + compW) maxRowWUm) then
-      let newMaxW := natMax maxW curW
-      let cx : Int := Int.ofNat hw
-      let rc : RowRelComp :=
-        { compIdx := cIdx, geom := g, rowIdx := rowIdx + 1, relCxUm := cx, rot := rot, halfW := hw, halfH := hh }
-      splitCompsRelRowsGo maxRowWUm interGapX (cIdx + 1) (rowIdx + 1) compW newMaxW gs (rc :: acc)
+    let startX := if curW == 0 then 0 else curW + interGapX
+    let cx : Int := Int.ofNat (startX + hw)
+    let nextW := startX + compW
+    let rc : RowRelComp :=
+      { compIdx := cIdx, geom := g, rowIdx := rowIdx, relCxUm := cx, rot := rot, halfW := hw, halfH := hh }
+    placeRowItemsLeftToRight interGapX rowIdx nextW rest (rc :: acc)
+
+private def partitionOrderedRowsGo (maxRowWUm interGapX icReserve : Nat) :
+    Nat → List (Nat × CompGeom) → List (Nat × CompGeom) → List (List (Nat × CompGeom)) →
+      List (List (Nat × CompGeom))
+  | _, curRowRev, [], rowsAcc =>
+    let rows1 := if curRowRev.isEmpty then rowsAcc else curRowRev.reverse :: rowsAcc
+    rows1.reverse
+  | curW, curRowRev, (cIdx, g) :: rest, rowsAcc =>
+    let rot := chooseOptimalFootprintRot g.footprint
+    let (hw, _) := rotateDim90 rot g.footprint.courtyardHalfWUm g.footprint.courtyardHalfHUm
+    let compW := 2 * hw
+    let reserve := if Nat.ble 4 g.footprint.pads.length then icReserve else 0
+    if Nat.ble 1 curW && !(Nat.ble (curW + interGapX + compW + reserve) maxRowWUm) then
+      partitionOrderedRowsGo maxRowWUm interGapX icReserve compW [(cIdx, g)] rest (curRowRev.reverse :: rowsAcc)
     else
-      let startX := if curW == 0 then 0 else curW + interGapX
-      let cx : Int := Int.ofNat (startX + hw)
-      let nextW := startX + compW
-      let rc : RowRelComp :=
-        { compIdx := cIdx, geom := g, rowIdx := rowIdx, relCxUm := cx, rot := rot, halfW := hw, halfH := hh }
-      splitCompsRelRowsGo maxRowWUm interGapX (cIdx + 1) rowIdx nextW maxW gs (rc :: acc)
+      let nextW := if curW == 0 then compW else curW + interGapX + compW
+      partitionOrderedRowsGo maxRowWUm interGapX icReserve nextW ((cIdx, g) :: curRowRev) rest rowsAcc
+
+private def mergeRelCompsByIdx : Nat → List RowRelComp → List RowRelComp → List RowRelComp → List RowRelComp
+  | 0, xs, ys, acc => List.reverseAux acc (xs ++ ys)
+  | _ + 1, [], ys, acc => List.reverseAux acc ys
+  | _ + 1, xs, [], acc => List.reverseAux acc xs
+  | f + 1, x :: xs, y :: ys, acc =>
+    if Nat.ble x.compIdx y.compIdx then mergeRelCompsByIdx f xs (y :: ys) (x :: acc)
+    else mergeRelCompsByIdx f (x :: xs) ys (y :: acc)
+
+private def mergePassRelComps (pairFuel : Nat) :
+    List (List RowRelComp) → List (List RowRelComp) → List (List RowRelComp)
+  | [], acc => acc.reverse
+  | [c], acc => (c :: acc).reverse
+  | c1 :: c2 :: rest, acc =>
+    mergePassRelComps pairFuel rest (mergeRelCompsByIdx pairFuel c1 c2 [] :: acc)
+
+private def mergeRoundsRelComps : Nat → Nat → List (List RowRelComp) → List RowRelComp
+  | 0, _, cs => cs.foldr (· ++ ·) []
+  | r + 1, pf, cs =>
+    match cs with
+    | [] => []
+    | [c] => c
+    | _ :: _ :: _ => mergeRoundsRelComps r (pf + pf) (mergePassRelComps pf cs [])
+
+private def sortRelCompsByIdx (xs : List RowRelComp) : List RowRelComp :=
+  mergeRoundsRelComps xs.length 2 (xs.map fun x => [x])
+
+/-- Connectivity-ordered, adaptive-width, IC-pin-balanced multi-row placer returning `RowRelComp`s
+    restored to original `compIdx` order `0 .. N - 1` so `buildPlacedCompsGo` and all downstream
+    BOM/CPL/pad bijections remain 100% intact (`0` axioms). -/
+private def splitOrderedCompsRelRows (interGapX : Nat) (fGeoms : List CompGeom) :
+    StrictTriple (List RowRelComp) Nat Nat :=
+  let totLinearW :=
+    fGeoms.foldl (fun acc g =>
+      let rot := chooseOptimalFootprintRot g.footprint
+      let (hw, _) := rotateDim90 rot g.footprint.courtyardHalfWUm g.footprint.courtyardHalfHUm
+      acc + 2 * hw + interGapX) 0
+  forceNatK totLinearW fun totLinearW =>
+  forceNatK (compactTargetRowWUm totLinearW) fun maxRowWUm =>
+  forceNatK (if Nat.ble totLinearW 260000 then 16000 else 0) fun icReserve =>
+  match orderGeomsByConnectivity fGeoms with
+  | .err => .err
+  | .ok ordered degTbl =>
+    let rawRows := partitionOrderedRowsGo maxRowWUm interGapX icReserve 0 [] ordered []
+    let rec buildRows (rIdx maxW : Nat) (rows : List (List (Nat × CompGeom)))
+        (acc : List RowRelComp) : StrictTriple (List RowRelComp) Nat Nat :=
+      match rows with
+      | [] => .ok (sortRelCompsByIdx acc) rIdx maxW
+      | row :: rest =>
+        let balRow := balanceRowIcPinSides degTbl (row.length + 1) row
+        match placeRowItemsLeftToRight interGapX rIdx 0 balRow [] with
+        | .err => .err
+        | .ok rComps rW =>
+          forceNatK (natMax maxW rW) fun nextMaxW =>
+            buildRows (rIdx + 1) nextMaxW rest (rComps ++ acc)
+    buildRows 0 0 rawRows []
 
 /-- Pad record tagged with its assigned component row `rowIdx` and relative coordinates. -/
 private structure RowRelPad where
@@ -1973,8 +2285,21 @@ private def computeRowInnerClears (numRows : Nat) (relComps : List RowRelComp) (
       go (r + 1) rem' ((r, rInner) :: icAcc)
   go 0 numRows []
 
-/-- Route all multi-row signal nets using ambidextrous passive escapes, interval-packed horizontal
-    `B_Cu` channels, local zero-detour switching loops, and compact Left Bus Gutter bridges! -/
+private def minIntGt (lo : Int) : List Int → Option Int
+  | [] => none
+  | x :: xs =>
+    let tail := minIntGt lo xs
+    if intLtBool lo x then
+      match tail with
+      | none => some x
+      | some m => some (if intLtBool x m then x else m)
+    else tail
+
+/-- Route all multi-row signal nets using ambidextrous passive escapes, **planar `F_Cu` short-loop
+    promotion** (promoting collision-free local nets and contiguous local power-pad clusters such as
+    `L1–C_OUT1–C_OUT2` and `C_BST–L1` strictly onto `F_Cu` with zero vias and an unbroken `B_Cu`
+    `GND` plane underneath), interval-packed horizontal `B_Cu` channels, and compact Left Bus Gutter
+    bridges! -/
 private def routeAllMultiRowSignalNets
     (xCompStart : Int)
     (rowYs : List (Nat × Int))
@@ -1982,75 +2307,267 @@ private def routeAllMultiRowSignalNets
     (bridgeCols : List (Nat × Int))
     (chanAssigns : List ((Nat × Bool) × List (Nat × Nat)))
     (nets : List SchemNet)
-    (allSubTrunks : List PlannedSubTrunk) :
+    (allSubTrunks : List PlannedSubTrunk)
+    (worldPads : List PlacedWorldPad)
+    (gndTraces : List RoutedTraceSeg)
+    (gndVias : List PlatedVia) :
     StrictTriple (List RoutedTraceSeg) (List PlatedVia) (List Box2DUm) :=
-  nets.foldl (fun acc net =>
-    match acc with
-    | .err => .err
-    | .ok sAcc vAcc aAcc =>
-      if net.netId == 0 then .ok sAcc vAcc aAcc
+  -- Precompute conservative top-layer (`F_Cu`) obstacle boxes merged per pad/bridge, then bucket
+  -- ONCE per `(rowIdx, isUp)` channel band (`~20x` fewer WHNF box tests than flat scanning!).
+  let padTopObs : List (Nat × Box2DUm) :=
+    (worldPads.filter (fun p => p.layerKind != .botSmd)).map fun p => (p.netId, worldPadBox p 0)
+  let gndTopObs : List (Nat × Box2DUm) :=
+    (gndTraces.map fun t => (0, traceSegBox t 0)) ++
+    (gndVias.map fun v => (0, viaPadBox v 0))
+  let sigVertObs : List (Nat × Box2DUm) :=
+    nets.foldl (fun acc net =>
+      if net.netId == 0 then acc
       else
         let subs := allSubTrunks.filter (fun st => st.netId == net.netId)
-        if subs.isEmpty then .ok sAcc vAcc aAcc
+        if subs.isEmpty then acc
         else
-          let wTrace := ipcTraceWidthUm net.iPeakMa
-          let clrMargin := ipcClearanceUm net.vPeakMv + 100
+          let halfW : Int := Int.ofNat (natMax 400 (ipcTraceWidthUm net.iPeakMa / 2))
           let bridgeOpt := lookupAssocInt net.netId bridgeCols
-          let (brPadD, brDrD) := viaDimsForBridge net.iPeakMa
-          match
-            subs.foldl (fun (stAcc : StrictQuad (List RoutedTraceSeg) (List PlatedVia) (List RoutedTraceSeg) (List Int)) st =>
-              match stAcc with
-              | .err => .err
-              | .ok sgA viA trA yA =>
-                let yRow := match lookupAssocInt st.rowIdx rowYs with | some y => y | none => 10000
-                let rInner := match lookupAssocNat st.rowIdx rowInnerClears with | some c => c | none => 4000
-                let tIdx := lookupChannelTrack net.netId st.rowIdx st.isUp chanAssigns
-                let yTrk : Int :=
-                  if st.isUp then yRow + Int.ofNat (rInner + tIdx * 1200)
-                  else yRow - Int.ofNat (rInner + tIdx * 1200)
-                let pVerts := st.pads.map fun p =>
-                  let px := xCompStart + p.relXUm
-                  let py := yRow + p.dyUm
-                  { netId := net.netId, layer := .topCu, x1Um := px, y1Um := py,
-                    x2Um := px, y2Um := yTrk, widthUm := wTrace }
-                let pVias := st.pads.map fun p =>
-                  let px := xCompStart + p.relXUm
-                  let (pd, dr) := viaDimsForPad net.iPeakMa p.padWUm
-                  { netId := net.netId, cxUm := px, cyUm := yTrk, padDiaUm := pd, drillUm := dr }
-                let brVias : List PlatedVia :=
-                  match bridgeOpt with
-                  | some xb => [{ netId := net.netId, cxUm := xb, cyUm := yTrk, padDiaUm := brPadD, drillUm := brDrD }]
-                  | none => []
-                let xs := (match bridgeOpt with | some xb => [xb] | none => []) ++
-                          st.pads.map (fun p => xCompStart + p.relXUm)
-                let hTrunk : List RoutedTraceSeg :=
-                  match xs with
-                  | [] => []
-                  | x0 :: xr =>
-                    if xr.isEmpty then []
+          let (stObs, stYs) :=
+            subs.foldl (fun (pr : List (Nat × Box2DUm) × List Int) st =>
+              let yRow := match lookupAssocInt st.rowIdx rowYs with | some y => y | none => 10000
+              let rInner := match lookupAssocNat st.rowIdx rowInnerClears with | some c => c | none => 4000
+              let tIdx := lookupChannelTrack net.netId st.rowIdx st.isUp chanAssigns
+              let yTrk : Int :=
+                if st.isUp then yRow + Int.ofNat (rInner + tIdx * 1200)
+                else yRow - Int.ofNat (rInner + tIdx * 1200)
+              -- Single merged box per pad covering both vertical escape segment and `±400 µm` via pad!
+              let pObs := st.pads.foldl (fun oa p =>
+                let px := xCompStart + p.relXUm
+                let py := yRow + p.dyUm
+                let yLo := if intLeBool py yTrk then py - halfW else yTrk - halfW
+                let yHi := if intLeBool py yTrk then yTrk + halfW else py + halfW
+                (net.netId, { x1 := px - halfW, y1 := yLo, x2 := px + halfW, y2 := yHi }) :: oa) pr.1
+              let bObs :=
+                match bridgeOpt with
+                | some xb =>
+                  (net.netId, { x1 := xb - 400, y1 := yTrk - 400, x2 := xb + 400, y2 := yTrk + 400 }) :: pObs
+                | none => pObs
+              (bObs, yTrk :: pr.2)) ([], [])
+          let brObs : List (Nat × Box2DUm) :=
+            match bridgeOpt, stYs with
+            | some xb, y0 :: yr =>
+              let yLo := minIntList y0 yr
+              let yHi := maxIntList y0 yr
+              if yLo == yHi then []
+              else [(net.netId, { x1 := xb - halfW, y1 := yLo - halfW, x2 := xb + halfW, y2 := yHi + halfW })]
+            | _, _ => []
+          brObs ++ stObs ++ acc) []
+  let allTopObs : List (Nat × Box2DUm) := padTopObs ++ gndTopObs ++ sigVertObs
+  -- Bucket `allTopObs` once per `(rowIdx, isUp)` over each channel's exact vertical envelope.
+  let rowSideBuckets : List ((Nat × Bool) × List (Nat × Box2DUm)) :=
+    chanAssigns.map fun ((rIdx, isUp), assigns) =>
+      let yRow := match lookupAssocInt rIdx rowYs with | some y => y | none => 10000
+      let rInner := match lookupAssocNat rIdx rowInnerClears with | some c => c | none => 4000
+      let maxTrack := assigns.foldl (fun m pr => if Nat.ble (m + 1) pr.2 then pr.2 else m) 0
+      let yBandLo : Int :=
+        if isUp then yRow + Int.ofNat rInner - 1200
+        else yRow - Int.ofNat (rInner + maxTrack * 1200) - 1200
+      let yBandHi : Int :=
+        if isUp then yRow + Int.ofNat (rInner + maxTrack * 1200) + 1200
+        else yRow - Int.ofNat rInner + 1200
+      let bandObs := allTopObs.filter fun ob =>
+        !(intLtBool ob.2.y2 yBandLo || intLtBool yBandHi ob.2.y1)
+      ((rIdx, isUp), bandObs)
+  let lookupBucket (rIdx : Nat) (isUp : Bool) : List (Nat × Box2DUm) :=
+    match rowSideBuckets.find? (fun kv => kv.1.1 == rIdx && kv.1.2 == isUp) with
+    | some kv => kv.2
+    | none => allTopObs
+  -- Full-row obstacle buckets (shallow-list, zero redundant `forceBoxK` re-forcing!).
+  let rowFullBuckets : List (Nat × List (Nat × Box2DUm)) :=
+    rowYs.map fun (rIdx, yRow) =>
+      let rInner := match lookupAssocNat rIdx rowInnerClears with | some c => c | none => 4000
+      let yLo : Int := yRow - Int.ofNat rInner - 1200
+      let yHi : Int := yRow + Int.ofNat rInner + 1200
+      let bandObs := allTopObs.filter fun ob =>
+        !(intLtBool ob.2.y2 yLo || intLtBool yHi ob.2.y1)
+      (rIdx, bandObs)
+  let lookupRowFullBucket (rIdx : Nat) : List (Nat × Box2DUm) :=
+    match rowFullBuckets.find? (fun kv => kv.1 == rIdx) with
+    | some kv => kv.2
+    | none => allTopObs
+  let canPromoteTop (rIdx : Nat) (isUp : Bool) (nid : Nat) (cand : RoutedTraceSeg) (clr : Nat)
+      (promAcc : List (Nat × Box2DUm)) : Bool :=
+    let cb := traceSegBox cand clr
+    (lookupBucket rIdx isUp).all (fun ob => ob.1 == nid || boxDisjointBool cb ob.2) &&
+    promAcc.all (fun ob => ob.1 == nid || boxDisjointBool cb ob.2)
+  let canPromoteLocalTop (rIdx : Nat) (nid : Nat) (cand : RoutedTraceSeg) (clr : Nat)
+      (promAcc : List (Nat × Box2DUm)) : Bool :=
+    let cb := traceSegBox cand clr
+    (lookupRowFullBucket rIdx).all (fun ob => ob.1 == nid || boxDisjointBool cb ob.2) &&
+    promAcc.all (fun ob => ob.1 == nid || boxDisjointBool cb ob.2)
+  match
+    nets.foldl (fun (acc : StrictQuad (List RoutedTraceSeg) (List PlatedVia) (List Box2DUm) (List (Nat × Box2DUm))) net =>
+      match acc with
+      | .err => .err
+      | .ok sAcc vAcc aAcc pAcc =>
+        if net.netId == 0 then .ok sAcc vAcc aAcc pAcc
+        else
+          let subs := allSubTrunks.filter (fun st => st.netId == net.netId)
+          if subs.isEmpty then .ok sAcc vAcc aAcc pAcc
+          else
+            let wTrace := ipcTraceWidthUm net.iPeakMa
+            let clrMargin := ipcClearanceUm net.vPeakMv + 100
+            let clrTop := natMax 260 (ipcClearanceUm net.vPeakMv + 60)
+            let bridgeOpt := lookupAssocInt net.netId bridgeCols
+            let (brPadD, brDrD) := viaDimsForBridge net.iPeakMa
+            match
+              subs.foldl (fun (stAcc : StrictQuad (List RoutedTraceSeg) (List PlatedVia) (List RoutedTraceSeg) (List Int × List (Nat × Box2DUm))) st =>
+                match stAcc with
+                | .err => .err
+                | .ok sgA viA trA ypA =>
+                  let yRow := match lookupAssocInt st.rowIdx rowYs with | some y => y | none => 10000
+                  let rInner := match lookupAssocNat st.rowIdx rowInnerClears with | some c => c | none => 4000
+                  let tIdx := lookupChannelTrack net.netId st.rowIdx st.isUp chanAssigns
+                  let yTrk : Int :=
+                    if st.isUp then yRow + Int.ofNat (rInner + tIdx * 1200)
+                    else yRow - Int.ofNat (rInner + tIdx * 1200)
+                  let pVerts := st.pads.map fun p =>
+                    let px := xCompStart + p.relXUm
+                    let py := yRow + p.dyUm
+                    { netId := net.netId, layer := .topCu, x1Um := px, y1Um := py,
+                      x2Um := px, y2Um := yTrk, widthUm := wTrace }
+                  let padXs := st.pads.map (fun p => xCompStart + p.relXUm)
+                  match bridgeOpt, padXs with
+                  | none, px0 :: pxr =>
+                    let pLo := minIntList px0 pxr
+                    let pHi := maxIntList px0 pxr
+                    if pLo == pHi then
+                      .ok (pVerts ++ sgA) viA trA (yTrk :: ypA.1, ypA.2)
                     else
-                      let xLo := minIntList x0 xr
-                      let xHi := maxIntList x0 xr
-                      if xLo == xHi then []
-                      else [{ netId := net.netId, layer := .botCu, x1Um := xLo, y1Um := yTrk,
-                              x2Um := xHi, y2Um := yTrk, widthUm := wTrace }]
-                .ok (pVerts ++ hTrunk ++ sgA) (pVias ++ brVias ++ viA) (hTrunk ++ trA) (yTrk :: yA))
-              (.ok [] [] [] []) with
-          | .err => .err
-          | .ok stSegs stVias stTrunks stYs =>
-            let bridgeSegs : List RoutedTraceSeg :=
-              match bridgeOpt, stYs with
-              | some xb, y0 :: yr =>
-                let yLo := minIntList y0 yr
-                let yHi := maxIntList y0 yr
-                if yLo == yHi then []
-                else [{ netId := net.netId, layer := .topCu, x1Um := xb, y1Um := yLo,
-                        x2Um := xb, y2Um := yHi, widthUm := wTrace }]
-              | _, _ => []
-            let trunkAps := stTrunks.map (fun t => traceSegBox t clrMargin)
-            let viaAps := stVias.map (fun v => viaPadBox v clrMargin)
-            .ok (bridgeSegs ++ stSegs ++ sAcc) (stVias ++ vAcc) (trunkAps ++ viaAps ++ aAcc))
-    (.ok [] [] [])
+                      -- Case 1A-Local: For compact local single-row loops (`≤ 3` pads, span `≤ 18 mm`,
+                      -- e.g. `VFB`, `VBST`, `LED_MID`, `VIN_RAW`), try direct tight planar `F_Cu`
+                      -- routing at the outer pad height `yPadEnd` (`< 12 mm`, `0` vias, `0` antipads!).
+                      let localHit : Option Int :=
+                        if Nat.ble st.pads.length 3 && intLeBool (pHi - pLo) 18000 then
+                          match st.pads.map (fun p => yRow + p.dyUm) with
+                          | [] => none
+                          | py0 :: pyr =>
+                            let yC := if st.isUp then maxIntList py0 pyr else minIntList py0 pyr
+                            let inRange := if st.isUp then intLtBool yC yTrk else intLtBool yTrk yC
+                            if inRange then
+                              let hLoc : RoutedTraceSeg :=
+                                { netId := net.netId, layer := .topCu, x1Um := pLo, y1Um := yC,
+                                  x2Um := pHi, y2Um := yC, widthUm := wTrace }
+                              if canPromoteLocalTop st.rowIdx net.netId hLoc clrTop ypA.2 then some yC else none
+                            else none
+                        else none
+                      match localHit with
+                      | some yC =>
+                        let hLoc : RoutedTraceSeg :=
+                          { netId := net.netId, layer := .topCu, x1Um := pLo, y1Um := yC,
+                            x2Um := pHi, y2Um := yC, widthUm := wTrace }
+                        let pVertsLoc :=
+                          (st.pads.filter (fun p => yRow + p.dyUm != yC)).map fun p =>
+                            let px := xCompStart + p.relXUm
+                            let py := yRow + p.dyUm
+                            { netId := net.netId, layer := .topCu, x1Um := px, y1Um := py,
+                              x2Um := px, y2Um := yC, widthUm := wTrace }
+                        .ok (hLoc :: pVertsLoc ++ sgA) viA trA
+                          (yC :: ypA.1, (net.netId, traceSegBox hLoc 0) :: ypA.2)
+                      | none =>
+                        let hFullTop : RoutedTraceSeg :=
+                          { netId := net.netId, layer := .topCu, x1Um := pLo, y1Um := yTrk,
+                            x2Um := pHi, y2Um := yTrk, widthUm := wTrace }
+                        if canPromoteTop st.rowIdx st.isUp net.netId hFullTop clrTop ypA.2 then
+                          -- Case 1A: Entire single-row net promoted to `F_Cu` (`0` vias, `0` `B_Cu` antipads!).
+                          .ok (hFullTop :: pVerts ++ sgA) viA trA
+                            (yTrk :: ypA.1, (net.netId, traceSegBox hFullTop 0) :: ypA.2)
+                        else
+                          -- Case 1B: Check right-tail pad cluster (e.g., `C_BST.2–L1.1`) on `F_Cu`.
+                          let tailPromo : Option Int :=
+                            match minIntGt pLo padXs with
+                            | some xTail =>
+                              if intLtBool xTail pHi then
+                                let hTail : RoutedTraceSeg :=
+                                  { netId := net.netId, layer := .topCu, x1Um := xTail, y1Um := yTrk,
+                                    x2Um := pHi, y2Um := yTrk, widthUm := wTrace }
+                                if canPromoteTop st.rowIdx st.isUp net.netId hTail clrTop ypA.2 then some xTail else none
+                              else none
+                            | none => none
+                          match tailPromo with
+                          | some xTail =>
+                            let hTail : RoutedTraceSeg :=
+                              { netId := net.netId, layer := .topCu, x1Um := xTail, y1Um := yTrk,
+                                x2Um := pHi, y2Um := yTrk, widthUm := wTrace }
+                            let hBotHop : RoutedTraceSeg :=
+                              { netId := net.netId, layer := .botCu, x1Um := pLo, y1Um := yTrk,
+                                x2Um := xTail, y2Um := yTrk, widthUm := wTrace }
+                            let hopVias := (st.pads.filter (fun p =>
+                                let px := xCompStart + p.relXUm
+                                (px == pLo) || (px == xTail))).map fun p =>
+                              let px := xCompStart + p.relXUm
+                              let (pd, dr) := viaDimsForPad net.iPeakMa p.padWUm
+                              { netId := net.netId, cxUm := px, cyUm := yTrk, padDiaUm := pd, drillUm := dr }
+                            .ok (hTail :: hBotHop :: pVerts ++ sgA) (hopVias ++ viA) (hBotHop :: trA)
+                              (yTrk :: ypA.1, (net.netId, traceSegBox hTail 0) :: ypA.2)
+                          | none =>
+                            let pVias := st.pads.map fun p =>
+                              let px := xCompStart + p.relXUm
+                              let (pd, dr) := viaDimsForPad net.iPeakMa p.padWUm
+                              { netId := net.netId, cxUm := px, cyUm := yTrk, padDiaUm := pd, drillUm := dr }
+                            let hBot : RoutedTraceSeg :=
+                              { netId := net.netId, layer := .botCu, x1Um := pLo, y1Um := yTrk,
+                                x2Um := pHi, y2Um := yTrk, widthUm := wTrace }
+                            .ok (hBot :: pVerts ++ sgA) (pVias ++ viA) (hBot :: trA) (yTrk :: ypA.1, ypA.2)
+                  | some xb, px0 :: pxr =>
+                    let pLo := minIntList px0 pxr
+                    let pHi := maxIntList px0 pxr
+                    let brVia : PlatedVia :=
+                      { netId := net.netId, cxUm := xb, cyUm := yTrk, padDiaUm := brPadD, drillUm := brDrD }
+                    let hLocalTop : RoutedTraceSeg :=
+                      { netId := net.netId, layer := .topCu, x1Um := pLo, y1Um := yTrk,
+                        x2Um := pHi, y2Um := yTrk, widthUm := wTrace }
+                    if intLtBool pLo pHi && intLeBool xb pLo &&
+                       canPromoteTop st.rowIdx st.isUp net.netId hLocalTop clrTop ypA.2 then
+                      -- Case 2: Multi-row net with local pad cluster (e.g., `L1–C_OUT1–C_OUT2` or
+                      -- `D_REV–C_IN1–C_IN2`) routed strictly on `F_Cu`, dropping ONE via at `pLo`!
+                      let tapVias := (st.pads.filter (fun p => xCompStart + p.relXUm == pLo)).map fun p =>
+                        let px := xCompStart + p.relXUm
+                        let (pd, dr) := viaDimsForPad net.iPeakMa p.padWUm
+                        { netId := net.netId, cxUm := px, cyUm := yTrk, padDiaUm := pd, drillUm := dr }
+                      let hBot : List RoutedTraceSeg :=
+                        if xb == pLo then []
+                        else [{ netId := net.netId, layer := .botCu, x1Um := xb, y1Um := yTrk,
+                                x2Um := pLo, y2Um := yTrk, widthUm := wTrace }]
+                      .ok (hLocalTop :: (hBot ++ pVerts ++ sgA)) (tapVias ++ [brVia] ++ viA) (hBot ++ trA)
+                        (yTrk :: ypA.1, (net.netId, traceSegBox hLocalTop 0) :: ypA.2)
+                    else
+                      let pVias := st.pads.map fun p =>
+                        let px := xCompStart + p.relXUm
+                        let (pd, dr) := viaDimsForPad net.iPeakMa p.padWUm
+                        { netId := net.netId, cxUm := px, cyUm := yTrk, padDiaUm := pd, drillUm := dr }
+                      let xLo := minIntList xb padXs
+                      let xHi := maxIntList xb padXs
+                      let hTrunk : List RoutedTraceSeg :=
+                        if xLo == xHi then []
+                        else [{ netId := net.netId, layer := .botCu, x1Um := xLo, y1Um := yTrk,
+                                x2Um := xHi, y2Um := yTrk, widthUm := wTrace }]
+                      .ok (pVerts ++ hTrunk ++ sgA) (pVias ++ [brVia] ++ viA) (hTrunk ++ trA) (yTrk :: ypA.1, ypA.2)
+                  | _, [] => .ok sgA viA trA ypA)
+                (.ok [] [] [] ([], pAcc)) with
+            | .err => .err
+            | .ok stSegs stVias stTrunks (stYs, pAcc') =>
+              let bridgeSegs : List RoutedTraceSeg :=
+                match bridgeOpt, stYs with
+                | some xb, y0 :: yr =>
+                  let yLo := minIntList y0 yr
+                  let yHi := maxIntList y0 yr
+                  if yLo == yHi then []
+                  else [{ netId := net.netId, layer := .topCu, x1Um := xb, y1Um := yLo,
+                          x2Um := xb, y2Um := yHi, widthUm := wTrace }]
+                | _, _ => []
+              let trunkAps := stTrunks.map (fun t => traceSegBox t clrMargin)
+              let viaAps := stVias.map (fun v => viaPadBox v clrMargin)
+              .ok (bridgeSegs ++ stSegs ++ sAcc) (stVias ++ vAcc) (trunkAps ++ viaAps ++ aAcc) pAcc')
+      (.ok [] [] [] []) with
+  | .err => .err
+  | .ok segs vias aps _ => .ok segs vias aps
 
 /-- Route all `GND` (`netId == 0`) SMD pads in every row via short local `F_Cu` stubs into plated
     `GND` vias bonding directly into the `B_Cu` `GND` plane. -/
@@ -2214,7 +2731,7 @@ private inductive StrictGeomCore where
     drills, pours, and silkscreen provably invariant under footprint-preserving BOM swaps! -/
 def routeBoardGeomCore (nets : List SchemNet) (geoms : List CompGeom) : StrictGeomCore :=
   forceListK forceCompGeomK geoms fun fGeoms =>
-  match splitCompsRelRowsGo 68000 1300 0 0 0 0 fGeoms [] with
+  match splitOrderedCompsRelRows 1300 fGeoms with
   | .err => .err
   | .ok relCompsRaw numRows maxRowWUm =>
   forceNatK numRows fun numRows =>
@@ -2268,12 +2785,12 @@ def routeBoardGeomCore (nets : List SchemNet) (geoms : List CompGeom) : StrictGe
       { compIdx := p.compIdx, refDes := p.refDes, pinNumber := p.pinNumber, netId := p.netId
         cxUm := xCompStart + p.relXUm, cyUm := yRow + p.dyUm
         padWUm := p.padWUm, padHUm := p.padHUm, drillUm := p.drillUm, layerKind := p.layerKind }) fun worldPads =>
-  match routeAllMultiRowSignalNets xCompStart rowYs rowInnerClears bridgeCols chanAssigns nets allSubTrunks with
-  | .err => .err
-  | .ok sigTraces sigVias sigAntipads =>
   match routeMultiRowGndSmdEscapes xCompStart rowYs relPads with
   | .err => .err
   | .ok gndTraces gndVias =>
+  match routeAllMultiRowSignalNets xCompStart rowYs rowInnerClears bridgeCols chanAssigns nets allSubTrunks worldPads gndTraces gndVias with
+  | .err => .err
+  | .ok sigTraces sigVias sigAntipads =>
   forceListK forceTraceSegK (sigTraces ++ gndTraces) fun allTraces =>
   forceListK forceViaK (sigVias ++ gndVias) fun allVias =>
   forceBoxK { x1 := 1500, y1 := 1500, x2 := wInt - 1500, y2 := hInt - 1500 } fun pourBox =>

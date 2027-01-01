@@ -476,18 +476,80 @@ def charListLexLtBool : List Char → List Char → Bool
 
 def strLexLtBool (a b : String) : Bool := charListLexLtBool a.data b.data
 
-def insertStrLexAsc (s : String) : List String → List String
-  | [] => [s]
-  | y :: ys => match strLexLtBool s y with | true => s :: y :: ys | false => y :: insertStrLexAsc s ys
+/-- Bottom-up `O(N log N)` merge step for `List String` under `strLexLtBool` (`0` axioms). -/
+private def mergeStrLexAscGo : Nat → List String → List String → List String → List String
+  | 0, xs, ys, acc => List.reverseAux acc (xs ++ ys)
+  | _ + 1, [], ys, acc => List.reverseAux acc ys
+  | _ + 1, x :: xs, [], acc => List.reverseAux acc (x :: xs)
+  | f + 1, x :: xs, y :: ys, acc =>
+    match strLexLtBool x y with
+    | true => mergeStrLexAscGo f xs (y :: ys) (x :: acc)
+    | false => mergeStrLexAscGo f (x :: xs) ys (y :: acc)
 
-def sortStringsLexAsc : List String → List String
-  | [] => []
-  | x :: xs => insertStrLexAsc x (sortStringsLexAsc xs)
+private def mergePassStrLexGo (pairFuel : Nat) : List (List String) → List (List String) → List (List String)
+  | [], acc => List.reverseAux acc []
+  | [c], acc => List.reverseAux (c :: acc) []
+  | c1 :: c2 :: rest, acc =>
+    mergePassStrLexGo pairFuel rest (mergeStrLexAscGo pairFuel c1 c2 [] :: acc)
+
+private def mergeRoundsStrLexGo : Nat → Nat → List (List String) → List String
+  | 0, _, chunks => chunks.foldr (· ++ ·) []
+  | r + 1, pairFuel, chunks =>
+    match chunks with
+    | [] => []
+    | [c] => c
+    | c1 :: c2 :: rest =>
+      mergeRoundsStrLexGo r (pairFuel + pairFuel)
+        (mergePassStrLexGo pairFuel (c1 :: c2 :: rest) [])
+
+/-- Genuine `O(N log N)` bottom-up merge sort on `List String` under `strLexLtBool` (`0` axioms). -/
+def fastMergeSortStrLex (xs : List String) : List String :=
+  mergeRoundsStrLexGo xs.length 2 (xs.map fun x => [x])
+
+/-- Production ascending lexicographic string sort (backed by `O(N log N)` `fastMergeSortStrLex`). -/
+def sortStringsLexAsc (xs : List String) : List String :=
+  fastMergeSortStrLex xs
 
 def isAdjacentStrLexStrictBool : List String → Bool
   | [] => true
   | [_] => true
   | x :: y :: rest => strLexLtBool x y && isAdjacentStrLexStrictBool (y :: rest)
+
+/-- Bottom-up `O(N log N)` merge sort on `List Nat` for strict SKU-index uniqueness (`0` axioms). -/
+private def mergeNatAscGo : Nat → List Nat → List Nat → List Nat → List Nat
+  | 0, xs, ys, acc => List.reverseAux acc (xs ++ ys)
+  | _ + 1, [], ys, acc => List.reverseAux acc ys
+  | _ + 1, x :: xs, [], acc => List.reverseAux acc (x :: xs)
+  | f + 1, x :: xs, y :: ys, acc =>
+    match Nat.ble x y with
+    | true => mergeNatAscGo f xs (y :: ys) (x :: acc)
+    | false => mergeNatAscGo f (x :: xs) ys (y :: acc)
+
+private def mergePassNatGo (pairFuel : Nat) : List (List Nat) → List (List Nat) → List (List Nat)
+  | [], acc => List.reverseAux acc []
+  | [c], acc => List.reverseAux (c :: acc) []
+  | c1 :: c2 :: rest, acc =>
+    mergePassNatGo pairFuel rest (mergeNatAscGo pairFuel c1 c2 [] :: acc)
+
+private def mergeRoundsNatGo : Nat → Nat → List (List Nat) → List Nat
+  | 0, _, chunks => chunks.foldr (· ++ ·) []
+  | r + 1, pairFuel, chunks =>
+    match chunks with
+    | [] => []
+    | [c] => c
+    | c1 :: c2 :: rest =>
+      mergeRoundsNatGo r (pairFuel + pairFuel)
+        (mergePassNatGo pairFuel (c1 :: c2 :: rest) [])
+
+/-- Genuine `O(N log N)` bottom-up merge sort on `List Nat` (`0` axioms). -/
+def fastMergeSortNat (xs : List Nat) : List Nat :=
+  mergeRoundsNatGo xs.length 2 (xs.map fun x => [x])
+
+/-- `O(N)` adjacent strict `<` check on sorted `List Nat`. -/
+def isAdjacentNatStrictBool : List Nat → Bool
+  | [] => true
+  | [_] => true
+  | x :: y :: rest => Nat.ble (x + 1) y && isAdjacentNatStrictBool (y :: rest)
 
 /-- `strLexLtBool` is irreflexive, transitive, asymmetric, and certifies strict distinctness (`0` axioms). -/
 theorem strLexLtBool_irrefl_and_trans_asymm :
@@ -550,7 +612,8 @@ theorem strLexLtBool_irrefl_and_trans_asymm :
     | true => exact False.elim (hne (eq_of_beq hbeq))
   exact ⟨hIrrefl, hTrans, hAsymm, hDist⟩
 
-/-- `O(N)` adjacent strict lexicographic pass on `sortStringsLexAsc xs` certifies `allDistinctStr xs = true` (`0` axioms). -/
+/-- `O(N log N)` bottom-up merge sort + `O(N)` adjacent strict lexicographic pass certifies
+    `allDistinctStr xs = true` (`0` axioms). -/
 theorem sorted_adjacent_strLexLt_certifies_allDistinctStr (xs : List String) :
     isAdjacentStrLexStrictBool (sortStringsLexAsc xs) = true → allDistinctStr xs = true := by
   have hOrd := strLexLtBool_irrefl_and_trans_asymm
@@ -577,66 +640,389 @@ theorem sorted_adjacent_strLexLt_certifies_allDistinctStr (xs : List String) :
       have hTail : isAdjacentStrLexStrictBool ys = true := by
         cases ys with | nil => rfl | cons w ws => exact (hAnd (strLexLtBool y w) (isAdjacentStrLexStrictBool (w :: ws)) hAdj).2
       change (!(ys.contains y) && allDistinctStr ys) = true; rw [hNotMem, ih hTail]; rfl
-  have hInsSelf : ∀ (ys : List String) (x : String), (insertStrLexAsc x ys).contains x = true := by
-    intro ys x; induction ys with
-    | nil => change (match x == x with | true => true | false => false) = true; rw [beq_self_eq_true x]
-    | cons y ys ih =>
-      unfold insertStrLexAsc; cases strLexLtBool x y with
-      | true => change (match x == x with | true => true | false => (y :: ys).contains x) = true; rw [beq_self_eq_true x]
-      | false => change (match x == y with | true => true | false => (insertStrLexAsc x ys).contains x) = true
-                 cases (x == y) with | true => rfl | false => exact ih
-  have hInsMem : ∀ (ys : List String) (x z : String), ys.contains z = true → (insertStrLexAsc x ys).contains z = true := by
-    intro ys x z; induction ys with
-    | nil => intro hMem; exact Bool.noConfusion hMem
-    | cons y ys ih =>
-      intro hMem; unfold insertStrLexAsc; cases strLexLtBool x y with
-      | true => change (match z == x with | true => true | false => (y :: ys).contains z) = true
-                cases (z == x) with | true => rfl | false => exact hMem
-      | false => change (match z == y with | true => true | false => ys.contains z) = true at hMem
-                 change (match z == y with | true => true | false => (insertStrLexAsc x ys).contains z) = true
-                 cases hzy : (z == y) with | true => rfl | false => rw [hzy] at hMem; exact ih hMem
-  have hInsDist : ∀ (ys : List String) (x : String),
-      allDistinctStr (insertStrLexAsc x ys) = true → allDistinctStr (x :: ys) = true := by
-    intro ys x; induction ys with
+  let cnt : String → List String → Nat := fun s =>
+    List.rec 0 (fun a _ acc => (if s == a then 1 else 0) + acc)
+  have hCntNil : ∀ s, cnt s [] = 0 := fun _ => rfl
+  have hCntCons : ∀ s a (tl : List String), cnt s (a :: tl) = (if s == a then 1 else 0) + cnt s tl := fun _ _ _ => rfl
+  have hCntApp : ∀ s (l1 l2 : List String), cnt s (l1 ++ l2) = cnt s l1 + cnt s l2 := by
+    intro s l1; induction l1 with
+    | nil => intro _; exact (Nat.zero_add _).symm
+    | cons a tl ih => intro l2; change (if s == a then 1 else 0) + cnt s (tl ++ l2) = _; rw [ih l2, Nat.add_assoc]
+  have hCntRev : ∀ s (l1 acc : List String), cnt s (List.reverseAux l1 acc) = cnt s l1 + cnt s acc := by
+    intro s l1; induction l1 with
+    | nil => intro _; exact (Nat.zero_add _).symm
+    | cons a tl ih =>
+      intro acc
+      change cnt s (List.reverseAux tl (a :: acc)) = (if s == a then 1 else 0) + cnt s tl + cnt s acc
+      rw [ih (a :: acc), hCntCons, Nat.add_assoc, Nat.add_comm (cnt s tl) ((if s == a then 1 else 0) + cnt s acc),
+          Nat.add_assoc, Nat.add_comm (cnt s acc) (cnt s tl), ← Nat.add_assoc]
+  have hCntContains0 : ∀ s (ls : List String), ls.contains s = false → cnt s ls = 0 := by
+    intro s ls; induction ls with
     | nil => intro _; rfl
-    | cons y ys ih =>
-      intro hDist; unfold insertStrLexAsc at hDist; cases hLt : strLexLtBool x y with
-      | true => rw [hLt] at hDist; exact hDist
-      | false =>
-        rw [hLt] at hDist
-        have ⟨hNotYIns, hRec⟩ := hAnd (!((insertStrLexAsc x ys).contains y)) (allDistinctStr (insertStrLexAsc x ys)) hDist
-        have ⟨hNotXYs, hDistYs⟩ := hAnd (!(ys.contains x)) (allDistinctStr ys) (ih hRec)
-        have hYNot : ys.contains y = false := by
-          cases hM : ys.contains y with
-          | false => rfl
-          | true => rw [hInsMem ys x y hM] at hNotYIns; exact Bool.noConfusion hNotYIns
-        have hXY : (x == y) = false := by
-          cases hxy : (x == y) with
-          | false => rfl
-          | true => rw [← eq_of_beq hxy, hInsSelf ys x] at hNotYIns; exact Bool.noConfusion hNotYIns
-        change (!(match x == y with | true => true | false => ys.contains x) && (!(ys.contains y) && allDistinctStr ys)) = true
-        rw [hXY, hYNot, hDistYs]; cases hMX : ys.contains x with | false => rfl | true => rw [hMX] at hNotXYs; exact Bool.noConfusion hNotXYs
-  have hSortMem : ∀ (zs : List String) (w : String), zs.contains w = true → (sortStringsLexAsc zs).contains w = true := by
-    intro zs w; induction zs with
-    | nil => intro hMem; exact Bool.noConfusion hMem
-    | cons x zs ih =>
-      intro hMem; change (match w == x with | true => true | false => zs.contains w) = true at hMem
-      cases hwx : (w == x) with
-      | true => rw [eq_of_beq hwx]; exact hInsSelf (sortStringsLexAsc zs) x
-      | false => rw [hwx] at hMem; exact hInsMem (sortStringsLexAsc zs) x w (ih hMem)
-  have hSortDist : ∀ (zs : List String), allDistinctStr (sortStringsLexAsc zs) = true → allDistinctStr zs = true := by
-    intro zs; induction zs with
+    | cons a tl ih =>
+      intro hF; change (match s == a with | true => true | false => tl.contains s) = false at hF
+      cases hsa : (s == a) with
+      | true => rw [hsa] at hF; exact Bool.noConfusion hF
+      | false => rw [hsa] at hF; rw [hCntCons, hsa, if_neg Bool.noConfusion, Nat.zero_add]; exact ih hF
+  have hCntContainsPos : ∀ s (ls : List String), ls.contains s = true → 1 ≤ cnt s ls := by
+    intro s ls; induction ls with
+    | nil => intro h; exact Bool.noConfusion h
+    | cons a tl ih =>
+      intro hT; change (match s == a with | true => true | false => tl.contains s) = true at hT
+      rw [hCntCons]
+      cases hsa : (s == a) with
+      | true => rw [if_pos rfl]; exact Nat.le_add_right 1 (cnt s tl)
+      | false => rw [hsa] at hT; rw [if_neg Bool.noConfusion, Nat.zero_add]; exact ih hT
+  have hDistToCnt : ∀ (ls : List String), allDistinctStr ls = true → ∀ s, cnt s ls ≤ 1 := by
+    intro ls; induction ls with
+    | nil => intro _ _; exact Nat.zero_le 1
+    | cons a tl ih =>
+      intro hD s
+      have ⟨hNotIn, hDistTl⟩ := hAnd (!(tl.contains a)) (allDistinctStr tl) hD
+      rw [hCntCons]
+      cases hsa : (s == a) with
+      | true =>
+        rw [if_pos rfl, eq_of_beq hsa]
+        have hF : tl.contains a = false := by
+          cases hM : tl.contains a with | false => rfl | true => rw [hM] at hNotIn; exact Bool.noConfusion hNotIn
+        rw [hCntContains0 a tl hF]; exact Nat.le_refl 1
+      | false => rw [if_neg Bool.noConfusion, Nat.zero_add]; exact ih hDistTl s
+  have hCntToDist : ∀ (ls : List String), (∀ s, cnt s ls ≤ 1) → allDistinctStr ls = true := by
+    intro ls; induction ls with
     | nil => intro _; rfl
-    | cons x zs ih =>
-      intro hDist
-      have ⟨hNotXS, hDistS⟩ := hAnd (!((sortStringsLexAsc zs).contains x))
-        (allDistinctStr (sortStringsLexAsc zs)) (hInsDist (sortStringsLexAsc zs) x hDist)
-      have hNotXZ : zs.contains x = false := by
-        cases hM : zs.contains x with
+    | cons a tl ih =>
+      intro hLe
+      have hNotIn : tl.contains a = false := by
+        cases hM : tl.contains a with
         | false => rfl
-        | true => rw [hSortMem zs x hM] at hNotXS; exact Bool.noConfusion hNotXS
-      change (!(zs.contains x) && allDistinctStr zs) = true; rw [hNotXZ, ih hDistS]; rfl
-  exact fun hAdjSort => hSortDist xs (hAdjDist (sortStringsLexAsc xs) hAdjSort)
+        | true =>
+          have h1 := hLe a
+          rw [hCntCons, beq_self_eq_true a, if_pos rfl] at h1
+          have hGe2 : 2 ≤ 1 + cnt a tl := Nat.add_le_add_left (hCntContainsPos a tl hM) 1
+          exact False.elim (Nat.not_succ_le_self 1 (Nat.le_trans hGe2 h1))
+      have hSub : ∀ s, cnt s tl ≤ 1 := fun s =>
+        Nat.le_trans (Nat.le_add_left (cnt s tl) (if s == a then 1 else 0)) (hLe s)
+      change (!(tl.contains a) && allDistinctStr tl) = true
+      rw [hNotIn, ih hSub]; rfl
+  have hCntMerge : ∀ (f : Nat) (l1 l2 acc : List String) (s : String),
+      cnt s (mergeStrLexAscGo f l1 l2 acc) = cnt s l1 + cnt s l2 + cnt s acc := by
+    have hMoveL : ∀ a b d c : Nat, a + b + (d + c) = (d + a) + b + c := fun a b d c => by
+      calc a + b + (d + c) = (a + b + d) + c := (Nat.add_assoc (a + b) d c).symm
+        _ = (a + (b + d)) + c := by rw [Nat.add_assoc a b d]
+        _ = (a + (d + b)) + c := by rw [Nat.add_comm b d]
+        _ = ((a + d) + b) + c := by rw [← Nat.add_assoc a d b]
+        _ = ((d + a) + b) + c := by rw [Nat.add_comm a d]
+    have hMoveR : ∀ a b d c : Nat, a + b + (d + c) = a + (d + b) + c := fun a b d c => by
+      calc a + b + (d + c) = (a + b + d) + c := (Nat.add_assoc (a + b) d c).symm
+        _ = (a + (b + d)) + c := by rw [Nat.add_assoc a b d]
+        _ = (a + (d + b)) + c := by rw [Nat.add_comm b d]
+    intro f; induction f with
+    | zero =>
+      intro l1 l2 acc s; unfold mergeStrLexAscGo
+      rw [hCntRev, hCntApp, Nat.add_comm (cnt s acc)]
+    | succ f0 ih =>
+      intro l1 l2 acc s
+      cases l1 with
+      | nil =>
+        change cnt s (List.reverseAux acc l2) = cnt s [] + cnt s l2 + cnt s acc
+        rw [hCntRev s acc l2, hCntNil s, Nat.zero_add, Nat.add_comm (cnt s acc)]
+      | cons x xs1 =>
+        cases l2 with
+        | nil =>
+          change cnt s (List.reverseAux acc (x :: xs1)) = cnt s (x :: xs1) + cnt s [] + cnt s acc
+          rw [hCntRev s acc (x :: xs1), hCntNil s, Nat.add_zero, Nat.add_comm (cnt s acc)]
+        | cons y ys1 =>
+          unfold mergeStrLexAscGo
+          cases strLexLtBool x y with
+          | true =>
+            rw [ih xs1 (y :: ys1) (x :: acc) s, hCntCons s x xs1, hCntCons s x acc]
+            exact hMoveL (cnt s xs1) (cnt s (y :: ys1)) (if s == x then 1 else 0) (cnt s acc)
+          | false =>
+            rw [ih (x :: xs1) ys1 (y :: acc) s, hCntCons s y ys1, hCntCons s y acc]
+            exact hMoveR (cnt s (x :: xs1)) (cnt s ys1) (if s == y then 1 else 0) (cnt s acc)
+  let sumCnt : String → List (List String) → Nat := fun s =>
+    List.rec 0 (fun c _ acc => cnt s c + acc)
+  have hSumApp : ∀ s (cs : List (List String)), cnt s (cs.foldr (· ++ ·) []) = sumCnt s cs := by
+    intro s cs; induction cs with
+    | nil => rfl
+    | cons c tl ih => change cnt s (c ++ tl.foldr (· ++ ·) []) = cnt s c + sumCnt s tl; rw [hCntApp, ih]
+  have hSumRev : ∀ s (cs acc : List (List String)), sumCnt s (List.reverseAux cs acc) = sumCnt s cs + sumCnt s acc := by
+    intro s cs; induction cs with
+    | nil => intro _; exact (Nat.zero_add _).symm
+    | cons c tl ih =>
+      intro acc
+      change sumCnt s (List.reverseAux tl (c :: acc)) = (cnt s c + sumCnt s tl) + sumCnt s acc
+      rw [ih (c :: acc)]
+      change sumCnt s tl + (cnt s c + sumCnt s acc) = (cnt s c + sumCnt s tl) + sumCnt s acc
+      rw [Nat.add_assoc (cnt s c), ← Nat.add_assoc (sumCnt s tl), Nat.add_comm (sumCnt s tl) (cnt s c), Nat.add_assoc]
+  have hCntPass : ∀ (pf : Nat) (cs acc : List (List String)) (s : String),
+      sumCnt s (mergePassStrLexGo pf cs acc) = sumCnt s cs + sumCnt s acc := by
+    intro pf cs
+    have hGen : ∀ (n : Nat) (ls : List (List String)) (acc : List (List String)) (s : String),
+        ls.length ≤ n → sumCnt s (mergePassStrLexGo pf ls acc) = sumCnt s ls + sumCnt s acc := by
+      intro n; induction n with
+      | zero =>
+        intro ls acc s hLen
+        cases ls with
+        | nil => unfold mergePassStrLexGo; rw [hSumRev]; exact (Nat.zero_add _).symm.trans (Nat.add_zero _).symm
+        | cons _ _ => exact False.elim (Nat.not_succ_le_zero _ hLen)
+      | succ n0 ih =>
+        intro ls acc s hLen
+        cases ls with
+        | nil => unfold mergePassStrLexGo; rw [hSumRev]; exact (Nat.zero_add _).symm.trans (Nat.add_zero _).symm
+        | cons c1 r1 =>
+          cases r1 with
+          | nil =>
+            unfold mergePassStrLexGo; rw [hSumRev]
+            change (cnt s c1 + sumCnt s acc) + 0 = (cnt s c1 + 0) + sumCnt s acc
+            rw [Nat.add_zero, Nat.add_zero]
+          | cons c2 rest =>
+            unfold mergePassStrLexGo
+            have hRestLe : rest.length ≤ n0 := Nat.le_trans (Nat.le_succ rest.length) (Nat.le_of_succ_le_succ hLen)
+            rw [ih rest (mergeStrLexAscGo pf c1 c2 [] :: acc) s hRestLe]
+            change sumCnt s rest + (cnt s (mergeStrLexAscGo pf c1 c2 []) + sumCnt s acc) =
+              (cnt s c1 + (cnt s c2 + sumCnt s rest)) + sumCnt s acc
+            rw [hCntMerge pf c1 c2 [] s, hCntNil s, Nat.add_zero,
+                ← Nat.add_assoc (sumCnt s rest), Nat.add_comm (sumCnt s rest) (cnt s c1 + cnt s c2),
+                Nat.add_assoc (cnt s c1) (cnt s c2) (sumCnt s rest)]
+    exact fun acc s => hGen cs.length cs acc s (Nat.le_refl cs.length)
+  have hCntRounds : ∀ (r pf : Nat) (cs : List (List String)) (s : String),
+      cnt s (mergeRoundsStrLexGo r pf cs) = sumCnt s cs := by
+    intro r; induction r with
+    | zero => intro pf cs s; unfold mergeRoundsStrLexGo; exact hSumApp s cs
+    | succ r0 ih =>
+      intro pf cs s; unfold mergeRoundsStrLexGo
+      cases cs with
+      | nil => rfl
+      | cons c1 r1 =>
+        cases r1 with
+        | nil => change cnt s c1 = cnt s c1 + 0; rw [Nat.add_zero]
+        | cons c2 rest =>
+          rw [ih (pf + pf) _ s, hCntPass]
+          change sumCnt s (c1 :: c2 :: rest) + 0 = sumCnt s (c1 :: c2 :: rest)
+          rw [Nat.add_zero]
+  have hSumMapSingle : ∀ (zs : List String) (s : String), sumCnt s (zs.map fun x => [x]) = cnt s zs := by
+    intro zs s; induction zs with
+    | nil => rfl
+    | cons a tl ih =>
+      change ((if s == a then 1 else 0) + 0) + sumCnt s (tl.map fun x => [x]) = (if s == a then 1 else 0) + cnt s tl
+      rw [Nat.add_zero, ih]
+  intro hAdjSort
+  apply hCntToDist xs
+  intro s
+  have hEq : cnt s xs = cnt s (sortStringsLexAsc xs) := by
+    unfold sortStringsLexAsc fastMergeSortStrLex
+    rw [hCntRounds, hSumMapSingle]
+  rw [hEq]
+  exact hDistToCnt (sortStringsLexAsc xs) (hAdjDist (sortStringsLexAsc xs) hAdjSort) s
+
+/-- `O(N log N)` bottom-up merge sort + `O(N)` adjacent strict `<` pass certifies
+    `allDistinctNat xs = true` (`0` axioms). -/
+theorem sorted_adjacent_natLt_certifies_allDistinctNat (xs : List Nat) :
+    isAdjacentNatStrictBool (fastMergeSortNat xs) = true → allDistinctNat xs = true := by
+  have hAnd : ∀ (a b : Bool), (a && b) = true → a = true ∧ b = true := fun a _ h => by
+    cases a with | false => exact Bool.noConfusion h | true => exact ⟨rfl, h⟩
+  have hNatIrrefl : ∀ n : Nat, Nat.ble (n + 1) n = false := fun n => by
+    induction n with | zero => rfl | succ _ ih => exact ih
+  have hNatTrans : ∀ a b c : Nat, Nat.ble (a + 1) b = true → Nat.ble (b + 1) c = true → Nat.ble (a + 1) c = true :=
+    fun _ _ _ h1 h2 => Nat.ble_eq_true_of_le (Nat.lt_trans (Nat.le_of_ble_eq_true h1) (Nat.le_of_ble_eq_true h2))
+  have hHeadLt : ∀ (ys : List Nat) (y z : Nat),
+      isAdjacentNatStrictBool (y :: ys) = true → ys.contains z = true → Nat.ble (y + 1) z = true := by
+    intro ys; induction ys with
+    | nil => intro _ _ _ hMem; exact Bool.noConfusion hMem
+    | cons w ws ih =>
+      intro y z hAdj hMem; have ⟨hYW, hAdjW⟩ := hAnd (Nat.ble (y + 1) w) (isAdjacentNatStrictBool (w :: ws)) hAdj
+      change (match z == w with | true => true | false => ws.contains z) = true at hMem
+      cases hzw : (z == w) with
+      | true => rw [of_decide_eq_true hzw]; exact hYW
+      | false => rw [hzw] at hMem; exact hNatTrans y w z hYW (ih w z hAdjW hMem)
+  have hAdjDist : ∀ (ys : List Nat), isAdjacentNatStrictBool ys = true → allDistinctNat ys = true := by
+    intro ys; induction ys with
+    | nil => intro _; rfl
+    | cons y ys ih =>
+      intro hAdj; have hNotMem : ys.contains y = false := by
+        cases hMem : ys.contains y with
+        | false => rfl
+        | true => have hS := hHeadLt ys y y hAdj hMem; rw [hNatIrrefl y] at hS; exact Bool.noConfusion hS
+      have hTail : isAdjacentNatStrictBool ys = true := by
+        cases ys with | nil => rfl | cons w ws => exact (hAnd (Nat.ble (y + 1) w) (isAdjacentNatStrictBool (w :: ws)) hAdj).2
+      change (!(ys.contains y) && allDistinctNat ys) = true; rw [hNotMem, ih hTail]; rfl
+  let cnt : Nat → List Nat → Nat := fun s =>
+    List.rec 0 (fun a _ acc => (if s == a then 1 else 0) + acc)
+  have hCntNil : ∀ s, cnt s [] = 0 := fun _ => rfl
+  have hCntCons : ∀ s a (tl : List Nat), cnt s (a :: tl) = (if s == a then 1 else 0) + cnt s tl := fun _ _ _ => rfl
+  have hCntApp : ∀ s (l1 l2 : List Nat), cnt s (l1 ++ l2) = cnt s l1 + cnt s l2 := by
+    intro s l1; induction l1 with
+    | nil => intro _; exact (Nat.zero_add _).symm
+    | cons a tl ih => intro l2; change (if s == a then 1 else 0) + cnt s (tl ++ l2) = _; rw [ih l2, Nat.add_assoc]
+  have hCntRev : ∀ s (l1 acc : List Nat), cnt s (List.reverseAux l1 acc) = cnt s l1 + cnt s acc := by
+    intro s l1; induction l1 with
+    | nil => intro _; exact (Nat.zero_add _).symm
+    | cons a tl ih =>
+      intro acc
+      change cnt s (List.reverseAux tl (a :: acc)) = (if s == a then 1 else 0) + cnt s tl + cnt s acc
+      rw [ih (a :: acc), hCntCons, Nat.add_assoc, Nat.add_comm (cnt s tl) ((if s == a then 1 else 0) + cnt s acc),
+          Nat.add_assoc, Nat.add_comm (cnt s acc) (cnt s tl), ← Nat.add_assoc]
+  have hCntContains0 : ∀ s (ls : List Nat), ls.contains s = false → cnt s ls = 0 := by
+    intro s ls; induction ls with
+    | nil => intro _; rfl
+    | cons a tl ih =>
+      intro hF; change (match s == a with | true => true | false => tl.contains s) = false at hF
+      cases hsa : (s == a) with
+      | true => rw [hsa] at hF; exact Bool.noConfusion hF
+      | false => rw [hsa] at hF; rw [hCntCons, hsa, if_neg Bool.noConfusion, Nat.zero_add]; exact ih hF
+  have hCntContainsPos : ∀ s (ls : List Nat), ls.contains s = true → 1 ≤ cnt s ls := by
+    intro s ls; induction ls with
+    | nil => intro h; exact Bool.noConfusion h
+    | cons a tl ih =>
+      intro hT; change (match s == a with | true => true | false => tl.contains s) = true at hT
+      rw [hCntCons]
+      cases hsa : (s == a) with
+      | true => rw [if_pos rfl]; exact Nat.le_add_right 1 (cnt s tl)
+      | false => rw [hsa] at hT; rw [if_neg Bool.noConfusion, Nat.zero_add]; exact ih hT
+  have hDistToCnt : ∀ (ls : List Nat), allDistinctNat ls = true → ∀ s, cnt s ls ≤ 1 := by
+    intro ls; induction ls with
+    | nil => intro _ _; exact Nat.zero_le 1
+    | cons a tl ih =>
+      intro hD s
+      have ⟨hNotIn, hDistTl⟩ := hAnd (!(tl.contains a)) (allDistinctNat tl) hD
+      rw [hCntCons]
+      cases hsa : (s == a) with
+      | true =>
+        rw [if_pos rfl, of_decide_eq_true hsa]
+        have hF : tl.contains a = false := by
+          cases hM : tl.contains a with | false => rfl | true => rw [hM] at hNotIn; exact Bool.noConfusion hNotIn
+        rw [hCntContains0 a tl hF]; exact Nat.le_refl 1
+      | false => rw [if_neg Bool.noConfusion, Nat.zero_add]; exact ih hDistTl s
+  have hCntToDist : ∀ (ls : List Nat), (∀ s, cnt s ls ≤ 1) → allDistinctNat ls = true := by
+    intro ls; induction ls with
+    | nil => intro _; rfl
+    | cons a tl ih =>
+      intro hLe
+      have hNotIn : tl.contains a = false := by
+        cases hM : tl.contains a with
+        | false => rfl
+        | true =>
+          have h1 := hLe a
+          have hAA : (a == a) = true := decide_eq_true rfl
+          rw [hCntCons, hAA, if_pos rfl] at h1
+          have hGe2 : 2 ≤ 1 + cnt a tl := Nat.add_le_add_left (hCntContainsPos a tl hM) 1
+          exact False.elim (Nat.not_succ_le_self 1 (Nat.le_trans hGe2 h1))
+      have hSub : ∀ s, cnt s tl ≤ 1 := fun s =>
+        Nat.le_trans (Nat.le_add_left (cnt s tl) (if s == a then 1 else 0)) (hLe s)
+      change (!(tl.contains a) && allDistinctNat tl) = true
+      rw [hNotIn, ih hSub]; rfl
+  have hCntMerge : ∀ (f : Nat) (l1 l2 acc : List Nat) (s : Nat),
+      cnt s (mergeNatAscGo f l1 l2 acc) = cnt s l1 + cnt s l2 + cnt s acc := by
+    have hMoveL : ∀ a b d c : Nat, a + b + (d + c) = (d + a) + b + c := fun a b d c => by
+      calc a + b + (d + c) = (a + b + d) + c := (Nat.add_assoc (a + b) d c).symm
+        _ = (a + (b + d)) + c := by rw [Nat.add_assoc a b d]
+        _ = (a + (d + b)) + c := by rw [Nat.add_comm b d]
+        _ = ((a + d) + b) + c := by rw [← Nat.add_assoc a d b]
+        _ = ((d + a) + b) + c := by rw [Nat.add_comm a d]
+    have hMoveR : ∀ a b d c : Nat, a + b + (d + c) = a + (d + b) + c := fun a b d c => by
+      calc a + b + (d + c) = (a + b + d) + c := (Nat.add_assoc (a + b) d c).symm
+        _ = (a + (b + d)) + c := by rw [Nat.add_assoc a b d]
+        _ = (a + (d + b)) + c := by rw [Nat.add_comm b d]
+    intro f; induction f with
+    | zero =>
+      intro l1 l2 acc s; unfold mergeNatAscGo
+      rw [hCntRev, hCntApp, Nat.add_comm (cnt s acc)]
+    | succ f0 ih =>
+      intro l1 l2 acc s
+      cases l1 with
+      | nil =>
+        change cnt s (List.reverseAux acc l2) = cnt s [] + cnt s l2 + cnt s acc
+        rw [hCntRev s acc l2, hCntNil s, Nat.zero_add, Nat.add_comm (cnt s acc)]
+      | cons x xs1 =>
+        cases l2 with
+        | nil =>
+          change cnt s (List.reverseAux acc (x :: xs1)) = cnt s (x :: xs1) + cnt s [] + cnt s acc
+          rw [hCntRev s acc (x :: xs1), hCntNil s, Nat.add_zero, Nat.add_comm (cnt s acc)]
+        | cons y ys1 =>
+          unfold mergeNatAscGo
+          cases Nat.ble x y with
+          | true =>
+            rw [ih xs1 (y :: ys1) (x :: acc) s, hCntCons s x xs1, hCntCons s x acc]
+            exact hMoveL (cnt s xs1) (cnt s (y :: ys1)) (if s == x then 1 else 0) (cnt s acc)
+          | false =>
+            rw [ih (x :: xs1) ys1 (y :: acc) s, hCntCons s y ys1, hCntCons s y acc]
+            exact hMoveR (cnt s (x :: xs1)) (cnt s ys1) (if s == y then 1 else 0) (cnt s acc)
+  let sumCnt : Nat → List (List Nat) → Nat := fun s =>
+    List.rec 0 (fun c _ acc => cnt s c + acc)
+  have hSumApp : ∀ s (cs : List (List Nat)), cnt s (cs.foldr (· ++ ·) []) = sumCnt s cs := by
+    intro s cs; induction cs with
+    | nil => rfl
+    | cons c tl ih => change cnt s (c ++ tl.foldr (· ++ ·) []) = cnt s c + sumCnt s tl; rw [hCntApp, ih]
+  have hSumRev : ∀ s (cs acc : List (List Nat)), sumCnt s (List.reverseAux cs acc) = sumCnt s cs + sumCnt s acc := by
+    intro s cs; induction cs with
+    | nil => intro _; exact (Nat.zero_add _).symm
+    | cons c tl ih =>
+      intro acc
+      change sumCnt s (List.reverseAux tl (c :: acc)) = (cnt s c + sumCnt s tl) + sumCnt s acc
+      rw [ih (c :: acc)]
+      change sumCnt s tl + (cnt s c + sumCnt s acc) = (cnt s c + sumCnt s tl) + sumCnt s acc
+      rw [Nat.add_assoc (cnt s c), ← Nat.add_assoc (sumCnt s tl), Nat.add_comm (sumCnt s tl) (cnt s c), Nat.add_assoc]
+  have hCntPass : ∀ (pf : Nat) (cs acc : List (List Nat)) (s : Nat),
+      sumCnt s (mergePassNatGo pf cs acc) = sumCnt s cs + sumCnt s acc := by
+    intro pf cs
+    have hGen : ∀ (n : Nat) (ls : List (List Nat)) (acc : List (List Nat)) (s : Nat),
+        ls.length ≤ n → sumCnt s (mergePassNatGo pf ls acc) = sumCnt s ls + sumCnt s acc := by
+      intro n; induction n with
+      | zero =>
+        intro ls acc s hLen
+        cases ls with
+        | nil => unfold mergePassNatGo; rw [hSumRev]; exact (Nat.zero_add _).symm.trans (Nat.add_zero _).symm
+        | cons _ _ => exact False.elim (Nat.not_succ_le_zero _ hLen)
+      | succ n0 ih =>
+        intro ls acc s hLen
+        cases ls with
+        | nil => unfold mergePassNatGo; rw [hSumRev]; exact (Nat.zero_add _).symm.trans (Nat.add_zero _).symm
+        | cons c1 r1 =>
+          cases r1 with
+          | nil =>
+            unfold mergePassNatGo; rw [hSumRev]
+            change (cnt s c1 + sumCnt s acc) + 0 = (cnt s c1 + 0) + sumCnt s acc
+            rw [Nat.add_zero, Nat.add_zero]
+          | cons c2 rest =>
+            unfold mergePassNatGo
+            have hRestLe : rest.length ≤ n0 := Nat.le_trans (Nat.le_succ rest.length) (Nat.le_of_succ_le_succ hLen)
+            rw [ih rest (mergeNatAscGo pf c1 c2 [] :: acc) s hRestLe]
+            change sumCnt s rest + (cnt s (mergeNatAscGo pf c1 c2 []) + sumCnt s acc) =
+              (cnt s c1 + (cnt s c2 + sumCnt s rest)) + sumCnt s acc
+            rw [hCntMerge pf c1 c2 [] s, hCntNil s, Nat.add_zero,
+                ← Nat.add_assoc (sumCnt s rest), Nat.add_comm (sumCnt s rest) (cnt s c1 + cnt s c2),
+                Nat.add_assoc (cnt s c1) (cnt s c2) (sumCnt s rest)]
+    exact fun acc s => hGen cs.length cs acc s (Nat.le_refl cs.length)
+  have hCntRounds : ∀ (r pf : Nat) (cs : List (List Nat)) (s : Nat),
+      cnt s (mergeRoundsNatGo r pf cs) = sumCnt s cs := by
+    intro r; induction r with
+    | zero => intro pf cs s; unfold mergeRoundsNatGo; exact hSumApp s cs
+    | succ r0 ih =>
+      intro pf cs s; unfold mergeRoundsNatGo
+      cases cs with
+      | nil => rfl
+      | cons c1 r1 =>
+        cases r1 with
+        | nil => change cnt s c1 = cnt s c1 + 0; rw [Nat.add_zero]
+        | cons c2 rest =>
+          rw [ih (pf + pf) _ s, hCntPass]
+          change sumCnt s (c1 :: c2 :: rest) + 0 = sumCnt s (c1 :: c2 :: rest)
+          rw [Nat.add_zero]
+  have hSumMapSingle : ∀ (zs : List Nat) (s : Nat), sumCnt s (zs.map fun x => [x]) = cnt s zs := by
+    intro zs s; induction zs with
+    | nil => rfl
+    | cons a tl ih =>
+      change ((if s == a then 1 else 0) + 0) + sumCnt s (tl.map fun x => [x]) = (if s == a then 1 else 0) + cnt s tl
+      rw [Nat.add_zero, ih]
+  intro hAdjSort
+  apply hCntToDist xs
+  intro s
+  have hEq : cnt s xs = cnt s (fastMergeSortNat xs) := by
+    unfold fastMergeSortNat
+    rw [hCntRounds, hSumMapSingle]
+  rw [hEq]
+  exact hDistToCnt (fastMergeSortNat xs) (hAdjDist (fastMergeSortNat xs) hAdjSort) s
 
 /-- Incumbent-bounded lazy feasibility cost minimizer: evaluates `valid c` **only** on candidates
     whose turnkey cost is strictly below the incumbent optimum `schemTurnkeyCostMicroUsd best`. -/

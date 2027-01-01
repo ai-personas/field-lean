@@ -704,6 +704,16 @@ inductive CotsPartCategory where
   | gpioHeader4P
 deriving Repr, DecidableEq
 
+/-- Datasheet-calibrated open-loop 3-pole LDO plant coefficients (`a0, a1, a2Base, kZero, a3`)
+    stored per orderable LDO SKU in the catalog (eliminating hardcoded regulator silicon poles!). -/
+structure LdoOpenLoopPlantSpec where
+  a0     : Nat
+  a1     : Nat
+  a2Base : Nat
+  kZero  : Nat
+  a3     : Nat
+deriving Repr, DecidableEq
+
 /-- Verified orderable commercial component entry in the JLCPCB PCBA catalog.
     Every field corresponds to real distributor/datasheet parameters. -/
 structure OrderableCotsPart where
@@ -724,6 +734,7 @@ structure OrderableCotsPart where
   pMaxMw          : Nat
   rThetaJaCPerW   : Nat
   tJMaxC          : Nat
+  ldoPlantSpec    : Option LdoOpenLoopPlantSpec := none
 deriving DecidableEq
 
 /-- Voltage-dependent effective capacitance (in pF) accounting for Class-II X5R/X7R DC-bias derating:
@@ -875,12 +886,14 @@ def verifiedJlcpcbCatalog : List OrderableCotsPart :=
       description := "IC REG LINEAR 3.3V 1A SOT-223-4", isBasicJlcpcb := true
       unitMicroUsd := 45000, feederMicroUsd := 0
       category := .ldoFixedReg 3300 1100 5000, footprint := fpSot223_4, pinCount := 4
-      tolPermille := 15, vMaxMv := 15000, iMaxMa := 1000, pMaxMw := 1100, rThetaJaCPerW := 62, tJMaxC := 125 }
+      tolPermille := 15, vMaxMv := 15000, iMaxMa := 1000, pMaxMw := 1100, rThetaJaCPerW := 62, tJMaxC := 125
+      ldoPlantSpec := some { a0 := 80000, a1 := 17400, a2Base := 285, kZero := 40, a3 := 201 } }
   , { skuIndex := 32, mpn := "AMS1117-5.0", manufacturer := "Advanced Monolithic Systems", lcscPart := "C6187"
       description := "IC REG LINEAR 5.0V 1A SOT-223-4", isBasicJlcpcb := true
       unitMicroUsd := 46000, feederMicroUsd := 0
       category := .ldoFixedReg 5000 1100 5000, footprint := fpSot223_4, pinCount := 4
-      tolPermille := 15, vMaxMv := 15000, iMaxMa := 1000, pMaxMw := 1100, rThetaJaCPerW := 62, tJMaxC := 125 }
+      tolPermille := 15, vMaxMv := 15000, iMaxMa := 1000, pMaxMw := 1100, rThetaJaCPerW := 62, tJMaxC := 125
+      ldoPlantSpec := some { a0 := 80000, a1 := 17400, a2Base := 285, kZero := 40, a3 := 201 } }
   , { skuIndex := 33, mpn := "TPS563201DDCR", manufacturer := "Texas Instruments", lcscPart := "C116592"
       description := "IC REG BUCK SYNC 4.5-17V 3A 580kHz SOT-23-6", isBasicJlcpcb := false
       unitMicroUsd := 185000, feederMicroUsd := 3000000

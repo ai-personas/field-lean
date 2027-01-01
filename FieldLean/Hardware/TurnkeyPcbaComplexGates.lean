@@ -387,11 +387,12 @@ private theorem strictFootprintK_eq {β : Type} (fp : PcbaFootprint) (k : PcbaFo
       strictListK_eq strictFpPadK strictFpPadK_eq, strictListK_eq strictLineSegK strictLineSegK_eq]
 private def strictPartK {β : Type} (pt : OrderableCotsPart) (k : OrderableCotsPart → β) : β :=
   match pt with
-  | .mk rsku mpn mfg lcsc desc rbas runit rfeed cat rfp rpc rtol rv ri rpw rrth rtj =>
+  | .mk rsku mpn mfg lcsc desc rbas runit rfeed cat rfp rpc rtol rv ri rpw rrth rtj rldo =>
     strictNatK rsku fun sku => strictFootprintK rfp fun fp =>
       k { skuIndex := sku, mpn := mpn, manufacturer := mfg, lcscPart := lcsc, description := desc
           isBasicJlcpcb := rbas, unitMicroUsd := runit, feederMicroUsd := rfeed, category := cat, footprint := fp
-          pinCount := rpc, tolPermille := rtol, vMaxMv := rv, iMaxMa := ri, pMaxMw := rpw, rThetaJaCPerW := rrth, tJMaxC := rtj }
+          pinCount := rpc, tolPermille := rtol, vMaxMv := rv, iMaxMa := ri, pMaxMw := rpw,
+          rThetaJaCPerW := rrth, tJMaxC := rtj, ldoPlantSpec := rldo }
 private theorem strictPartK_eq {β : Type} (pt : OrderableCotsPart) (k : OrderableCotsPart → β) :
     strictPartK pt k = k pt := by
   cases pt; unfold strictPartK; dsimp only; rw [strictNatK_eq, strictFootprintK_eq]
@@ -690,15 +691,34 @@ inductive SystemGraphSpec where
   | digitalTimerChannel (parent : SystemGraphSpec) (stageId : Nat) (tmr : DigitalTimerIoReq)
 deriving Repr, DecidableEq
 
-/-- Validate an arbitrary user-supplied input component & cost catalog (`List OrderableCotsPart`). -/
+/-- Validate an arbitrary user-supplied input component & cost catalog (`List OrderableCotsPart`):
+    enforces non-emptiness, `O(N log N)` distinctness of BOTH `skuIndex` and `lcscPart` SKU strings,
+    pin-to-pad consistency, and positive electrical/thermal ratings. -/
 def validCatalogInputBool (catalog : List OrderableCotsPart) : Bool :=
   !catalog.isEmpty &&
-  allDistinctNat (catalog.map (·.skuIndex)) &&
+  isAdjacentNatStrictBool (fastMergeSortNat (catalog.map (·.skuIndex))) &&
+  isAdjacentStrLexStrictBool (sortStringsLexAsc (catalog.map (·.lcscPart))) &&
   catalog.all fun p =>
     !p.lcscPart.isEmpty && Nat.ble 1 p.pinCount &&
     (p.footprint.pads.length == p.pinCount) &&
     Nat.ble 1 p.vMaxMv && Nat.ble 1 p.iMaxMa &&
     Nat.ble 1 p.pMaxMw && Nat.ble 1 p.rThetaJaCPerW && Nat.ble 41 p.tJMaxC
+
+/-- **Theorem (`validCatalogInputBool_certifies_distinct_skuIndex_and_lcscPart`)**:
+    Acceptance by the `O(N log N)` catalog input validator certifies pairwise distinctness of BOTH
+    integer `skuIndex` identifiers AND `lcscPart` LCSC SKU strings (`0` axioms). -/
+theorem validCatalogInputBool_certifies_distinct_skuIndex_and_lcscPart
+    (catalog : List OrderableCotsPart) (hVal : validCatalogInputBool catalog = true) :
+    allDistinctNat (catalog.map (·.skuIndex)) = true ∧
+    allDistinctStr (catalog.map (·.lcscPart)) = true := by
+  have hAnd : ∀ {a b : Bool}, (a && b) = true → a = true ∧ b = true := by
+    intro a b h; cases a with | false => exact nomatch h | true => exact ⟨rfl, h⟩
+  unfold validCatalogInputBool at hVal
+  have ⟨h123, _⟩ := hAnd hVal
+  have ⟨h12, hStrAdj⟩ := hAnd h123
+  have ⟨_, hNatAdj⟩ := hAnd h12
+  exact ⟨sorted_adjacent_natLt_certifies_allDistinctNat _ hNatAdj,
+         sorted_adjacent_strLexLt_certifies_allDistinctStr _ hStrAdj⟩
 
 /-- Deduplicate placed catalog parts by `skuIndex` so each unique SKU pays its `feederMicroUsd` once. -/
 def dynamicUniqueUsedParts : List OrderableCotsPart → List OrderableCotsPart
@@ -872,8 +892,8 @@ def buildDynSyncBuckCandidate (req : PowerRegulatorReq)
             , mkInst "C_IN1" cInBulk vInProtMax 600 15 [(1, 3), (2, 0)], mkInst "C_IN2" cHf vInProtMax 150 5 [(1, 3), (2, 0)]
             , mkInst "U1" uBuck vInProtMax iIndPeakMa pBuckTotMw [(1, 0), (2, 4), (3, 3), (4, 6), (5, 3), (6, 5)]
             , mkInst "C_BST" cHf 6000 50 2 [(1, 5), (2, 4)], mkInst "L1" lPwr vInProtMax iIndPeakMa pIndMw [(1, 4), (2, 7)]
-            , mkInst "R_FBT" rTop vOutMax 1 2 [(1, 7), (2, 6)], mkInst "R_FBB" rBot 900 1 1 [(1, 6), (2, 0)]
             , mkInst "C_OUT1" cOutBulk vOutMax dIlMa 12 [(1, 7), (2, 0)], mkInst "C_OUT2" cOutBulk vOutMax dIlMa 12 [(1, 7), (2, 0)]
+            , mkInst "R_FBT" rTop vOutMax 1 2 [(1, 7), (2, 6)], mkInst "R_FBB" rBot 900 1 1 [(1, 6), (2, 0)]
             , mkInst "R_LED" rLed vOutMax iLedMa ((iLedMa * iLedMa * rLedOhm) / 1000 + 1) [(1, 7), (2, 8)]
             , mkInst "D_LED" dLed 2200 iLedMa ((2100 * iLedMa) / 1000 + 1) [(1, 0), (2, 8)]
             , mkInst "J_OUT" jTerm vOutMax req.iLoadMaxMa 8 [(1, 7), (2, 0)] ]
@@ -2282,6 +2302,861 @@ def enumerateIndexedTimerChannelCores (ic : IndexedCotsCatalog)
 def enumerateDynTimerChannelCores (cat : List OrderableCotsPart)
     (vddMaxMv : Nat) (req : DigitalTimerIoReq) : List SynthesizedSchematic :=
   enumerateIndexedTimerChannelCores (indexCatalogParts cat) vddMaxMv req
+
+/-! ### Zero-Axiom Structural Provenance: Every Indexed Enumerator Draws Exclusively from `cat` -/
+
+/-- Predicate asserting every bucket of an `IndexedCotsCatalog` contains only parts from `cat`. -/
+structure IndexedPartsInCat (cat : List OrderableCotsPart) (ic : IndexedCotsCatalog) : Prop where
+  hRes   : ∀ p, p ∈ ic.resistors → p ∈ cat
+  hC0g   : ∀ p, p ∈ ic.c0gCaps   → p ∈ cat
+  hHf    : ∀ p, p ∈ ic.hfMlccs   → p ∈ cat
+  hBulk  : ∀ p, p ∈ ic.bulkMlccs → p ∈ cat
+  hInd   : ∀ p, p ∈ ic.inductors → p ∈ cat
+  hFuse  : ∀ p, p ∈ ic.fuses     → p ∈ cat
+  hTvs   : ∀ p, p ∈ ic.tvsDiodes → p ∈ cat
+  hSch   : ∀ p, p ∈ ic.schottkys → p ∈ cat
+  hEsd   : ∀ p, p ∈ ic.esdDiodes → p ∈ cat
+  hLdo   : ∀ p, p ∈ ic.ldos      → p ∈ cat
+  hBuck  : ∀ p, p ∈ ic.syncBucks → p ∈ cat
+  hOp    : ∀ p, p ∈ ic.opAmps    → p ∈ cat
+  hTmr   : ∀ p, p ∈ ic.timers555 → p ∈ cat
+  hLed   : ∀ p, p ∈ ic.greenLeds → p ∈ cat
+  hTerm  : ∀ p, p ∈ ic.terms2P   → p ∈ cat
+  hGpio  : ∀ p, p ∈ ic.gpios4P   → p ∈ cat
+
+private theorem cg_mem_app_elim {α : Type} (l1 l2 : List α) (x : α) :
+    x ∈ l1 ++ l2 → x ∈ l1 ∨ x ∈ l2 := by
+  induction l1 with
+  | nil => intro h; exact .inr h
+  | cons a tl ih =>
+    intro h; cases h with
+    | head => exact .inl (.head tl)
+    | tail _ ht => exact (ih ht).elim (fun h1 => .inl (.tail a h1)) .inr
+
+private theorem cg_mem_filter_mem {α : Type} (p : α → Bool) (xs : List α) (x : α) :
+    x ∈ xs.filter p → x ∈ xs := by
+  induction xs with
+  | nil => intro h; exact nomatch h
+  | cons a tl ih =>
+    intro h; dsimp only [List.filter] at h
+    cases hpa : p a with
+    | true =>
+      rw [hpa] at h
+      cases h with | head => exact .head tl | tail _ ht => exact .tail a (ih ht)
+    | false => rw [hpa] at h; exact .tail a (ih h)
+
+private theorem cg_mem_map_inv {α β : Type} (f : α → β) (xs : List α) (y : β) :
+    y ∈ xs.map f → ∃ x, x ∈ xs ∧ f x = y := by
+  induction xs with
+  | nil => intro h; exact nomatch h
+  | cons a tl ih =>
+    intro h; cases h with
+    | head => exact ⟨a, .head tl, rfl⟩
+    | tail _ ht => have ⟨x, hx, hfx⟩ := ih ht; exact ⟨x, .tail a hx, hfx⟩
+
+private theorem cg_mem_reverse {α : Type} (xs : List α) (x : α) : x ∈ xs.reverse → x ∈ xs := by
+  have hRevAux : ∀ (l acc : List α), x ∈ l.reverseAux acc → x ∈ l ∨ x ∈ acc := by
+    intro l; induction l with
+    | nil => intro acc h; exact .inr h
+    | cons a tl ih =>
+      intro acc h
+      cases ih (a :: acc) h with
+      | inl ht => exact .inl (.tail a ht)
+      | inr ha =>
+        cases ha with | head => exact .inl (.head tl) | tail _ hacc => exact .inr hacc
+  intro h; exact (hRevAux xs [] h).elim (fun h1 => h1) (fun hn => nomatch hn)
+
+private theorem cg_collectValidOptions_mem {α : Type} (xs : List (Option α)) (x : α) :
+    x ∈ collectValidOptions xs → some x ∈ xs := by
+  induction xs with
+  | nil => intro h; exact nomatch h
+  | cons o tl ih =>
+    cases o with
+    | none => intro h; exact .tail none (ih h)
+    | some a =>
+      intro h; cases h with
+      | head => exact .head tl
+      | tail _ ht => exact .tail (some a) (ih ht)
+
+private theorem cg_foldr_in_all {α β : Type} {f : α → List β → List β} {xs : List α}
+    {init : List β} (P : β → Prop) {b : β}
+    (hb : b ∈ xs.foldr f init)
+    (hInit : ∀ y, y ∈ init → P y)
+    (hStep : ∀ a acc, a ∈ xs → (∀ y, y ∈ acc → P y) → ∀ y, y ∈ f a acc → P y) :
+    P b := by
+  have hAll : ∀ (ls : List α),
+      (∀ a acc, a ∈ ls → (∀ y, y ∈ acc → P y) → ∀ y, y ∈ f a acc → P y) →
+      ∀ y, y ∈ ls.foldr f init → P y := by
+    intro ls; induction ls with
+    | nil => intro _; exact hInit
+    | cons a tl ih =>
+      intro hs
+      exact hs a (tl.foldr f init) (.head tl) (ih (fun x acc hx => hs x acc (.tail a hx)))
+  exact hAll xs hStep b hb
+
+private theorem cg_mem_insert_second {α : Type} {a b x : α} {xs : List α}
+    (h : x ∈ a :: xs) : x ∈ a :: b :: xs := by
+  cases h with | head => exact .head _ | tail _ ht => exact .tail a (.tail b ht)
+
+private theorem pickCheapestPartAux_mem (best : OrderableCotsPart) (xs : List OrderableCotsPart) :
+    pickCheapestPartAux best xs ∈ best :: xs := by
+  induction xs generalizing best with
+  | nil => exact .head []
+  | cons p ps ih =>
+    unfold pickCheapestPartAux
+    split
+    · exact .tail best (ih p)
+    · exact cg_mem_insert_second (ih best)
+
+private theorem findCheapestCatalogPart_mem (xs : List OrderableCotsPart)
+    (pred : OrderableCotsPart → Bool) (p : OrderableCotsPart)
+    (h : findCheapestCatalogPart xs pred = some p) : p ∈ xs := by
+  unfold findCheapestCatalogPart at h
+  cases hf : xs.filter pred with
+  | nil => rw [hf] at h; exact nomatch h
+  | cons a tl =>
+    rw [hf] at h
+    have hEq := Option.some.inj h
+    have hMemF : p ∈ a :: tl := hEq ▸ pickCheapestPartAux_mem a tl
+    exact cg_mem_filter_mem pred xs p (hf ▸ hMemF)
+
+private theorem pickCheapestBasicUnitAux_mem (best : OrderableCotsPart) (xs : List OrderableCotsPart) :
+    pickCheapestBasicUnitAux best xs ∈ best :: xs := by
+  induction xs generalizing best with
+  | nil => exact .head []
+  | cons p ps ih =>
+    unfold pickCheapestBasicUnitAux
+    split
+    · exact .tail best (ih p)
+    · exact cg_mem_insert_second (ih best)
+
+private theorem pruneSlotSubmodExact_mem (xs : List OrderableCotsPart) (q : OrderableCotsPart)
+    (hq : q ∈ pruneSlotSubmodExact xs) : q ∈ xs := by
+  unfold pruneSlotSubmodExact at hq
+  cases hf : findCheapestBasicPartOpt xs with
+  | none => rw [hf] at hq; exact hq
+  | some pB =>
+    rw [hf] at hq
+    cases hq with
+    | head =>
+      unfold findCheapestBasicPartOpt at hf
+      cases hff : xs.filter (fun p => Nat.beq p.feederMicroUsd 0) with
+      | nil => rw [hff] at hf; exact nomatch hf
+      | cons a tl =>
+        rw [hff] at hf
+        have hEq := Option.some.inj hf
+        exact cg_mem_filter_mem _ xs q (hff ▸ (hEq ▸ pickCheapestBasicUnitAux_mem a tl))
+    | tail _ ht => exact cg_mem_filter_mem _ xs q ht
+
+private theorem pruneSubmodPartPairsAux_mem (nA nB : Nat)
+    (front xs : List (OrderableCotsPart × OrderableCotsPart))
+    (P : OrderableCotsPart × OrderableCotsPart → Prop)
+    (hF : ∀ z, z ∈ front → P z) (hX : ∀ z, z ∈ xs → P z) :
+    ∀ z, z ∈ pruneSubmodPartPairsAux nA nB front xs → P z := by
+  induction xs generalizing front with
+  | nil => intro z hz; exact hF z (cg_mem_reverse front z hz)
+  | cons ab rest ih =>
+    rcases ab with ⟨a, b⟩
+    intro z hz; unfold pruneSubmodPartPairsAux at hz
+    split at hz
+    · exact ih front hF (fun w hw => hX w (.tail _ hw)) z hz
+    · apply ih _ _ (fun w hw => hX w (.tail _ hw)) z hz
+      intro w hw; cases hw with
+      | head => exact hX (a, b) (.head rest)
+      | tail _ hwf => exact hF w (cg_mem_filter_mem _ front w hwf)
+
+private theorem pruneSubmodPartTriplesAux_mem
+    (front xs : List (OrderableCotsPart × OrderableCotsPart × OrderableCotsPart))
+    (P : OrderableCotsPart × OrderableCotsPart × OrderableCotsPart → Prop)
+    (hF : ∀ z, z ∈ front → P z) (hX : ∀ z, z ∈ xs → P z) :
+    ∀ z, z ∈ pruneSubmodPartTriplesAux front xs → P z := by
+  induction xs generalizing front with
+  | nil => intro z hz; exact hF z (cg_mem_reverse front z hz)
+  | cons abc rest ih =>
+    rcases abc with ⟨a, b, c⟩
+    intro z hz; unfold pruneSubmodPartTriplesAux at hz
+    split at hz
+    · exact ih front hF (fun w hw => hX w (.tail _ hw)) z hz
+    · apply ih _ _ (fun w hw => hX w (.tail _ hw)) z hz
+      intro w hw; cases hw with
+      | head => exact hX (a, b, c) (.head rest)
+      | tail _ hwf => exact hF w (cg_mem_filter_mem _ front w hwf)
+
+private theorem sortTimerTriplesByFreqDiff_mem (targetHz : Nat)
+    (xs : List (Nat × OrderableCotsPart × OrderableCotsPart × OrderableCotsPart))
+    (z : Nat × OrderableCotsPart × OrderableCotsPart × OrderableCotsPart) :
+    z ∈ sortTimerTriplesByFreqDiff targetHz xs → z ∈ xs := by
+  have hIns : ∀ x ys, z ∈ insertTimerTripleByFreqDiff targetHz x ys → z = x ∨ z ∈ ys := by
+    intro x ys; induction ys with
+    | nil => intro h; cases h with | head => exact .inl rfl | tail _ hn => exact nomatch hn
+    | cons y tl ih =>
+      intro h; unfold insertTimerTripleByFreqDiff at h
+      split at h
+      · cases h with | head => exact .inl rfl | tail _ ht => exact .inr ht
+      · cases h with
+        | head => exact .inr (.head tl)
+        | tail _ ht => exact (ih ht).elim .inl (fun hy => .inr (.tail y hy))
+  induction xs with
+  | nil => intro h; exact nomatch h
+  | cons x tl ih =>
+    intro h; cases hIns x (sortTimerTriplesByFreqDiff targetHz tl) h with
+    | inl hEq => rw [hEq]; exact .head tl
+    | inr htl => exact .tail x (ih htl)
+
+/-- Every bucket of `indexCatalogParts cat` is a strict subset of `cat` (`0` axioms). -/
+theorem indexCatalogParts_mem_cat (cat : List OrderableCotsPart) :
+    IndexedPartsInCat cat (indexCatalogParts cat) := by
+  induction cat with
+  | nil =>
+    exact
+      { hRes  := (fun _ h => nomatch h), hC0g  := (fun _ h => nomatch h)
+        hHf   := (fun _ h => nomatch h), hBulk := (fun _ h => nomatch h)
+        hInd  := (fun _ h => nomatch h), hFuse := (fun _ h => nomatch h)
+        hTvs  := (fun _ h => nomatch h), hSch  := (fun _ h => nomatch h)
+        hEsd  := (fun _ h => nomatch h), hLdo  := (fun _ h => nomatch h)
+        hBuck := (fun _ h => nomatch h), hOp   := (fun _ h => nomatch h)
+        hTmr  := (fun _ h => nomatch h), hLed  := (fun _ h => nomatch h)
+        hTerm := (fun _ h => nomatch h), hGpio := (fun _ h => nomatch h) }
+  | cons p ps ih =>
+    have lift : ∀ {xs : List OrderableCotsPart}, (∀ q, q ∈ xs → q ∈ ps) → ∀ q, q ∈ xs → q ∈ p :: ps :=
+      fun h q hq => .tail p (h q hq)
+    have liftC : ∀ {xs : List OrderableCotsPart}, (∀ q, q ∈ xs → q ∈ ps) → ∀ q, q ∈ p :: xs → q ∈ p :: ps :=
+      fun h q hq => by cases hq with | head => exact .head ps | tail _ ht => exact .tail p (h q ht)
+    unfold indexCatalogParts
+    cases p.category with
+    | resistor _ =>
+      exact ⟨liftC ih.hRes, lift ih.hC0g, lift ih.hHf, lift ih.hBulk, lift ih.hInd, lift ih.hFuse,
+             lift ih.hTvs, lift ih.hSch, lift ih.hEsd, lift ih.hLdo, lift ih.hBuck, lift ih.hOp,
+             lift ih.hTmr, lift ih.hLed, lift ih.hTerm, lift ih.hGpio⟩
+    | capacitorC0g _ _ =>
+      exact ⟨lift ih.hRes, liftC ih.hC0g, lift ih.hHf, lift ih.hBulk, lift ih.hInd, lift ih.hFuse,
+             lift ih.hTvs, lift ih.hSch, lift ih.hEsd, lift ih.hLdo, lift ih.hBuck, lift ih.hOp,
+             lift ih.hTmr, lift ih.hLed, lift ih.hTerm, lift ih.hGpio⟩
+    | capacitorMlccX nf _ _ =>
+      dsimp only
+      split
+      · exact ⟨lift ih.hRes, lift ih.hC0g, lift ih.hHf, liftC ih.hBulk, lift ih.hInd, lift ih.hFuse,
+               lift ih.hTvs, lift ih.hSch, lift ih.hEsd, lift ih.hLdo, lift ih.hBuck, lift ih.hOp,
+               lift ih.hTmr, lift ih.hLed, lift ih.hTerm, lift ih.hGpio⟩
+      · split
+        · exact ⟨lift ih.hRes, lift ih.hC0g, liftC ih.hHf, lift ih.hBulk, lift ih.hInd, lift ih.hFuse,
+                 lift ih.hTvs, lift ih.hSch, lift ih.hEsd, lift ih.hLdo, lift ih.hBuck, lift ih.hOp,
+                 lift ih.hTmr, lift ih.hLed, lift ih.hTerm, lift ih.hGpio⟩
+        · exact ⟨lift ih.hRes, lift ih.hC0g, lift ih.hHf, lift ih.hBulk, lift ih.hInd, lift ih.hFuse,
+                 lift ih.hTvs, lift ih.hSch, lift ih.hEsd, lift ih.hLdo, lift ih.hBuck, lift ih.hOp,
+                 lift ih.hTmr, lift ih.hLed, lift ih.hTerm, lift ih.hGpio⟩
+    | powerInductor _ _ _ =>
+      exact ⟨lift ih.hRes, lift ih.hC0g, lift ih.hHf, lift ih.hBulk, liftC ih.hInd, lift ih.hFuse,
+             lift ih.hTvs, lift ih.hSch, lift ih.hEsd, lift ih.hLdo, lift ih.hBuck, lift ih.hOp,
+             lift ih.hTmr, lift ih.hLed, lift ih.hTerm, lift ih.hGpio⟩
+    | ptcResetFuse _ _ =>
+      exact ⟨lift ih.hRes, lift ih.hC0g, lift ih.hHf, lift ih.hBulk, lift ih.hInd, liftC ih.hFuse,
+             lift ih.hTvs, lift ih.hSch, lift ih.hEsd, lift ih.hLdo, lift ih.hBuck, lift ih.hOp,
+             lift ih.hTmr, lift ih.hLed, lift ih.hTerm, lift ih.hGpio⟩
+    | tvsClampDiode _ _ =>
+      exact ⟨lift ih.hRes, lift ih.hC0g, lift ih.hHf, lift ih.hBulk, lift ih.hInd, lift ih.hFuse,
+             liftC ih.hTvs, lift ih.hSch, lift ih.hEsd, lift ih.hLdo, lift ih.hBuck, lift ih.hOp,
+             lift ih.hTmr, lift ih.hLed, lift ih.hTerm, lift ih.hGpio⟩
+    | schottkyDiode _ =>
+      exact ⟨lift ih.hRes, lift ih.hC0g, lift ih.hHf, lift ih.hBulk, lift ih.hInd, lift ih.hFuse,
+             lift ih.hTvs, liftC ih.hSch, lift ih.hEsd, lift ih.hLdo, lift ih.hBuck, lift ih.hOp,
+             lift ih.hTmr, lift ih.hLed, lift ih.hTerm, lift ih.hGpio⟩
+    | dualEsdDiode _ =>
+      exact ⟨lift ih.hRes, lift ih.hC0g, lift ih.hHf, lift ih.hBulk, lift ih.hInd, lift ih.hFuse,
+             lift ih.hTvs, lift ih.hSch, liftC ih.hEsd, lift ih.hLdo, lift ih.hBuck, lift ih.hOp,
+             lift ih.hTmr, lift ih.hLed, lift ih.hTerm, lift ih.hGpio⟩
+    | ldoFixedReg _ _ _ =>
+      exact ⟨lift ih.hRes, lift ih.hC0g, lift ih.hHf, lift ih.hBulk, lift ih.hInd, lift ih.hFuse,
+             lift ih.hTvs, lift ih.hSch, lift ih.hEsd, liftC ih.hLdo, lift ih.hBuck, lift ih.hOp,
+             lift ih.hTmr, lift ih.hLed, lift ih.hTerm, lift ih.hGpio⟩
+    | syncBuckReg _ _ _ _ =>
+      exact ⟨lift ih.hRes, lift ih.hC0g, lift ih.hHf, lift ih.hBulk, lift ih.hInd, lift ih.hFuse,
+             lift ih.hTvs, lift ih.hSch, lift ih.hEsd, lift ih.hLdo, liftC ih.hBuck, lift ih.hOp,
+             lift ih.hTmr, lift ih.hLed, lift ih.hTerm, lift ih.hGpio⟩
+    | dualRailOpAmp _ _ =>
+      exact ⟨lift ih.hRes, lift ih.hC0g, lift ih.hHf, lift ih.hBulk, lift ih.hInd, lift ih.hFuse,
+             lift ih.hTvs, lift ih.hSch, lift ih.hEsd, lift ih.hLdo, lift ih.hBuck, liftC ih.hOp,
+             lift ih.hTmr, lift ih.hLed, lift ih.hTerm, lift ih.hGpio⟩
+    | cmosTimer555 _ =>
+      exact ⟨lift ih.hRes, lift ih.hC0g, lift ih.hHf, lift ih.hBulk, lift ih.hInd, lift ih.hFuse,
+             lift ih.hTvs, lift ih.hSch, lift ih.hEsd, lift ih.hLdo, lift ih.hBuck, lift ih.hOp,
+             liftC ih.hTmr, lift ih.hLed, lift ih.hTerm, lift ih.hGpio⟩
+    | statusLedGreen _ =>
+      exact ⟨lift ih.hRes, lift ih.hC0g, lift ih.hHf, lift ih.hBulk, lift ih.hInd, lift ih.hFuse,
+             lift ih.hTvs, lift ih.hSch, lift ih.hEsd, lift ih.hLdo, lift ih.hBuck, lift ih.hOp,
+             lift ih.hTmr, liftC ih.hLed, lift ih.hTerm, lift ih.hGpio⟩
+    | screwTerm2P =>
+      exact ⟨lift ih.hRes, lift ih.hC0g, lift ih.hHf, lift ih.hBulk, lift ih.hInd, lift ih.hFuse,
+             lift ih.hTvs, lift ih.hSch, lift ih.hEsd, lift ih.hLdo, lift ih.hBuck, lift ih.hOp,
+             lift ih.hTmr, lift ih.hLed, liftC ih.hTerm, lift ih.hGpio⟩
+    | gpioHeader4P =>
+      exact ⟨lift ih.hRes, lift ih.hC0g, lift ih.hHf, lift ih.hBulk, lift ih.hInd, lift ih.hFuse,
+             lift ih.hTvs, lift ih.hSch, lift ih.hEsd, lift ih.hLdo, lift ih.hBuck, lift ih.hOp,
+             lift ih.hTmr, lift ih.hLed, lift ih.hTerm, liftC ih.hGpio⟩
+
+private theorem cg_mem_list_cons_elim {α : Type} {P : α → Prop} {a : α} {tl : List α}
+    (ha : P a) (htl : ∀ x, x ∈ tl → P x) : ∀ x, x ∈ a :: tl → P x := by
+  intro x hx; cases hx with | head => exact ha | tail _ ht => exact htl x ht
+
+private theorem cg_mem_nil_elim {α : Type} {P : α → Prop} : ∀ x, x ∈ ([] : List α) → P x :=
+  fun _ h => nomatch h
+
+private theorem cg_mem_if_bool {α : Type} {b : Bool} {l1 l2 : List α} {x : α}
+    (h : x ∈ if b = true then l1 else l2) : x ∈ l1 ∨ x ∈ l2 := by
+  cases b with | true => exact .inl h | false => exact .inr h
+
+private theorem buildDynLdoCandidate_parts_mem {cat : List OrderableCotsPart}
+    (req : PowerRegulatorReq)
+    (uLdo fPtc dTvs dRev cInBulk cHf rDamp cOutBulk rLed dLed jTerm : OrderableCotsPart)
+    (h1 : uLdo ∈ cat) (h2 : fPtc ∈ cat) (h3 : dTvs ∈ cat) (h4 : dRev ∈ cat)
+    (h5 : cInBulk ∈ cat) (h6 : cHf ∈ cat) (h7 : rDamp ∈ cat) (h8 : cOutBulk ∈ cat)
+    (h9 : rLed ∈ cat) (h10 : dLed ∈ cat) (h11 : jTerm ∈ cat)
+    (s : SynthesizedSchematic)
+    (hs : buildDynLdoCandidate req uLdo fPtc dTvs dRev cInBulk cHf rDamp cOutBulk rLed dLed jTerm = some s) :
+    ∀ c, c ∈ s.components → c.part ∈ cat := by
+  unfold buildDynLdoCandidate at hs
+  cases hu : uLdo.category with
+  | ldoFixedReg vNomMv dropoutMv iqUa =>
+    rw [hu] at hs
+    cases hf : fPtc.category with
+    | ptcResetFuse iHold rColdMohm =>
+      rw [hf] at hs; dsimp only at hs
+      split at hs; · exact nomatch hs
+      split at hs; · exact nomatch hs
+      have hEq := Option.some.inj hs
+      rw [← hEq]
+      exact cg_mem_list_cons_elim h11 (cg_mem_list_cons_elim h2 (cg_mem_list_cons_elim h3
+        (cg_mem_list_cons_elim h4 (cg_mem_list_cons_elim h5 (cg_mem_list_cons_elim h6
+        (cg_mem_list_cons_elim h1 (cg_mem_list_cons_elim h7 (cg_mem_list_cons_elim h8
+        (cg_mem_list_cons_elim h6 (cg_mem_list_cons_elim h9 (cg_mem_list_cons_elim h10
+        (cg_mem_list_cons_elim h11 (fun _ h => nomatch h)))))))))))))
+    | _ => rw [hf] at hs; exact nomatch hs
+  | _ => rw [hu] at hs; exact nomatch hs
+
+private theorem buildDynSyncBuckCandidate_parts_mem {cat : List OrderableCotsPart}
+    (req : PowerRegulatorReq)
+    (uBuck fPtc dTvs dRev cInBulk cHf lPwr rTop rBot cOutBulk rLed dLed jTerm : OrderableCotsPart)
+    (h1 : uBuck ∈ cat) (h2 : fPtc ∈ cat) (h3 : dTvs ∈ cat) (h4 : dRev ∈ cat)
+    (h5 : cInBulk ∈ cat) (h6 : cHf ∈ cat) (h7 : lPwr ∈ cat) (h8 : rTop ∈ cat)
+    (h9 : rBot ∈ cat) (h10 : cOutBulk ∈ cat) (h11 : rLed ∈ cat) (h12 : dLed ∈ cat) (h13 : jTerm ∈ cat)
+    (s : SynthesizedSchematic)
+    (hs : buildDynSyncBuckCandidate req uBuck fPtc dTvs dRev cInBulk cHf lPwr rTop rBot cOutBulk rLed dLed jTerm = some s) :
+    ∀ c, c ∈ s.components → c.part ∈ cat := by
+  have hIfNone : ∀ {α : Type} {b : Bool} {y : Option α} {z : α},
+      (if b = true then none else y) = some z → y = some z := by
+    intro α b y z h; cases b with | true => exact nomatch h | false => exact h
+  unfold buildDynSyncBuckCandidate at hs
+  cases hu : uBuck.category with
+  | syncBuckReg vRefMv fSwKhz rHiMohm rLoMohm =>
+    rw [hu] at hs
+    cases hf : fPtc.category with
+    | ptcResetFuse iHold rColdMohm =>
+      rw [hf] at hs
+      cases hl : lPwr.category with
+      | powerInductor indNh dcrMohm iSat =>
+        rw [hl] at hs; dsimp only at hs
+        have hs1 := hIfNone hs
+        have hs2 := hIfNone hs1
+        have hs3 := hIfNone hs2
+        have hEq := Option.some.inj hs3
+        rw [← hEq]
+        exact cg_mem_list_cons_elim (P := fun c : SynthesizedCompInst => c.part ∈ cat) h13
+          (cg_mem_list_cons_elim h2 (cg_mem_list_cons_elim h3
+          (cg_mem_list_cons_elim h4 (cg_mem_list_cons_elim h5 (cg_mem_list_cons_elim h6
+          (cg_mem_list_cons_elim h1 (cg_mem_list_cons_elim h6 (cg_mem_list_cons_elim h7
+          (cg_mem_list_cons_elim h10 (cg_mem_list_cons_elim h10 (cg_mem_list_cons_elim h8
+          (cg_mem_list_cons_elim h9 (cg_mem_list_cons_elim h11 (cg_mem_list_cons_elim h12
+          (cg_mem_list_cons_elim h13 (fun _ h => nomatch h))))))))))))))))
+      | _ => rw [hl] at hs; exact nomatch hs
+    | _ => rw [hf] at hs; exact nomatch hs
+  | _ => rw [hu] at hs; exact nomatch hs
+
+private theorem buildDynSubLdoPostCandidate_parts_mem {cat : List OrderableCotsPart}
+    (req : PowerRegulatorReq)
+    (uLdo cHf rDamp cOutBulk jTerm : OrderableCotsPart)
+    (h1 : uLdo ∈ cat) (h2 : cHf ∈ cat) (h3 : rDamp ∈ cat) (h4 : cOutBulk ∈ cat) (h5 : jTerm ∈ cat)
+    (s : SynthesizedSchematic)
+    (hs : buildDynSubLdoPostCandidate req uLdo cHf rDamp cOutBulk jTerm = some s) :
+    ∀ c, c ∈ s.components → c.part ∈ cat := by
+  unfold buildDynSubLdoPostCandidate at hs
+  cases hu : uLdo.category with
+  | ldoFixedReg vNomMv dropoutMv iqUa =>
+    rw [hu] at hs; dsimp only at hs
+    split at hs; · exact nomatch hs
+    split at hs; · exact nomatch hs
+    split at hs; · exact nomatch hs
+    have hEq := Option.some.inj hs
+    rw [← hEq]
+    exact cg_mem_list_cons_elim h2 (cg_mem_list_cons_elim h1 (cg_mem_list_cons_elim h3
+      (cg_mem_list_cons_elim h4 (cg_mem_list_cons_elim h5 (fun _ h => nomatch h)))))
+  | _ => rw [hu] at hs; exact nomatch hs
+
+private theorem buildDynAnalogAfeCandidate_parts_mem {cat : List OrderableCotsPart}
+    (req : AnalogFilterAfeReq)
+    (rMain cMain dEsd cHf cBulk rAcIn : OrderableCotsPart)
+    (uOpOpt : Option OrderableCotsPart) (jTerm : OrderableCotsPart)
+    (h1 : rMain ∈ cat) (h2 : cMain ∈ cat) (h3 : dEsd ∈ cat) (h4 : cHf ∈ cat)
+    (h5 : cBulk ∈ cat) (h6 : rAcIn ∈ cat) (hOp : ∀ u, uOpOpt = some u → u ∈ cat) (h7 : jTerm ∈ cat)
+    (s : SynthesizedSchematic)
+    (hs : buildDynAnalogAfeCandidate req rMain cMain dEsd cHf cBulk rAcIn uOpOpt jTerm = some s) :
+    ∀ c, c ∈ s.components → c.part ∈ cat := by
+  have hSkCase : ∀ (uOp : OrderableCotsPart) (hUIn : uOp ∈ cat) (isLp : Bool),
+      ∀ c, c ∈ (([ mkInst "J_PWR" jTerm req.vSupplyMv 25 2 [(1, 1), (2, 0)]
+                 , mkInst "J_SIG" jTerm req.vSupplyMv 10 2 [(1, 2), (2, 0)]
+                 , mkInst "D_ESD" dEsd req.vSupplyMv 5 2 [(1, 0), (2, 1), (3, 2)]
+                 , mkInst "C_DEC1" cHf req.vSupplyMv 15 1 [(1, 1), (2, 0)]
+                 , mkInst "C_DEC2" cBulk req.vSupplyMv 25 2 [(1, 1), (2, 0)]
+                 , mkInst "R_VB1" rMain req.vSupplyMv 1 2 [(1, 1), (2, 3)]
+                 , mkInst "R_VB2" rMain req.vSupplyMv 1 2 [(1, 3), (2, 0)]
+                 , mkInst "C_VB" cHf req.vSupplyMv 5 1 [(1, 3), (2, 0)]
+                 , mkInst "C_CIN" cBulk req.vSupplyMv 5 1 [(1, 2), (2, 5)]
+                 , mkInst "R_BIN" rAcIn req.vSupplyMv 1 1 [(1, 5), (2, 4)]
+                 , mkInst "U_AFE" uOp req.vSupplyMv 12 45 [(1, 4), (2, 4), (3, 3), (4, 0), (5, 7), (6, 8), (7, 8), (8, 1)] ] ++
+                (if isLp = true then
+                  [ mkInst "R_SK1" rMain req.vSupplyMv 2 2 [(1, 5), (2, 6)], mkInst "R_SK2" rMain req.vSupplyMv 2 2 [(1, 6), (2, 7)]
+                  , mkInst "C_SK1" cMain req.vSupplyMv 2 1 [(1, 6), (2, 8)], mkInst "C_SK2" cMain req.vSupplyMv 2 1 [(1, 7), (2, 4)] ]
+                else
+                  [ mkInst "C_SK1" cMain req.vSupplyMv 2 1 [(1, 5), (2, 6)], mkInst "C_SK2" cMain req.vSupplyMv 2 1 [(1, 6), (2, 7)]
+                  , mkInst "R_SK1" rMain req.vSupplyMv 2 2 [(1, 6), (2, 8)], mkInst "R_SK2" rMain req.vSupplyMv 2 2 [(1, 7), (2, 4)] ])) ++
+                [ mkInst "J_OUT" jTerm req.vSupplyMv 15 2 [(1, 8), (2, 0)] ]) → c.part ∈ cat := by
+    intro uOp hUIn isLp c hc
+    cases cg_mem_app_elim _ _ c hc with
+    | inr hOut =>
+      exact cg_mem_list_cons_elim (P := fun x : SynthesizedCompInst => x.part ∈ cat) h7 cg_mem_nil_elim c hOut
+    | inl hFront =>
+      cases cg_mem_app_elim _ _ c hFront with
+      | inl hHead =>
+        exact cg_mem_list_cons_elim (P := fun x : SynthesizedCompInst => x.part ∈ cat) h7
+          (cg_mem_list_cons_elim h7 (cg_mem_list_cons_elim h3
+          (cg_mem_list_cons_elim h4 (cg_mem_list_cons_elim h5 (cg_mem_list_cons_elim h1
+          (cg_mem_list_cons_elim h1 (cg_mem_list_cons_elim h4 (cg_mem_list_cons_elim h5
+          (cg_mem_list_cons_elim h6 (cg_mem_list_cons_elim hUIn cg_mem_nil_elim)))))))))) c hHead
+      | inr hSk =>
+        cases isLp with
+        | true =>
+          exact cg_mem_list_cons_elim (P := fun x : SynthesizedCompInst => x.part ∈ cat) h1
+            (cg_mem_list_cons_elim h1 (cg_mem_list_cons_elim h2 (cg_mem_list_cons_elim h2 cg_mem_nil_elim))) c hSk
+        | false =>
+          exact cg_mem_list_cons_elim (P := fun x : SynthesizedCompInst => x.part ∈ cat) h2
+            (cg_mem_list_cons_elim h2 (cg_mem_list_cons_elim h1 (cg_mem_list_cons_elim h1 cg_mem_nil_elim))) c hSk
+  unfold buildDynAnalogAfeCandidate at hs
+  cases hKind : req.afeKind with
+  | sallenKeyLowPass2ndOrder =>
+    rw [hKind] at hs; dsimp only at hs
+    cases hU : uOpOpt with
+    | none => rw [hU] at hs; exact nomatch hs
+    | some uOp =>
+      rw [hU] at hs; dsimp only at hs
+      split at hs; · exact nomatch hs
+      split at hs; · exact nomatch hs
+      have hEq := Option.some.inj hs
+      rw [← hEq]; exact hSkCase uOp (hOp uOp hU) _
+  | sallenKeyHighPass2ndOrder =>
+    rw [hKind] at hs; dsimp only at hs
+    cases hU : uOpOpt with
+    | none => rw [hU] at hs; exact nomatch hs
+    | some uOp =>
+      rw [hU] at hs; dsimp only at hs
+      split at hs; · exact nomatch hs
+      split at hs; · exact nomatch hs
+      have hEq := Option.some.inj hs
+      rw [← hEq]; exact hSkCase uOp (hOp uOp hU) _
+  | passiveTwinTNotch =>
+    rw [hKind] at hs; dsimp only at hs
+    split at hs; · exact nomatch hs
+    split at hs; · exact nomatch hs
+    have hEq := Option.some.inj hs
+    rw [← hEq]
+    exact cg_mem_list_cons_elim h7 (cg_mem_list_cons_elim h3 (cg_mem_list_cons_elim h4
+      (cg_mem_list_cons_elim h1 (cg_mem_list_cons_elim h1 (cg_mem_list_cons_elim h2
+      (cg_mem_list_cons_elim h2 (cg_mem_list_cons_elim h2 (cg_mem_list_cons_elim h2
+      (cg_mem_list_cons_elim h1 (cg_mem_list_cons_elim h1
+      (cg_mem_list_cons_elim h7 (fun _ h => nomatch h))))))))))))
+  | constantZBridgedT =>
+    rw [hKind] at hs; dsimp only at hs
+    split at hs; · exact nomatch hs
+    split at hs; · exact nomatch hs
+    have hEq := Option.some.inj hs
+    rw [← hEq]
+    exact cg_mem_list_cons_elim h7 (cg_mem_list_cons_elim h3 (cg_mem_list_cons_elim h4
+      (cg_mem_list_cons_elim h1 (cg_mem_list_cons_elim h1 (cg_mem_list_cons_elim h1
+      (cg_mem_list_cons_elim h1 (cg_mem_list_cons_elim h1
+      (cg_mem_list_cons_elim h7 (fun _ h => nomatch h)))))))))
+
+private theorem buildDynTimerChannelCoreCandidate_parts_mem {cat : List OrderableCotsPart}
+    (vddMaxMv : Nat) (req : DigitalTimerIoReq)
+    (u555 rPor rA rB cT cCont cDec dEsd jTerm jGpio : OrderableCotsPart)
+    (h1 : u555 ∈ cat) (h2 : rPor ∈ cat) (h3 : rA ∈ cat) (h4 : rB ∈ cat) (h5 : cT ∈ cat)
+    (h6 : cCont ∈ cat) (h7 : cDec ∈ cat) (h8 : dEsd ∈ cat) (h9 : jTerm ∈ cat) (h10 : jGpio ∈ cat)
+    (s : SynthesizedSchematic)
+    (hs : buildDynTimerChannelCoreCandidate vddMaxMv req u555 rPor rA rB cT cCont cDec dEsd jTerm jGpio = some s) :
+    ∀ c, c ∈ s.components → c.part ∈ cat := by
+  unfold buildDynTimerChannelCoreCandidate at hs
+  dsimp only at hs
+  split at hs; · exact nomatch hs
+  split at hs; · exact nomatch hs
+  have hEq := Option.some.inj hs
+  rw [← hEq]
+  exact cg_mem_list_cons_elim h9 (cg_mem_list_cons_elim h7 (cg_mem_list_cons_elim h2
+    (cg_mem_list_cons_elim h3 (cg_mem_list_cons_elim h4 (cg_mem_list_cons_elim h5
+    (cg_mem_list_cons_elim h6 (cg_mem_list_cons_elim h1 (cg_mem_list_cons_elim h8
+    (cg_mem_list_cons_elim h10 (fun _ h => nomatch h))))))))))
+
+theorem enumerateIndexedPowerCandidates_parts_mem {cat : List OrderableCotsPart}
+    {ic : IndexedCotsCatalog} (hIc : IndexedPartsInCat cat ic) (req : PowerRegulatorReq) :
+    ∀ s, s ∈ enumerateIndexedPowerCandidates ic req → ∀ c, c ∈ s.components → c.part ∈ cat := by
+  let PS : SynthesizedSchematic → Prop := fun x => ∀ c, c ∈ x.components → c.part ∈ cat
+  let PO : Option SynthesizedSchematic → Prop := fun o => ∀ z, o = some z → PS z
+  let PP : OrderableCotsPart × OrderableCotsPart → Prop := fun w => w.1 ∈ cat ∧ w.2 ∈ cat
+  intro s hs
+  unfold enumerateIndexedPowerCandidates at hs
+  dsimp only at hs
+  cases cg_mem_app_elim _ _ s hs with
+  | inl hLdo =>
+    refine cg_foldr_in_all PS hLdo (fun _ h => nomatch h) ?_
+    intro dTvs accT hTvs hAccT y hy
+    refine cg_foldr_in_all PS hy hAccT ?_
+    intro dRev accRv hRev hAccRv y hy
+    refine cg_foldr_in_all PS hy hAccRv ?_
+    intro dLed accLd hLed hAccLd y hy
+    refine cg_foldr_in_all PS hy hAccLd ?_
+    intro jTerm accTm hTerm hAccTm y hy
+    refine cg_foldr_in_all PS hy hAccTm ?_
+    intro cHf accHf hHf hAccHf y hy
+    refine cg_foldr_in_all PS hy hAccHf ?_
+    intro cInBulk accCi hCi hAccCi y hy
+    refine cg_foldr_in_all PS hy hAccCi ?_
+    intro rLed accRl hRl hAccRl y hy
+    refine cg_foldr_in_all PS hy hAccRl ?_
+    intro rDamp accRd hRd hAccRd x hx
+    cases cg_mem_app_elim _ _ x hx with
+    | inr hTail => exact hAccRd x hTail
+    | inl hxHere =>
+      have hxOpt := cg_collectValidOptions_mem _ x hxHere
+      refine cg_foldr_in_all PO hxOpt (fun _ h => nomatch h) ?_ x rfl
+      intro uLdo acc1 hU hAcc1 o ho
+      cases huCat : uLdo.category with
+      | ldoFixedReg vNomMv dropoutMv iqUa =>
+        rw [huCat] at ho; dsimp only at ho
+        split at ho; · exact hAcc1 o ho
+        split at ho; · exact hAcc1 o ho
+        cases hTh : (Nat.ble (req.tAmbMaxC * 1000 +
+            (((if req.vInMaxMv > 300 then req.vInMaxMv - 300 else req.vInMaxMv) -
+              (vNomMv * (1000 - uLdo.tolPermille)) / 1000) *
+             (req.iLoadMaxMa +
+              (if (vNomMv * (1000 + uLdo.tolPermille) + 999) / 1000 > 2100 then
+                ((vNomMv * (1000 + uLdo.tolPermille) + 999) / 1000 - 2100) / (resistorMilliOhm rLed / 1000) + 1
+               else 1)) / 1000 + 10) * uLdo.rThetaJaCPerW) 125000 &&
+          Nat.ble (4 * (((if req.vInMaxMv > 300 then req.vInMaxMv - 300 else req.vInMaxMv) -
+              (vNomMv * (1000 - uLdo.tolPermille)) / 1000) *
+             (req.iLoadMaxMa +
+              (if (vNomMv * (1000 + uLdo.tolPermille) + 999) / 1000 > 2100 then
+                ((vNomMv * (1000 + uLdo.tolPermille) + 999) / 1000 - 2100) / (resistorMilliOhm rLed / 1000) + 1
+               else 1)) / 1000 + 10)) (3 * uLdo.pMaxMw) &&
+          Nat.ble (5 * (req.iLoadMaxMa +
+              (if (vNomMv * (1000 + uLdo.tolPermille) + 999) / 1000 > 2100 then
+                ((vNomMv * (1000 + uLdo.tolPermille) + 999) / 1000 - 2100) / (resistorMilliOhm rLed / 1000) + 1
+               else 1))) (4 * uLdo.iMaxMa) &&
+          Nat.ble (5 * (if req.vInMaxMv > 300 then req.vInMaxMv - 300 else req.vInMaxMv)) (4 * uLdo.vMaxMv)) with
+        | false => rw [hTh] at ho; exact hAcc1 o ho
+        | true =>
+        rw [hTh] at ho
+        refine cg_foldr_in_all PO ho hAcc1 ?_
+        intro fPtc acc2 hF hAcc2 o ho
+        cases hfCat : fPtc.category with
+        | ptcResetFuse iHold rColdMohm =>
+          rw [hfCat] at ho; dsimp only at ho
+          cases cg_mem_if_bool ho with
+          | inl hAcc => exact hAcc2 o hAcc
+          | inr ho' =>
+          refine cg_foldr_in_all PO ho' hAcc2 ?_
+          intro cOut acc3 hCo hAcc3 o ho
+          cases ho with
+          | head =>
+            intro z hz
+            exact buildDynLdoCandidate_parts_mem req uLdo fPtc dTvs dRev cInBulk cHf rDamp cOut rLed dLed jTerm
+              (hIc.hLdo _ hU)
+              (hIc.hFuse _ (cg_mem_filter_mem _ _ _ (pruneSlotSubmodExact_mem _ _ hF)))
+              (hIc.hTvs _ (pruneSlotSubmodExact_mem _ _ hTvs))
+              (hIc.hSch _ (pruneSlotSubmodExact_mem _ _ hRev))
+              (hIc.hBulk _ (cg_mem_filter_mem _ _ _ (pruneSlotSubmodExact_mem _ _ hCi)))
+              (hIc.hHf _ (pruneSlotSubmodExact_mem _ _ hHf))
+              (hIc.hRes _ (cg_mem_filter_mem _ _ _ (pruneSlotSubmodExact_mem _ _ hRd)))
+              (hIc.hBulk _ (cg_mem_filter_mem _ _ _ (cg_mem_filter_mem _ _ _ (pruneSlotSubmodExact_mem _ _ hCo))))
+              (hIc.hRes _ (cg_mem_filter_mem _ _ _ (pruneSlotSubmodExact_mem _ _ hRl)))
+              (hIc.hLed _ (pruneSlotSubmodExact_mem _ _ hLed))
+              (hIc.hTerm _ (pruneSlotSubmodExact_mem _ _ hTerm)) z hz
+          | tail _ ht => exact hAcc3 o ht
+        | _ => rw [hfCat] at ho; exact hAcc2 o ho
+      | _ => rw [huCat] at ho; exact hAcc1 o ho
+  | inr hBuck =>
+    cases hSkip : ((if req.vInMinMv > 520 then req.vInMinMv - 520 else 0) < 4500 ||
+                   (if req.vInMinMv > 520 then req.vInMinMv - 520 else 0) < req.vOutTargetMv + 1200) with
+    | true => rw [hSkip] at hBuck; exact nomatch hBuck
+    | false =>
+    rw [hSkip] at hBuck
+    refine cg_foldr_in_all PS hBuck (fun _ h => nomatch h) ?_
+    intro dTvs accT hTvs hAccT y hy
+    refine cg_foldr_in_all PS hy hAccT ?_
+    intro dRev accRv hRev hAccRv y hy
+    refine cg_foldr_in_all PS hy hAccRv ?_
+    intro dLed accLd hLed hAccLd y hy
+    refine cg_foldr_in_all PS hy hAccLd ?_
+    intro jTerm accTm hTerm hAccTm y hy
+    refine cg_foldr_in_all PS hy hAccTm ?_
+    intro cHf accHf hHf hAccHf y hy
+    refine cg_foldr_in_all PS hy hAccHf ?_
+    intro cInBulk accCi hCi hAccCi y hy
+    refine cg_foldr_in_all PS hy hAccCi ?_
+    intro rLed accRl hRl hAccRl x hx
+    cases cg_mem_app_elim _ _ x hx with
+    | inr hTail => exact hAccRl x hTail
+    | inl hxHere =>
+      have hxOpt := cg_collectValidOptions_mem _ x hxHere
+      refine cg_foldr_in_all PO hxOpt (fun _ h => nomatch h) ?_ x rfl
+      intro uBuck accB hU hAccB o ho
+      cases huCat : uBuck.category with
+      | syncBuckReg vRefMv fSwKhz rHiMohm rLoMohm =>
+        rw [huCat] at ho; dsimp only at ho
+        refine cg_foldr_in_all PO ho hAccB ?_
+        intro fPtc accF hF hAccF o ho
+        refine cg_foldr_in_all PO ho hAccF ?_
+        intro lPwr accL hL hAccL o ho
+        refine cg_foldr_in_all PO ho hAccL ?_
+        intro cOut accC hCo hAccC o ho
+        refine cg_foldr_in_all PO ho hAccC ?_
+        intro rtrb accP hPair hAccP o ho
+        rcases rtrb with ⟨rt, rb⟩
+        have hPairCat : PP (rt, rb) := by
+          refine pruneSubmodPartPairsAux_mem 1 1 [] _ PP (fun _ h => nomatch h) (fun z hz => ?_) (rt, rb) hPair
+          refine cg_foldr_in_all PP hz (fun _ h => nomatch h) ?_
+          intro rt0 accRt hRt0 hAccRt w hw
+          split at hw; · exact hAccRt w hw
+          refine cg_foldr_in_all PP hw hAccRt ?_
+          intro rb0 accRb hRb0 hAccRb w hw
+          split at hw; · exact hAccRb w hw
+          split at hw
+          · cases hw with
+            | head => exact ⟨hIc.hRes rt0 hRt0, hIc.hRes rb0 (cg_mem_filter_mem _ _ rb0 hRb0)⟩
+            | tail _ ht => exact hAccRb w ht
+          · exact hAccRb w hw
+        cases ho with
+        | head =>
+          intro z hz
+          exact buildDynSyncBuckCandidate_parts_mem req uBuck fPtc dTvs dRev cInBulk cHf lPwr rt rb cOut rLed dLed jTerm
+            (hIc.hBuck _ hU)
+            (hIc.hFuse _ (cg_mem_filter_mem _ _ _ (pruneSlotSubmodExact_mem _ _ hF)))
+            (hIc.hTvs _ (pruneSlotSubmodExact_mem _ _ hTvs))
+            (hIc.hSch _ (pruneSlotSubmodExact_mem _ _ hRev))
+            (hIc.hBulk _ (cg_mem_filter_mem _ _ _ (pruneSlotSubmodExact_mem _ _ hCi)))
+            (hIc.hHf _ (pruneSlotSubmodExact_mem _ _ hHf))
+            (hIc.hInd _ (cg_mem_filter_mem _ _ _ (pruneSlotSubmodExact_mem _ _ hL)))
+            hPairCat.1 hPairCat.2
+            (hIc.hBulk _ (cg_mem_filter_mem _ _ _ (cg_mem_filter_mem _ _ _ (pruneSlotSubmodExact_mem _ _ hCo))))
+            (hIc.hRes _ (cg_mem_filter_mem _ _ _ (pruneSlotSubmodExact_mem _ _ hRl)))
+            (hIc.hLed _ (pruneSlotSubmodExact_mem _ _ hLed))
+            (hIc.hTerm _ (pruneSlotSubmodExact_mem _ _ hTerm)) z hz
+        | tail _ ht => exact hAccP o ht
+      | _ => rw [huCat] at ho; exact hAccB o ho
+
+theorem enumerateIndexedSubLdoPostCandidates_parts_mem {cat : List OrderableCotsPart}
+    {ic : IndexedCotsCatalog} (hIc : IndexedPartsInCat cat ic) (req : PowerRegulatorReq) :
+    ∀ s, s ∈ enumerateIndexedSubLdoPostCandidates ic req → ∀ c, c ∈ s.components → c.part ∈ cat := by
+  let PS : SynthesizedSchematic → Prop := fun x => ∀ c, c ∈ x.components → c.part ∈ cat
+  intro s hs
+  unfold enumerateIndexedSubLdoPostCandidates at hs
+  dsimp only at hs
+  refine cg_foldr_in_all PS hs (fun _ h => nomatch h) ?_
+  intro jTerm accTm hTerm hAccTm y hy
+  refine cg_foldr_in_all PS hy hAccTm ?_
+  intro cHf accHf hHf hAccHf y hy
+  refine cg_foldr_in_all PS hy hAccHf ?_
+  intro rDamp accRd hRd hAccRd y hy
+  refine cg_foldr_in_all PS hy hAccRd ?_
+  intro cOutBulk accCo hCo hAccCo x hx
+  cases cg_mem_app_elim _ _ x hx with
+  | inr hTail => exact hAccCo x hTail
+  | inl hxHere =>
+    have ⟨uLdo, hU, hEq⟩ := cg_mem_map_inv _ _ (some x) (cg_collectValidOptions_mem _ x hxHere)
+    exact buildDynSubLdoPostCandidate_parts_mem req uLdo cHf rDamp cOutBulk jTerm
+      (hIc.hLdo _ (cg_mem_filter_mem _ _ _ (pruneSlotSubmodExact_mem _ _ hU)))
+      (hIc.hHf _ (pruneSlotSubmodExact_mem _ _ hHf))
+      (hIc.hRes _ (cg_mem_filter_mem _ _ _ (pruneSlotSubmodExact_mem _ _ hRd)))
+      (hIc.hBulk _ (cg_mem_filter_mem _ _ _ (pruneSlotSubmodExact_mem _ _ hCo)))
+      (hIc.hTerm _ (pruneSlotSubmodExact_mem _ _ hTerm)) x hEq
+
+theorem enumerateIndexedAnalogAfeCandidates_parts_mem {cat : List OrderableCotsPart}
+    {ic : IndexedCotsCatalog} (hIc : IndexedPartsInCat cat ic) (req : AnalogFilterAfeReq) :
+    ∀ s, s ∈ enumerateIndexedAnalogAfeCandidates ic req → ∀ c, c ∈ s.components → c.part ∈ cat := by
+  let PP : OrderableCotsPart × OrderableCotsPart → Prop := fun w => w.1 ∈ cat ∧ w.2 ∈ cat
+  intro s hs
+  unfold enumerateIndexedAnalogAfeCandidates at hs
+  dsimp only at hs
+  cases hEsd : cheapestInBucket ic.esdDiodes with
+  | none => rw [hEsd] at hs; exact nomatch hs
+  | some dEsd =>
+    rw [hEsd] at hs
+    cases hTerm : cheapestInBucket ic.terms2P with
+    | none => rw [hTerm] at hs; exact nomatch hs
+    | some jTerm =>
+      rw [hTerm] at hs
+      cases hHf : cheapestInBucket ic.hfMlccs with
+      | none => rw [hHf] at hs; exact nomatch hs
+      | some cHf =>
+        rw [hHf] at hs
+        cases hBulk : cheapestInBucket ic.bulkMlccs with
+        | none => rw [hBulk] at hs; exact nomatch hs
+        | some cBulk =>
+          rw [hBulk] at hs
+          cases hAc : findCheapestCatalogPart ic.resistors (fun p => Nat.ble 47000 (resistorMilliOhm p / 1000)) with
+          | none => rw [hAc] at hs; exact nomatch hs
+          | some rAcIn =>
+            rw [hAc] at hs; dsimp only at hs
+            have hD := hIc.hEsd dEsd (findCheapestCatalogPart_mem _ _ dEsd hEsd)
+            have hT := hIc.hTerm jTerm (findCheapestCatalogPart_mem _ _ jTerm hTerm)
+            have hH := hIc.hHf cHf (findCheapestCatalogPart_mem _ _ cHf hHf)
+            have hB := hIc.hBulk cBulk (findCheapestCatalogPart_mem _ _ cBulk hBulk)
+            have hA := hIc.hRes rAcIn (findCheapestCatalogPart_mem _ _ rAcIn hAc)
+            have hOp : ∀ u, findCheapestCatalogPart ic.opAmps (fun p => Nat.ble (5 * req.vSupplyMv) (4 * p.vMaxMv)) = some u → u ∈ cat :=
+              fun u hu => hIc.hOp u (findCheapestCatalogPart_mem _ _ u hu)
+            cases hKind : req.afeKind with
+            | sallenKeyLowPass2ndOrder =>
+              rw [hKind] at hs; dsimp only at hs
+              have ⟨⟨r, c⟩, hPair, hEq⟩ := cg_mem_map_inv _ _ (some s) (cg_collectValidOptions_mem _ s hs)
+              have ⟨hr, hc⟩ : PP (r, c) := by
+                refine pruneSubmodPartPairsAux_mem _ _ [] _ PP (fun _ h => nomatch h) (fun z hz => ?_) (r, c) hPair
+                refine cg_foldr_in_all PP hz (fun _ h => nomatch h) ?_
+                intro r0 accR hR0 hAccR w hw
+                refine cg_foldr_in_all PP hw hAccR ?_
+                intro c0 accC hC0 hAccC w hw
+                split at hw; · exact hAccC w hw
+                split at hw; · exact hAccC w hw
+                split at hw; · exact hAccC w hw
+                split at hw
+                · cases hw with
+                  | head => exact ⟨hIc.hRes r0 (cg_mem_filter_mem _ _ r0 hR0), hIc.hC0g c0 hC0⟩
+                  | tail _ ht => exact hAccC w ht
+                · exact hAccC w hw
+              exact buildDynAnalogAfeCandidate_parts_mem req r c dEsd cHf cBulk rAcIn _ jTerm hr hc hD hH hB hA hOp hT s hEq
+            | sallenKeyHighPass2ndOrder =>
+              rw [hKind] at hs; dsimp only at hs
+              have ⟨⟨r, c⟩, hPair, hEq⟩ := cg_mem_map_inv _ _ (some s) (cg_collectValidOptions_mem _ s hs)
+              have ⟨hr, hc⟩ : PP (r, c) := by
+                refine pruneSubmodPartPairsAux_mem _ _ [] _ PP (fun _ h => nomatch h) (fun z hz => ?_) (r, c) hPair
+                refine cg_foldr_in_all PP hz (fun _ h => nomatch h) ?_
+                intro r0 accR hR0 hAccR w hw
+                refine cg_foldr_in_all PP hw hAccR ?_
+                intro c0 accC hC0 hAccC w hw
+                split at hw; · exact hAccC w hw
+                split at hw; · exact hAccC w hw
+                split at hw; · exact hAccC w hw
+                split at hw
+                · cases hw with
+                  | head => exact ⟨hIc.hRes r0 (cg_mem_filter_mem _ _ r0 hR0), hIc.hC0g c0 hC0⟩
+                  | tail _ ht => exact hAccC w ht
+                · exact hAccC w hw
+              exact buildDynAnalogAfeCandidate_parts_mem req r c dEsd cHf cBulk rAcIn _ jTerm hr hc hD hH hB hA hOp hT s hEq
+            | passiveTwinTNotch =>
+              rw [hKind] at hs; dsimp only at hs
+              have ⟨⟨r, c⟩, hPair, hEq⟩ := cg_mem_map_inv _ _ (some s) (cg_collectValidOptions_mem _ s hs)
+              have ⟨hr, hc⟩ : PP (r, c) := by
+                refine pruneSubmodPartPairsAux_mem _ _ [] _ PP (fun _ h => nomatch h) (fun z hz => ?_) (r, c) hPair
+                refine cg_foldr_in_all PP hz (fun _ h => nomatch h) ?_
+                intro r0 accR hR0 hAccR w hw
+                refine cg_foldr_in_all PP hw hAccR ?_
+                intro c0 accC hC0 hAccC w hw
+                split at hw; · exact hAccC w hw
+                split at hw; · exact hAccC w hw
+                split at hw; · exact hAccC w hw
+                split at hw
+                · cases hw with
+                  | head => exact ⟨hIc.hRes r0 (cg_mem_filter_mem _ _ r0 hR0), hIc.hC0g c0 hC0⟩
+                  | tail _ ht => exact hAccC w ht
+                · exact hAccC w hw
+              exact buildDynAnalogAfeCandidate_parts_mem req r c dEsd cHf cBulk rAcIn _ jTerm hr hc hD hH hB hA hOp hT s hEq
+            | constantZBridgedT =>
+              rw [hKind] at hs; dsimp only at hs
+              cases hc0 : ic.c0gCaps with
+              | nil => rw [hc0] at hs; exact nomatch hs
+              | cons c0 cs0 =>
+                rw [hc0] at hs; dsimp only at hs
+                have ⟨⟨r, c⟩, hPair, hEq⟩ := cg_mem_map_inv _ _ (some s) (cg_collectValidOptions_mem _ s hs)
+                have ⟨hr, hc⟩ : PP (r, c) := by
+                  refine pruneSubmodPartPairsAux_mem 5 0 [] _ PP (fun _ h => nomatch h) (fun z hz => ?_) (r, c) hPair
+                  have ⟨r0, hr0, hEqZ⟩ := cg_mem_map_inv _ _ z hz
+                  rw [← hEqZ]
+                  exact ⟨hIc.hRes r0 (cg_mem_filter_mem _ _ r0 hr0), hIc.hC0g c0 (hc0 ▸ .head cs0)⟩
+                exact buildDynAnalogAfeCandidate_parts_mem req r c dEsd cHf cBulk rAcIn _ jTerm hr hc hD hH hB hA hOp hT s hEq
+
+theorem enumerateIndexedTimerChannelCores_parts_mem {cat : List OrderableCotsPart}
+    {ic : IndexedCotsCatalog} (hIc : IndexedPartsInCat cat ic)
+    (vddMaxMv : Nat) (req : DigitalTimerIoReq) :
+    ∀ s, s ∈ enumerateIndexedTimerChannelCores ic vddMaxMv req → ∀ c, c ∈ s.components → c.part ∈ cat := by
+  let PT : Nat × OrderableCotsPart × OrderableCotsPart × OrderableCotsPart → Prop :=
+    fun q => q.2.1 ∈ cat ∧ q.2.2.1 ∈ cat ∧ q.2.2.2 ∈ cat
+  intro s hs
+  unfold enumerateIndexedTimerChannelCores at hs
+  dsimp only at hs
+  cases hU : findCheapestCatalogPart ic.timers555 (fun p => Nat.ble (5 * vddMaxMv) (4 * p.vMaxMv)) with
+  | none => rw [hU] at hs; exact nomatch hs
+  | some u555 =>
+    rw [hU] at hs
+    cases hPor : findCheapestCatalogPart ic.resistors (fun p => let r := resistorMilliOhm p / 1000; Nat.ble 4700 r && Nat.ble r 47000) with
+    | none => rw [hPor] at hs; exact nomatch hs
+    | some rPor =>
+      rw [hPor] at hs
+      cases hCont : findCheapestCatalogPart ic.c0gCaps (fun p => Nat.ble 4700 (effectiveCapacitancePf p vddMaxMv)) with
+      | none => rw [hCont] at hs; exact nomatch hs
+      | some cCont =>
+        rw [hCont] at hs
+        cases hDec : cheapestInBucket ic.hfMlccs with
+        | none => rw [hDec] at hs; exact nomatch hs
+        | some cDec =>
+          rw [hDec] at hs
+          cases hEsd : cheapestInBucket ic.esdDiodes with
+          | none => rw [hEsd] at hs; exact nomatch hs
+          | some dEsd =>
+            rw [hEsd] at hs
+            cases hTerm : cheapestInBucket ic.terms2P with
+            | none => rw [hTerm] at hs; exact nomatch hs
+            | some jTerm =>
+              rw [hTerm] at hs
+              cases hGpio : cheapestInBucket ic.gpios4P with
+              | none => rw [hGpio] at hs; exact nomatch hs
+              | some jGpio =>
+                rw [hGpio] at hs; dsimp only at hs
+                have ⟨⟨rA, rB, cT⟩, hTrip, hEq⟩ := cg_mem_map_inv _ _ (some s) (cg_collectValidOptions_mem _ s hs)
+                have ⟨hA, hB, hC⟩ : rA ∈ cat ∧ rB ∈ cat ∧ cT ∈ cat := by
+                  refine pruneSubmodPartTriplesAux_mem [] _
+                    (fun w => w.1 ∈ cat ∧ w.2.1 ∈ cat ∧ w.2.2 ∈ cat)
+                    (fun _ h => nomatch h) (fun w hw => ?_) (rA, rB, cT) hTrip
+                  have ⟨z, hzS, hzEq⟩ := cg_mem_map_inv _ _ w hw
+                  rw [← hzEq]
+                  have hzRaw := sortTimerTriplesByFreqDiff_mem req.fClockHz _ z hzS
+                  refine cg_foldr_in_all PT hzRaw (fun _ h => nomatch h) ?_
+                  intro rA0 accA hRA0 hAccA q hq
+                  refine cg_foldr_in_all PT hq hAccA ?_
+                  intro rB0 accB hRB0 hAccB q hq
+                  refine cg_foldr_in_all PT hq hAccB ?_
+                  intro cT0 accC hCT0 hAccC q hq
+                  split at hq; · exact hAccC q hq
+                  split at hq
+                  · cases hq with
+                    | head =>
+                      exact ⟨hIc.hRes rA0 (cg_mem_filter_mem _ _ rA0 hRA0),
+                             hIc.hRes rB0 (cg_mem_filter_mem _ _ rB0 hRB0),
+                             hIc.hC0g cT0 hCT0⟩
+                    | tail _ ht => exact hAccC q ht
+                  · exact hAccC q hq
+                exact buildDynTimerChannelCoreCandidate_parts_mem vddMaxMv req u555 rPor rA rB cT cCont cDec dEsd jTerm jGpio
+                  (hIc.hTmr u555 (findCheapestCatalogPart_mem _ _ u555 hU))
+                  (hIc.hRes rPor (findCheapestCatalogPart_mem _ _ rPor hPor))
+                  hA hB hC
+                  (hIc.hC0g cCont (findCheapestCatalogPart_mem _ _ cCont hCont))
+                  (hIc.hHf cDec (findCheapestCatalogPart_mem _ _ cDec hDec))
+                  (hIc.hEsd dEsd (findCheapestCatalogPart_mem _ _ dEsd hEsd))
+                  (hIc.hTerm jTerm (findCheapestCatalogPart_mem _ _ jTerm hTerm))
+                  (hIc.hGpio jGpio (findCheapestCatalogPart_mem _ _ jGpio hGpio)) s hEq
 
 end TurnkeyPcba
 

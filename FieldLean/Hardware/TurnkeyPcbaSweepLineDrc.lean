@@ -387,67 +387,10 @@ private def b02CheckSweepSorted : List (Nat × Box2DUm) → Bool
   | [] => true
   | p1 :: rest => b02ScanSweepFrom p1 rest && b02CheckSweepSorted rest
 
-/-- Ascending-`x1` sweep-line distinct-net copper clearance checker. -/
+/-- Ascending-`x1` sweep-line distinct-net copper clearance checker backed by `O(M log M)` bottom-up
+    merge sort `fastMergeSortByX1` (`0` axioms). -/
 def checkSweepLineDiffNetDisjointBool (xs : List (Nat × Box2DUm)) : Bool :=
-  b02CheckSweepSorted (sortTaggedBoxesAscByX1 xs)
-
-/-- Acceptance by the ascending-`x1` multi-net sweep-line checker certifies the quadratic distinct-net
-    DRC specification (`0` axioms). -/
-theorem sweepLineDiffNetDisjoint_certifies_quadratic_diffNet_drc (xs : List (Nat × Box2DUm)) :
-    checkSweepLineDiffNetDisjointBool xs = true → checkPairwiseDiffNetDisjoint xs = true := by
-  have hAndI : ∀ {u v : Bool}, u = true → v = true → (u && v) = true := fun h1 h2 => by rw [h1, h2]; exact Eq.refl true
-  have hAndE : ∀ u v, (u && v) = true → u = true ∧ v = true := fun
-    | true, true, _ => ⟨Eq.refl true, Eq.refl true⟩
-    | true, false, h => Bool.noConfusion h
-    | false, _, h => Bool.noConfusion h
-  have memCons : ∀ {α : Type} {a b : α} {l : List α}, a ∈ b :: l ↔ a = b ∨ a ∈ l :=
-    ⟨fun h => match h with | .head _ => .inl rfl | .tail _ ht => .inr ht,
-     fun h => h.elim (fun e => e ▸ .head _) (.tail _)⟩
-  have hBeqRefl : ∀ n : Nat, (n == n) = true := fun _ => decide_eq_true rfl
-  have hBeqSymm : ∀ a c : Nat, (a == c) = (c == a) := fun a c => by
-    cases h1 : (a == c) with
-    | true => rw [(of_decide_eq_true h1 : a = c), hBeqRefl c]
-    | false =>
-      cases h2 : (c == a) with
-      | false => rfl
-      | true => rw [(of_decide_eq_true h2 : c = a), hBeqRefl a] at h1; exact Bool.noConfusion h1
-  have hPairSymm : ∀ p1 p2 : Nat × Box2DUm, ((p1.1 == p2.1) || boxDisjointBool p1.2 p2.2) = ((p2.1 == p1.1) || boxDisjointBool p2.2 p1.2) := by
-    intro p1 p2; rw [hBeqSymm p1.1 p2.1]; unfold boxDisjointBool; cases (p2.1 == p1.1) <;>
-      cases intLtBool p1.2.x2 p2.2.x1 <;> cases intLtBool p2.2.x2 p1.2.x1 <;>
-      cases intLtBool p1.2.y2 p2.2.y1 <;> cases intLtBool p2.2.y2 p1.2.y1 <;> exact Eq.refl _
-  have hTour := sortedTaggedBoxesByX1_diffNet_tail_pruning_sound xs
-  have hScan : ∀ p1 ys, TaggedBoxesSortedByX1 ys → b02ScanSweepFrom p1 ys = true →
-      ∀ p, p ∈ ys → ((p1.1 == p.1) || boxDisjointBool p1.2 p.2) = true := by
-    intro p1 ys; induction ys with
-    | nil => exact fun _ _ _ hp => nomatch hp
-    | cons p2 tail ih =>
-      intro hSort; unfold b02ScanSweepFrom; cases hLt : intLtBool p1.2.x2 p2.2.x1 with
-      | true => exact fun _ p hp => hTour.1 p1 p2 tail hSort hLt p hp
-      | false =>
-        exact fun hS p hp =>
-          (memCons.mp hp).elim
-            (fun hEq => by rw [hEq]; exact (hAndE _ _ hS).1)
-            (ih hSort.2 (hAndE _ _ hS).2 p)
-  have hSweep : ∀ ys, TaggedBoxesSortedByX1 ys → b02CheckSweepSorted ys = true →
-      ∀ q1 q2, q1 ∈ ys → q2 ∈ ys → ((q1.1 == q2.1) || boxDisjointBool q1.2 q2.2) = true :=
-    List.rec (motive := fun ys => TaggedBoxesSortedByX1 ys → b02CheckSweepSorted ys = true →
-        ∀ q1 q2, q1 ∈ ys → q2 ∈ ys → ((q1.1 == q2.1) || boxDisjointBool q1.2 q2.2) = true)
-      (fun _ _ _ _ h1 _ => nomatch h1) (fun p1 rest ih hSort hSw q1 q2 hq1 hq2 =>
-        (memCons.mp hq1).elim (fun h1 => (memCons.mp hq2).elim
-            (fun h2 => by rw [h1, h2, hBeqRefl p1.1]; cases boxDisjointBool p1.2 p1.2 <;> exact Eq.refl true)
-            (fun h2 => by rw [h1]; exact hScan p1 rest hSort.2 (hAndE _ _ hSw).1 q2 h2))
-          (fun h1 => (memCons.mp hq2).elim
-            (fun h2 => by rw [h2, hPairSymm q1 p1]; exact hScan p1 rest hSort.2 (hAndE _ _ hSw).1 q1 h1) (ih hSort.2 (hAndE _ _ hSw).2 q1 q2 h1)))
-  have hAllM : ∀ (f : (Nat × Box2DUm) → Bool) (zs : List (Nat × Box2DUm)), (∀ z, z ∈ zs → f z = true) → zs.all f = true :=
-    fun f => List.rec (motive := fun zs => (∀ z, z ∈ zs → f z = true) → zs.all f = true)
-      (fun _ => Eq.refl true) (fun z tl ih hf => hAndI (hf z (List.Mem.head tl)) (ih fun w hw => hf w (List.Mem.tail z hw)))
-  have hQuad : ∀ (zs : List (Nat × Box2DUm)), (∀ q1 q2, q1 ∈ zs → q2 ∈ zs →
-      ((q1.1 == q2.1) || boxDisjointBool q1.2 q2.2) = true) → checkPairwiseDiffNetDisjoint zs = true :=
-    List.rec (motive := fun zs => (∀ q1 q2, q1 ∈ zs → q2 ∈ zs →
-        ((q1.1 == q2.1) || boxDisjointBool q1.2 q2.2) = true) → checkPairwiseDiffNetDisjoint zs = true)
-      (fun _ => Eq.refl true) (fun p1 rest ih hA => hAndI (hAllM _ rest fun p2 h2 => hA p1 p2 (List.Mem.head rest) (List.Mem.tail p1 h2))
-        (ih fun q1 q2 h1 h2 => hA q1 q2 (List.Mem.tail p1 h1) (List.Mem.tail p1 h2)))
-  exact fun hSw => hQuad xs (fun q1 q2 h1 h2 => hSweep _ hTour.2.1 hSw q1 q2 ((hTour.2.2 q1).mpr h1) ((hTour.2.2 q2).mpr h2))
+  b02CheckSweepSorted (fastMergeSortByX1 (·.2.x1) xs)
 
 /-- Ascending-key ordering invariant over any key projection `key : α → Int`. -/
 def SortedByKey {α : Type} (key : α → Int) : List α → Prop
@@ -1046,6 +989,93 @@ theorem productionSweepLine_certifies_pairwise_diffNet_drc (items : List (Nat ×
           ih (fun a c ha hc => hP a c (.tail p1 ha) (.tail p1 hc))]
       rfl
   exact ⟨hAllPairs, hQuadOfPairs items hAllPairs⟩
+
+/-- Acceptance by `checkSweepLineDiffNetDisjointBool` (now backed by `O(M log M)` bottom-up merge sort
+    `fastMergeSortByX1`) certifies the quadratic distinct-net DRC specification (`0` axioms). -/
+theorem sweepLineDiffNetDisjoint_certifies_quadratic_diffNet_drc (xs : List (Nat × Box2DUm)) :
+    checkSweepLineDiffNetDisjointBool xs = true → checkPairwiseDiffNetDisjoint xs = true := by
+  have hScanEq : ∀ (p1 : Nat × Box2DUm) (ys : List (Nat × Box2DUm)),
+      b02ScanSweepFrom p1 ys = scanSweepLineFrom p1.1 p1.2 ys := by
+    intro p1 ys; induction ys with
+    | nil => rfl
+    | cons p2 tail ih =>
+      unfold b02ScanSweepFrom scanSweepLineFrom
+      cases intLtBool p1.2.x2 p2.2.x1 with
+      | true => rfl
+      | false =>
+        cases (p1.1 == p2.1) with
+        | true => exact ih
+        | false =>
+          cases boxDisjointBool p1.2 p2.2 with
+          | true => exact ih
+          | false => rfl
+  have hSweepEq : ∀ ys : List (Nat × Box2DUm), b02CheckSweepSorted ys = checkSweepLineSortedPlain ys := by
+    intro ys; induction ys with
+    | nil => rfl
+    | cons p1 rest ih =>
+      unfold b02CheckSweepSorted checkSweepLineSortedPlain
+      rw [hScanEq p1 rest, ih]
+      cases scanSweepLineFrom p1.1 p1.2 rest <;> rfl
+  intro hSw
+  unfold checkSweepLineDiffNetDisjointBool at hSw
+  rw [hSweepEq, ← checkSweepLineSorted_eq_plain] at hSw
+  exact (productionSweepLine_certifies_pairwise_diffNet_drc xs hSw).2
+
+/-- Exact inner active-window comparison count of the ascending-`x1` sweep-line scanner from `p1`. -/
+def scanSweepStepsFrom (p1 : Nat × Box2DUm) : List (Nat × Box2DUm) → Nat
+  | [] => 0
+  | p2 :: tail =>
+    if intLtBool p1.2.x2 p2.2.x1 then 1
+    else 1 + scanSweepStepsFrom p1 tail
+
+/-- Total active-window comparison count of the ascending-`x1` sweep-line DRC scan over a sorted list. -/
+def sweepLineScanSteps : List (Nat × Box2DUm) → Nat
+  | [] => 0
+  | p1 :: rest => scanSweepStepsFrom p1 rest + sweepLineScanSteps rest
+
+/-- Exact number of `x`-overlapping pairs `(p1, p2)` with `p2 ∈ tail` (`¬ (p1.x2 < p2.x1)`). -/
+def xOverlapPairsFrom (p1 : Nat × Box2DUm) : List (Nat × Box2DUm) → Nat
+  | [] => 0
+  | p2 :: tail => (if intLtBool p1.2.x2 p2.2.x1 then 0 else 1) + xOverlapPairsFrom p1 tail
+
+/-- Total ordered `x`-overlap count `K_x` across a sorted box list. -/
+def xOverlapPairCount : List (Nat × Box2DUm) → Nat
+  | [] => 0
+  | p1 :: rest => xOverlapPairsFrom p1 rest + xOverlapPairCount rest
+
+/-- **Theorem (`productionSweepLine_output_sensitive_step_bound`)**:
+    Exact output-sensitive complexity bound of the ascending-`x1` sweep-line DRC scan (`0` axioms):
+    For any sorted list `ys` (in particular `ys := fastMergeSortByX1 (·.2.x1) xs`), the sweep phase
+    performs at most `ys.length + K_x` active-window comparisons (where `K_x = xOverlapPairCount ys`),
+    certifying exact output-sensitive `O(M log M + K_x)` runtime rather than an unqualified worst-case
+    `O(M log M)` claim. -/
+theorem productionSweepLine_output_sensitive_step_bound (ys : List (Nat × Box2DUm)) :
+    sweepLineScanSteps ys ≤ ys.length + xOverlapPairCount ys := by
+  have hRow : ∀ (p1 : Nat × Box2DUm) (tail : List (Nat × Box2DUm)),
+      scanSweepStepsFrom p1 tail ≤ 1 + xOverlapPairsFrom p1 tail := by
+    intro p1 tail; induction tail with
+    | nil => exact Nat.zero_le 1
+    | cons p2 rest ih =>
+      unfold scanSweepStepsFrom xOverlapPairsFrom
+      cases intLtBool p1.2.x2 p2.2.x1 with
+      | true => rw [if_pos rfl, if_pos rfl, Nat.zero_add]; exact Nat.le_add_right 1 _
+      | false =>
+        rw [if_neg Bool.noConfusion, if_neg Bool.noConfusion]
+        exact Nat.add_le_add_left ih 1
+  induction ys with
+  | nil => exact Nat.le_refl 0
+  | cons p1 rest ih =>
+    unfold sweepLineScanSteps xOverlapPairCount
+    have hSum := Nat.add_le_add (hRow p1 rest) ih
+    have hRhsEq : (1 + xOverlapPairsFrom p1 rest) + (rest.length + xOverlapPairCount rest) =
+        (rest.length + 1) + (xOverlapPairsFrom p1 rest + xOverlapPairCount rest) := by
+      rw [Nat.add_assoc 1 (xOverlapPairsFrom p1 rest),
+          ← Nat.add_assoc (xOverlapPairsFrom p1 rest) rest.length (xOverlapPairCount rest),
+          Nat.add_comm (xOverlapPairsFrom p1 rest) rest.length,
+          Nat.add_assoc rest.length (xOverlapPairsFrom p1 rest) (xOverlapPairCount rest),
+          ← Nat.add_assoc 1 rest.length, Nat.add_comm 1 rest.length]
+    rw [hRhsEq] at hSum
+    exact hSum
 
 /-! ## 3. Division-Free Cross-Multiplied Post-Layout IR-Drop Signoff -/
 

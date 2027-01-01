@@ -78,7 +78,7 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\footnotesize\itshape FieldLean (\texttt{v2.0.11}): Monoidal COTS-Stock \& Zero-DRC PCB Compiler}
+\fancyhead[L]{\footnotesize\itshape FieldLean (\texttt{v2.0.12}): Monoidal COTS-Stock \& Zero-DRC PCB Compiler}
 \fancyhead[R]{\footnotesize\itshape Journal Manuscript (Preprint)}
 \fancyfoot[C]{\footnotesize\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
@@ -103,7 +103,7 @@
 AI Boards}
 
 \author{\textbf{Ramesh Ganesan} {\footnotesize (\texttt{aipersonas.compute@gmail.com})}\\
-\footnotesize Independent Researcher $\cdot$ \textsc{FieldLean} Formalization Project (\texttt{v2.0.11})\\
+\footnotesize Independent Researcher $\cdot$ \textsc{FieldLean} Formalization Project (\texttt{v2.0.12})\\
 \footnotesize \url{https://github.com/ai-personas/field-lean} $\cdot$ Stock \texttt{Init}-Only Lean 4.15.0 (\texttt{trustLevel := 0}, \texttt{0} Axioms)}
 \date{\footnotesize December 26, 2026}
 
@@ -116,7 +116,7 @@ Board-level analog, power-electronic, and mixed-signal hardware compilation face
 inter-stage impedance loading, discrete commercial-off-the-shelf (COTS) stock quantization, inductor/capacitor ESR/DCR losses, and component tolerances; and (2) programmatic PCB generators (such as JITX,
 atopile, tscircuit, and SKiDL) emit unverified netlists or layouts that depend on post-hoc Design-Rule Checking (DRC), manual rip-up-and-reroute, and floating-point Gerber exporters vulnerable to rounding
 slivers and copper trace IR-drop respins. We eliminate both iteration loops by formalizing a zero-axiom, Mathlib-free COTS-stock circuit synthesis and pass-1 zero-DRC PCB/RS-274X Gerber foundry compiler
-inside \textsc{FieldLean} (\texttt{v2.0.11}) in stock \texttt{Init}-only Lean 4.15.0 ($31{,}794$ lines across $7$ canonical files: $2$ core compiler modules and $5$ formal PCB requirement specifications;
+inside \textsc{FieldLean} (\texttt{v2.0.12}) in stock \texttt{Init}-only Lean 4.15.0 ($31{,}794$ lines across $7$ canonical files: $2$ core compiler modules and $5$ formal PCB requirement specifications;
 $175$ public and $273$ private deduplicated theorems totaling $448$ theorems, $611$ definitions/structures, $0$ axioms, $0$ \texttt{simp}, $0$ \texttt{funext}, independently replayed via Pass-0 \texttt{Lean.Environment.replay} across $23{,}545$ transitive raw constants in $54.1\,\mathrm{s}$ with $0$ errors).
 
 First, in \lid{CotsCatalogMonoidal\dt{}lean}, we embed discrete COTS catalogs functorially into multi-port open relations (\lid{cotsCat\ub{}StockPortECat}), prove that restricting the 2-port Redheffer star
@@ -154,7 +154,7 @@ suffers from two coupled sources of design respins:
 \end{enumerate}
 
 \paragraph{Positioning Within the FieldLean Hardware Verification Suite.}
-This paper is one of three complementary manuscripts documenting the \textsc{FieldLean} (\texttt{v2.0.11})~\cite{FieldLean2026} zero-axiom hardware verification stack in stock \texttt{Init}-only Lean
+This paper is one of three complementary manuscripts documenting the \textsc{FieldLean} (\texttt{v2.0.12})~\cite{FieldLean2026} zero-axiom hardware verification stack in stock \texttt{Init}-only Lean
 4.15.0: (i) our silicon layout and processor manuscript~\cite{GanesanSky130Rv32i2026} formalizes net-tagged Left-Edge channel routing, $140\,\mathrm{nm}$ SKY130 BEOL spacing DRC, tag-blind geometric LVS,
 byte-exact \texttt{List UInt8} Calma GDSII v6.0 serialization (\lid{Sky130GdsiiCompiler\dt{}lean}), and a sharp $n \le 3k$ non-livelock 40-instruction RV32I 5-stage pipeline
 (\lid{Rv32iFiveStagePipeline\dt{}lean}); (ii) our coalgebraic RTL, DAG STA/Elmore DME CTS, and \texttt{FreeTracedSMC} mixed-signal SoC manuscript~\cite{GanesanRtlStaSoc2026} covers
@@ -203,7 +203,7 @@ $54.1\,\mathrm{s}$ with $0$ errors), and satisfy \texttt{trustLevel := 0} kernel
 \textbf{Total Verified COTS + PCB Stack (\texttt{7} files)} & \textbf{Pass-0 replayed \& audited at \texttt{trustLevel := 0} ($448$ total theorems, \texttt{0} axioms, \texttt{0 simp}, \texttt{0 funext})} & \textbf{175} & \textbf{273} & \textbf{611} & \textbf{31{,}794} \\
 \bottomrule
 \end{tabularx}
-\caption{Exact on-disk module inventory for \textsc{FieldLean}'s monoidal COTS-stock circuit synthesis and zero-DRC guard-band PCB/RS-274X Gerber foundry compiler (\texttt{v2.0.11}, stock \texttt{Init}-only Lean 4.15.0).}
+\caption{Exact on-disk module inventory for \textsc{FieldLean}'s monoidal COTS-stock circuit synthesis and zero-DRC guard-band PCB/RS-274X Gerber foundry compiler (\texttt{v2.0.12}, stock \texttt{Init}-only Lean 4.15.0).}
 \label{tab:pcb_modules}
 \end{table*}
 
@@ -623,7 +623,7 @@ ESR/copper-preabsorbed Zobel bridged-T + $15{,}915\,\mathrm{Hz}$ ($>80\,\mathrm{
 
 \subsection{Pass-0 Kernel Replay, Zero-Axiom Audit, and Companion SPICE/Pytest Validation}
 
-All $7$ canonical files ($31{,}794$ lines, $175$ public + $273$ private = $448$ theorems, $611$ definitions; Table~\ref{tab:pcb_modules}) are verified inside the unified $113$-file \textsc{FieldLean} (\texttt{v2.0.11}) DAG ($585{,}216$ lines across $10$ Lake libraries, $8{,}446$ public theorems, $31{,}499$ unified audited constants with $274{,}700$ dependency edges, and $18{,}205$ \texttt{FieldLeanHardwareSpecs} constants) by \lid{FieldLean\slsh{}Audit\slsh{}DiscoveryCli\dt{}lean} ($1{,}800$ lines) at \texttt{trustLevel := 0}. Beyond Pass-4 \texttt{CollectAxioms} (\texttt{propext = Quot.sound = Classical.choice = sorryAx = 0}), $15$ Pass-5 kernel-reflection anti-smuggling/deduplication gates, and $12$ static/semantic gates ($0$ findings), enabling Pass~0 (\texttt{--replay-kernel}, invoking stock Lean 4's \texttt{Lean.Environment.replay}) independently re-typechecks every loaded \texttt{.olean} proof term to rule out serialized proof tampering: on our COTS-Stock + Zero-DRC PCB cluster, Pass~0 replays all $23{,}545$ raw transitive constants in $54.1\,\mathrm{s}$ ($68.1\,\mathrm{s}$ total with Passes~1--5; $7{,}747$ audited constants = $5{,}753$ public + $1{,}994$ private, $52{,}963$ dependency edges, $0$ replay errors), while full-repository replay of \lid{FieldLean.All} re-typechecks $97{,}591$ raw constants in $148.5\,\mathrm{s}$ ($0$ errors, Table~\ref{tab:pcb_eval}). Polymorphic theorems over \lid{[OrderedField F]} and \lid{[NonOrderedField K]} lift across \lid{FieldLeanRat}, \lid{ComplexExt F}, and \lid{GF5} via universal base-change Theorems~186.49 (\lid{cots\ub{}base\ub{}change\ub{}universal\ub{}synthesis\ub{}across\ub{}ordered\ub{}complex\ub{}and\ub{}gf5\ub{}fields}, line 13118) and 187.49 (\lid{pcb\ub{}universal\ub{}base\ub{}change\ub{}fab\ub{}verification\ub{}across\ub{}ordered\ub{}complex\ub{}and\ub{}gf5\ub{}fields}, line 15546).
+All $7$ canonical files ($31{,}794$ lines, $175$ public + $273$ private = $448$ theorems, $611$ definitions; Table~\ref{tab:pcb_modules}) are verified inside the unified $113$-file \textsc{FieldLean} (\texttt{v2.0.12}) DAG ($585{,}216$ lines across $10$ Lake libraries, $8{,}446$ public theorems, $31{,}499$ unified audited constants with $274{,}700$ dependency edges, and $18{,}205$ \texttt{FieldLeanHardwareSpecs} constants) by \lid{FieldLean\slsh{}Audit\slsh{}DiscoveryCli\dt{}lean} ($1{,}800$ lines) at \texttt{trustLevel := 0}. Beyond Pass-4 \texttt{CollectAxioms} (\texttt{propext = Quot.sound = Classical.choice = sorryAx = 0}), $15$ Pass-5 kernel-reflection anti-smuggling/deduplication gates, and $12$ static/semantic gates ($0$ findings), enabling Pass~0 (\texttt{--replay-kernel}, invoking stock Lean 4's \texttt{Lean.Environment.replay}) independently re-typechecks every loaded \texttt{.olean} proof term to rule out serialized proof tampering: on our COTS-Stock + Zero-DRC PCB cluster, Pass~0 replays all $23{,}545$ raw transitive constants in $54.1\,\mathrm{s}$ ($68.1\,\mathrm{s}$ total with Passes~1--5; $7{,}747$ audited constants = $5{,}753$ public + $1{,}994$ private, $52{,}963$ dependency edges, $0$ replay errors), while full-repository replay of \lid{FieldLean.All} re-typechecks $97{,}591$ raw constants in $148.5\,\mathrm{s}$ ($0$ errors, Table~\ref{tab:pcb_eval}). Polymorphic theorems over \lid{[OrderedField F]} and \lid{[NonOrderedField K]} lift across \lid{FieldLeanRat}, \lid{ComplexExt F}, and \lid{GF5} via universal base-change Theorems~186.49 (\lid{cots\ub{}base\ub{}change\ub{}universal\ub{}synthesis\ub{}across\ub{}ordered\ub{}complex\ub{}and\ub{}gf5\ub{}fields}, line 13118) and 187.49 (\lid{pcb\ub{}universal\ub{}base\ub{}change\ub{}fab\ub{}verification\ub{}across\ub{}ordered\ub{}complex\ub{}and\ub{}gf5\ub{}fields}, line 15546).
 
 \begin{table}[t]
 \centering
@@ -643,7 +643,7 @@ Companion \texttt{pytest} (COTS+PCB) & 100 (533 repo) & 100\% PASS \\
 \texttt{ngspice-39} Packs 79--80 & 20 decks (3{,}794\,L) & 20/20 PASS \\
 \bottomrule
 \end{tabularx}
-\caption{Live empirical Pass-0 kernel replay, Pass-5 hygiene audit ($7{,}747$ audited constants, $52{,}963$ edges), and companion \texttt{PHYSICAL\_COTS} SPICE/\texttt{pytest} measurements (\texttt{v2.0.11}, \texttt{-DwarningAsError=true}).}
+\caption{Live empirical Pass-0 kernel replay, Pass-5 hygiene audit ($7{,}747$ audited constants, $52{,}963$ edges), and companion \texttt{PHYSICAL\_COTS} SPICE/\texttt{pytest} measurements (\texttt{v2.0.12}, \texttt{-DwarningAsError=true}).}
 \label{tab:pcb_eval}
 \end{table}
 
@@ -676,7 +676,7 @@ KiCad PCBnew / DRC & C++ (unver.) & Unverified & Manual schematic capture & None
 AutoCkt / BAG~\cite{Settaluri2020,Crossley2013} & Python + SPICE & Unverified & Iterative RL/BO SPICE loop & Empirical Monte Carlo & Foundry script templates & IC layout (no PCB) \\
 Kami / K\^oika~\cite{Choi2017,Bourgeat2020} & Coq & Classical/Stdlib & Digital RTL only & None & None (stops at Verilog) & None \\
 \midrule
-\textbf{FieldLean (\textup{\fontseries{b}\ttfamily v2.0.11}, This Work)} & \textbf{Lean 4.15.0} & \textbf{Zero (\textup{\fontseries{b}\ttfamily Init})} & \textbf{1-Shot Zobel, Lossy-LC \& Cu Pre-Warp} & \textbf{Weil $84\times$ \& Kron $O(N)$ BOM} & \textbf{Pass-1 $d_{\min}/2$ Guard-Band} & \textbf{Sliver-Free RS-274X Round-Trip} \\
+\textbf{FieldLean (\textup{\fontseries{b}\ttfamily v2.0.12}, This Work)} & \textbf{Lean 4.15.0} & \textbf{Zero (\textup{\fontseries{b}\ttfamily Init})} & \textbf{1-Shot Zobel, Lossy-LC \& Cu Pre-Warp} & \textbf{Weil $84\times$ \& Kron $O(N)$ BOM} & \textbf{Pass-1 $d_{\min}/2$ Guard-Band} & \textbf{Sliver-Free RS-274X Round-Trip} \\
 \bottomrule
 \end{tabularx}
 \caption{Comparison of \textsc{FieldLean}'s zero-axiom COTS-stock and guard-band PCB/Gerber compiler against programmatic PCB DSLs, GUI EDA tools, SPICE-in-the-loop analog sizers, and formal digital RTL compilers.}
@@ -736,7 +736,7 @@ accelerator, \textsc{FieldLean} demonstrates that board-level analog and power h
 \section*{Statements and Declarations}
 
 \paragraph{Data and Artifact Availability.}
-All Lean 4.15.0 formalizations, zero-axiom kernel audit scripts, Python verification oracles, and \texttt{ngspice} benchmarks for \textsc{FieldLean} (\texttt{v2.0.11}) are publicly archived under the Apache-2.0 license at \url{https://github.com/ai-personas/field-lean}, Zenodo Release DOI \href{https://doi.org/10.5281/zenodo.25780123}{10.5281/zenodo.25780123} (Concept DOI \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}), and Software Heritage \texttt{\footnotesize swh:1:snp:\allowbreak{}37a00066771766ba\allowbreak{}eddc0b21f65a814a\allowbreak{}6e1c60cf}. All theorems, Pass-0 kernel replay, and zero-axiom audit gates are reproducible via \texttt{\footnotesize lake build \&\& bash verification/\allowbreak{}scripts/\allowbreak{}verify\ub{}zero\ub{}axioms.sh --unified --strict-audit --replay-kernel \&\& bash verification/\allowbreak{}scripts/\allowbreak{}verify\ub{}zero\ub{}axioms.sh --specs --strict-audit --replay-kernel}.
+All Lean 4.15.0 formalizations, zero-axiom kernel audit scripts, Python verification oracles, and \texttt{ngspice} benchmarks for \textsc{FieldLean} (\texttt{v2.0.12}) are publicly archived under the Apache-2.0 license at \url{https://github.com/ai-personas/field-lean}, Zenodo Release DOI \href{https://doi.org/10.5281/zenodo.25780123}{10.5281/zenodo.25780123} (Concept DOI \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}), and Software Heritage \texttt{\footnotesize swh:1:snp:\allowbreak{}37a00066771766ba\allowbreak{}eddc0b21f65a814a\allowbreak{}6e1c60cf}. All theorems, Pass-0 kernel replay, and zero-axiom audit gates are reproducible via \texttt{\footnotesize lake build \&\& bash verification/\allowbreak{}scripts/\allowbreak{}verify\ub{}zero\ub{}axioms.sh --unified --strict-audit --replay-kernel \&\& bash verification/\allowbreak{}scripts/\allowbreak{}verify\ub{}zero\ub{}axioms.sh --specs --strict-audit --replay-kernel}.
 
 \paragraph{Funding and Competing Interests.}
 This work received no external funding. The author declares no competing financial or non-financial interests.
@@ -778,15 +778,15 @@ S.~Darlington, ``Synthesis of reactance 4-poles which produce prescribed inserti
 L.~de~Moura and S.~Ullrich, ``The Lean 4 theorem prover and programming language,'' in \emph{Proc.\ CADE-28 (LNAI 12699)}, Springer, 2021, pp.~625--635.
 
 \bibitem{FieldLean2026}
-R.~Ganesan, ``FieldLean (\texttt{v2.0.11}): Constructive Zero-Axiom Lean~4 Multiphysics \& Circuit Theory,'' GitHub \& Zenodo, \url{https://github.com/ai-personas/field-lean}, Release DOI:
+R.~Ganesan, ``FieldLean (\texttt{v2.0.12}): Constructive Zero-Axiom Lean~4 Multiphysics \& Circuit Theory,'' GitHub \& Zenodo, \url{https://github.com/ai-personas/field-lean}, Release DOI:
 \href{https://doi.org/10.5281/zenodo.25780123}{10.5281/zenodo.25780123}, Concept DOI: \href{https://doi.org/10.5281/zenodo.25278540}{10.5281/zenodo.25278540}, 2026.
 
 \bibitem{GanesanSky130Rv32i2026}
-R.~Ganesan, ``Verified silicon layout compilation and non-livelock RISC-V pipelines in zero-axiom Lean 4.15.0,'' \textsc{FieldLean} Technical Manuscript (\texttt{v2.0.11}), Dec.\ 2026.
+R.~Ganesan, ``Verified silicon layout compilation and non-livelock RISC-V pipelines in zero-axiom Lean 4.15.0,'' \textsc{FieldLean} Technical Manuscript (\texttt{v2.0.12}), Dec.\ 2026.
 
 \bibitem{GanesanRtlStaSoc2026}
 R.~Ganesan, ``Coalgebraic synchronous RTL synthesis, verified static timing and Elmore clock-tree closure, and traced mixed-signal SoC compilation in zero-axiom Lean 4.15.0,'' \textsc{FieldLean} Technical
-Manuscript (\texttt{v2.0.11}), Dec.\ 2026.
+Manuscript (\texttt{v2.0.12}), Dec.\ 2026.
 
 \bibitem{IEC60664}
 International Electrotechnical Commission, \emph{IEC 60664-1: Insulation Coordination for Equipment Within Low-Voltage Supply Systems}, 2020.
