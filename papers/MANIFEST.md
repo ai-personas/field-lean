@@ -43,5 +43,5 @@ Every manuscript in [`papers/latex/`](latex/) (`68` self-contained vector-`TikZ`
 ## 3. Binary Preprints & Permanent Archives
 
 - **GitHub Releases (`https://github.com/ai-personas/field-lean/releases`):** Compiled preprints and visual plates outside Git.
-- **Zenodo CERN Archive:** Concept DOI [`10.5281/zenodo.25278540`](https://doi.org/10.5281/zenodo.25278540) · `v2.0.11` DOI [`10.5281/zenodo.25780123`](https://doi.org/10.5281/zenodo.25780123) (see [`CITATION.cff`](../CITATION.cff)).
+- **Zenodo CERN Archive:** Concept DOI [`10.5281/zenodo.25278540`](https://doi.org/10.5281/zenodo.25278540) · `v2.0.12` DOI [`10.5281/zenodo.25865399`](https://doi.org/10.5281/zenodo.25865399) (see [`CITATION.cff`](../CITATION.cff)).
 - **Software Heritage (`https://archive.softwareheritage.org`):** Independent Git snapshot archive synchronized on every release.
